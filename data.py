@@ -18,7 +18,7 @@ def spr(name,v,m,w):
     h=v.shape[0]; out=b''
     for s in range(1 if name in STILL else 4):
         V=np.zeros((h,(w+1)*8),bool); M=V.copy(); V[:,s*2:s*2+w*8]=v; M[:,s*2:s*2+w*8]=m|v
-        if h==28: c=np.zeros_like(M); c[:,(s>1)*8:(s>1)*8+24]=1; M|=c&(edt(~M)<8)   # the hero stands in the dark
+        if h==28: c=np.zeros_like(M); c[:,(s>1)*8:(s>1)*8+24]=1; M|=c&(edt(~M,sampling=(1,.45))<8)   # the hero stands in the dark
         out+=np.stack([np.packbits(~M,axis=1),np.packbits(V,axis=1)],-1).tobytes()
     f.write(f'S_{name.upper()} EQU {len(tab)}\n'); tab.append((*put(out,(0,4,6)),h,w+1)); assert tab[-1][1]%2==0 and len(tab)<64
 for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry'))):
