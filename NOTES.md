@@ -47,15 +47,20 @@ THE WORLD
 Agreed on 2026-12-30. graph.py holds it as data and proves that the end can be
 reached from anywhere, falls included. Run it after any change to a door.
 
-- Vespera is a lighthouse dug down into a cliff. Its lamp burns the oil of a
-  living thing at the bottom, the Dormente. The last act is to put it out.
-- 34 rooms, 14 of them landmarks. Vigia, Pendulo, Sal, Lagar, Breu, Nadir.
-- Powers in order: Chama the shot, Fagulha the spark, Vela the sail, Clarao
-  the flash through glass, Sombra to put out one's own light. No ammunition.
-- Falena is met twice: first to flee from, later to understand. O Coro may be
-  met at any time after the sail. O Primeiro is last.
+- Every name and message in the game is in English, 16 letters at most. Alva
+  and Falena are names of their own and stay.
+- Vesper is a lighthouse dug down into a cliff. Its lamp burns the oil of a
+  living thing at the bottom, the Sleeper. The last act is to put it out.
+- 34 rooms, 14 of them landmarks. Zones: THE WATCH, PENDULUM, SALT, THE PRESS,
+  PITCH, NADIR. graph.py has the name of each room.
+- Powers in order: FLAME the shot, EMBER lights wicks, SAIL glides and rises
+  in hot air, GLEAM goes through glass, SNUFF puts out one's own light. No
+  ammunition. Also five VIALs of life and five salt KEEPERs to find.
+- Falena is met twice: first to flee from, later to understand. The Choir may
+  be met at any time after the sail. The First is last.
 - The signal is short, short, long, dark. Every tune is made from it.
-- Milestones: Vigia, Pendulo and the escape, Sal, Lagar, Breu, Nadir, polish.
+- Milestones: the Watch, Pendulum and the escape, Salt,
+  the Press, Pitch, Nadir, polish.
 
 FORMATS
 
@@ -121,15 +126,15 @@ MEMORY
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
-VIGIA
+THE WATCH
 
 - Salt statues are moths like Alva, with nobody in the hood. Still on a plinth,
   then two steps. 24 by 28, in cyan. The small moth is 24 by 16, two frames.
-- They are in VIGIA in actors.py, not packed yet. 5088 bytes with the
+- They are in WATCH in actors.py, not packed yet. 5088 bytes with the
   lamp, unlit and lit: the plinth needs one
   shift and one side, the moth is its own mirror.
-- Scenes table, lantern and chain are for the rooms Casa, Lanterna and Casa do
-  Peso: 600, 991 and 970 bytes. The lantern is lit by colours alone.
+- Scenes table, lantern and chain are for KEEPER'S HOUSE, THE LANTERN and
+  WEIGHT HOUSE: 600, 991 and 970 bytes. The lantern is lit by colours alone.
 
 STONE
 
@@ -137,7 +142,7 @@ A room keeps only its scenery. The machine lays the stone on entry, from the
 cells, in 4 to 6 frames of the 16 to 20 a room takes. make test checks every room
 against rock.py, pixel by pixel.
 
-- Six stones: vigia, pendulo, sal, lagar, breu, nadir. The rooms of now use three
+- Six stones: watch, pendulum, salt, press, pitch, nadir. The rooms of now use three
   and keep their old colours.
 - Depth is read from the room's colours, so it costs nothing to find.
 - Pixels, colours and cells of the 16 rooms went from about 41 KB to 20.
@@ -153,5 +158,5 @@ KNOWN
 
 NEXT
 
-- The six rooms of Vigia, on free neighbours and rock drawn by the machine.
+- The six rooms of the Watch, on free neighbours and rock drawn by the machine.
 - Then the other zones, one playable step at a time.
