@@ -288,11 +288,38 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   walls and doors. Nothing breaks it. A shot sends it away from you.
 - n, the small moth, does no harm. It goes to a shot, then to a lamp not yet
   lit, then to Alva. So it shows where a light is missing, without a word.
+- 1, the singer, is the walking statue turned inside out: silent while the
+  lantern is held level at her, within 96 pixels. Without it her mouth opens on
+  the first tick of the bar and an orb leaves on the third. Two of them on two
+  sides cannot both be hushed. Shut, she looks like the harmless one.
+- 2, the salt urchin, floats up in the light, and for a second and a half after,
+  then sinks to where it was. So one lights it and passes under. A flame goes
+  through it, an ember breaks it. Leave three or four rows over it, and never let it shut a way.
+- 3, the crab, flees the light at half of Alva's speed and follows her, within 88
+  pixels, when the light is elsewhere.
+- 4, the oil drop, gathers for a tick and falls on the next, once a bar, twice
+  with a lamp within 40 pixels. It falls in the left half of its cell's sprite.
+- 5, the bellows, fill for four ticks, bright on the last, and blow for four, 64
+  pixels each way. One walks against them at half speed; in the air one is
+  thrown back. They blow the lamp out. Only an ember
+  breaks them. No jump that must be made goes near them.
+- 6, the stove, walks, turns to a burning lamp on the seventh tick, opens, and
+  throws a coal on the first of the next bar. With the lamp out it stands cold.
+  Embers do nothing to it.
+  So bellows beside it take away the light and the danger at once.
+- 7, the eyes, come straight to a burning lamp, through rock. A shot shuts them
+  for two seconds and nothing kills them. Without a lamp they are not there.
+- 8, the blind moth, goes to where a shot, a jump or a landing was heard. It does
+  not hear steps, so one walks past it.
+- What stays bright and what stays dark: the lamp out saves one from all but the
+  crab and the moth that hears.
 - A tick is 12 frames, an eighth of a bar, so all clockwork keeps the tune.
-- The wheel is one picture: its four shifts are four quarters of a tooth. The
+- The wheel, the crab, the stove and the blind moth are one picture each: its four
+  shifts are four steps, so they move their legs because they move. The
   spider moves up and down only, so it needs one shift. 768 bytes for both.
 - With three or more in a room and shots flying, one frame in nine is late. Two
-  is a good number.
+  is a good number. Two singers or two stoves together cost one frame in four: one a
+  room.
 
 FALENA
 
