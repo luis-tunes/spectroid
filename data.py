@@ -13,7 +13,7 @@ banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x3700}.
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
-STILL=('wing','pod','haste','tank','salt','spin0','spin1'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1','wheel',*FALENA)      # no shifts; no mirror
+STILL=('wing','pod','haste','tank','salt','spin0','spin1','dust0','dust1','dust2'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1','wheel',*FALENA)      # no shifts; no mirror
 TWICE=('idle','idle2','shot','jump','fall','aimx')                                        # drawn often: both sides kept, to save time
 def name(n):
     if len(tab)%64==62: f.write(f'S_SPARE{len(tab)} EQU {len(tab)}\n'); tab.append(tab[-1])               # a number the game keeps for itself: see renew
@@ -36,7 +36,7 @@ for n,a in music.FX.items(): f.write(f'sfx{n} EQU {0xC000+a}\n')      # the effe
 for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry','falena'))):
     t,at=music.build(ns,0xC000+len(music.fxs)); t=music.fxs+t; banks[b]+=t+bytes(len(t)&1); print('tunes',b,len(t))
     for n in ns: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU {b}\n')
-SMALL=('shot0','orb0',*(f'rock{i}' for i in range(8)))
+SMALL=('shot0','orb0','flash','spark','ember0','ember1','dust0','dust1','dust2',*(f'rock{i}' for i in range(8)))
 for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0','moth1','spin0','spin1','wheel')),*FALENA.items()):
     if k in SMALL: spr(k,v[:,8:16],m[:,8:16],1)
     else:

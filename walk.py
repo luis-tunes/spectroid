@@ -371,14 +371,14 @@ def shapes(w):
             if s is None: continue
             H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
             for x in(0,98,100,102,104):
-                if x&7 and k in('wing','pod','haste','tank','salt','spin0','spin1'): continue
+                if x&7 and k in('wing','pod','haste','tank','salt','spin0','spin1','dust0','dust1','dust2'): continue
                 if k=='wheel': V,M=cog(x>>1&3)
                 got=[]
                 for back in(0,255):
                     for i in range(32*(H+2)): g.m[buf+32*39+i]=back
                     g.m[h+1]=s; g.m[h+3]=x; g.m[h+5]=40; g.r[8]=h>>8; g.r[9]=h&255; g.call('draw')
                     got.append(np.unpackbits(np.array([g.m[buf+32*39+i] for i in range(32*(H+2))],'u1')).reshape(H+2,256)>0)
-                a,b=got; small=k in('shot0','orb0') or k[:4]=='rock'; o,W=(8,8) if small else(0,24); q=slice(x,x+W)
+                a,b=got; small=k in('shot0','orb0','flash','spark') or k[:4] in('rock','embe','dust'); o,W=(8,8) if small else(0,24); q=slice(x,x+W)
                 want=np.zeros((H+2,256),bool); want[1:-1,q]=V[:,o:o+W]; assert (a==want).all(),(k,left,x,'pixels')
                 assert not (b&~want)[1:-1,q][M[:,o:o+W]].any() and b[0].all() and b[-1].all() and b[:,:max(0,x-8)].all() and b[:,x+W+8:].all(),(k,left,x,'mask'); n+=1
     print(n,'shapes drawn as they are')

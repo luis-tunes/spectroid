@@ -79,12 +79,19 @@ def ball(r,h=9,ring=False):
     f=Fig(); f.ell((12,4.5),(r,r)); 
     if ring: f.ell((12,4.5),(r-1.3,r-1.3),0,0); f.ell((12,4.5),(1.1,1.1),1,0)
     return tuple(q[:h] for q in f.out())
-def star(k,h=9):
-    v=np.zeros((28,24),bool); 
-    for i in range(-4,5):
-        w=max(0,(4-abs(i))//(2 if k else 3)); v[4+i,12-w:13+w]=1; 
-        if k: v[4,12+i]=1
-    m=v.copy(); m[1:]|=v[:-1]; m[:-1]|=v[1:]; m[:,1:]|=v[:,:-1]; m[:,:-1]|=v[:,1:]; return v[:h],m[:h]
+def dots(*q,h=9):
+    """Discs at x,y,r from the middle of a small picture; r below 0 cuts."""
+    f=Fig()
+    for x,y,r in q: f.ell((12+x,4.5+y),(abs(r),abs(r)),r>0,.95 if r>0 else 0)
+    return tuple(q[:h] for q in f.out())
+def flare():
+    """The light that jumps from the lamp: a core and four rays."""
+    f=Fig()
+    for x,y in((3.6,0),(-3.6,0),(0,3.4),(0,-3.4)): f.limb([(12,4.5),(12+x,4.5+y)],2.2,.4,1,.5)
+    return tuple(q[:9] for q in f.out())
+A['flash']=flare(); A['spark']=dots(*((np.cos(t)*3,np.sin(t)*3,.75) for t in np.radians(range(20,380,72))))
+A['ember0']=dots((0,1,2.6),(.3,-2.4,1.0)); A['ember1']=dots((0,1.4,2.2),(-1.2,-1.2,.9),(1,-3,.6))
+A['dust0']=dots((-1,3.2,2.5),(2.2,3.4,1.3)); A['dust1']=dots((-2.4,1.2,1.3),(0,2.8,1.2),(2.5,.4,1.1)); A['dust2']=dots((-2.6,-1.4,.7),(.4,.6,.7),(2.7,-2.4,.6))
 A['shot0']=ball(2.6); A['orb0']=ball(3.4,ring=True)
 def crawl(k):
     f=Fig(); q=[(6,9.5),(10,6.4),(14.5,6.4),(18.5,9.5)]
