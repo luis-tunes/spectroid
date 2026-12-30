@@ -115,7 +115,7 @@ def show(bits,at):
     return Image.fromarray((o*255).astype('uint8'))
 if __name__=='__main__':
     from multiprocessing import Pool
-    todo=[int(x) for x in sys.argv[1:]] or range(len(world.rooms))
+    todo=[int(x)%len(world.rooms) for x in sys.argv[1:]] or range(len(world.rooms))
     with Pool() as p: res=p.map(paint,todo)
     old=dict(np.load('rooms.npz')) if os.path.exists('rooms.npz') else {}
     for n,(b,a,c) in zip(todo,res): old[f'b{n}']=b; old[f'a{n}']=a
