@@ -312,6 +312,7 @@ only B, so a shot never cuts the melody or the bass.
   At the end the weight stops, and starts again.
 - falena: Alva's theme backwards. Bar 0 is the lens, bar 1 she comes, then eight bars
   go round; the blow is on step 10. Start it with play, and change nothing during it.
+- escape1 to escape4: her notes, running. One layer more for every three lamps gone.
 - found: the answer, for an item, a lamp lit and the end.
 
 KNOWN

@@ -154,6 +154,23 @@ for i,(r,m,l) in enumerate(((38,62,'A4:8 -:2 A#4:3 G4:3'),(38,62,'A4:8 -:2 D5:6'
     thump(b,(0,3,6,10,13)); hat(b,(12,),9); crack(b,(10,14) if i%4<3 else (10,12,13,14,15)); lead(b,l,14)
 falena=done()
 
+# ---- the way out, in D minor too: the same notes, running. Four tunes of four bars,
+# one more layer for every three lamps gone.
+way=((38,(57,62,65),'A4:3 A#4:3 G4:10','A5:3 A#5:3 G5:6 A5:4'),(38,(57,62,65),'A4:3 D5:13','D6:6 A5:3 D6:3 F6:4'),
+ (34,(58,62,65),'F5:3 D5:3 A#4:6 D5:4','E6:3 F6:3 D6:6 A#5:4'),(33,(57,61,64),'A4:3 C#5:3 E5:6 G5:4','C#6:3 E6:3 G6:6 E6:4'))
+def flee(n):
+    for i,(r,c,l,h) in enumerate(way):
+        b=bar(); bass(b,r,'x.xxx.xxx.xxx.xx' if i<3 else 'x.xox.xox.xoxxoo')
+        if n: pick(b,c,(0,2,1,3) if n<3 else (0,2,1,3,2,4,3,5),8+n)
+        thump(b,(0,4,8,12)); hat(b,(2,6,10,14),8+n)
+        if n==1: crack(b,(4,12),13)
+        if n>1: crack(b,(2,6,10,14),13+(n>2))
+        if i==3: crack(b,((),(14,),(12,14,15),(8,10,12,13,14,15))[n],15)
+        if n==1 and i%2==0: ask(b,('A4','E5','F5'),12)
+        if n>1: lead(b,h if n>2 else l,14+(n>2))
+    return done()
+escape1,escape2,escape3,escape4=map(flee,range(4))
+
 # ---- salt, in G minor. Alva's theme upside down, G C D Bb C, in bells: where it rose it falls.
 # Cold and wide: half the beats of the others, and each lands harder.
 salts=dict(G=(31,55,58,62),e=(27,55,58,63),C=(36,55,60,63),D=(26,54,57,62),F=(29,53,57,60),a=(32,56,60,63))
@@ -217,7 +234,8 @@ first=done()
 for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,73)) if i<1 else ((0,69),(4,64),(8,61),(12,57)),10-i)
 sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
 found=done()
-TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),salt=(salt,0),press=(press,0),first=(first,4))
+TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),escape1=(escape1,0),escape2=(escape2,0),escape3=(escape3,0),
+ escape4=(escape4,0),salt=(salt,0),press=(press,0),first=(first,4))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,
