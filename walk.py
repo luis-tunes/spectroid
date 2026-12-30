@@ -622,6 +622,15 @@ def dusk(w):
         w.f(''); n=sum(g.m[0x5800+i]!=0 for i in range(704)); assert n<=was+15,(n,was); was=min(n,was)
     x,y=g.b('hero',3)//8+1,(g.b('hero',5)+14)//8; far=[i for i in range(704) if g.m[0x5800+i] and abs(i%32-x)+abs(i//32-y)>5]
     assert was<60 and not far,(was,far); print('the dark closes, and leaves',was,'cells')
+def morning(w):
+    """The rooms seen light up, go out one by one, and the day comes."""
+    g=w.g; g.keys(''); g.to('morning'); seen=sum(g.b('marks',n>>3)>>(n&7)&1 for n in range(len(world.rooms))); left=[]
+    lit=lambda: sum(0<g.m[0x5800+int(i)]<0x46 for i in SEATS)
+    for i in range(2*len(world.rooms)): g.to('morning.next'); left.append(lit())
+    assert max(left)==seen and left[-1]==0 and left[len(left)//2-1]==seen,(seen,left)
+    g.to('morning.key'); at=[g.m[0x5800+i] for i in range(768)]; assert min(at)>7,'some night is left'
+    print('morning came to',seen,'rooms')
+SEATS=[int(v)-0x5800 for v in re.findall(r'^ dw (\d+)',open('map.inc').read(),re.M)]
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np
@@ -664,8 +673,7 @@ def part(k):
     elif k=='arms': arms(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
-        for _ in range(300): w.f('')
-        w.f('_'); [w.f('') for _ in range(5)]; assert g.pos[0]==0 and g.b('powers')==0
+        morning(w); w.f('_'); [w.f('') for _ in range(5)]; assert g.pos[0]==0 and g.b('powers')==0
         print('finished, and started again;',w.late,'late frames of',w.n)
 if __name__=='__main__':
     from multiprocessing import Pool

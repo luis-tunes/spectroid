@@ -141,16 +141,12 @@ ending: ld ix,hero
         dec c
         jr nz,.cold
         call paint
-        ld hl,tend
-        ld de,22<<8|6
-        ld b,20
-        call print
         xor a
         ld (named),a
         ret
 .after: ld a,(over)
         dec a
-        jr z,.key
+        jr z,morning
         xor a                   ; try the room again
         ld (over),a
         ld a,(maxhp)
@@ -177,13 +173,72 @@ ending: ld ix,hero
         ld hl,0
         ld (hero+VY),hl
         jp enter
-.key:   call blink
+; The end. Every room seen lights up, and they go out one by one, the deepest
+; first. Then, over what is left of Vesper, the day.
+morning:
+        call cls
+        ld a,255
+.pass:  ld (soon),a
+        ld a,ROOMS
+.room:  dec a
+        ld (count),a
+        push af
+        call marked
+        jr z,.next
+        call ink
+        ld a,(soon)
+        and c
+        ld c,a
+        call window
+        ld b,7
+        call .rest
+.next:  pop af
+        or a
+        jr nz,.room
+        ld b,60
+        call .rest
+        ld a,(soon)
+        inc a
+        jr z,.pass
+        ld hl,$5800+23*32
+        ld bc,32<<8|$7F         ; no life to count any more
+        call tone.l
+        ld de,sky               ; it comes from below, a row at a time
+        ld hl,$5800+22*32
+        ld b,23
+.dawn:  push bc
+        ld a,(de)
+        ld c,a
+        ld a,b
+        and 3
+        dec a
+        jr nz,$+3
+        inc de
+        push hl
+        ld b,32
+        call tone.l
+        ld b,8
+        call .rest
+        pop hl
+        ld bc,-32
+        add hl,bc
+        pop bc
+        djnz .dawn
+        ld hl,tend
+        ld de,1<<8|8
+        ld b,16
+        call print
+.key:   halt
         call input
         ld a,(press)
         or a
-        ret z
+        jr z,.key
         pop hl                  ; from the top
         jp newgame
+.rest:  halt
+        djnz .rest
+        ret
+sky:    db $78,$78,$68,$68,$28,$28
 
 ; Ink a cell: HL its colour, DE eight bytes of picture, C the ink.
 stamp:  push hl
@@ -778,7 +833,7 @@ flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 ; by bit of powers: column, letters
 skills: db 0,8,"QQ WINGS",9,7,"S GLEAM",17,7,"A EMBER",25,7,"F SNUFF",1,7,"Q SAIL ",255
 
-tend:   db " THE NADIR IS QUIET "
+tend:   db "  IT IS MORNING "
 tfail:  db "YOUR LIGHT FAILS"
 tlamp:  db "LIT: RETURN HERE"
 twings: db " WINGS: Q TWICE "
