@@ -228,6 +228,7 @@ def part(k):
     elif k=='aims': aims(w)
     elif k=='tunes': weight(w); pulse(w); tunes(w)
     elif k=='light': light(w)
+    elif k=='feel': from feel import feel; feel(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')
@@ -236,5 +237,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel'),1)
     print('ok')

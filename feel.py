@@ -1,0 +1,83 @@
+# Measures how the hero moves, on the real tape, and holds it to numbers.
+import random
+from walk import *
+def alone(g):
+    for o in('foe0','foe1','foe2','foe3','orb0','orb1','orb2'): g.put(o,0)
+def place(w,x,y):
+    g=w.g; alone(g); g.put('hero',0,8); g.put('hero',0,9)
+    for n in('pace','part','want','edge','land','stun','air','safe','dash','cool'): g.put(n,0)
+    g.put('hero',x,3); g.put('hero',0,4); g.put('hero',y,5); w.f(''); assert g.b('air')==0,(x,y)
+def meter(w):
+    """Flat ground: start, stop, turn, jump."""
+    g=w.g; X=lambda:g.b('hero',3); Y=lambda:g.b('hero',5); r={}
+    place(w,40,116); w.f('P'); r['first step']=X()-40; n=1
+    while s8(g.b('pace'))<FAST: w.f('P'); n+=1
+    r['frames to full speed']=n
+    for _ in range(8): w.f('P')
+    x=X(); [w.f('') for _ in range(12)]; r['pixels to stop']=X()-x
+    for _ in range(8): w.f('P')
+    x=X(); w.f('O'); r['turn']=X()-x
+    for _ in range(6): w.f('O')
+    x=X(); w.f('OP'); r['last key wins']=X()-x
+    for name,hold in(('tap',2),('held',60)):
+        place(w,60,116); y=[]
+        while not y or g.b('air'): w.f('PQ' if len(y)<hold else 'P'); y.append(Y())
+        r[name]=(116-min(y),len(y),X()-60)
+    return r
+def windows(w):
+    """Frames before landing and after an edge when a jump still counts."""
+    g=w.g; early=late=0
+    place(w,40,116); n=0; w.f('Q')
+    while g.b('air'): w.f('Q'); n+=1
+    for k in range(1,12):
+        place(w,40,116); w.f('Q')
+        for i in range(n+2): w.f('Q' if i<n-k-1 or i>=n-k else '')
+        early+=g.b('air')
+    for k in range(1,12):
+        place(w,186,84)                                   # the ledge in the first room
+        while not g.b('air'): w.f('P')
+        for _ in range(k-1): w.f('P')
+        w.f('PQ'); late+=s16(g.b('hero',8)+256*g.b('hero',9))<0
+    return early,late
+def wings(w):
+    """Just above the ground a jump waits for it, and the wings are kept."""
+    g=w.g; g.put('powers',1)
+    for hold,want in((3,1),(30,2)):
+        place(w,40,116); [w.f('Q') for _ in range(25)]
+        while g.b('hero',5)<116-hold or s16(g.b('hero',8)+256*g.b('hero',9))<0: w.f('')
+        while g.b('air')==1 and s16(g.b('hero',8)+256*g.b('hero',9))>0: w.f('Q')
+        w.f('Q'); assert g.b('air')==want,(hold,g.b('air'))
+    g.put('powers',0)
+def thrown(w):
+    """A foe throws the hero away from it, and only so far."""
+    g=w.g
+    for side,way in((-10,1),(10,-1)):
+        for _ in range(60): w.f('')
+        place(w,60,116); g.put('hp',5); g.put('foe0',7); g.put('foe0',60+side,3); g.put('foe0',128,5); g.put('foe0',3,28)
+        for _ in range(3): w.f('')
+        assert g.b('hp')==4 and g.b('stun'),'not hurt'
+        g.put('foe0',0)
+        for _ in range(40): w.f('')
+        d=(g.b('hero',3)-60)*way; assert 12<=d<=40 and g.b('air')==0,(side,d)
+def visit(w,n):
+    """Into room n from next door, on some ground."""
+    g=w.g; e=n%4>0; [g.put(v,0) for v in('pace','part','freeze')]; g.put('where',n-1 if e else n+1); g.put('hero',230 if e else 0,3); w.f(''); assert g.b('where')==n
+    p=Plan(g); place(w,*next((x,y) for x in range(60,200,8) for y in range(4,146) if p.floor(x,y+28,0,0) and not any(p.hard(x+i,y+k) for i in(7,16) for k in(3,15,27))))
+def same(w,n,frames=500):
+    """Any keys at all, in room n: the plan's physics and the machine's never part."""
+    g=w.g; r=random.Random(n); g.put('powers',1); visit(w,n); new=True
+    for i in range(frames):
+        alone(g)
+        if g.b('where')!=n: visit(w,n); new=True
+        if new: w.f(''); p=Plan(g); st=w.state(); new=False; old=0; d=j=0; left=0
+        if left==0: left=r.choice((1,3,7,12,30)); d=r.choice((-1,1,1,-1,0)); j=r.random()<.6
+        left-=1; k=(d,j,j and not old); was=st; st=p.tick(st,*k); old=j; w.f({1:'P',-1:'O',0:''}[d]+'Q'*j)
+        assert g.b('where')!=n or st==w.state(),(n,i,k,was,st,w.state())
+def feel(w):
+    w.god=False; r=meter(w); e=windows(w); print('feel',r,'jump early, late',e)
+    assert r['first step']==2 and r['frames to full speed']<=6 and r['pixels to stop']<=4 and r['turn']==-2 and r['last key wins']==2
+    assert 14<=r['tap'][0]<=22 and 46<=r['held'][0]<=50 and r['held'][1]<=40; assert e==(5,5)
+    wings(w); thrown(w); w.god=True
+    for n in range(16): same(w,n)
+    print('thrown fairly; model and machine agree')
+if __name__=='__main__': Game(); feel(new())
