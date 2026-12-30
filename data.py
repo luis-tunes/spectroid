@@ -2,7 +2,7 @@
 import numpy as np,subprocess,os
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt
-from actors import A,WATCH,cog
+from actors import A,WATCH,FALENA,cog,wing
 import world,music,rock
 from paint import show,pal,B
 z=np.load('rooms.npz')
@@ -13,7 +13,7 @@ banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x3700}.
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
-STILL=('wing','pod','haste','tank','salt','spin0','spin1'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1','wheel')      # no shifts; no mirror
+STILL=('wing','pod','haste','tank','salt','spin0','spin1'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1','wheel',*FALENA)      # no shifts; no mirror
 TWICE=('idle','idle2','shot','jump','fall','aimx')                                        # drawn often: both sides kept, to save time
 def name(n):
     if len(tab)%64==62: f.write(f'S_SPARE{len(tab)} EQU {len(tab)}\n'); tab.append(tab[-1])               # a number the game keeps for itself: see renew
@@ -24,6 +24,7 @@ def spr(k,v,m,w,turn=None):
         if turn: v,m=turn(s)
         V=np.zeros((h,(w+1)*8),bool); M=V.copy(); V[:,s*2:s*2+w*8]=v; M[:,s*2:s*2+w*8]=m|v
         if h==28: c=np.zeros_like(M); c[:,(s>1)*8:(s>1)*8+24]=1; M|=c&(edt(~M,sampling=(1,.45))<8)   # the hero stands in the dark
+        if k=='fal0' and s==2: M|=edt(~M)<9                                         # so does she, where she hangs
         t=np.stack([np.packbits(~M,axis=1),np.packbits(V,axis=1)],-1)
         if w==3:                                # the empty column stays at home, if there is one
             e=3 if s<2 else 0
@@ -36,14 +37,15 @@ for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry'))):
     t,at=music.build(ns,0xC000+len(music.fxs)); t=music.fxs+t; banks[b]+=t+bytes(len(t)&1); print('tunes',b,len(t))
     for n in ns: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU {b}\n')
 SMALL=('shot0','orb0',*(f'rock{i}' for i in range(8)))
-for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0','moth1','spin0','spin1','wheel'))):
+for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0','moth1','spin0','spin1','wheel')),*FALENA.items()):
     if k in SMALL: spr(k,v[:,8:16],m[:,8:16],1)
     else:
         spr(k,v,m,3,cog if k=='wheel' else None)               # a wheel turns as it goes
         if k in TWICE: spr(k+'_l',v[:,::-1],m[:,::-1],3)
         elif k not in ONE: name(k+'_l'); b,a,h,w=tab[-1]; tab.append((b,a,h,w|128))
+f.write(f'WING EQU {put(np.packbits(wing(),axis=1).tobytes(),(7,))[1]}\n')
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'p':1,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(e=13,g=13,n=14,f=15,a=16,o=17)
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'p':1,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(e=13,g=13,n=14,f=15,a=16,o=17,F=20)
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
@@ -94,6 +96,7 @@ for n,(x,y) in enumerate(world.at):
     chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
 chart.close()
 low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
+mark('falena')
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
 low.close()
 # the idol's eyes

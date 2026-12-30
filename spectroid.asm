@@ -44,6 +44,7 @@ MOTH    EQU 14                  ; drifts
 WALKER  EQU 15                  ; a statue that walks, and does
 SPIDER  EQU 16                  ; comes down a thread
 WHEEL   EQU 17                  ; rolls
+BOSS    EQU 20                  ; and above: each has its own code, in far.asm
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
@@ -864,6 +865,9 @@ things: xor a
 .foe:   ld (ix+ALIVE),a
         ld (ix+SPR),255         ; unseen until it acts
         ld (ix+X),b
+        cp BOSS
+        jr c,$+5
+        ld (lair),a
         cp 7
         jr z,.crawl
         cp STATUE
@@ -3075,10 +3079,12 @@ target: ld a,(spot)
         jr z,.try
         cp 7
         jr z,.try
+        cp BOSS
+        jr nc,.high
         cp WALKER
         jr c,.skip
         jr nz,.try
-        ld a,(iy+Y)
+.high:  ld a,(iy+Y)
         add a,14
         ld hl,12<<8|17
         jr .tall
@@ -3377,7 +3383,10 @@ pickup: ld ix,item
         jp afar
 
 ; The idol sleeps, wakes, stares.
-boss:   call halo
+boss:   cp BOSS
+        ld hl,falena
+        jp nc,afar
+        call halo
         call flash
         ld a,(dead)
         or a
@@ -3637,8 +3646,8 @@ status: ld a,(hp)
         ld hl,$5800+23*32+26
         call .bar
 .boss:  ld a,(lair)
-        or a
-        ret z
+        cp 8                    ; the others show it in the room
+        ret nz
         ld a,(bosshp)
         add a,3
         srl a
@@ -4058,6 +4067,16 @@ mercy:  db 0
 dead:   db 0
 over:   db 0
 wait:   db 0
+perch:  db 0                    ; Falena: the column of her wings
+furl:   db 0                    ; rows of them done
+stage:  db 0                    ; of her leaving
+act:    db 0                    ; what she will do: 1 dust, 2 dive, 4 wind
+did:    db 0                    ; the bar it was chosen in
+seen:   db 0                    ; how the wings are lit
+level:  db 0                    ; rings of the lens still lit
+gale:   db 0                    ; frames of wind left
+gulp:   db 0                    ; frames until she can eat again
+strip:  ds 16
 varsend:
 
 allend:

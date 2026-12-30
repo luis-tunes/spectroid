@@ -1195,4 +1195,550 @@ middle: add a,4
         and 31
         ret
 
+
+; Falena eats light. The lens is the clock: a ring goes out every four bars, or
+; for every two shots that feed her, and what it loses she wears.
+; Her wings light up in the rhythm of the signal and she strikes in the dark:
+; from the middle out, dust; from the tips in, a dive to the other side.
+GLASS   EQU ABASE+2*32+10
+NEST    EQU ABASE+2*32
+DIVE    EQU 64                  ; frames
+SINK    EQU $0500
+falena: ld ix,foe0
+        ld hl,sight
+        ld a,(hl)
+        or a
+        jr z,.on
+        ld (hl),0
+        ld hl,.new
+        ld de,perch
+        ld bc,9
+        ldir
+        ld (ix+TIME),b
+.on:    ld (ix+ALIVE),0         ; nobody yet
+        ld a,(bars)
+        ld hl,did
+        cp (hl)
+        ld (hl),a
+        call nz,.bar
+        ld hl,gulp              ; hit: fed, once a pulse
+        ld a,(hl)
+        or a
+        jr z,.hungry
+        dec (hl)
+        jr .full
+.hungry:
+        ld a,(ix+LIFE)
+        cp 200
+        jr nc,.full
+        ld (hl),48
+        ld hl,bosshp
+        ld a,(hl)
+        sub 2
+        jr nc,$+3
+        xor a
+        ld (hl),a
+.full:  ld (ix+LIFE),200
+        ld a,(beat)             ; C = 1, 2, 3 lit, 4 between, 0 dark
+        ld c,0
+        cp 60
+        jr nc,.when
+        ld c,3
+        cp 36
+        jr nc,.when
+        dec c
+        sub 18
+        jr nc,$+5
+        dec c
+        add a,18
+        cp 9
+        jr c,.when
+        ld c,4
+.when:  ld a,(did)              ; first something passes before the lens
+        inc a
+        cp 2
+        jr nc,.here
+        ld a,c
+        dec a
+        cp 3
+        sbc a,a
+        cpl
+        and 24
+        jr .rings
+.here:  call .furl
+        ld a,(stage)
+        dec a
+        jp p,.leaving
+        ld (ix+ALIVE),BOSS
+        push bc
+        call .fly
+        call .blow
+        pop bc
+        ld a,(struck)
+        or a
+        jr nz,$+8
+        call .colour
+        ld (ix+INK),d
+        ld hl,act
+        ld a,(ix+TIME)
+        or a
+        jr z,.still
+        ld c,0
+        jr .lit
+.still: or c
+        ld a,(hl)
+        jr nz,.tell
+        ld (hl),c               ; dark: now
+        or a
+        push bc
+        call nz,.strike
+        pop bc
+        jr .lit
+.tell:  or a
+        jr nz,$+4
+        ld c,4                  ; nothing to tell
+        bit 1,a
+        jr z,.lit
+        set 3,c
+        jr .lit
+.leaving:
+        cp 2                    ; at the end they fill the room
+        jr z,.lit
+        ld c,0
+.lit:   ld hl,seen
+        ld a,c
+        cp (hl)
+        jr nz,.wings
+        ld a,(bosshp)           ; the lens, when they rest
+.rings: add a,3
+        rrca
+        rrca
+        and 7
+        ld hl,level
+        cp (hl)
+        ret z
+        ld (hl),a
+        ld c,a
+        ld de,$0601
+        ld b,12
+        ld hl,GLASS
+        jp rings
+.wings: ld (hl),a
+        call .colour
+        ld e,1
+        and 7
+        jr z,.dark
+        cp 4
+        jr z,.dim
+        add a,a                 ; 2, 4, all; from the tips 4, 2, all
+        bit 3,c
+        jr z,.wide
+        ld e,d
+        ld d,1
+        cpl
+        add a,7
+        jr .wide
+.dark:  ld e,a
+.dim:   ld d,e
+.wide:  ld c,a
+        ld hl,NEST+8
+        ld a,(stage)
+        cp 2
+        ld b,16
+        jr nc,.twice
+        ld a,(perch)
+        add a,low NEST
+        ld l,a
+        ld b,8
+        jp rings
+.twice: sla c
+        jp rings
+
+.new:   db 22,64,0,0,255,255,255,0,0
+.acts:  db 2,0,1,0, 5,2,0,5, 5,3,0,5
+
+; A bar begins.
+.bar:   ld hl,stage
+        ld b,(hl)
+        inc b
+        djnz .leave
+        cp 1
+        ret c
+        jr z,.open
+        ld hl,bosshp
+        ld b,(ix+TIME)
+        ld c,a
+        ld a,(hl)
+        or a
+        jr z,.ate
+        dec (hl)
+        ld a,b                  ; still in the air
+        or a
+        ret nz
+        ld a,23
+        sub (hl)
+        rrca
+        and $0C
+        ld b,a
+        ld a,c
+        and 3
+        or b
+        ld hl,.acts
+        ld c,a
+        ld b,0
+        add hl,bc
+        ld a,(hl)
+        ld (act),a
+        ret
+.open:  ld hl,sfxwake
+        call sound
+        jr .again
+.ate:   or b                    ; it is all hers
+        ret nz
+        ld hl,stage
+.leave: inc (hl)
+        ld a,(hl)
+        cp 4
+        jr z,.gone
+        cp 3
+        ld hl,sfxwake
+        call z,sound
+.again: xor a
+        ld (furl),a
+        ld (act),a
+        dec a
+        ld (seen),a
+        ret
+.gone:  pop hl
+        ld a,M_FALENA
+        call mark
+        jp enter                ; the room as she left it
+
+; D = her colour: what she has eaten.
+.colour:
+        push af
+        ld a,(bosshp)
+        ld d,$43
+        cp 17
+        jr nc,.hue
+        ld d,$45
+        cp 9
+        jr nc,.hue
+        ld d,$46
+.hue:   pop af
+        ret
+
+; Do A.
+.strike:
+        ld c,a
+        bit 1,c
+        jr z,.dust
+        ld (ix+TIME),DIVE
+        ld hl,SINK
+        ld (foe0+VY),hl
+        ld a,(perch)
+        cp 2
+        ld hl,160*256/DIVE
+        jr z,$+5
+        ld hl,-160*256/DIVE
+        ld (foe0+VX),hl
+        xor a
+        ld (furl),a
+        ld hl,sfxdash
+        call sound
+.dust:  bit 0,c
+        ret z
+        ld de,0
+        bit 2,c
+        jr z,.fall
+        ld a,40
+        ld (gale),a
+        ld a,(perch)
+        ld de,$0080
+        cp 2
+        jr z,.fall
+        ld de,-$0080
+.fall:  ld iy,orb0
+        ld b,2                  ; over her, and where she is going
+        ld a,(hero+X)
+        add a,8
+        ld c,a
+.mote:  ld (iy+ALIVE),1
+        ld (iy+SPR),S_ORB0
+        ld (iy+X),c
+        ld (iy+Y),18
+        ld (iy+VX),e
+        ld (iy+VX+1),d
+        ld (iy+VY),$C0
+        ld (iy+VY+1),1
+        push de
+        ld a,(face)
+        rla
+        ld a,40
+        jr nc,$+4
+        ld a,-40
+        add a,c
+        ld c,a
+        ld de,OBJ
+        add iy,de
+        pop de
+        djnz .mote
+        ld hl,sfxspit
+        jp sound
+
+; Through the air and up again on the other side.
+.fly:
+        ld a,(ix+TIME)
+        or a
+        jr z,.sit
+        ld (ix+SPR),S_FAL1
+        call move
+        ld hl,(foe0+VY)
+        ld de,-SINK*2/DIVE
+        add hl,de
+        ld (foe0+VY),hl
+        dec (ix+TIME)
+        jp nz,bite
+        ld a,(perch)
+        xor 2^22
+        ld (perch),a
+        xor a
+        ld (furl),a
+.sit:   ld (ix+SPR),S_FAL0
+        ld a,(perch)
+        add a,a
+        add a,a
+        add a,a
+        add a,20
+        ld (ix+X),a
+        ld (ix+Y),40
+        jp bite
+
+; The wind of her wings.
+.blow:  ld hl,gale
+        ld a,(hl)
+        or a
+        ret z
+        dec (hl)
+        rra
+        ret c
+        ld a,(dash)
+        or a
+        ret nz
+        ld a,(perch)
+        ld d,2
+        cp d
+        jr z,$+4
+        ld d,-2
+        ld ix,hero
+        call step
+        ld ix,foe0
+        ret
+
+; A row of wing a frame or two, down from the top, or as many of nothing. The last
+; time they are twice as large.
+.furl:  ld a,(furl)
+        cp 64
+        ret nc
+        ld a,(stage)
+        cp 3
+        ret z
+        push bc
+        cp 2                    ; the hero may stand before the large ones
+        push af
+        call z,renew
+        ld a,254
+        ld (foe0+CUR+7),a
+        call .row
+        pop af
+        ccf
+        sbc a,a                 ; one a frame if large or in the air
+        or (ix+TIME)
+        call z,.row
+        pop bc
+        ret
+.row:   ld hl,furl
+        ld a,(hl)
+        inc (hl)
+        ld (.y),a
+        ld a,(stage)
+        cp 1
+        jr z,.none
+        jr nc,.make
+        ld a,(ix+TIME)
+        or a
+        jr z,.make
+.none:  ld hl,strip
+        ld b,8
+        ld (hl),0
+        inc hl
+        djnz $-3
+        jr .small
+.make:  ld a,(.y)
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld de,WING
+        add hl,de
+        ld de,strip
+        ld bc,4
+        ldir
+        ld h,d
+        ld l,e
+        ld b,4
+.flip:  dec hl
+        ld c,(hl)
+        ld a,1
+.bit:   rr c
+        rla
+        jr nc,.bit
+        ld (de),a
+        inc de
+        djnz .flip
+        ld a,(stage)
+        cp 2
+        jr z,.big
+.small: ld a,(perch)
+        ld bc,8
+        call .where
+        ld a,(.y)
+        add a,16
+        jr .lay
+.big:   ld hl,strip+7           ; every dot twice
+        ld de,strip+15
+        ld b,8
+.byte:  ld c,(hl)
+        dec hl
+        call .half
+        call .half
+        djnz .byte
+        ld a,8
+        ld c,16
+        call .where
+        ld a,(.y)
+        add a,8
+        add a,a
+        call .lay
+        ld a,(.y)
+        add a,8
+        add a,a
+        inc a
+.lay:   push af
+        rrca
+        rrca
+        rrca
+        ld h,a
+        and $E0
+.col    EQU $+1
+        or 0
+        ld l,a
+        ld e,a
+        ld a,h
+        and $1F
+        ld h,a
+        or high BG
+        ld d,a
+        call .put
+        ld a,h
+        or high BUF
+        ld d,a
+        ld e,l
+        call .put
+        pop af
+        call scraddr
+        ld a,(.col)
+        or l
+        ld e,a
+        ld d,h
+.put:   push hl
+        ld hl,strip
+.size   EQU $+1
+        ld bc,8
+        ldir
+        pop hl
+        ret
+.where: ld (.col),a
+        ld (.size),bc
+        ret
+.half:  REPT 4
+        rr c
+        rra
+        sra a
+        ENDR
+        ld (de),a
+        dec de
+        ret
+.y:     db 0
+
+; Colour B by B cells from HL: D nearer the middle than C cells, E beyond.
+; Both halves of a row at once, in the room and on the screen.
+rings:  ld a,b
+        srl a
+        ld (.mid),a
+        dec a
+        ld (.half),a
+        add a,a
+        inc a
+        ld (.width),a
+        ld iyh,b
+.row:   push hl
+        push hl
+        exx
+        pop hl
+        ld a,l
+.width  EQU $+1
+        add a,0
+        ld c,a
+        ld e,a
+        ld b,h
+        ld a,h
+        add a,$58-high ABASE
+        ld h,a
+        ld d,a
+        exx
+        ld a,iyh
+        dec a
+.mid    EQU $+1
+        sub 0
+        jr nc,$+3
+        cpl
+        ld (.down),a
+.half   EQU $+2
+        ld iyl,0
+.cell:  ld a,iyl
+.down   EQU $+1
+        ld b,0
+        cp b                    ; the larger and half the smaller
+        jr nc,.round
+        ld a,b
+        ld b,iyl
+.round: srl b
+        add a,b
+        cp c
+        ld a,d
+        jr c,$+3
+        ld a,e
+        ld (hl),a
+        inc l
+        exx
+        ld (hl),a
+        inc l
+        ld (bc),a
+        dec c
+        ld (de),a
+        dec e
+        exx
+        dec iyl
+        jp p,.cell
+        pop hl
+        ld a,l
+        add a,32
+        ld l,a
+        jr nc,$+3
+        inc h
+        dec iyh
+        jr nz,.row
+        ret
+
         INCLUDE "map.inc"

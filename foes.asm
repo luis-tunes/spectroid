@@ -10,8 +10,9 @@ creatures:
         ld ix,foe0
         ld b,4
 .next:  ld a,(ix+ALIVE)
-        or a
-        jr z,.none
+        dec a                   ; nobody, or a boss: see far.asm
+        cp BOSS-1
+        jr nc,.none
         ld a,(clock)
         add a,b
         rra
