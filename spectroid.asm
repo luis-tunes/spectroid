@@ -2657,6 +2657,7 @@ player: ld ix,hero
         or a
         ld hl,sfxland
         call z,sound
+        call puff
 .soft:  xor a
         ld (air),a
         ld h,a
@@ -2788,20 +2789,32 @@ dashing:
         ld (dash),a
         ret
 
-; A burst under the feet.
-puff:   ld iy,ghost0
-        ld (iy+ALIVE),11
-        ld (iy+TIME),9
-        ld (iy+SPR),S_BOOM1
-        ld (iy+INK),$45
+; Dust at both sides of the feet, where few others move. Its pictures lie on
+; whole cells, clear of the dark the hero stands in.
+puff:   ld a,(foe1)
+        ld iy,orb0
+        or (iy+ALIVE)
+        ld iy,ghost0
+        or (iy+ALIVE)
+        ld hl,lair
+        or (hl)
+        ret nz
         ld a,(ix+X)
+        sub 2
+        call nc,.one
+        ld iy,ghost1
+        ld a,(ix+X)
+        add a,30
+        ret c
+.one:   and $F8
         ld (iy+X),a
         ld a,(ix+Y)
-        add a,14
-        cp 150
-        jr c,$+4
-        ld a,150
+        add a,19
         ld (iy+Y),a
+        ld (iy+ALIVE),11
+        ld (iy+TIME),9
+        ld (iy+SPR),S_DUST0
+        ld (iy+INK),0           ; whatever lies there gives the colour
         ret
 
 ; Where the lamp points: A = 0 ahead, 1 up ahead, 2 up, 3 down ahead, 4 down.
@@ -2869,8 +2882,18 @@ fade:   ld a,(ix+ALIVE)
         or a
         ret z
         dec (ix+TIME)
+        jr z,.gone
+        ld a,(ix+ALIVE)         ; dust thins out
+        cp 11
         ret nz
-        ld (ix+ALIVE),0
+        ld a,(ix+TIME)
+        cp 6
+        jr z,$+5
+        cp 3
+        ret nz
+        inc (ix+SPR)
+        ret
+.gone:  ld (ix+ALIVE),0
         ret
 
 ; Go to HL, in the bank of light.asm, and come back to this one.
