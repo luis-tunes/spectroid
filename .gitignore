@@ -13,5 +13,7 @@ lab.d
 lab.tap
 lens.d
 lens.tap
+moth.d
 bell.d
+moth.tap
 bell.tap
