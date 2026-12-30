@@ -43,7 +43,7 @@ for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0
         if k in TWICE: spr(k+'_l',v[:,::-1],m[:,::-1],3)
         elif k not in ONE: name(k+'_l'); b,a,h,w=tab[-1]; tab.append((b,a,h,w|128))
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(e=13,g=13,n=14,f=15,a=16,o=17)
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'p':1,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(e=13,g=13,n=14,f=15,a=16,o=17)
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
@@ -64,6 +64,8 @@ for n in range(len(world.rooms)):
                 px=x*8+(c=='m')                                         # bit 0: it lights the whole scene
                 if c in 'my': m=world.gives[n,c]; th+=need(m)+bytes((LIT,px,y*8))+need('!'+m)
                 th+=bytes((kinds[c],px,y*8))
+    ways=world.ride(n)
+    if ways: th+=bytes((18,ways,0))
     for c,m in world.opens.get(n,{}).items(): assert any(c in r for r in art); th+=need(m)+bytes((OPEN,cells[c],0))
     assert sum(c in 'kmy' for r in art for c in r)<4,('too many places',n)
     assert len(th)<64,('too many things',n)

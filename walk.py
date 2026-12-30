@@ -265,6 +265,18 @@ def marks(w):
     things(64|41,63,9,0); w.f('Q'); [w.f('Q') for _ in range(8)]
     assert g.b('marks',5)&2 and all(g.m[sym['CELL']+row*32+c]==0 for c in range(32)),'a head does not open the hatch'
     print('marks open and close')
+def rides(w):
+    """The counterweight takes her down and back, and leaves both rooms as they were."""
+    g=w.g; room=lambda:[bytes(g.m[sym[a]+i] for i in range(n)) for a,n in(('BG',5632),('ABASE',704),('CELL',704))]
+    def ride(key,to):
+        w.f(key); n=0; assert g.b('ride'),'it does not start'
+        while g.b('ride'):
+            w.f(''); n+=1; assert n<120 and (not g.b('ride') or g.b('hero',5)+28==g.b('deck')),(n,g.pos,g.b('deck'))
+        assert g.pos==(to,112,100),g.pos
+    for n in range(len(world.rooms)):
+        if world.ride(n)&2:
+            m=world.near[n][1]; g.visit(m,112,100); w.f(''); low=room(); g.visit(n,112,100); w.f(''); top=room()
+            ride('D',m); assert room()==low; ride('W',n); assert room()==top; print('the counterweight goes down and up',n)
 def lamps(w):
     """A lamp lights by a touch or a shot, opens what waited, and calls the fallen back."""
     g=w.g; w.side('E','cliff'); [w.f('P') for _ in range(20)]; [w.f('') for _ in range(20)]
@@ -464,6 +476,7 @@ def part(k):
     elif k=='lamps': lamps(w)
     elif k=='beings': beings(w)
     elif k=='chart': chart(w)
+    elif k=='rides': rides(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
     elif k=='code': code(w)
@@ -477,5 +490,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides'),1)
     print('ok')

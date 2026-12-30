@@ -66,6 +66,9 @@ def flood(p,seeds):
                 if dx<5 and 0<=(s0[1]>>8)+2-iy<6: hit.setdefault((g,n),set()).add(i)
             elif dx<12 and dy<18 or c=='y' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
         r=rooms.get(n) or rooms.setdefault(n,Room(n,p)); near=check.near(n)
+        if world.ride(n) and s0[3]==0 and s0[1]>>8==100 and 96<=s0[0]<=136:                       # the counterweight takes her
+            for way,side in((1,'N'),(2,'S')):
+                if world.ride(n)&way: used.add((n,side)); add(near[side],(s0[0],100<<8,0,0,100,0,0,0,0),False,False,i)
         for d in(1,-1,0):
             for j in(0,1,2):
                 if j==2 and (not d or spent or 'haste' not in p): continue

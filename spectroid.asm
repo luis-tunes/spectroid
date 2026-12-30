@@ -39,6 +39,7 @@ STRIKE  EQU 11                  ; one that a shot lights
 LIT     EQU 12                  ; one that is lit
 PLACES  EQU 3
 STATUE  EQU 13                  ; those that do not bite: stands
+WEIGHT  EQU 18                  ; the counterweight
 MOTH    EQU 14                  ; drifts
 WALKER  EQU 15                  ; a statue that walks, and does
 SPIDER  EQU 16                  ; comes down a thread
@@ -47,8 +48,8 @@ PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
 HOT     EQU 5                   ; air that lifts the sail
-LOCK    EQU 8                   ; and above: rock until a mark opens it
 HATCH   EQU 9                   ; H
+LOCK    EQU 8                   ; and above: rock until a mark opens it
 
 OPEN    EQU 63                  ; a thing: cells that go
 
@@ -276,6 +277,10 @@ enter:  ld hl,hero+X            ; where to return after a fall
         jr nz,.col
         call rock
         call things
+        ld a,(ride)             ; she comes in on it
+        or a
+        ld hl,board
+        call nz,afar
         call reveal
         ld hl,arrive            ; where are we?
         call afar
@@ -762,6 +767,7 @@ clear:  ld (.kind),a
 ; one that needs a mark, or with 128, that needs it missing.
 things: xor a
         ld (lair),a
+        ld (weight),a
         ld (places),a
         ld (places+4),a
         ld (places+8),a
@@ -801,7 +807,13 @@ things: xor a
         pop hl
         jr .next
 .other: cp STATUE
-        jr nc,.foe
+        jr c,.lamp
+        cp WEIGHT
+        jp nz,.foe
+        ld a,b
+        ld (weight),a
+        jp .next
+.lamp:
         push hl
         cp LIT
         jr z,.lit
@@ -1738,6 +1750,13 @@ think:  ld hl,clock
         jp nz,afar
         call shimmer
         call input
+        ld a,(weight)           ; a room with the counterweight
+        or a
+        ld hl,lift
+        call nz,afar
+        ld a,(ride)
+        or a
+        ret nz
         ld a,(press)
         bit 6,a
         ld hl,map
@@ -4031,6 +4050,9 @@ sight:  dw 0
 hurt:   db 0
 bosshp: db 0
 lair:   db 0                    ; the idol lives in this room
+weight: db 0                    ; which ways it goes from here: 1 up, 2 down, 128 still coming in
+ride:   db 0                    ; pixels a frame while it moves, 0 at rest
+deck:   db 0                    ; its top
 spits:  db 0                    ; the lamps of this zone spit
 mercy:  db 0
 dead:   db 0

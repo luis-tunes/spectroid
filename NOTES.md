@@ -147,6 +147,14 @@ and this text, in the same commit.
   skills there has a column, a length and the letters of each power.
 - Row 23: cls draws it once, flames to column 15, eyes to 23, sparks to 31, and
   status only gives them colour.
+- Counterweight: p in world.py, 6 by 2 cells at column 13, row 16, over a hole,
+  in two rooms one above the other. ride in world.py finds which way it goes.
+  Standing on it, D rides down and W up, 2 pixels a frame, through to the other
+  room. It never moves alone and always waits at row 16. In memory it is kind 18
+  with 1 for up and 2 for down in x. The rest of the room stands still meanwhile.
+  What it hides is kept in the printer's buffer, 5B28 to 5BFF.
+- Hatch: H opens, and sets its mark, when a head hits it from below. Use L or X
+  for what only another mark opens.
 
 MEMORY
 
@@ -236,7 +244,7 @@ KNOWN
 - Music is checked note by note against the machine, not by ear.
 - One frame in thirty-seven is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks have about 27 KB left, the fixed code 701 bytes.
+- The banks have about 27 KB left, the fixed code 637 bytes.
 
 NEXT
 

@@ -1,7 +1,9 @@
 # The world: rooms of 32x22 cells, joined by near.
 #   # solid   = ledge you can jump through   R rocket door   B barrier (dash)
 #   ^ hot air, lifts the sail
-#   L H X rock, hatch or silk that a mark opens
+#   p the counterweight, 6 by 2 at column 13, row 16, over a hole: see ride
+#   L H X rock, hatch or silk that a mark opens. A head from below opens H, and
+#     sets its mark
 #   lower case marks things: s start, w wings, r rockets, d dash, t tank
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
 #   a spider, at the ceiling, in a cell of its own; o loose wheel
@@ -81,3 +83,9 @@ when={(0,'g'):'snuff',(2,'n'):'lamp',(3,'n'):'lamp'}
 gives={(2,'y'):'house',(4,'m'):'lamp'}
 # the mark that lets the hero shoot, or None if nothing must happen first
 shot='lamp'
+def ride(n):
+    """Where the counterweight of room n goes, to a neighbour that has one: 1 up, 2 down."""
+    has=lambda m:m is not None and any('p' in l for l in rooms[m][2])
+    if not has(n): return 0
+    assert [(x,y) for y in range(H) for x in range(W) if rooms[n][2][y][x]=='p']==[(x,y) for y in(16,17) for x in range(13,19)],('the counterweight is out of place',n)
+    return has(near[n][0])+2*has(near[n][1])
