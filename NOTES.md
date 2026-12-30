@@ -53,6 +53,12 @@ DECIDED
   the last lamp. Nothing is written to tape. A wrong letter turns it red.
 - When the hero falls the dark closes in, a ring at a time, until only Alva is
   left. No menu: the lamp calls back at once.
+- The title is one picture, the one the tape loads: the T of the name goes on
+  down as a lighthouse, and the light at the bottom asks with the signal.
+- At the end every room seen lights up, then they go out one by one, the deepest
+  first. Only the lamps one comes back to stay lit, until the day comes from
+  below and Vesper is black against it: IT IS MORNING. It is one of the few
+  times the paper is not black. For now the idol leads there.
 - On a stick of one button the order counts. Fire held for eight frames, then
   up or down, aims, and each push shoots. The stick first is as ever: up jumps,
   down dashes, down and fire is the ember.
