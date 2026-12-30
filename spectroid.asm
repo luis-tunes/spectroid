@@ -3405,7 +3405,7 @@ random: push hl
 ; ---------------------------------------------------------------- sound
 
 ; Play the effect at HL, unless a weightier one is still sounding.
-; They lie in memory from light to heavy.
+; They lie in memory from light to heavy. HL is in the tune's bank.
 sound:  push af
         push de
         di
@@ -3582,6 +3582,7 @@ music:  ld a,(left)
 
 ; Effects borrow channel B. A frame is period low, volume and period high in
 ; one byte, noise (255 none). 0 volume ends.
+; They open every bank that has a tune, so the bank of the tune will do.
 effect: ld hl,(sfx)
         ld a,h
         or a
@@ -3621,7 +3622,6 @@ effect: ld hl,(sfx)
         ld (sfx+1),a
         ret
 
-        INCLUDE "sfx.inc"
         INCLUDE "dzx0.asm"
 
 tstart: db "PRESS A KEY TO START"

@@ -81,7 +81,8 @@ and this text, in the same commit.
 - Tunes: music.py, TUNES has a name, its bars and the bar to loop to. A bar is
   96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
 - Effects: period, volume, noise for each frame, on channel B. In music.py from
-  light to heavy: a light one never cuts a heavy one.
+  light to heavy: a light one never cuts a heavy one. All of them open each
+  bank that has a tune, so they take no room from the code.
 - Marks: 64 bits, what has happened for good. The first are the rooms seen,
   then one an item and one for each name in world.py. powers holds the items.
 - Things: a byte of 64 + mark before a thing means only if the mark is there,

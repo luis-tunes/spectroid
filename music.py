@@ -204,25 +204,25 @@ def build(names,org):
     return b''.join(b''.join(w(ad[i]) for i in o)+w(0)+w(l) for o,l in lists)+b''.join(blocks),at
 
 # ---- effects: per frame period, volume, noise; from light to heavy, a light one never cuts a heavy one
+FX={}; fxs=bytearray()                          # where each begins, and all of them
 def fx(n,fr):
-    fr=[(int(p),int(v),int(z)) for p,v,z in fr]; assert all(0<=p<4096 and 0<=v<16 for p,v,z in fr),n
-    return f'sfx{n}: '+'\n'.join(f' db {p&255},{v<<4|p>>8},{z}' for p,v,z in fr)+'\n db 0,0\n'
-o=''
-o+=fx('land',[(2600+i*495,11-i*3,30) for i in range(4)])
-o+=fx('jump',[(520-i*34,10-i*.8,255) for i in range(10)])
-o+=fx('fire',[(90+i*i*5,15-i*.8,255 if i%2 else 2) for i in range(16)])
-o+=fx('spit',[(400+(i%2)*90-i*8,9-i*.6,255) for i in range(12)])
-o+=fx('rock',[(900-i*30,15-i*.5,24-i) for i in range(20)])
-o+=fx('dash',[(60+i*22,15-i*.9,1+i) for i in range(14)])
-o+=fx('hit',[(1500-i*40 if i%2 else 300,15-i*.45,12+i//3) for i in range(30)])
-o+=fx('break',[(200+i*90,15-i*.7,3+i) for i in range(20)])
-o+=fx('item',[(int(1773400/16/f),14-(i%8)*.8,255) for i,f in enumerate(q for n in(440,554,659,880,1109) for q in [n]*8)])
-o+=fx('door',[(1200+i*50,15-i*.4,28-i//2) for i in range(34)])
-o+=fx('hurt',[(700+(i%3)*300+i*20,15-i*.6,20 if i<4 else 255) for i in range(22)])
-o+=fx('wake',[(3000-i*45+(i%4)*60,min(6+i*.3,15) if i<40 else max(1,15-(i-40)*.7),31-i//3 if i<60 else 255) for i in range(58)])
+    FX[n]=len(fxs); fr=[(int(p),int(v),int(z)) for p,v,z in fr]; assert all(0<=p<4096 and 0<=v<16 for p,v,z in fr),n
+    for p,v,z in fr: fxs.extend((p&255,v<<4|p>>8,z))
+    fxs.extend(bytes(2))
+fx('land',[(2600+i*495,11-i*3,30) for i in range(4)])
+fx('jump',[(520-i*34,10-i*.8,255) for i in range(10)])
+fx('fire',[(90+i*i*5,15-i*.8,255 if i%2 else 2) for i in range(16)])
+fx('spit',[(400+(i%2)*90-i*8,9-i*.6,255) for i in range(12)])
+fx('rock',[(900-i*30,15-i*.5,24-i) for i in range(20)])
+fx('dash',[(60+i*22,15-i*.9,1+i) for i in range(14)])
+fx('hit',[(1500-i*40 if i%2 else 300,15-i*.45,12+i//3) for i in range(30)])
+fx('break',[(200+i*90,15-i*.7,3+i) for i in range(20)])
+fx('item',[(int(1773400/16/f),14-(i%8)*.8,255) for i,f in enumerate(q for n in(440,554,659,880,1109) for q in [n]*8)])
+fx('door',[(1200+i*50,15-i*.4,28-i//2) for i in range(34)])
+fx('hurt',[(700+(i%3)*300+i*20,15-i*.6,20 if i<4 else 255) for i in range(22)])
+fx('wake',[(3000-i*45+(i%4)*60,min(6+i*.3,15) if i<40 else max(1,15-(i-40)*.7),31-i//3 if i<60 else 255) for i in range(58)])
 if __name__=='__main__':
     import sys
-    open('sfx.inc','w').write(o)
     if 'wav' in sys.argv:
         from ay import render,save
         for n,(bars,_) in TUNES.items(): save(n+'.wav',render(np.concatenate([regs(b) for b in bars])))
