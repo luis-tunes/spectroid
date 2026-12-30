@@ -784,6 +784,7 @@ tlamp:  db "LIT: RETURN HERE"
 twings: db " WINGS: Q TWICE "
 tember: db " EMBER: HOLD A  "
 tdash:  db "  GLEAM: KEY S  "
+tsail:  db "  SAIL: HOLD Q  "
 ttank:  db "   MORE LIFE    "
 
 ; ---------------------------------------------------------------- counterweight

@@ -7,7 +7,7 @@ import sys,time,gc,numpy as np
 from multiprocessing import Pool
 import world,check
 from walk import Plan,LEAP
-POWER={'w':'wings','r':'ember','d':'gleam'}
+POWER={'w':'wings','r':'ember','d':'gleam','v':'sail'}
 def gains(n):
     """What there is to win in room n: letter, power or mark, place."""
     a=world.rooms[n][2]

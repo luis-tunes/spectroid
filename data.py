@@ -13,7 +13,7 @@ banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x3200,3
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
-STILL=('wing','ember','haste','tank','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1','wheel',*FALENA,'crab','drop','eyes','blind')      # no shifts; no mirror
+STILL=('wing','ember','haste','tank','cape','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1','wheel',*FALENA,'crab','drop','eyes','blind')      # no shifts; no mirror
 TWICE=('idle','idle2','shot','jump','fall','aimx')                                        # drawn often: both sides kept, to save time
 def name(n):
     if len(tab)%64==62: f.write(f'S_SPARE{len(tab)} EQU {len(tab)}\n'); tab.append(tab[-1])               # a number the game keeps for itself: see renew
@@ -48,7 +48,7 @@ for k in(*(k for k in A if k not in RARE),'salt','salt0','salt1','moth0','moth1'
         elif k not in ONE: name(k+'_l'); b,a,h,w=tab[-1]; tab.append((b,a,h,w|128))
 f.write(f'WING EQU {put(np.packbits(wing(),axis=1).tobytes(),(7,))[1]}\n')
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(e=13,g=13,n=14,f=15,a=16,o=17,F=32,**{str(i):18+i for i in range(1,9)})
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(v=61,e=13,g=13,n=14,f=15,a=16,o=17,F=32,**{str(i):18+i for i in range(1,9)})
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
@@ -64,7 +64,7 @@ for n in range(len(world.rooms)):
         for x,c in enumerate(r):
             cell.append(cells.get(c,0))
             if c in kinds:
-                if c in 'wrdt': th+=need(f'!{c}{n}')                    # an item, until it is taken
+                if c in 'wrdtv': th+=need(f'!{c}{n}')                    # an item, until it is taken
                 elif (n,c) in world.when: th+=need(world.when[n,c])
                 px=x*8+(c=='m')                                         # bit 0: it lights the whole scene
                 if c in 'my': m=world.gives[n,c]; th+=need(m)+bytes((LIT,px,y*8))+need('!'+m)

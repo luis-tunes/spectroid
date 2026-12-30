@@ -418,11 +418,11 @@ only B, so a shot never cuts the melody or the bass.
 
 KNOWN
 
-- Nothing gives the sail yet, powers bit 4, but the lab: SALT will. Until then
-  nobody goes back up from COUNTERWEIGHT, and later in world.py tells the proof
-  which ways wait for it.
+- Nothing gives the sail yet, powers bit 4, but the lab: SALT will. Its item is v in
+  world.py, kind 61 in memory. Until then nobody goes back up from COUNTERWEIGHT, and
+  later in world.py tells the proof which ways wait for it.
 - Difficulty is still a guess.
-- No room gives the wings any more. The code stays until the sail has its item.
+- No room gives the wings any more. The code stays for now.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
 - One frame in thirty-four is late, nearly all with the idol: three shots, its

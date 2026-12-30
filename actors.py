@@ -136,8 +136,12 @@ def item(kind):
     if kind=='haste':
         for x in(8.4,12): f.limb([(x,4.6),(x+3.2,8),(x,11.4)],.75,.75)
     if kind=='tank': f.ell((12,8.2),(3.9,3.9)); f.ell((10.7,7),(1,1),0,0)
-    return tuple(q[:16] for q in f.out())
-for k in('wing','ember','haste','tank'): A[k]=item(k)
+    v,m=(q[:16].copy() for q in f.out())
+    if kind=='cape':                                                    # a cape open to the wind, held by its cords
+        for y,l in enumerate('..#####..|.#######.|##.###.##|#...#...#|.#..#..#.|..#.#.#..|...###...|....#....'.split('|')):
+            for x,c in enumerate(l): v[4+y,8+x]|=c=='#'
+    return v,m
+for k in('wing','ember','haste','tank','cape'): A[k]=item(k)
 def salt(step,bow=0):
     """One of the moths, turned to salt: Alva's shape with nobody in the hood. step -1 stands on its plinth."""
     f=Fig(); w=step>=0; x=12+w*(.6-1.2*step); hy=8.4+w*.6+bow

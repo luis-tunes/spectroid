@@ -120,6 +120,12 @@ class Walker:
         assert s.g.m[i]==0,('not taken',s.g.pos)
     def near(s,x,name): s.go(lambda t:t[3]==0 and abs(t[0]-x)<3 and t[1]>>8==116,name)
 def room(name): return world.names.index(name)
+def gifts(w):
+    """The sail is there to take, once, and it opens."""
+    g=w.g; w.f(''); x=g.b('hero',3); g.put('named',0)
+    for i,v in enumerate((61,x,g.b('hero',5)+8,255)): g.m[sym['THINGS']+i]=v
+    g.call('things'); assert g.b('item')==61; [w.f('') for _ in range(3)]; assert g.b('powers')&16 and not g.b('item'),'no sail'
+    print('the sail is there to take')
 def journey(w,show=lambda:None):
     g=w.g; at=lambda n: g.b('where')==room(n)
     w.f('_'); assert not g.b('shot0'),'shoots before the lamp'
@@ -529,7 +535,7 @@ def shapes(w):
             if s is None: continue
             H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
             for x in(0,98,100,102,104):
-                if x&7 and k in('wing','ember','haste','tank','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'): continue
+                if x&7 and k in('wing','ember','haste','tank','cape','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'): continue
                 if k in TURN:                    # the left is the right in a mirror, steps and all
                     V,M=TURN[k]((-x if left else x)>>1&3)
                     if left: V,M=V[:,::-1],M[:,::-1]
@@ -650,6 +656,7 @@ def part(k):
     elif k=='rides': rides(w)
     elif k=='gestures': gestures(w)
     elif k=='air': air(w)
+    elif k=='gifts': gifts(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
     elif k=='code': code(w)
@@ -663,5 +670,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts'),1)
     print('ok')

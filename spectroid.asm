@@ -59,6 +59,7 @@ HATCH   EQU 9                   ; H
 WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
+SAIL    EQU 61                  ; a thing: the sail to take
 BLOW    EQU 62                  ; a thing: no hot air yet, x is its colour when it comes
 OPEN    EQU 63                  ; a thing: cells that go
 
@@ -925,17 +926,23 @@ things: ld hl,0                 ; nobody is dazed here
         jp .next
 .lair:  ld (lair),a
         jr .next
-.live:  cp 1                    ; start
+.live:  cp SAIL
+        ld e,S_CAPE
+        jr z,.item
+        cp 1                    ; start
         jp z,.next
         cp 8                    ; idol
         jr z,.lair
         jr nc,.other
         cp 6
         jr nc,.foe
-        ld iy,item
-        ld (iy+ALIVE),a
+        ld d,a
         add a,S_WING-2
-        ld (iy+SPR),a
+        ld e,a
+        ld a,d
+.item:  ld iy,item
+        ld (iy+ALIVE),a
+        ld (iy+SPR),e
         ld a,b
         sub 8
         ld (iy+X),a
@@ -3184,7 +3191,7 @@ orb:    ld a,(ix+ALIVE)
 .gone:  ld (ix+ALIVE),0
         ret
 
-; Items: 2 wings, 3 ember, 4 gleam, 5 tank.
+; Items: 2 wings, 3 ember, 4 gleam, 5 tank, SAIL.
 answer: ld a,B_FOUND            ; the tune that answers
         ld hl,T_FOUND
         call play
@@ -3227,7 +3234,12 @@ pickup: ld ix,item
         jr nz,.tank
         set 1,(hl)
         jr .tell
-.tank:  ld de,ttank
+.tank:  ld de,tsail
+        cp SAIL
+        jr nz,.vial
+        set 4,(hl)
+        jr .tell
+.vial:  ld de,ttank
         ld a,(maxhp)
         add a,2
         ld (maxhp),a
