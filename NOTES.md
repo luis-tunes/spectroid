@@ -97,6 +97,13 @@ MEMORY
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
+VIGIA
+
+- Salt statues are moths like Alva, with nobody in the hood. Still on a plinth,
+  then two steps. 24 by 28, in cyan. The small moth is 24 by 16, two frames.
+- They are in VIGIA in actors.py, not packed yet. 4832 bytes: the plinth needs one
+  shift and one side, the moth is its own mirror.
+
 STONE
 
 A trial, not in the game yet. rock.asm lays stone over the solid cells, so a

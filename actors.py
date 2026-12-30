@@ -121,8 +121,35 @@ def item(kind):
     if kind=='tank': f.ell((12,8.2),(3.9,3.9)); f.ell((10.7,7),(1,1),0,0)
     return tuple(q[:16] for q in f.out())
 for k in('wing','pod','haste','tank'): A[k]=item(k)
+def salt(step,bow=0):
+    """One of the moths, turned to salt: Alva's shape with nobody in the hood. step -1 stands on its plinth."""
+    f=Fig(); w=step>=0; x=12+w*(.6-1.2*step); hy=8.4+w*.6+bow
+    for s in(-1,1): f.limb([(x+s*1.5,hy-3),(x+s*2.4,hy-5.6)]+([(x+s*4.6,hy-6.4)] if s<0 else []),.6,.6,1,.8)       # one feeler is broken
+    f.poly([(x-2.4,hy+3.2),(x+2.6,hy+3.2),(x+4.6+w*(1-step)*1.4,24.4),(x-4.8-w*step*1.4,24.4)])
+    if w:
+        for a,l in((-1,step),(1,1-step)): f.limb([(12+a*2.6,24.6),(12+a*3.0+l*2.2-1,26.6-l*.8)],1.5,1.2)
+        f.limb([(x+1.5,hy+6),(x+5.2,hy+6.4+step),(x+8.6,hy+5.4-step)],1.1,.9)                                          # it feels its way
+        for k in(-1.1,0,1.1): f.limb([(x+8.4,hy+5.4-step+k),(x+10.0,hy+5.2-step+k*1.7)],.42,.35,1,.5)
+    else:
+        f.limb([(x-2.6,hy+6),(x+.6,hy+9.4),(x+2.6,hy+6)],1.0,1.0); f.poly([(5,24),(19,24),(20.4,27.6),(3.6,27.6)]); f.limb([(5,25.9),(19,25.9)],.3,.3,0,0)
+    f.ell((x,hy),(4.4,4.1)); f.ell((x+1.0,hy+.6),(2.7,2.4),0,0)
+    for q in([(x-3,hy-2),(x-1.8,hy-.2),(x-2.8,hy+1.6)],[(x-1.4,hy+7.5),(x+.2,hy+10),(x-1.0,hy+12.5),(x+.4,hy+15)]): f.limb(q,.34,.34,0,0)    # cracks
+    return f.out()
+def moth(k):
+    """A small moth: wings up, wings down, a ring on each."""
+    f=Fig()
+    for s in(-1,1):
+        if k: f.ell((12+s*6.0,9.4),(4.6,3.0),1,.95,s*.45); f.ell((12+s*4.0,12.2),(2.5,2.1),1,.8); c=(12+s*6.8,9.8)
+        else: f.ell((12+s*5.8,5.0),(4.9,3.6),1,.95,-s*.75); f.ell((12+s*4.6,10.0),(3.1,2.3),1,.8,s*.4); c=(12+s*6.4,4.6)
+        f.ell(c,(1.75,1.75),0,0); f.ell(c,(.75,.75),1,0)
+        f.limb([(12+s*.6,5.6+k),(12+s*2.4,2.6+k)],.4,.4,1,.6)
+    f.limb([(12,6.4+k),(12,12.6)],1.6,.8); f.ell((12,6+k),(1.6,1.5))
+    for x in(-.6,.6): f.ell((12+x*1.1,5.8+k),(.45,.6),0,0)
+    return tuple(q[:16] for q in f.out())
+# Drawn, not packed: they wait for the rooms of the Vigia.
+VIGIA={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1)}
 if __name__=='__main__':
-    n=list(A); im=np.full((5*32,10*28,3),40,'uint8')
+    A|=VIGIA; n=list(A); im=np.full((5*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):
         v,m=A[k]; y,x=(i//10)*32+2,(i%10)*28+2; h=v.shape[0]; t=im[y:y+h,x:x+24]; t[:]=(0,0,90); t[m]=0; t[v]=255
     Image.fromarray(im).resize((10*28*6,5*32*6),0).save('actors.png')
