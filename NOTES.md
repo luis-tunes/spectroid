@@ -38,6 +38,17 @@ DECIDED
 - The sail opens while the jump is held in the air: she falls a pixel a frame,
   and with her feet in hot air climbs two. A held jump then crosses 140 pixels
   of flat ground, not 74. Let go and she falls. It is no second jump.
+- One screen for the map and the pause: windows of a tower by night. The room
+  the hero is in follows the signal. A yellow thread is a door nobody tried, a
+  flame a lamp to come back to. Below, the powers held and their keys.
+- In the room only life shows, as white flames; the last one beats red with the
+  signal. Sparks and the idol's eyes come when there are any.
+- A new zone is named before its room. A lamp says LIT: RETURN HERE.
+- When the hero falls the dark closes in, a ring at a time, until only Alva is
+  left. No menu: the lamp calls back at once.
+- On a stick of one button the order counts. Fire held for eight frames, then
+  up or down, aims, and each push shoots. The stick first is as ever: up jumps,
+  down dashes, down and fire is a rocket.
 - Being hurt throws the hero off for ten frames. A hit foe turns white, a kill
   holds the world for three frames.
 - With the new jump TANK 1 can be had without wings. Left in as a shortcut.
@@ -76,10 +87,12 @@ and this text, in the same commit.
   B barrier, lower case marks a thing. near gives
   each room its neighbours: north, south, west, east, or None. An opening
   must meet the one next door. at is its place on the map, on a grid of any
-  size: the boxes shrink to fit.
+  size: the windows shrink to fit.
 - Zones: world.py, a line for each theme: stone, tune, colour on the map,
   whether its lamps spit. A line may end in a mark and another theme: until the
   mark is there the zone is like that one. The engine knows no room by number.
+  regions has the name of each line, 16 letters at most. On the map keep yellow
+  and white for what they mean.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
 - Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops,
@@ -122,6 +135,13 @@ and this text, in the same commit.
   all the scenery: its place has bit 0 of x set. k is a lamp
   to come back to. At most three of these a room. In memory they are kinds 9 k,
   10 m, 11 y and 12 lit.
+- Map: data.py writes map.inc, the end of far.asm: regions, 16 letters each,
+  and plan, 3 bytes a room: its colour cell on the map, then bits 0 to 3 for the
+  doors north, south, west and east and 16 for a lamp to come back to.
+- Words: tell in far.asm says the 16 letters at DE on the row under the room.
+  skills there has a column, a length and the letters of each power.
+- Row 23: cls draws it once, flames to column 15, eyes to 23, sparks to 31, and
+  status only gives them colour.
 
 MEMORY
 
@@ -137,8 +157,8 @@ MEMORY
   4 to 7, so half the sprites would be slower there. Not tried yet.
 - foes.asm runs from bank 4, F700 to FAFF: the creatures. FB00 up is kept for
   the weapons. think goes there once a frame.
-- far.asm runs from the end of bank 7, EE00 up: the map and the ending, when
-  nothing else moves. Go there with afar. It may call anything but what changes
+- far.asm runs from the end of bank 7, EE00 up: the words, the map and the
+  endings. Go there with afar. It may call anything but what changes
   the bank. New bosses should live in a bank the same way.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
