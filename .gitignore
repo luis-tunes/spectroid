@@ -5,6 +5,7 @@
 *.z80
 *.wav
 *.png
+*.gif
 *.mp4
 rooms.npz
 __pycache__

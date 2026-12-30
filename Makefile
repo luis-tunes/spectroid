@@ -26,6 +26,9 @@ check: spectroid.tap
 mem: spectroid.tap
 	@python3 mem.py
 
+look: spectroid.tap
+	python3 look.py
+
 film: spectroid.tap
 	python3 film.py
 
@@ -40,6 +43,6 @@ lab: spectroid.tap lab.py
 
 clean:
 	rm -rf lab.d
-	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.mp4 rooms.npz lab.tap spectroid.tap
+	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap spectroid.tap
 
-.PHONY: test prof stone film lab clean check mem
+.PHONY: test prof stone film lab clean check mem look

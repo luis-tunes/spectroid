@@ -30,6 +30,7 @@ BUILD
     make prof   where the time of a frame goes, room by room
     make check  proves the rooms are well made
     make mem    what fills each bank, and what is left
+    make look   rooms.png, sprites.png, moves.gif
     make film   spectroid.mp4, picture and sound
     make lab    lab.tap, a room to try the hero in, with every power
 
@@ -55,3 +56,4 @@ FILES
     lab.py          the room of make lab
     check.py        shape, doors, things and colours of the rooms
     mem.py          the memory map
+    look.py         the pictures; "look.py 9" is one room with a grid
