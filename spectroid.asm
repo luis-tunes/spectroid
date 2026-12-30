@@ -66,6 +66,7 @@ WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
 GLOOM   EQU 60                  ; a thing: this room has shade, dusk or both
+SNUFF   EQU 59                  ; a thing: the snuff to take
 SAIL    EQU 61                  ; a thing: the sail to take
 BLOW    EQU 62                  ; a thing: no hot air yet, x is its colour when it comes
 OPEN    EQU 63                  ; a thing: cells that go
@@ -955,6 +956,9 @@ things: ld hl,0                 ; nobody is dazed here
         jp .next
 .live:  cp SAIL
         ld e,S_CAPE
+        jr z,.item
+        cp SNUFF
+        ld e,S_SNUFF
         jr z,.item
         cp 1                    ; start
         jp z,.next
@@ -2585,7 +2589,7 @@ orb:    ld a,(ix+ALIVE)
 .gone:  ld (ix+ALIVE),0
         ret
 
-; Items: 2 wings, 3 ember, 4 gleam, 5 tank, SAIL.
+; Items: 2 wings, 3 ember, 4 gleam, 5 tank, SAIL, SNUFF.
 answer: ld a,B_FOUND            ; the tune that answers
         ld hl,T_FOUND
         call play
@@ -2630,8 +2634,13 @@ pickup: ld ix,item
         jr .tell
 .tank:  ld de,tsail
         cp SAIL
-        jr nz,.vial
+        jr nz,.snuff
         set 4,(hl)
+        jr .tell
+.snuff: ld de,tsnuff
+        cp SNUFF
+        jr nz,.vial
+        set 3,(hl)
         jr .tell
 .vial:  ld de,ttank
         ld a,(maxhp)

@@ -840,6 +840,7 @@ twings: db " WINGS: Q TWICE "
 tember: db " EMBER: HOLD A  "
 tdash:  db "  GLEAM: KEY S  "
 tsail:  db "  SAIL: HOLD Q  "
+tsnuff: db "  SNUFF: KEY F  "
 ttank:  db "   MORE LIFE    "
 
 ; ---------------------------------------------------------------- counterweight

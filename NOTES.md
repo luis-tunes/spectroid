@@ -429,7 +429,8 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 - Wick: cells of ~ in a line, never on the edge of the room. The fire goes a
   cell every three frames and lights a y beside the wick, which sets its mark.
   Lit halfway, it burns one way and then the other. Creatures do not cross it.
-- SNUFF is powers bit 3 and has no item yet: it waits for THE NEST.
+- SNUFF is powers bit 3. Its item is u in world.py, kind 59 in memory, an eye that
+  closed. Taking it sets the mark snuff, which wakes the statue at the cliff.
 - A flame leaves as a glare for two frames and ends as a white spark. All fire
   that is an ember's flickers between two pictures: in the lamp when ready, in
   the air, lying, on a wick. orb0 is for what foes throw, never hers.

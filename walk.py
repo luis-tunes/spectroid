@@ -121,11 +121,13 @@ class Walker:
     def near(s,x,name): s.go(lambda t:t[3]==0 and abs(t[0]-x)<3 and t[1]>>8==116,name)
 def room(name): return world.names.index(name)
 def gifts(w):
-    """The sail is there to take, once, and it opens."""
-    g=w.g; w.f(''); x=g.b('hero',3); g.put('named',0)
-    for i,v in enumerate((61,x,g.b('hero',5)+8,255)): g.m[sym['THINGS']+i]=v
-    g.call('things'); assert g.b('item')==61; [w.f('') for _ in range(3)]; assert g.b('powers')&16 and not g.b('item'),'no sail'
-    print('the sail is there to take')
+    """The sail and the snuff are there to take."""
+    g=w.g
+    for k,bit in((61,16),(59,8)):
+        w.f(''); g.put('named',0)
+        for i,v in enumerate((k,g.b('hero',3),g.b('hero',5)+8,255)): g.m[sym['THINGS']+i]=v
+        g.call('things'); assert g.b('item')==k; [w.f('') for _ in range(3)]; assert g.b('powers')&bit and not g.b('item'),('not given',k)
+    print('sail and snuff are there to take')
 def shade(w):
     """Shade is rock and dusk is nothing while the lamp burns; put out, they change places. No lamp is lit inside shade."""
     g=w.g; g.put('powers',31); w.f(''); x,y=g.b('hero',3)//8,(g.b('hero',5)+28)//8; g.put('named',0); C,A=sym['CELL'],sym['ABASE']
@@ -555,7 +557,7 @@ def shapes(w):
             if s is None: continue
             H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
             for x in(0,98,100,102,104):
-                if x&7 and k in('wing','ember','haste','tank','cape','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'): continue
+                if x&7 and k in('wing','ember','haste','tank','cape','snuff','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'): continue
                 if k in TURN:                    # the left is the right in a mirror, steps and all
                     V,M=TURN[k]((-x if left else x)>>1&3)
                     if left: V,M=V[:,::-1],M[:,::-1]
