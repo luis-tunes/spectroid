@@ -3329,7 +3329,8 @@ music:  ld a,(left)
         ld (hl),d
         ret
 
-; Effects borrow channel B: period, volume, noise (255 none). 0 volume ends.
+; Effects borrow channel B. A frame is period low, volume and period high in
+; one byte, noise (255 none). 0 volume ends.
 effect: ld hl,(sfx)
         ld a,h
         or a
@@ -3338,12 +3339,16 @@ effect: ld hl,(sfx)
         ld (regs+6),a
         inc hl
         ld a,(hl)
+        and 15
         ld (regs+7),a
-        inc hl
         ld a,(hl)
         inc hl
+        rrca
+        rrca
+        rrca
+        rrca
+        and 15
         ld (regs+8),a
-        or a
         jr z,.end
         ld a,(regs+10)
         and %11101101

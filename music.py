@@ -204,7 +204,9 @@ def build(names,org):
     return b''.join(b''.join(w(ad[i]) for i in o)+w(0)+w(l) for o,l in lists)+b''.join(blocks),at
 
 # ---- effects: per frame period, volume, noise; from light to heavy, a light one never cuts a heavy one
-def fx(n,fr): return f'sfx{n}: '+'\n'.join(' db '+f'{int(p)&255},{int(p)>>8},{int(v)},{int(z)}' for p,v,z in fr)+'\n db 0,0,0,0\n'
+def fx(n,fr):
+    fr=[(int(p),int(v),int(z)) for p,v,z in fr]; assert all(0<=p<4096 and 0<=v<16 for p,v,z in fr),n
+    return f'sfx{n}: '+'\n'.join(f' db {p&255},{v<<4|p>>8},{z}' for p,v,z in fr)+'\n db 0,0\n'
 o=''
 o+=fx('jump',[(520-i*34,10-i*.8,255) for i in range(10)])
 o+=fx('fire',[(90+i*i*5,15-i*.8,255 if i%2 else 2) for i in range(16)])
