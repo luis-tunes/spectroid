@@ -242,7 +242,7 @@ and this text, in the same commit.
   for what only another mark opens.
 - The end: q, kind 58, is the last light. When she puts hers out within 28 pixels
   of it, over is 3: the room loses its light row by row, and over becomes 1.
-- Bosses: kinds from 32 up, F is Falena, C the Choir. things puts the kind in lair and the boss
+- Bosses: kinds from 32 up, F is Falena, C the Choir, I the First. things puts the kind in lair and the boss
   in foe0; boss sends it to far.asm or choir.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
 
 MEMORY
@@ -270,7 +270,7 @@ MEMORY
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
-- choir.asm runs from the end of bank 3, F600 to FBFF, in the same way.
+- choir.asm runs from the end of bank 3, F080 to FBFF, in the same way, and first.asm after it.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
@@ -473,6 +473,30 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
   that is an ember's flickers between two pictures: in the lamp when ready, in
   the air, lying, on a wick. orb0 is for what foes throw, never hers.
 - The eight pictures of the rocket are gone, 1152 bytes.
+
+THE FIRST
+
+A face of stone as large as the room, in NADIR. Letter I, code in first.asm after the
+Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws it.
+
+- It sleeps, and there is no tune. The east door is stone, so sooner or later she stands
+  still, and after 60 frames of that it wakes. Its tune begins there, on bar 0.
+- Seven rays, all the count there is. Each light that gets into it puts out one, the
+  lowest first, and changes what it does: .deeds, a byte by rays left.
+- An eye blinks short, short, long. Half open it only warns; in the long note it is open
+  and takes light. In the dark of the bar it strikes, with an orb or with the floor.
+- The light on the floor follows her from beat 36 to 48, waits 18 frames, and burns from
+  66 to 90. With her lamp out it does not follow.
+- Four rays left: two panes of glass come up. Only the gleam crosses them, and light
+  counts only from inside, where all the floor burns. In, up, and out again.
+- One left: it is all light and the whole floor burns. In the dark four steps are there,
+  two each side, up to its brow. The lamp hides them, so she lights it, shoots and falls
+  in one movement. Light counts only from as high as the brow.
+- Then one eye shuts, the other, and it is stone. No explosion. The mark first.
+- The face takes columns 6 to 25 of rows 2 to 15, the panes 8 and 23 of rows 11 to 17, the
+  steps 4 to 6 and 25 to 27 of row 11, 7 to 9 and 22 to 24 of row 8. Ledges at row 14 in
+  columns 2 to 7 and 24 to 29, floor at row 18, black behind.
+- She needs GLEAM and SNUFF. make nadir builds nadir.tap, that room alone.
 
 THE WALLS
 
