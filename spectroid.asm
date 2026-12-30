@@ -1060,35 +1060,38 @@ blit:   ld b,a
         push ix
         ld ixl,e
         bit 2,c
-        ld c,b                  ; BC = bytes to go
+        ld c,b                  ; BC = bytes to go but the last column, which
+        ld a,b                  ; must not take E past column 31
         ld b,0
-        jr z,.two
-        sla c
-        sla c
+        jr z,.r2
+        add a,a
+        add a,c
+        ld c,a
 .r4:    ldi
         ldi
         ldi
-        ldi
+        ld a,(hl)               ; the flags are still those of ldi
+        ld (de),a
         jp po,.out
         ld e,ixl
         ld a,l
-        add a,28
+        add a,29
         ld l,a
-        jr nc,$+3
+        jp nc,$+4
         inc h
         inc d
         ld a,d
         and 7
-        jr nz,.r4
+        jp nz,.r4
         call .down
         jr .r4
-.two:   sla c
 .r2:    ldi
-        ldi
+        ld a,(hl)
+        ld (de),a
         jp po,.out
         ld e,ixl
         ld a,l
-        add a,30
+        add a,31
         ld l,a
         jr nc,$+3
         inc h
@@ -1365,36 +1368,37 @@ erase:  ld b,a
         ld a,b
         jr nz,.two
         add a,a
-        add a,a
+        add a,b
         ld c,a
         ld b,0
         jr .in4
 .r4:    ld a,l
-        add a,28
+        add a,29
         ld l,a
         ld e,a
-        jr nc,.in4
+        jp nc,.in4
         inc h
         inc d
 .in4:   ldi
         ldi
         ldi
-        ldi
+        ld a,(hl)
+        ld (de),a
         jp pe,.r4
         ret
-.two:   add a,a
-        ld c,a
+.two:   ld c,a
         ld b,0
         jr .in2
 .r2:    ld a,l
-        add a,30
+        add a,31
         ld l,a
         ld e,a
         jr nc,.in2
         inc h
         inc d
 .in2:   ldi
-        ldi
+        ld a,(hl)
+        ld (de),a
         jp pe,.r2
         ret
 

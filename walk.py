@@ -307,6 +307,16 @@ def shapes(w):
                 want=np.zeros((H+2,256),bool); want[1:-1,q]=V[:,o:o+W]; assert (a==want).all(),(k,left,x,'pixels')
                 assert not (b&~want)[1:-1,q][M[:,o:o+W]].any() and b[0].all() and b[-1].all() and b[:,:max(0,x-8)].all() and b[:,x+W+8:].all(),(k,left,x,'mask'); n+=1
     print(n,'shapes drawn as they are')
+    for wide in(2,4):                           # a box goes to its own place on the screen, and nowhere else
+        for col in(0,7,32-wide):
+            for top in(0,37,100,192-28):
+                for i in range(6912): g.m[16384+i]=0
+                for i in range(6144): g.m[buf+i]=255
+                g.r[6]=top; g.r[7]=col; g.r[3]=wide; g.call('blit',28)
+                want=[0]*6912
+                for y in range(top,top+28):
+                    for c in range(wide): want[(y&192)<<5|(y&7)<<8|(y&56)<<2|col+c]=255
+                assert [g.m[16384+i] for i in range(6912)]==want,('blit',wide,col,top)
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np

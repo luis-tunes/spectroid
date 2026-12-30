@@ -166,7 +166,7 @@ KNOWN
 - Difficulty is still a guess.
 - The wings are optional: rockets and haste are enough to reach the idol.
 - Music is checked note by note against the machine, not by ear.
-- One frame in thirty-four is late, nearly all with the idol: three shots, its
+- One frame in thirty-six is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
 - The banks have about 30 KB left, the fixed code 525 bytes.
 
