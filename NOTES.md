@@ -68,8 +68,8 @@ and this text, in the same commit.
   must meet the one next door.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
-- Rock: rock.py, 16 by 8 cells of stone for each zone, joined at its edges, and
-  16 cells of tops, 1152 bytes. The room's own pixels have none: the machine
+- Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops,
+  1152 bytes. Past its side the stone goes on 4 cells lower, so no floor repeats. The room's own pixels have none: the machine
   lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
   the edges and thins the dim cells. lay in rock.py does the same.
 - Colours: rock and ledges bright, scenery not, paper black.

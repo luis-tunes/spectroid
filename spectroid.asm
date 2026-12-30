@@ -330,7 +330,7 @@ copy32: REPT 32
         ENDR
         ret
 
-; Lay the zone's rock in every rock cell of BG: a torus of 16 by 8 cells, and
+; Lay the zone's rock in every rock cell of BG: a picture of 16 by 8 cells, and
 ; a strip for the tops. The edges are trimmed; dim cells lose every other dot.
 rock:   ld a,B_STONE
         call setbank
@@ -345,17 +345,18 @@ rock:   ld a,B_STONE
         ld de,1152
 .zone:  add hl,de
         djnz .zone
-        ld (.torus),hl
+        ld (.stone),hl
         ld de,1024
         add hl,de
         ld (.tops),hl
-        ld a,(where)            ; each room begins elsewhere in the torus
+        ld a,(where)            ; each room begins elsewhere in the picture
         ld c,a
         add a,a
         add a,c
         ld (.down),a
         add a,c
         add a,c
+        and 15
         ld (.along),a
         ld ix,CELL
         ld b,0                  ; B row, C column
@@ -369,6 +370,7 @@ rock:   ld a,B_STONE
         ld a,c
 .along  EQU $+1
         add a,0
+        ld e,a
         and 15
         ld l,a
         ld a,b
@@ -384,7 +386,10 @@ rock:   ld a,B_STONE
 .body:  ld a,b
 .down   EQU $+1
         add a,0
-        and 7
+        bit 4,e                 ; past its side the picture goes on lower
+        jr z,.level
+        add a,4
+.level: and 7
         add a,a
         add a,a
         add a,a
@@ -392,7 +397,7 @@ rock:   ld a,B_STONE
         or l
         ld l,a
         ld h,0
-.torus  EQU $+1
+.stone  EQU $+1
         ld de,0
 .from:  add hl,hl
         add hl,hl
