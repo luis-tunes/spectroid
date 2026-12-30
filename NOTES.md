@@ -82,8 +82,15 @@ and this text, in the same commit.
   96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
 - Effects: period, volume, noise for each frame, on channel B. In music.py from
   light to heavy: a light one never cuts a heavy one.
-- Events: what lasts is a bit in seen, taken, doors or powers. Scripts have no
-  format yet. The engine defines it.
+- Marks: 64 bits, what has happened for good. The first are the rooms seen,
+  then one an item and one for each name in world.py. powers holds the items.
+- Things: a byte of 64 + mark before a thing means only if the mark is there,
+  128 + mark only if it is not. At most 63 bytes a room. Kind 63 clears all
+  cells of the kind in its x. opens and when in world.py write these.
+- Cells: 0 empty, 1 rock, 2 ledge, 3 rocket door, 4 barrier, 8 L, 9 H, 10 X.
+  From 8 up they are rock until a mark opens them. 5 to 7 are kept for hot
+  air, hidden cells and ledges of the dark.
+- Scripts have no format yet. The engine defines it.
 
 MEMORY
 

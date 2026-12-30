@@ -116,9 +116,9 @@ def journey(w,show=lambda:None):
     w.side('E','leave the crash'); w.side('E','gate'); w.side('E','spire'); w.item('WINGS'); w.side('W','back'); w.side('W','back'); w.side('S','down the hole')
     w.side('W','to the armoury'); w.item('ROCKETS'); w.side('E','back')
     w.side('E','bone garden'); w.side('E','skull nest'); w.item('TANK 1'); w.side('W','back'); w.side('W','back'); w.side('S','deeper')
-    w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.b('doors')&1,'door shut'
+    w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.mark('red'),'door shut'
     w.side('W','silent garden'); w.item('TANK 2'); w.side('E','back'); w.side('E','turbine')
-    w.near(186,'face the second door'); [w.f('P') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.b('doors')&2,'door shut'
+    w.near(186,'face the second door'); [w.f('P') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.mark('blue'),'door shut'
     w.side('E','shrine of haste'); w.item('HASTE'); w.side('W','back'); w.side('W','back'); w.side('S','pipe hall')
     w.near(36,'face the barrier'); dash(w,'O'); assert g.b('where')==12,g.pos; w.item('TANK 3')
     w.side('E','back'); dash(w,'P'); w.near(190,'the other barrier'); dash(w,'P'); assert g.b('where')==14,g.pos
@@ -228,6 +228,23 @@ def weight(w):
     g.put('foe0',0); g.put('air',0); g.put('stun',0); w.f(''); g.put('air',0); w.f('Q'); assert g.b('air')==1 and now()==sym['sfxhurt'],'the jump cuts the wound'
     for _ in range(90): w.f('')
     print('heavy sounds win')
+def marks(w):
+    """Things come and go with marks, and a gate opens for good."""
+    g=w.g; at=sym['THINGS']; w.f('')
+    def things(*b):
+        for i,v in enumerate((*b,255)): g.m[at+i]=v
+        for f in('foe0','foe1'): g.put(f,0)
+    lamp=(6,80,40)
+    for m in(20,63):
+        for want in(0,1):
+            things(64|m,*lamp); g.call('things'); assert (g.b('foe0')==6)==(want==1)
+            things(128|m,*lamp); g.call('things'); assert (g.b('foe0')==6)==(want==0)
+            g.put('marks',g.b('marks',m>>3)|1<<(m&7),m>>3)
+    cell=sym['CELL']+10*32+7; g.m[cell]=8; g.m[cell+1]=9
+    things(64|40,63,8,0); g.call('things'); assert g.m[cell]==8
+    g.call('gate',8); assert g.m[cell]==0 and g.m[cell+1]==9 and g.b('marks',5)&1
+    g.m[cell]=8; g.call('things'); assert g.m[cell]==0
+    print('marks open and close')
 def new(): g=Game(False); g.start(); return Walker(g)
 def part(k):
     w=new(); g=w.g
@@ -237,6 +254,7 @@ def part(k):
     elif k=='light': light(w)
     elif k=='feel': from feel import feel; feel(w)
     elif k=='edges': edges(w)
+    elif k=='marks': marks(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')
@@ -245,5 +263,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks'),1)
     print('ok')

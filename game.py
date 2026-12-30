@@ -28,6 +28,10 @@ class Game:
     def to(s,n): s.z.run(stop=sym[n],interrupts=True)
     def b(s,n,o=0): return s.m[sym[n]+o]
     def put(s,n,v,o=0): s.m[sym[n]+o]=v
+    def mark(s,name): n=sym['M_'+name.upper()]; return s.b('marks',n>>3)>>(n&7)&1
+    def call(s,n,a=0):
+        """Run one routine with A, from the top of the main loop."""
+        s.r[12]-=2; s.m[s.r[12]]=sym['main']&255; s.m[s.r[12]+1]=sym['main']>>8; s.r[0]=a; s.r[24]=sym[n]; s.to('main')
     def keys(s,k): s.p.down=set(k)
     def frame(s,k=''): s.keys(k); s.to('main.go'); a=s.r[25]; s.to('main'); return s.r[25]-a
     def start(s):

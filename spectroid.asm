@@ -27,6 +27,9 @@ ROCK    EQU 1
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
+LOCK    EQU 8                   ; and above: rock until a mark opens it
+
+OPEN    EQU 63                  ; a thing: cells that go
 
 ; object
 ALIVE   EQU 0                   ; kind, 0 none
@@ -173,11 +176,7 @@ enter:  ld hl,hero+X            ; where to return after a fall
         inc hl
         djnz .clean
         ld a,(where)            ; visited
-        call bitof
-        ld hl,seen
-        add hl,de
-        or (hl)
-        ld (hl),a
+        call mark
         ld a,(where)            ; record: two packed streams
         ld l,a
         ld h,0
@@ -234,12 +233,11 @@ enter:  ld hl,hero+X            ; where to return after a fall
         inc de
         dec c
         jr nz,.col
-        call unlock
+        call things
         ld hl,BG
         ld de,BUF
         ld bc,5632
         ldir
-        call things
         call paintall
         call title2
         ld a,(where)
@@ -322,29 +320,47 @@ paintall:
         ldir
         ret
 
-; Doors that were blown open stay open.
-unlock: ld a,(where)
-        cp 8
-        jr z,.first
-        cp 9
-        jr z,.first
-        cp 10
-        jr z,.second
-        cp 11
-        ret nz
-.second:
-        ld a,(doors)
-        and 2
+; Clear the way of kind A for good, and show it.
+gate:   ld e,a
+        ld hl,THINGS
+.find:  ld a,(hl)
+        cp 255
         ret z
-        jr clear
-.first: ld a,(doors)
-        and 1
-        ret z
-; Remove every door cell from CELL, ABASE and BG.
-clear:  ld hl,CELL
+        inc hl
+        cp 64
+        jr c,.skip
+        ld d,a                  ; the mark of what comes next
+        jr .find
+.skip:  cp OPEN
+        ld a,(hl)
+        inc hl
+        inc hl
+        jr nz,.find
+        cp e
+        jr nz,.find
+        push de
+        ld a,d
+        and 63
+        call mark
+        pop de
+        ld a,e
+        call clear
+        call renew
+        ld hl,BG
+        ld de,BUF
+        ld bc,5632
+        ldir
+        call paintall
+        ld hl,sfxdoor
+        jp sound
+
+; Remove every cell of kind A from CELL, ABASE and BG.
+clear:  ld (.kind),a
+        ld hl,CELL
         ld bc,0                 ; B row, C column
 .cell:  ld a,(hl)
-        cp RDOOR
+.kind   EQU $+1
+        cp 0
         jr nz,.next
         ld (hl),EMPTY
         push hl
@@ -376,36 +392,48 @@ clear:  ld hl,CELL
         jr nz,.cell
         ret
 
-; Put the room's inhabitants in place: kind, x, y.
+; Put the room's things in place: kind, x, y. A byte of 64 or more comes before
+; one that needs a mark, or with 128, that needs it missing.
 things: ld hl,THINGS
         ld ix,foe0
 .next:  ld a,(hl)
         cp 255
         ret z
         inc hl
-        ld b,(hl)
+        cp 64
+        jr c,.put
+        ld c,a
+        ld (last),a
+        push hl
+        call marked
+        pop hl
+        ld a,c
+        jr nz,$+4
+        xor 128
+        rla
+        jr nc,.next
+        inc hl                  ; not now
+        inc hl
+        inc hl
+        jr .next
+.put:   ld b,(hl)
         inc hl
         ld c,(hl)
         inc hl
+        cp OPEN
+        jr nz,.live
+        push hl
+        ld a,b
+        call clear
+        pop hl
+        jr .next
+.live:
         cp 1                    ; start
         jr z,.next
         cp 8                    ; idol
         jr z,.next
         cp 6
         jr nc,.foe
-        push hl                 ; an item, unless taken
-        push bc
-        push af
-        ld a,(where)
-        call bitof
-        ld hl,taken
-        add hl,de
-        and (hl)
-        pop de
-        pop bc
-        pop hl
-        jr nz,.next
-        ld a,d
         ld iy,item
         ld (iy+ALIVE),a
         add a,S_WING-2
@@ -415,6 +443,8 @@ things: ld hl,THINGS
         ld (iy+X),a
         ld (iy+Y),c
         ld (iy+INK),$46
+        ld a,(last)             ; to mark when taken
+        ld (iy+LIFE),a
         jr .next
 .foe:   ld (ix+ALIVE),a
         ld (ix+X),b
@@ -436,14 +466,28 @@ things: ld hl,THINGS
         ld (ix+Y),a
 .on:    ld de,OBJ
         add ix,de
-        jr .next
+        jp .next
 
-; A = bit for room A, DE = 0 or 1 for which byte.
-bitof:  ld d,0
+; Marks: 64 things that can have happened. The first are the rooms seen.
+mark:   call bitof
+        or (hl)
+        ld (hl),a
+        ret
+
+; Zero flag clear if mark A is there.
+marked: call bitof
+        and (hl)
+        ret
+
+; A = bit of mark A, HL = its byte. Bits 6 and 7 of A do not count.
+bitof:  ld hl,marks
+        and 63
+        ld d,0
         ld e,a
         srl e
         srl e
         srl e
+        add hl,de
         and 7
         ld b,a
         inc b
@@ -1566,6 +1610,8 @@ cellat: ld a,c
 
 ; Zero flag clear if BC is in something solid to the hero.
 hard:   call cellat
+        cp LOCK
+        jr nc,.yes
         cp ROCK
         jr z,.yes
         cp RDOOR
@@ -2329,6 +2375,8 @@ shot:   ld a,(ix+ALIVE)
         jr z,burst
         cp RDOOR
         jr z,.door
+        cp LOCK
+        jr nc,burst
         call target
         ret nc
         jr burst
@@ -2345,24 +2393,9 @@ shot:   ld a,(ix+ALIVE)
         ret
 .door:  bit 1,(ix+ALIVE)
         jr z,burst
-        ld a,(where)
-        cp 10
-        ld a,1
-        jr c,$+4
-        ld a,2
-        ld hl,doors
-        or (hl)
-        ld (hl),a
         push bc
-        call clear
-        call renew
-        ld hl,BG
-        ld de,BUF
-        ld bc,5632
-        ldir
-        call paintall
-        ld hl,sfxdoor
-        call sound
+        ld a,RDOOR
+        call gate
         pop bc
 ; Turn IX, centred on BC, into an explosion; a spent beam only sparks.
 burst:  ld a,(ix+ALIVE)
@@ -2762,6 +2795,8 @@ orb:    ld a,(ix+ALIVE)
         call cellat
         cp ROCK
         jr z,.gone
+        cp LOCK
+        jr nc,.gone
         call herod
         ld hl,8<<8|14
         call near
@@ -2785,12 +2820,8 @@ pickup: ld ix,item
         ld hl,14<<8|20
         call near
         ret nc
-        ld a,(where)
-        call bitof
-        ld hl,taken
-        add hl,de
-        or (hl)
-        ld (hl),a
+        ld a,(ix+LIFE)
+        call mark
         ld a,B_FOUND
         ld hl,T_FOUND
         call play
@@ -3263,10 +3294,7 @@ map:    ld hl,sfxitem
         call print
 .draw:  xor a
 .room:  ld (count),a
-        call bitof
-        ld hl,seen
-        add hl,de
-        and (hl)
+        call marked
         jr z,.next
         ld a,(count)            ; zone colour
         ld hl,zones
@@ -3699,9 +3727,8 @@ item:   ds OBJ
 ghost0: ds OBJ
 ghost1: ds OBJ
 where:  db 0
-seen:   dw 0
-taken:  dw 0
-doors:  db 0
+marks:  ds 8
+last:   db 0
 powers: db 0                    ; 0 wings, 1 dash, 2 rockets
 ammo:   db 0
 hp:     db 0

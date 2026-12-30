@@ -1,5 +1,6 @@
 # The world: sixteen rooms of 32x22 cells on a 4x4 map.
 #   # solid   = ledge you can jump through   R rocket door   B barrier (dash)
+#   L H X rock, hatch or silk that a mark opens
 #   lower case marks things: s start, w wings, r rockets, d dash, t tank
 #   l lamp, c crawler, i idol
 W,H=32,22
@@ -58,3 +59,6 @@ near=[(None,None,None,1),(None,5,0,2),(None,None,1,3),(None,None,2,None),
  (None,None,None,13),(9,None,12,14),(None,None,13,15),(None,None,14,None)]
 for n,r in enumerate(near):
     for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
+# what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
+opens={8:{'R':'red'},9:{'R':'red'},10:{'R':'blue'},11:{'R':'blue'}}
+when={}
