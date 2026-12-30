@@ -11,3 +11,5 @@ rooms.npz
 __pycache__
 lab.d
 lab.tap
+lens.d
+lens.tap

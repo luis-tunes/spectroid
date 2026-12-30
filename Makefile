@@ -38,8 +38,20 @@ lab: spectroid.tap lab.py
 	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
 	cp lab.d/spectroid.tap lab.tap
 
-clean:
-	rm -rf lab.d
-	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap spectroid.tap
+# The first meeting with Falena, alone: lens.tap
+lens: lens.tap
+	python3 falena.py
 
-.PHONY: test prof film lab clean check mem look
+lens.tap: spectroid.tap lens.py
+	mkdir -p lens.d
+	cp *.py *.asm rooms.npz lens.d
+	cat lens.py >>lens.d/world.py
+	cd lens.d && python3 paint.py 0 1 && python3 data.py && \
+	sjasmplus --nologo --msg=war --sym=spectroid.sym spectroid.asm
+	cp lens.d/spectroid.tap lens.tap
+
+clean:
+	rm -rf lab.d lens.d
+	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap spectroid.tap
+
+.PHONY: test prof film lab lens clean check mem look
