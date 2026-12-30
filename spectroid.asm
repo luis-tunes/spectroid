@@ -1167,6 +1167,12 @@ eyes:   push hl
 
 think:  ld hl,clock
         inc (hl)
+        ld hl,freeze            ; a kill holds the world for a moment
+        ld a,(hl)
+        or a
+        jr z,$+4
+        dec (hl)
+        ret
         ld a,(named)
         or a
         jp z,.named
@@ -2459,11 +2465,16 @@ target: ld iy,foe0
         jr c,.kill
         jr z,.kill
         ld (iy+LIFE),a
+        ld (iy+INK),$47
+        ld a,4
+        ld (struck),a
         ld hl,sfxhit
         call sound
         scf
         ret
 .kill:  ld (iy+ALIVE),0
+        ld a,3
+        ld (freeze),a
         ld (ix+ALIVE),2         ; worth a real explosion
         ld b,d                  ; blow up where it was
         ld a,(iy+Y)
@@ -2523,7 +2534,15 @@ herod:  ld a,(hero+X)
 foes:   ld ix,foe0
         ld b,4
 .next:  push bc
-        ld a,(clock)
+        ld a,(struck)           ; white for a moment when hit
+        or a
+        jr nz,.pale
+        ld (ix+INK),$42
+        ld a,(ix+ALIVE)
+        cp 6
+        jr z,.pale
+        ld (ix+INK),$46
+.pale:  ld a,(clock)
         add a,b
         rra
         jr c,.rest
