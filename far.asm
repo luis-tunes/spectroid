@@ -792,6 +792,7 @@ ttank:  db "   MORE LIFE    "
 ; itself, and what it hides waits in PRINT, 16 lines apart on the same slot.
 SHAFT   EQU 13                  ; its first column
 REST    EQU 128                 ; its top, at rest
+LEAN    EQU 10                  ; held this long it goes, so a look or a shot does not start it
 PRINT   EQU $5B28               ; the printer's buffer, the rest of it
 FACE    EQU PRINT               ; the block, 16 lines of 6
 UNDER   EQU FACE+96             ; what it hides
@@ -803,6 +804,9 @@ lift:   ld ix,hero
         ld a,(ride)
         or a
         jr nz,.on
+        ld hl,lean
+        ld b,(hl)
+        ld (hl),a
         ld hl,(air)             ; she stands on it, and holds up or down
         ld a,(stun)
         or l
@@ -814,10 +818,24 @@ lift:   ld ix,hero
         sub SHAFT*8-8
         cp 41
         ret nc
+        ld a,(pad)              ; no walking
+        and 3
+        ld hl,gun               ; no shooting: then she only aims
+        or (hl)
+        ret nz
         ld a,(aim)
         ld hl,weight
         and (hl)
         ret z
+        ld c,a
+        inc b
+        ld a,b
+        ld (lean),a
+        cp LEAN
+        ret c
+        xor a
+        ld (lean),a
+        ld a,c
         rra
         ld a,-2
         jr c,$+4

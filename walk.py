@@ -283,7 +283,10 @@ def rides(w):
     """The counterweight takes her down and back, and leaves both rooms as they were."""
     g=w.g; room=lambda:[bytes(g.m[sym[a]+i] for i in range(n)) for a,n in(('BG',5632),('ABASE',704),('CELL',704))]
     def ride(key,to):
-        w.f(key); n=0; assert g.b('ride'),'it does not start'
+        [w.f(key) for _ in range(6)]; w.f(''); [w.f(key) for _ in range(6)]; w.f(key+'_'); [w.f(key) for _ in range(6)]; assert not g.b('ride'),'a glance or a shot starts it'
+        [w.f('') for _ in range(14)]; n=0
+        while not g.b('ride'): w.f(key); n+=1; assert n<20,'it does not start'
+        n=0
         while g.b('ride'):
             w.f(''); n+=1; assert n<120 and (not g.b('ride') or g.b('hero',5)+28==g.b('deck')),(n,g.pos,g.b('deck'))
         assert g.pos==(to,112,100),g.pos

@@ -157,7 +157,8 @@ and this text, in the same commit.
   status only gives them colour.
 - Counterweight: p in world.py, 6 by 2 cells at column 13, row 16, over a hole,
   in two rooms one above the other. ride in world.py finds which way it goes.
-  Standing on it, D rides down and W up, 2 pixels a frame, through to the other
+  Standing on it, D held for ten frames rides down and W up, not while she
+  walks or shoots, 2 pixels a frame, through to the other
   room. It never moves alone and always waits at row 16. In memory it is kind 18
   with 1 for up and 2 for down in x. The rest of the room stands still meanwhile.
   What it hides is kept in the printer's buffer, 5B28 to 5BFF.

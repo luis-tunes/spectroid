@@ -3690,6 +3690,7 @@ lair:   db 0                    ; the idol lives in this room
 weight: db 0                    ; which ways it goes from here: 1 up, 2 down, 128 still coming in
 ride:   db 0                    ; pixels a frame while it moves, 0 at rest
 deck:   db 0                    ; its top
+lean:   db 0                    ; how long she has asked for it
 spits:  db 0                    ; the lamps of this zone spit
 mercy:  db 0
 dead:   db 0
