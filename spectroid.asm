@@ -16,6 +16,8 @@ FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
 SWIFT   EQU $E900               ; code in a fast bank, up to F200: swift.asm
 FOES    EQU $F200               ; and in another: foes.asm
+HYMN    EQU $F600               ; the Choir's: choir.asm
+B_HYMN  EQU 3
 B_FOES  EQU 4
 MOVES   EQU $FC00               ; and in a third: moves.asm
 B_MOVES EQU 3
@@ -51,7 +53,8 @@ MOTH    EQU 14                  ; drifts
 WALKER  EQU 15                  ; a statue that walks, and does
 SPIDER  EQU 16                  ; comes down a thread
 WHEEL   EQU 17                  ; rolls
-BOSS    EQU 32                  ; and above: each has its own code, in far.asm
+BOSS    EQU 32                  ; and above: each has its own code. Falena, in far.asm
+CHOIR   EQU BOSS+1              ; in choir.asm
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
@@ -319,6 +322,9 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ld hl,T_FIRST
         jr c,play
         ld hl,T_FALENA
+        jr z,play
+        ASSERT B_CHOIR = B_FALENA
+        ld hl,T_CHOIR
         jr play
 .calm:  ld a,(fanfare)
         or a
@@ -2612,7 +2618,10 @@ pickup: ld ix,item
 ; The idol sleeps, wakes, stares.
 boss:   cp BOSS
         ld hl,falena
-        jp nc,afar
+        jp z,afar
+        ld hl,choir
+        ld a,B_HYMN
+        jp nc,afar.to
         call halo
         call flash
         ld a,(dead)
@@ -3191,6 +3200,12 @@ allend:
         INCLUDE "far.asm"
 farend:
         ASSERT farend <= $FFFF
+
+        PAGE B_HYMN
+        ORG HYMN
+        INCLUDE "choir.asm"
+choirend:
+        ASSERT choirend <= MOVES
 
         PAGE B_FOES
         ORG SWIFT
