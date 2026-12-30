@@ -48,6 +48,13 @@ def fit(img,allow):
 def ramp(l,cols):
     """Luminance to colour along a ramp of inks."""
     c=[C(0,0,0)]+[pal(i,1) for i in cols]; n=len(cols); x=np.clip(l,0,.999)*n; k=x.astype(int); f=(x-k)[...,None]; c=np.array(c); return c[k]*(1-f)+c[k+1]*f
+def wick(a,xx,yy):
+    """A twisted cord from cell to cell."""
+    w=np.zeros((PH,PW),bool); on=a=='~'
+    for y,x in zip(*np.nonzero(on)):
+        for dy,dx in((0,1),(1,0),(0,0)):
+            if y+dy<22 and x+dx<32 and on[y+dy,x+dx]: w|=(abs(xx-x*8-3.5-dx*4)<=1+dx*4)&(abs(yy-y*8-3.5-dy*4)<=1+dy*4)
+    return w&((xx+yy)%4>0)
 def paint(n):
     th,back,art=world.rooms[n]; T=THEME[th]; a=np.array([list(r) for r in art]); yy,xx=np.mgrid[0:PH,0:PW]
     hit,key,rim,z=march(getattr(scenes,back)); boss=back=='idol'; one=back in skies.ONE        # one shape, one ink
@@ -82,6 +89,7 @@ def paint(n):
             for y in range(cy-2,0,-1):
                 if s[y,cx]: break
                 img[y*8:y*8+8,cx*8:cx*8+8]=0; img[y*8:y*8+8,cx*8+4]=pal(6,0); lamps[y,cx]=1
+    if (a=='~').any(): w=wick(a,xx,yy); img=np.where(np.kron(a=='~',np.ones((8,8)))[...,None]>0,w[...,None]*pal(6,0),img)
     def allow(cy,cx,t):
         dim=(0,); lit=(1,0)
         h=hit[cy*8:cy*8+8,cx*8:cx*8+8].mean(); gm=m[cy*8:cy*8+8,cx*8:cx*8+8].mean()
@@ -89,6 +97,7 @@ def paint(n):
         if a[cy,cx]=='X': return [(5,0,lit)]
         if sun[cy,cx] or moon[cy,cx]: return [(6,0,(1,)) if sun[cy,cx] else (1,0,dim)]
         if a[cy,cx] in 'RB': return [(2 if a[cy,cx]=='R' else 3,0,lit)]
+        if a[cy,cx]=='~': return [(6,0,dim)]
         if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
         if a[cy,cx]=='^': return [(T['s'][0],0,lit)]
         if boss and h>.35: return [(i,q,lit) for i,q in [(7,0),(5,0),(1,0),(5,1),(7,1)]+([(7,5)] if t[...,0].mean()>=.5 else [])]

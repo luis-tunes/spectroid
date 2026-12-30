@@ -52,6 +52,7 @@ RDOOR   EQU 3
 WALL    EQU 4
 HOT     EQU 5                   ; air that lifts the sail
 HATCH   EQU 9                   ; H
+WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
 OPEN    EQU 63                  ; a thing: cells that go

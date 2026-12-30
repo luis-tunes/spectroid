@@ -2,7 +2,7 @@
 import sys,numpy as np
 import world
 W,H=32,22
-CELLS=' #=RBLHX^'; ITEMS='wrdt'; FOES='lcegnfaoF'; THINGS='sikmy'+ITEMS+FOES
+CELLS=' #=RBLHX^~'; ITEMS='wrdt'; FOES='lcegnfaoF'; THINGS='sikmy'+ITEMS+FOES
 OPEN={'moon','idol'}            # backdrops allowed to be bright
 def near(n):
     """The rooms next door."""
@@ -18,6 +18,7 @@ def shape(n):
         for x,c in enumerate(l):
             if c not in CELLS+THINGS: yield f'unknown cell {c!r} at {x},{y}'
             elif c in FOES+ITEMS+'s' and x*8>230: yield f'{c} at {x},{y} is off the edge'
+            elif c=='~' and not(0<x<W-1 and 0<y<H-1): yield f'wick at {x},{y} is on the edge'
             elif c=='c' and not any(a[k][x] in'#=' for k in range(y+1,min(y+3,H))): yield f'crawler at {x},{y} has no floor'
     t=''.join(a); foes=sum(t.count(c) for c in FOES); items=sum(t.count(c) for c in ITEMS)
     if foes>4: yield f'{foes} foes, room for 4'
@@ -41,7 +42,7 @@ def colours(n,bits,at):
             if v>>7: yield f'flash at {x},{y}'
             if any_ and ink==paper: yield f'ink is paper at {x},{y}'
             if paper and back!='idol': yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in'#=RBLHX^': yield f'bright scenery at {x},{y}'
+            if any_ and lit and back not in OPEN and c not in'#=RBLHX^~': yield f'bright scenery at {x},{y}'
 def stands(n):
     """Cells of floor with room for the hero above."""
     a=world.rooms[n][2]

@@ -6,7 +6,7 @@ import sys,os,numpy as np
 from PIL import Image,ImageDraw
 import world,check
 from actors import A
-TINT={'#':(70,90,110),'=':(210,210,210),'R':(220,40,40),'B':(220,60,220)}
+TINT={'#':(70,90,110),'=':(210,210,210),'R':(220,40,40),'B':(220,60,220),'~':(200,200,0)}
 def plain(n):
     im=Image.new('RGB',(256,176)); d=ImageDraw.Draw(im)
     for y,l in enumerate(world.rooms[n][2]):

@@ -1,7 +1,7 @@
 # Walks every room with the hero's own physics and proves the game can
 # always be finished: from any place you can get to, there is a way on.
 #   python3 way.py       takes for granted that an ember breaks a crust, that a shot
-#                        lights a lamp it points at; "make test" fires
+#                        lights a lamp it points at, and an ember a wick; "make test" fires
 #                        the real ones.
 import sys,time,gc,numpy as np
 from multiprocessing import Pool
@@ -15,10 +15,19 @@ def gains(n):
         for x,c in enumerate(l):
             g=POWER.get(c) or world.gives.get((n,c)) or ('t' if c=='t' else None)
             if c=='H' and world.rooms[n][2][(y+1)%22][x]==' ': g=world.opens.get(n,{}).get(c)        # by a head from below
-            if g: yield c,g,x*8+4,y*8+8
+            if c=='y' and (w:=cord(a,x,y)):                     # at the end of a wick: any cell of it will do
+                for i,j in w: yield '~',g,i*8+4,j*8+4
+            elif g: yield c,g,x*8+4,y*8+8
+def cord(a,x,y):
+    """The cells of the wick that ends beside x,y."""
+    w=set(); todo=[(x+i,y+j) for i in(-1,0,1) for j in(-1,0,1)]
+    while todo:
+        i,j=todo.pop()
+        if (i,j) not in w and 0<=i<32 and 0<=j<22 and a[j][i]=='~': w.add((i,j)); todo+=[(i+1,j),(i-1,j),(i,j+1),(i,j-1)]
+    return w
 ALL=frozenset(g for n in range(len(world.rooms)) for _,g,_,_ in gains(n) if g!='t')
 def there(n,c,p):
-    m=world.when.get((n,c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
+    m=world.when.get((n,'y' if c=='~' else c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
 KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1}
 END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),None)      # no idol, no end yet
 class Room(Plan):
@@ -51,7 +60,7 @@ def flood(p,seeds):
     """Every state within reach of the seeds with powers p.
     Gives the states, who leads to whom, those that touch a wanted thing, and the ways out used."""
     rooms={}; at={}; pred=[]; full=[]; todo=[]; hit={}; used=set()
-    spots={n:[q for q in gains(n) if q[1] not in p and there(n,q[0],p) and (q[0]!='y' or not world.shot or world.shot in p)] for n in range(len(world.rooms))}
+    spots={n:[q for q in gains(n) if q[1] not in p and there(n,q[0],p) and (q[0]!='y' or not world.shot or world.shot in p) and (q[0]!='~' or 'ember' in p)] for n in range(len(world.rooms))}
     def add(n,st,held,spent,frm):
         k=key(n,st,held,spent); i=at.get(k)
         if i is None: i=at[k]=len(full); full.append((n,st,held,spent)); pred.append([]); todo.append(i)
@@ -65,7 +74,7 @@ def flood(p,seeds):
             dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
             if c=='H':
                 if dx<5 and 0<=(s0[1]>>8)+2-iy<6: hit.setdefault((g,n),set()).add(i)
-            elif dx<12 and dy<18 or c=='y' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
+            elif dx<12 and dy<18 or c in'y~' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
         r=rooms.get(n) or rooms.setdefault(n,Room(n,p)); near=check.near(n)
         if world.ride(n) and s0[3]==0 and s0[1]>>8==100 and 96<=s0[0]<=136:                       # the counterweight takes her
             for way,side in((1,'N'),(2,'S')):

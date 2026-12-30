@@ -1,6 +1,6 @@
 ; What Alva's lamp does. It lives at the end of a bank; light brings it in.
 ; A shot is 1 a flame, 2 an ember in the air, 3 one that lies burning, 4 one that
-; gathers in the lamp, 9 what is left of any.
+; gathers in the lamp, 5 fire on a wick, 9 what is left of any.
 
 ; The keys: SPACE a flame, A held and let go an ember.
 trigger:
@@ -181,6 +181,8 @@ fly:    ld a,(ix+ALIVE)
         jp z,ember
         dec a
         jp z,lie
+        dec a
+        jp nz,wick
         ld a,(dash)             ; gathering: a gleam loses it
         or a
         ret z
@@ -236,6 +238,8 @@ ember:  dec (ix+TIME)
         ld l,(ix+Y)
         ld (was),hl
         call fly.move
+        cp WICK
+        jp z,kindle
         cp RDOOR
         jr z,.crust
         cp PLANK
@@ -295,6 +299,70 @@ lie:    dec (ix+TIME)
         ret nc
         jp burst
 
+; Fire on a wick goes from cell to cell, and lights what waits at the end.
+kindle: ld (ix+ALIVE),5
+        ld (ix+SPR),S_ORB0
+        ld (ix+TIME),1
+        ld a,b
+        and $F8
+        ld (ix+X),a
+        ld (ix+VX),a            ; where it was lit
+        ld a,c
+        and $F8
+        ld (ix+Y),a
+        ld (ix+VY),a
+        ret
+wick:   dec (ix+TIME)
+        ret nz
+        ld (ix+TIME),3
+        call fly.at             ; HL = this cell, and it is spent
+        ld (hl),EMPTY
+        ld a,h
+        sub (high CELL)-(high ABASE)
+        ld d,a
+        ld e,l
+        ld a,$02
+        ld (de),a
+        push hl
+        call target
+        pop hl
+        jp c,burst
+        ld a,WICK
+        inc hl
+        ld de,8
+        cp (hl)
+        jr z,.on
+        dec hl
+        dec hl
+        ld de,-8
+        cp (hl)
+        jr z,.on
+        ld de,33
+        add hl,de
+        ld de,8<<8
+        cp (hl)
+        jr z,.on
+        ld de,-64
+        add hl,de
+        ld de,-8<<8
+        cp (hl)
+        jr z,.on
+        ld a,(ix+VX)            ; the end: back to burn the other way, or done
+        cp (ix+X)
+        ld (ix+X),a
+        ld a,(ix+VY)
+        jr nz,.again
+        cp (ix+Y)
+        jp z,burst
+.again: ld (ix+Y),a
+        ret
+.on:    ld a,(ix+X)
+        add a,e
+        ld (ix+X),a
+        ld a,(ix+Y)
+        add a,d
+        ld (ix+Y),a
+        ret
 was:    dw 0
 
 ; Has the shot IX at BC hit anyone? Carry if so, and it hurts them.

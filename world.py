@@ -4,6 +4,7 @@
 #   p the counterweight, 6 by 2 at column 13, row 16, over a hole: see ride
 #   L H X rock, hatch or silk that a mark opens. A head from below opens H, and
 #     sets its mark
+#   ~ wick: an ember lights it, and the fire lights the y it leads to
 #   lower case marks things: s start, w wings, r ember, d gleam, t tank
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
 #   a spider, at the ceiling, in a cell of its own; o loose wheel
