@@ -133,8 +133,11 @@ THE WATCH
 - They are in WATCH in actors.py, not packed yet. 5088 bytes with the
   lamp, unlit and lit: the plinth needs one
   shift and one side, the moth is its own mirror.
-- Scenes table, lantern and chain are for KEEPER'S HOUSE, THE LANTERN and
-  WEIGHT HOUSE: 600, 991 and 970 bytes. The lantern is lit by colours alone.
+- Scenes chair, lantern and chain are for KEEPER'S HOUSE, THE LANTERN and
+  WEIGHT HOUSE: 296, 658 and 314 bytes. The lantern is lit by colours alone.
+- A calm room shows one thing: one shape, one ink, black behind. No clutter.
+- The house has one empty chair, not a table for six. The chain hangs its open
+  links between the ledges, so they never cut one in half.
 
 STONE
 

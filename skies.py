@@ -24,10 +24,5 @@ def sky(back,th,xx,yy,R,an,img):
     if back=='eye': return f(.55*np.exp(-((yy-64)/34)**2)*(.35+.65*(np.sin(yy*.8)>.2)))
     if back=='glass': return f(.6*np.clip(1-np.hypot(xx-128,yy-150)/110,0,1))
     if back=='heart': return f(.55*low*(.5+.5*np.cos(xx*.12)))
-    if back=='table':                                                                            # a cross of night through a window
-        u,v=(xx-64)/22,(yy-44)/22; w=(np.abs(u)<1)&(v<1)&(np.hypot(u,np.minimum(v,0))<1)&(np.abs(u)>.07)&(np.abs(v-.1)>.07); return f(w*(.62-.18*v))
-    if back=='lantern':                                                                          # panes round the lamp room, night outside
-        g=np.abs((xx-128)/19.%1-.5)<.44; h=np.abs((yy-20)/30.%1-.5)<.46; return f((.05+.30*np.exp(-((yy-128)/50)**2-((xx-88)/110)**2))*g*h*(yy<128))
-    if back=='chain':                                                                            # looking down a square shaft
-        q=np.maximum(np.abs(xx-128)*.8,np.abs(yy-78)); return f(.42*((np.log(q+6)*5.2)%1>.5)*np.clip(q/85-.25,0,1))
+    if back in('chair','lantern','chain'): return img                                              # one shape, and the dark
     return img
