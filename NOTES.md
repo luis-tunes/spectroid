@@ -310,6 +310,8 @@ only B, so a shot never cuts the melody or the bass.
 - first: the bass walks Alva's theme. Every eighth bar all stops but the signal.
 - pendulum: a clock, ticks in fours and wheels in threes, that meet every third bar.
   At the end the weight stops, and starts again.
+- falena: Alva's theme backwards. Bar 0 is the lens, bar 1 she comes, then eight bars
+  go round; the blow is on step 10. Start it with play, and change nothing during it.
 - found: the answer, for an item, a lamp lit and the end.
 
 KNOWN

@@ -143,6 +143,17 @@ sing(song[4:12],'C4:3 G4:3 F4:6 -:4 G#4:3 G4:9 -:4 C4:3 G#4:3 G4:6 -:4 G4:3 F4:3
 for b,l in zip(song[12:21],('C5:3 G5:3 F5:10','G#5:3 G5:13','F5:3 G#5:3 C6:6 G#5:4','G5:3 F5:3 D5:6 B4:4','D#5:3 D5:3 C5:6 G5:4','F5:3 G#5:9 G5:4','C6:3 A#5:3 G#5:6 G5:4','G5:6 F5:3 D5:3 B4:4','-:16')): lead(b,l,14)
 pendulum=done()
 
+# ---- Falena, in D minor. Alva's theme backwards, slow: A Bb G A D. It is hers too.
+# Three wingbeats on the signal, a hole in the dark, and the blow on step 10. The fight counts
+# its bars, so nothing comes in before or after its time: bar 0 the lens, bar 1 she comes, then round.
+b=bar(); ask(b,('A4','E5','F5'),8)
+b=bar(); throb(b,26,'x...............',12); put(b,0,8,'off'); wings(b,62,3); crack(b,(10,),9)
+for i,(r,m,l) in enumerate(((38,62,'A4:8 -:2 A#4:3 G4:3'),(38,62,'A4:8 -:2 D5:6'),(34,65,'F5:8 -:2 D5:3 A#4:3'),(33,64,'A4:8 -:2 C#5:6'),
+ (38,69,'A5:8 -:2 A#5:3 G5:3'),(39,70,'A#5:8 -:2 G5:6'),(31,67,'D6:8 -:2 A#5:3 G5:3'),(33,69,'E6:8 -:2 C#6:3 E6:3'))):
+    b=bar(); bass(b,r,'x..x..x...x.xoxx'); put(b,0,8,'off'); wings(b,m,5+i//4*2)
+    thump(b,(0,3,6,10,13)); hat(b,(12,),9); crack(b,(10,14) if i%4<3 else (10,12,13,14,15)); lead(b,l,14)
+falena=done()
+
 # ---- salt, in G minor. Alva's theme upside down, G C D Bb C, in bells: where it rose it falls.
 # Cold and wide: half the beats of the others, and each lands harder.
 salts=dict(G=(31,55,58,62),e=(27,55,58,63),C=(36,55,60,63),D=(26,54,57,62),F=(29,53,57,60),a=(32,56,60,63))
@@ -206,7 +217,7 @@ first=done()
 for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,73)) if i<1 else ((0,69),(4,64),(8,61),(12,57)),10-i)
 sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
 found=done()
-TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),salt=(salt,0),press=(press,0),first=(first,4))
+TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),salt=(salt,0),press=(press,0),first=(first,4))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,
