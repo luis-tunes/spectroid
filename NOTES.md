@@ -114,8 +114,11 @@ VIGIA
 
 - Salt statues are moths like Alva, with nobody in the hood. Still on a plinth,
   then two steps. 24 by 28, in cyan. The small moth is 24 by 16, two frames.
-- They are in VIGIA in actors.py, not packed yet. 4832 bytes: the plinth needs one
+- They are in VIGIA in actors.py, not packed yet. 5088 bytes with the
+  lamp, unlit and lit: the plinth needs one
   shift and one side, the moth is its own mirror.
+- Scenes table, lantern and chain are for the rooms Casa, Lanterna and Casa do
+  Peso: 600, 991 and 970 bytes. The lantern is lit by colours alone.
 
 STONE
 

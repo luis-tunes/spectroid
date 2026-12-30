@@ -53,10 +53,10 @@ def paint(n):
     img=skies.sky(back,th,xx,yy,R,an,img)
     lum=np.clip(key*1.25+.10*rim+.05,0,1.4); lum=np.clip(lum+1.1*(lum-gaussian_filter(lum,2.5)),0,1.5)
     if boss: body=np.stack([np.clip((lum-.72)*3,0,1),np.clip((lum-.20)*1.9,0,1),np.clip(lum*2.3,0,1)],-1)*np.clip((136-yy)/30,0,1)[...,None]
-    else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
+    else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart','table','lantern','chain') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
     img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
     s,rb,ra=rock.lay(n,rock.ZONE[th],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
-    if not boss: img*=1-.55*calm(a)[...,None]
+    if not boss: img*=1-(.2 if back=='chain' else .55)*calm(a)[...,None]
     img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); img[m]=0
     ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
     hang=led&(ly<6); img=np.where(led[...,None],0,img); img=np.where(hang[...,None],lc,img)
@@ -71,7 +71,7 @@ def paint(n):
         if a[cy,cx] in 'RB': return [(2 if a[cy,cx]=='R' else 3,0,lit)]
         if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
         if boss and h>.35: return [(i,q,lit) for i,q in [(7,0),(5,0),(1,0),(5,1),(7,1)]+([(7,5)] if t[...,0].mean()>=.5 else [])]
-        if h>.3: return [(i,0,dim) for i in T['s'][:1+(th==0)]]
+        if h>(.08 if back=='table' else .3): return [(i,0,dim) for i in T['s'][:1+(th==0)]]
         return [(T['sky'],0,lit if boss or back=='moon' else dim)]+([(7,0,lit)] if back=='moon' else [])
     bits,at=fit(img,allow); return np.where(m,rb,bits),np.where(s,ra,at),a
 def show(bits,at):

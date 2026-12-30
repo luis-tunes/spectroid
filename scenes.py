@@ -132,3 +132,37 @@ def heart(p):
     for a_,b_,c_,r in(((-.35,.9,0),(-.5,1.5,0),(-1.6,1.75,-.1),.23),((.3,.9,0),(.35,1.6,0),(.35,2.4,0),.28),((.95,.5,0),(1.6,.75,0),(2.0,2.3,-.1),.17),((-1.1,0,0),(-1.8,-.25,0),(-3.3,-.25,0),.18),((.7,-.55,0),(1.5,-.8,0),(3.3,-.8,0),.15)):
         d=sm(d,cap(q,a_,b_,r,r),.06); d=sm(d,cap(q,b_,c_,r,r),.04); d=np.minimum(d,ell(q,b_,(r*1.35,)*3))
     return d*.9
+def table(p):
+    """A table laid for six, one chair pushed back."""
+    p=(p-np.array([-1.5,.0,0]))/.60
+    d=box(p,(0,-.62,0),(2.05,.055,.62)); d=np.minimum(d,box(p,(0,-.82,.45),(1.85,.10,.03))); q=mir(p)
+    d=np.minimum(d,cap(q,(1.75,-.7,.4),(1.68,-2.4,.45),.10,.05)); d=np.minimum(d,ell(q,(1.73,-1.1,.42),(.15,.12,.15)))
+    for i in range(6):
+        x=-1.75+.7*i; gone=i==4; z=-.95; y=.18 if gone else 0; x+=.12*gone; t=.16*gone       # chairs, a ring let into each back
+        c=p-np.array([x,y,z]); c=np.stack([c[...,0]+t*c[...,1],c[...,1],c[...,2]],-1)
+        d=np.minimum(d,np.minimum(tor(c,(0,.62,0),.235,.05),tor(c,(0,.62,0),.09,.035)))
+        for s in(-1,1): d=np.minimum(d,cap(c,(s*.24,.55,0),(s*.24,-2.2,0),.045,.045))
+        d=np.minimum(d,box(c,(0,.12,0),(.24,.03,.02)))
+        x=-1.7+.68*i; d=np.minimum(d,ell(p,(x,-.53,.25),(.23,.035,.2))); d=np.minimum(d,cap(p,(x+.27,-.55,.05),(x+.27,-.36,.05),.05,.075))
+    d=np.minimum(d,cap(p,(0,-.55,-.1),(0,.05,-.1),.055,.045)); d=np.minimum(d,ell(p,(0,-.53,-.1),(.2,.06,.2)))
+    return d*.5
+def lantern(p):
+    """The great lamp, out: ribs of glass round a bull's eye, under a cap."""
+    p=(p-np.array([-.94,.14,0]))/.70; y=p[...,1]-.1; r=np.hypot(p[...,0],p[...,2]); w=.62+.50*np.cos(np.clip(y/1.15,-1,1)*1.35); d=np.maximum(r-w-.05*np.abs(np.cos(y*13)),np.abs(y)-1.02)*.7
+    q=np.hypot(p[...,0],y); f=p[...,2]; d=smax(d,-np.maximum(q-.60,.35-f),.03); d=np.minimum(d,ell(p,(0,.1,.72),(.27,.27,.2)))
+    for a in(.36,.50): d=np.minimum(d,tor(p,(0,.1,.92),a,.045))
+    for h,a,b in((1.12,.82,.09),(-1.0,.86,.09),(-1.22,1.05,.12)): d=np.minimum(d,np.maximum(r-a,np.abs(y-h)-b))
+    d=np.minimum(d,np.maximum(r-np.interp(y,(1.2,1.75,1.95),(.95,.22,.05)),np.maximum(1.2-y,y-1.95))*.6); d=np.minimum(d,ell(p,(0,2.12,0),(.13,.13,.13)))
+    for i in range(6):
+        a=i*np.pi/3; c,s=np.cos(a)*1.22,np.sin(a)*1.22; d=np.minimum(d,cap(p,(c,-1.3,s),(c,1.25,s),.045,.045))
+    d=np.minimum(d,np.hypot(r-1.22,y-1.25)-.06); d=np.minimum(d,np.maximum(r-.34-.12*np.cos(y*4)**2,np.maximum(y+1.3,-2.2-y)))
+    return d*.62
+def chain(p):
+    """The chain that turned the light, over its wheel."""
+    a=np.arctan2(p[...,1]-1.15,p[...,0]+1.2); q=np.hypot(p[...,0]+1.2,p[...,1]-1.15); z=np.abs(p[...,2]+.35)
+    d=np.hypot(np.maximum(np.abs(q-.88)-.07,0),z)-.10; d=np.minimum(d,ell(p,(-1.2,1.15,-.3),(.2,.2,.2)))
+    d=np.minimum(d,np.maximum(np.maximum(np.abs(np.sin(a*3))*q-.075,z-.05),q-.85)*.7)
+    for i in range(8):
+        y=1.45-.46*i; k=p-np.array([0,y,.3]); u,v=(0,2) if i%2 else (2,0); m=np.maximum(np.abs(k[...,1])-.13,0)
+        d=np.minimum(d,np.hypot(np.hypot(k[...,v],m)-.23,k[...,u])-.095)
+    return d*.85

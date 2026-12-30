@@ -146,8 +146,17 @@ def moth(k):
     f.limb([(12,6.4+k),(12,12.6)],1.6,.8); f.ell((12,6+k),(1.6,1.5))
     for x in(-.6,.6): f.ell((12+x*1.1,5.8+k),(.45,.6),0,0)
     return tuple(q[:16] for q in f.out())
+def lamp(lit):
+    """The lamp that keeps your place: a round glass on a foot, hung or stood."""
+    f=Fig(); f.limb([(12,.8),(12,2.4)],.5,.5); f.limb([(9.6,3.0),(14.4,3.0)],.7,.7); f.ell((12,8),(5.2,4.7)); f.ell((12,8),(4.1,3.6),0,0)
+    if lit:
+        f.ell((12,8),(2.3,2.3),1,0)
+        for a in range(8):
+            if a%4!=2: f.limb([P((12,8),a*45,8.0 if a%2 else 7.4),P((12,8),a*45,9.6)],.5,.4,1,.5)
+    else: f.limb([(12,9.4),(12,11)],.5,.5,1,0)
+    f.limb([(12,13),(12,13.6)],2.0,2.0); f.limb([(8,15),(16,15)],.8,.8); return tuple(q[:16] for q in f.out())
 # Drawn, not packed: they wait for the rooms of the Vigia.
-VIGIA={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1)}
+VIGIA={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1)}
 if __name__=='__main__':
     A|=VIGIA; n=list(A); im=np.full((5*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):
