@@ -10,16 +10,31 @@ DECIDED
 - Runs in 128K mode, on The Spectrum and in emulators.
 - Beauty and music come first, then feel, then size.
 - Shooting only, no sword.
-- The hero is Moth: hood, two feelers, two eyes, short cape, hand lamp.
+- The hero is Alva, one of the moths: hood, two feelers, two eyes, short cape, hand lamp.
 - W aims up, D aims down. Moving slants the shot. Beam and rocket alike.
 - One still, painted screen a room. No scrolling.
 - No two rooms share a backdrop or a sky.
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
-  bright. Moth is white in a pocket of dark, so nothing behind is lit.
+  bright. Alva is white in a pocket of dark, so nothing behind is lit.
 - Each zone has its own tune: surface, overgrowth, foundry. The idol has one.
 - Taking an item plays a short tune of its own, then the zone's starts again.
 - Tunes are packed by channel and quarter bar. That paid for the new sprites.
 - Plain files, no frameworks, small commits.
+
+THE WORLD
+
+Agreed on 2026-12-30. graph.py holds it as data and proves that the end can be
+reached from anywhere, falls included. Run it after any change to a door.
+
+- Vespera is a lighthouse dug down into a cliff. Its lamp burns the oil of a
+  living thing at the bottom, the Dormente. The last act is to put it out.
+- 34 rooms, 14 of them landmarks. Vigia, Pendulo, Sal, Lagar, Breu, Nadir.
+- Powers in order: Chama the shot, Fagulha the spark, Vela the sail, Clarao
+  the flash through glass, Sombra to put out one's own light. No ammunition.
+- Falena is met twice: first to flee from, later to understand. O Coro may be
+  met at any time after the sail. O Primeiro is last.
+- The signal is short, short, long, dark. Every tune is made from it.
+- Milestones: Vigia, Pendulo and the escape, Sal, Lagar, Breu, Nadir, polish.
 
 FORMATS
 
@@ -70,5 +85,5 @@ KNOWN
 
 NEXT
 
-- Agree on the world, the order of powers and the milestones first.
-- Then new rooms, bosses and scenes, one playable step at a time.
+- The six rooms of Vigia, on free neighbours and rock drawn by the machine.
+- Then the other zones, one playable step at a time.
