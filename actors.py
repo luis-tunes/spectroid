@@ -155,10 +155,10 @@ def lamp(lit):
             if a%4!=2: f.limb([P((12,8),a*45,8.0 if a%2 else 7.4),P((12,8),a*45,9.6)],.5,.4,1,.5)
     else: f.limb([(12,9.4),(12,11)],.5,.5,1,0)
     f.limb([(12,13),(12,13.6)],2.0,2.0); f.limb([(8,15),(16,15)],.8,.8); return tuple(q[:16] for q in f.out())
-# Drawn, not packed: they wait for the rooms of the Vigia.
-VIGIA={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1)}
+# Drawn, not packed: they wait for the rooms of the Watch.
+WATCH={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1)}
 if __name__=='__main__':
-    A|=VIGIA; n=list(A); im=np.full((5*32,10*28,3),40,'uint8')
+    A|=WATCH; n=list(A); im=np.full((5*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):
         v,m=A[k]; y,x=(i//10)*32+2,(i%10)*28+2; h=v.shape[0]; t=im[y:y+h,x:x+24]; t[:]=(0,0,90); t[m]=0; t[v]=255
     Image.fromarray(im).resize((10*28*6,5*32*6),0).save('actors.png')

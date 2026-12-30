@@ -56,7 +56,7 @@ names=['CRASH SITE','THE GATE','BROKEN SPIRE','SHRINE OF WINGS','ARMOURY','RIB S
 at=[(n%4,n//4) for n in range(len(rooms))]
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
 # changes, a mark and the theme whose line it follows until then
-zones=[('vigia','surface',0x48,0),('sal','overgrowth',0x60,1),('lagar','foundry',0x50,1),('vigia','surface',0x58,1)]
+zones=[('watch','surface',0x48,0),('salt','overgrowth',0x60,1),('press','foundry',0x50,1),('watch','surface',0x58,1)]
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,5,0,2),(None,None,1,3),(None,None,2,None),
  (None,None,None,5),(1,9,4,6),(None,None,5,7),(None,None,6,None),
