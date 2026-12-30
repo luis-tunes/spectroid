@@ -2693,7 +2693,7 @@ aimed:  ld a,(aim)
 
 ; A = 0 beam, 1 rocket.
 fire:   ld e,a
-        IFDEF SHOT              ; not before that has happened
+        IF SHOT                 ; not before that has happened
         push de
         ld a,SHOT
         call marked
