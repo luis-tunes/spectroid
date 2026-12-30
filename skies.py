@@ -2,7 +2,9 @@
 import numpy as np
 from scipy.ndimage import gaussian_filter
 INK={1:(0,0,1),2:(1,0,0),3:(1,0,1),5:(0,1,1)}
-ONE=('chair','lantern','chain','landing','cog','wicks','counter','sand','rope','lens')        # scenes of one shape
+ONE=('chair','lantern','chain','landing','cog','wicks','counter','sand','rope','lens',
+     'void','shell','coral','palms','knell','prism','husk',
+     'elbow','screw','fan','flask','oven','cage','drop')        # scenes of one shape
 def sky(back,th,xx,yy,R,an,img):
     ink=np.array(INK[1 if th==1 else 2 if th==2 else 3],float); f=lambda a:np.clip(a,0,1)[...,None]*ink
     ring=lambda r,w:np.exp(-((R-r)/w)**2)

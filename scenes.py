@@ -187,3 +187,71 @@ def rope(p):
     x=p[...,0]+1.31; z=p[...,2]; a=p[...,1]*3.2; d=np.full(x.shape,9.)
     for k in range(3): b=a+k*2*np.pi/3; d=np.minimum(d,np.hypot(x-.21*np.cos(b),z-.21*np.sin(b))-.235)
     return d*.7
+def void(p):
+    """Nothing: the hot air is enough to look at."""
+    return np.full(p.shape[:-1],9.)
+def shell(p):
+    """One shell, taller than a door."""
+    q=(p-np.array([1.41,-1.14,0]))/.64; x=q[...,0]; y=q[...,1]; r=np.hypot(x,y); a=np.arctan2(x,y+1e-6)
+    k=np.abs(np.cos(a*6.5)); R=1.98+.10*k-.22*np.abs(a)**2; d=np.maximum(r-R,np.abs(a)*np.minimum(r,1)-1.12*np.minimum(r,1))
+    d=np.maximum(d,np.abs(q[...,2]-.30*np.sin(np.clip(r/2,0,1)*2.6)-.12*k*np.clip(r,0,1))-.06); return np.minimum(d,box(q,(0,-.06,.05),(.42,.10,.1),.05))*.29
+def coral(p):
+    """A tree of salt: a trunk that forks, and forks again."""
+    d=np.full(p.shape[:-1],9.)
+    def grow(a,g,l,w,n):
+        nonlocal d
+        b=(a[0]+l*np.sin(g),a[1]+l*np.cos(g),0); d=sm(d,cap(p,(a[0],a[1],0),b,w,w*.74),.03)
+        if n:
+            for s in(-1,1): grow(b,g+s*(.46+.05*n),l*.74,w*.72,n-1)
+    grow((-.48,-1.5),0,1.15,.24,3); return d*.9
+def palms(p):
+    """Two hands, open, and nothing in them."""
+    q=mir(p); d=sm(cap(q,(.68,-1.6,0),(.70,-.60,.1),.19,.23),ell(q,(.68,-.22,.15),(.36,.44,.17)),.15)
+    for i,(x,l,t) in enumerate(((.42,.72,-.02),(.62,.88,.06),(.83,.80,.16),(1.02,.60,.28))): d=sm(d,cap(q,(x,.05,.15),(x+t,.05+l,.22),.105,.085),.03)
+    return np.maximum(sm(d,cap(q,(.42,-.35,.25),(.13,.12,.35),.11,.09),.05),-1.28-p[...,1])*.9
+def knell(p):
+    """One bell."""
+    y=p[...,1]-.25; r=np.hypot(p[...,0],p[...,2]); w=np.interp(y,(-1.05,-.92,-.7,-.2,.5,.82,1.0,1.08),(1.18,1.14,.94,.74,.62,.48,.25,.05))
+    d=np.maximum(r-w,np.maximum(-1.05-y,y-1.08))*.6; d=np.maximum(d,.03-np.hypot(r-w,y+.62)); d=np.minimum(d,ell(p,(0,-.92,0),(.22,.22,.22)))
+    return np.minimum(d,cap(p,(0,1.3,0),(0,2.4,0),.10,.10))
+def prism(p):
+    """One crystal of salt, leaning."""
+    x=p[...,0]-.25; y=p[...,1]+.1; z=p[...,2]; c,s=np.cos(.30),np.sin(.30); x,y=x*c-y*s,x*s+y*c; d=np.full(x.shape,-9.)
+    for i in range(6): a=i*np.pi/3+.35; n=np.cos(a)*x+np.sin(a)*z; d=np.maximum(d,np.maximum(n-.62,(n+(y-1.65)*.62)*.85))
+    return np.maximum(d,-1.95-y)*.9
+def husk(p):
+    """One skull, wide eyed."""
+    q=mir(p-np.array([0,.15,0])); d=sm(ell(q,(0,.35,0),(1.12,1.0,.9)),box(q,(0,-.75,.2),(.42,.30,.35),.12),.35)
+    d=smax(d,-ell(q,(.46,.12,.85),(.34,.36,.7)),.03); return smax(d,-ell(q,(0,-.40,.8),(.10,.20,.5)),.03)*.8
+def elbow(p):
+    """One pipe: out of the wall, and down."""
+    x=1.95-p[...,0]; y=p[...,1]; z=p[...,2]; q=np.hypot(x+.30,y-.55)-.62; r=np.where((x>-.30)&(y>.55),np.hypot(q,z),9.)
+    r=np.minimum(r,np.where(y<=.55,np.hypot(x-.32,z),9.)); r=np.minimum(r,np.where(x<=-.30,np.hypot(y-1.17,z),9.)); d=r-.36
+    for h in(-.95,.42): d=np.minimum(d,np.maximum(r-.47,np.abs(y-h)-.08))
+    return np.minimum(d,np.maximum(np.maximum(r-.47,np.abs(x+.36)-.08),.6-y))*.7
+def screw(p):
+    """The screw of the press, and the plate it drives."""
+    p=p-np.array([1.66,0,0]); x=p[...,0]; z=p[...,2]; y=p[...,1]; r=np.hypot(x,z); a=np.arctan2(x,z); t=(y*2.6+a/(2*np.pi))%1; d=np.maximum(r-.30-.18*(1-np.abs(t*2-1)),-.45-y)*.55
+    d=np.minimum(d,np.maximum(r-.92,np.abs(y+.76)-.17)); return np.minimum(d,np.maximum(r-.48,np.abs(y+.50)-.10))
+def fan(p):
+    """Five blades that do not turn."""
+    q=(p-np.array([-1.62,.62,0]))/.70; r=np.hypot(q[...,0],q[...,1]); a=np.arctan2(q[...,0],q[...,1]); d=ell(q,(0,0,.1),(.30,.30,.25)); w=2*np.pi/5
+    b=(a-.45*r+w/2)%w-w/2; s=b*np.clip(r,.2,9); d=np.minimum(d,np.maximum(np.maximum(np.abs(s)-(.10+.36*np.sin(np.clip((r-.2)/1.25,0,1)*2.6)),r-1.45),np.abs(q[...,2]-s*.55)-.06)*.55); return d*.7
+def flask(p):
+    """One bottle, blown and left standing."""
+    q=p-np.array([-.19,.27,0]); y=q[...,1]; x=np.abs(q[...,0])
+    w=np.interp(y,(-1.35,-1.2,-.9,-.5,-.1,.25,.5,.7,1.25,1.35),(.55,.85,1.02,1.03,.86,.52,.28,.22,.22,.36)); d=np.maximum(np.maximum(np.abs(x-w)-.05,np.abs(q[...,2])-.05),np.abs(y)-1.35)*.6
+    d=np.minimum(d,np.maximum(np.maximum(x-w,np.abs(y+1.32)-.05),np.abs(q[...,2])-.05)); a=np.hypot(q[...,0],y+.55); return np.minimum(d,np.maximum(np.maximum(np.abs(a-.72)-.045,np.abs(q[...,2])-.04),np.maximum(q[...,0]+.38,-.6-y)))
+def oven(p):
+    """One mouth of iron, shut."""
+    x=p[...,0]-.10; y=p[...,1]-.45; z=np.abs(p[...,2]); r=np.hypot(x,np.maximum(y,0)); d=np.maximum(np.maximum(np.abs(r-.54)-.095,z-.2),-2.2-y)
+    g=np.abs((x+.13)%.26-.13)-.05; return np.minimum(d,np.maximum(np.maximum(g,z-.06),np.maximum(r-.5,-2.2-y)))*.8
+def cage(p):
+    """The ribs of something that swam: a spine and five pairs."""
+    x=np.abs(p[...,0]+1.6); y=p[...,1]; z=p[...,2]; d=np.maximum(np.hypot(x,z)-.09-.03*np.cos(y*21),np.maximum(y-1.75,-.45-y))*.7
+    for i in range(5):
+        w=.94-.055*(i-1.5)**2; t=np.clip(x/w,0,1); h=1.48-.36*i+.16*np.sin(t*np.pi)-.62*t**4; d=np.minimum(d,np.maximum(np.hypot((y-h)*.8,z-.3*np.sin(t*2.6))-.085*(1-.6*t),x-w)*.7)
+    return d
+def drop(p):
+    """One drop of oil, about to fall."""
+    y=p[...,1]-.42; r=np.hypot(p[...,0],p[...,2]); w=np.interp(y,(-.98,-.93,-.80,-.55,-.25,.1,.5,.9,1.3,1.7),(.02,.26,.52,.72,.77,.66,.42,.22,.13,.18)); return np.maximum(r-w,-.98-y)*.55

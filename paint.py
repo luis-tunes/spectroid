@@ -22,7 +22,7 @@ def march(f):
     q=lambda a:a.reshape(PH,S,PW,S).mean((1,3)); return q(hit*1.)>.5,q(key*np.clip(ao,0,1)**1.6),q(rim*np.clip(ao,0,1)),q(p[...,2])
 # ink ramps, dark to light: ground, sculpture, sky
 THEME=[dict(g=(1,5,7),s=(1,5),sky=3),dict(g=(4,6,7),s=(5,),sky=1),dict(g=(2,6,7),s=(3,),sky=2),dict(g=(1,5,7),s=(1,5),sky=3),
-       dict(g=(4,5,7),s=(3,),sky=1)]                                          # pendulum
+       dict(g=(4,5,7),s=(3,),sky=1),dict(g=(5,5,7),s=(1,),sky=1),dict(g=(2,3,7),s=(2,),sky=1)]       # pendulum, salt, press
 def noise(shape,s,seed): r=np.random.default_rng(seed); n=gaussian_filter(r.standard_normal(shape),s,mode='wrap'); return n/n.std()
 def calm(a):
     """1 where the hero stands on something, fading out: the scenery steps back there."""
@@ -59,7 +59,7 @@ def paint(n):
     else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
     img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
     s,rb,ra=rock.lay(n,world.zones[th][0],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
-    if not boss: img*=1-(.2 if back=='chain' else .55)*calm(a)[...,None]
+    if not boss: img*=1-(.2 if back in('chain','shell','coral') else .55)*calm(a)[...,None]
     img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); img[m]=0
     ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
     hang=led&(ly<6); img=np.where(led[...,None],0,img); img=np.where(hang[...,None],lc,img)
