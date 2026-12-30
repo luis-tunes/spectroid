@@ -356,6 +356,53 @@ def beings(w):
     for _ in range(300): run(1); a=max(a,foe(3))
     assert 200<a<231,('the moth at the edge',a)
     print('light wakes, turns, draws and drives away')
+def arms(w):
+    """The ember is thrown, waits and bites; the gleam dazes; the dark hides; fire runs along a wick."""
+    g=w.g; w.f(''); g.put('powers',15); X,Y=60,116
+    for c in range(3,30):                                     # an empty floor
+        for r in range(18): g.m[sym['CELL']+r*32+c]=0
+    def set(foe=None,life=9):
+        for o in('shot0','shot1','shot2','foe0','foe1','foe2','foe3','orb0','orb1','orb2'): g.put(o,0)
+        for o in('dash','cool','stun','safe','freeze','charge'): g.put(o,0)
+        for i in range(4): g.put('daze',0,i)
+        g.put('hero',X,3); g.put('hero',Y,5); w.f('P'); g.put('hero',X,3); w.f('')
+        if foe:
+            for o in(6,7,8,9,10): g.put('foe0',0,o)
+            g.put('foe0',foe[0]); g.put('foe0',foe[1],3); g.put('foe0',foe[2],5); g.put('foe0',foe[2]*(foe[0]==6),8); g.put('foe0',1,7); g.put('foe0',life,28)
+    set(); [w.f('A') for _ in range(10)]; w.f(''); w.f(''); assert g.b('shot2')==0,'thrown too soon'
+    throw(w); assert g.b('shot2')==2; n=0
+    while g.b('shot2')==2: w.f(''); n+=1; assert n<60,'it never lands'
+    x,y=g.b('shot2',3),g.b('shot2',5); assert g.b('shot2')==3 and y==136 and 40<x-X<110,('landed',x,y,n)
+    [w.f('') for _ in range(20)]; assert g.b('shot2')==3
+    g.put('foe0',7); g.put('foe0',x-30,3); g.put('foe0',128,5); g.put('foe0',1,7); g.put('foe0',9,28)
+    for _ in range(60): w.f('')
+    assert g.b('foe0',28)==6 and g.b('shot2')!=3,('it does not bite',g.b('foe0',28))
+    set(); throw(w)
+    for _ in range(170): w.f('')
+    assert g.b('shot2')==0,'it burns for ever'
+    set((7,X+30,128)); w.f('P'); w.f('PS')
+    for _ in range(14): w.f('')
+    assert g.b('daze',3) and g.b('hp')==hp0(g),'not dazed'
+    x=g.b('foe0',3); [w.f('') for _ in range(20)]; assert g.b('foe0',3)==x,'it walks in a daze'
+    g.put('hero',x-50,3); g.put('face',1); w.f('_'); [w.f('') for _ in range(14)]; assert g.b('foe0',28)==7,('not twice',g.b('foe0',28))
+    n=0
+    while g.b('foe0',3)==x: w.f(''); n+=1; assert n<70,'it never wakes'
+    assert g.b('daze',3)==0
+    set((6,X+30,100)); g.put('spits',1); w.f('F'); w.f(''); assert g.b('dark') and g.b('hero',11)==0x41
+    for _ in range(140): w.f(''); assert not any(g.b(o)==1 for o in('orb0','orb1','orb2')),'it sees in the dark'
+    set((7,X+30,128)); w.f('_'); assert not g.b('dark') and g.b('daze',3) and g.b('shot0')==1 and g.b('hero',11)==0x47,'no flare'
+    set(); w.f('F'); w.f(''); w.f('A'); w.f('A'); assert g.b('shot2')==0,'an ember in the dark'
+    w.f('F'); assert not g.b('dark')
+    at=sym['THINGS']; cell=lambda c,r:sym['CELL']+r*32+c; line=[(13,17),(13,16),(13,15)]+[(c,15) for c in range(14,20)]+[(19,r) for r in range(14,9,-1)]+[(20,10),(21,10)]
+    for i,v in enumerate((64|52,63,8,0,128|52,11,22*8,80,255)): g.m[at+i]=v
+    g.m[cell(9,5)]=8; [g.m.__setitem__(cell(*c),6) for c in line]; g.call('things'); set(); g.put('hero',70,3)
+    w.f('P'); w.f('_'); [w.f('') for _ in range(50)]; assert g.m[cell(14,15)]==6,'a flame lights a wick'
+    throw(w); n=0
+    while not g.b('marks',6)&16: w.f(''); n+=1; assert n<120,('the wick does not burn',g.b('shot2'))
+    assert g.m[cell(9,5)]==0 and all(g.m[cell(*c)]==0 for c in line),'not burnt out'
+    set((sym['BOSS'],X+30,116),200); w.f('P'); w.f('PS'); assert not g.b('daze',3),'a boss is dazed'
+    print('flame, ember, gleam and snuff')
+def hp0(g): return g.b('maxhp')
 def chart(w):
     """The map shows the rooms seen and the doors not tried, and folds away."""
     import world
@@ -491,6 +538,7 @@ def part(k):
     elif k=='stick': stick(w)
     elif k=='code': code(w)
     elif k=='dusk': w.side('E','leave the crash'); dusk(w)
+    elif k=='arms': arms(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')
@@ -499,5 +547,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms'),1)
     print('ok')
