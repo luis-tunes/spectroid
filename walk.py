@@ -376,6 +376,13 @@ def shapes(w):
                 for y in range(top,top+28):
                     for c in range(wide): want[(y&192)<<5|(y&7)<<8|(y&56)<<2|col+c]=255
                 assert [g.m[16384+i] for i in range(6912)]==want,('blit',wide,col,top)
+def dusk(w):
+    """When the hero falls the dark closes in, and only the hero is left."""
+    g=w.g; w.god=False; w.f(''); g.put('hp',0); g.put('over',2); g.put('wait',100); was=705
+    while g.b('wait')>1:
+        w.f(''); n=sum(g.m[0x5800+i]!=0 for i in range(704)); assert n<=was+15,(n,was); was=min(n,was)
+    x,y=g.b('hero',3)//8+1,(g.b('hero',5)+14)//8; far=[i for i in range(704) if g.m[0x5800+i] and abs(i%32-x)+abs(i//32-y)>5]
+    assert was<60 and not far,(was,far); print('the dark closes, and leaves',was,'cells')
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np
@@ -407,6 +414,7 @@ def part(k):
     elif k=='beings': beings(w)
     elif k=='chart': chart(w)
     elif k=='shapes': shapes(w)
+    elif k=='dusk': w.side('E','leave the crash'); dusk(w)
     elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
@@ -416,5 +424,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk'),1)
     print('ok')

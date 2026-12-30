@@ -1720,11 +1720,11 @@ think:  ld hl,clock
         jr z,.tuned
         dec (hl)
         call z,zone
-.tuned: call shimmer
-        ld a,(over)
+.tuned: ld a,(over)
         or a
         ld hl,ending
         jp nz,afar
+        call shimmer
         call input
         ld a,(press)
         bit 6,a

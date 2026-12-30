@@ -11,11 +11,72 @@ ending: ld ix,hero
         ld a,(over)
         dec a
         jr z,.idol
+        ld a,(wait)
+        cp 99
+        jr nz,.dim
+        ld hl,hero+OBJ+INK      ; from now on only the hero has colour
+        ld de,OBJ
+        ld b,NOBJ-1
+.grey:  ld (hl),0
+        add hl,de
+        djnz .grey
+        ld de,tfail
+        call tell
+        ld a,(wait)
+; The dark closes on the hero, a ring of cells every other frame.
+.dim:   rra
+        and 63
+        add a,5
+        ld c,a
+        ld a,(hero+X)
+        rrca
+        rrca
+        rrca
+        and 31
+        inc a
+        ld e,a                  ; E, D the cell of the hero
+        ld a,(hero+Y)
+        add a,14
+        rrca
+        rrca
+        rrca
+        and 31
+        ld d,a
+        ld hl,$5800
+        ld b,22
+.row:   ld a,b                  ; how far to the side on this row
+        add a,d
+        sub 22
+        jr nc,$+4
+        neg
+        sub c
+        jr z,$+4
+        jr nc,.lit              ; none
+        push af
+        add a,e
+        call .out
+        pop af
+        neg
+        add a,e
+        call .out
+.lit:   push de
+        ld de,32
+        add hl,de
+        pop de
+        djnz .row
         ld (ix+SPR),S_HURT
         ld a,(clock)
         and 4
         ret z
         ld (ix+SPR),255
+        ret
+.out:   cp 32
+        ret nc
+        push hl
+        add a,l
+        ld l,a
+        ld (hl),0
+        pop hl
         ret
 .idol:  xor a
         ld (foe0),a
@@ -432,6 +493,7 @@ flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 skills: db 1,8,"QQ WINGS",12,7,"S HASTE",22,9,"A ROCKETS",255
 
 tend:   db " THE NADIR IS QUIET "
+tfail:  db "YOUR LIGHT FAILS"
 tlamp:  db "LIT: RETURN HERE"
 twings: db " WINGS: Q TWICE "
 trocket: db " ROCKETS: KEY A "
