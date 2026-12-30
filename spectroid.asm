@@ -2986,36 +2986,35 @@ herod:  ld a,(hero+X)
 ; Half of them act on each frame.
 foes:   ld ix,foe0
         ld b,4
-.next:  push bc
-        ld a,(struck)           ; white for a moment when hit
+.next:  ld a,(ix+ALIVE)
         or a
-        jr nz,.pale
-        ld (ix+INK),$42
-        ld a,(ix+ALIVE)
-        cp 6
-        jr z,.pale
-        ld (ix+INK),$46
+        jr z,.none
         cp STATUE
-        jr c,.pale
-        ld (ix+INK),$45
-.pale:  ld a,(clock)
+        ld c,$45
+        jr nc,.ink
+        cp 6
+        ld c,$42
+        jr z,.ink
+        ld c,$46
+.ink:   ld a,(struck)           ; white for a moment when hit
+        or a
+        jr nz,$+5
+        ld (ix+INK),c
+        ld a,(clock)
         add a,b
         rra
-        jr c,.rest
-        ld a,(ix+ALIVE)
-        cp 6
-        call z,lamp
-        ld a,(ix+ALIVE)
-        cp MOTH
-        call z,lamp
-        ld a,(ix+ALIVE)
-        cp 7
-        call z,crawler
-        ld a,(ix+ALIVE)
-        cp WALKER
-        call z,crawler
+        jr c,.none
+        push bc
+        ld a,(ix+ALIVE)         ; 6 and the moth drift, 7 and the walker walk
+        cp STATUE
+        jr z,.rest
+        rra
+        push af
+        call nc,lamp
+        pop af
+        call c,crawler
 .rest:  pop bc
-        ld de,OBJ
+.none:  ld de,OBJ
         add ix,de
         djnz .next
         ret
