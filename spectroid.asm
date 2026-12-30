@@ -297,8 +297,13 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ld (sight),hl
         xor a
         ld (fanfare),a
+        ld a,(lair)
+        cp BOSS
         ld a,B_IDOL
         ld hl,T_IDOL
+        jr c,play
+        ld a,B_FALENA
+        ld hl,T_FALENA
         jr play
 .calm:  ld a,(fanfare)
         or a

@@ -252,7 +252,9 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
 - She needs columns 2 to 9 and 22 to 29 black in rows 2 to 9, the lens in 10 to 21,
   and no ledge in columns 8 to 23 above row 18.
 - make lens builds lens.tap, that room alone, and plays it three ways.
-- Her tune is still the idol's. The escape that follows is not made yet.
+- Her tune is cut in as the room opens, so its bars are the bars of the fight. Nothing
+  may change it before she is gone.
+- The escape that follows is not made yet.
 
 STONE
 
