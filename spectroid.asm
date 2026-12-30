@@ -2673,25 +2673,39 @@ flash:  ld a,(hurt)
         ld c,a
         jr paint
 
-; The halo beats with the music, a third of the room at a time.
+; The halo beats with the music, sweeping down two rows of cells a frame.
 halo:   ld a,(beat)
         ld c,$43
         cp 48
         jr c,$+4
         sub 48
         cp 12
-        jr c,.set
+        jr c,$+4
         ld c,$03
-        sub 12
-.set:   cp 3
+        ld hl,tint              ; tint, sweep
+        ld a,(hl)
+        cp c
+        ld (hl),c
+        inc hl
+        jr z,$+4
+        ld (hl),0
+        ld a,(hl)
+        cp 11
         ret nc
+        inc (hl)
+        rrca
+        rrca
+        ld e,a
+        and $C0
+        ld l,a
+        ld a,e
+        and 3
         add a,high ABASE
         ld h,a
-        ld l,0
         add a,$58-high ABASE
         ld d,a
         ld e,l
-        ld b,l
+        ld b,64
 .some:  ld a,(hl)
         and $3F
         cp 3
@@ -3330,6 +3344,8 @@ stride: db 0
 wasy:   db 0
 backx:  db 0
 backy:  db 0
+tint:   db 0                    ; the halo's colour and how far down it is
+sweep:  db 0
 fanfare: db 0
 aim:    db 0                    ; 0 ahead, 1 up, 2 down
 named:  db 0
