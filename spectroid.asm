@@ -113,6 +113,10 @@ title:  halt                    ; the loading picture waits for a key
         ld hl,clock
         inc (hl)
         call blink
+        ld h,a                  ; and the lamp of the picture with it
+        ld l,a
+        ld ($5800+17*32+16),hl
+        ld ($5800+18*32+16),hl
         ld a,(told)
         or a
         ld a,1
