@@ -5,4 +5,4 @@ names[:2]='THE STEP','THE LENS'
 near[:2]=(None,None,None,1),(None,None,0,None)
 opens={1:{'X':'falena'}}
 when={(1,'F'):'!falena'}
-shot=None
+shot=None; blows={}

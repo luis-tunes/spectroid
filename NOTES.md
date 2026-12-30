@@ -190,6 +190,9 @@ and this text, in the same commit.
   room. It never moves alone and always waits at row 16. In memory it is kind 18
   with 1 for up and 2 for down in x. The rest of the room stands still meanwhile.
   What it hides is kept in the printer's buffer, 5B28 to 5BFF.
+- Hot air may wait for a mark: blows in world.py. Until then it is black and lifts
+  nothing. In memory it is kind 62, after the lack of that mark, with the colour
+  to come in x.
 - Hatch: H opens, and sets its mark, when a head hits it from below. Use L, X or Z
   for what only another mark opens.
 - Bosses: kinds from 20 up, F is Falena. things puts the kind in lair and the boss

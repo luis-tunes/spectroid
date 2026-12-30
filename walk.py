@@ -7,7 +7,7 @@ GRAV,FALL,LEAP=0x40,0x60,-0x500; KICK,FAST,RUN,STEER,STOP,DRIFT=32,64,8,12,16,8;
 def s8(v): return v-256 if v&0x80 else v
 def s16(v): return v-65536 if v&0x8000 else v
 class Plan:
-    def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; p=g.b('powers'); s.wings=p&1; s.sail=p&16
+    def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; s.c=[0 if c==5 and g.b('cold') else c for c in s.c]; p=g.b('powers'); s.wings=p&1; s.sail=p&16
     def at(s,x,y): return s.c[(y>>3)*32+((x&255)>>3)] if 0<=y<176 else 0
     def hard(s,x,y): c=s.at(x,y); return c in(1,3,4) or c>7
     def floor(s,x,fy,air,was):
@@ -293,6 +293,9 @@ def marks(w):
     for c in range(32): g.m[sym['CELL']+row*32+c]=9
     things(64|41,63,9,0); w.f('Q'); [w.f('Q') for _ in range(8)]; [w.f('') for _ in range(12)]
     assert g.b('marks',5)&2 and all(g.m[sym['CELL']+row*32+c]==0 for c in range(32)),'a head does not open the hatch'
+    g.m[cell]=5; ink=sym['ABASE']+10*32+7; things(128|44,62,0x43,0); g.call('things'); assert g.b('cold') and g.m[ink]==0,'hot air before its mark'
+    g.call('fulfil',44); assert not g.b('cold') and g.m[ink]==0x43,'no hot air after its mark'
+    g.call('things'); assert not g.b('cold')
     print('marks open and close')
 def rides(w):
     """The counterweight takes her down and back, and leaves both rooms as they were."""
@@ -622,7 +625,8 @@ def pictures(w):
         for i in range(8): g.put('marks',0,i)
         g.call('enter'); m=g.m; at=np.array([m[sym['ABASE']+i] for i in range(704)]).reshape(22,32)
         px=np.unpackbits(np.array([m[sym['BG']+i] for i in range(5632)],'u1')).reshape(176,256)
-        assert (px==z[f'b{n}']).all() and (at==z[f'a{n}']).all(),('not as painted',n,int((px!=z[f'b{n}']).sum()))
+        want=np.where((np.array([list(r) for r in world.rooms[n][2]])=='^')&(n in world.blows),0,z[f'a{n}'])
+        assert (px==z[f'b{n}']).all() and (at==want).all(),('not as painted',n,int((px!=z[f'b{n}']).sum()))
     print('every room is as painted')
 IDS={n:int(v) for n,v in re.findall(r'^(S_\S+) EQU (\d+)',open('data.inc').read(),re.M)}
 def sym_of(n): return IDS.get(n)

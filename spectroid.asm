@@ -59,6 +59,7 @@ HATCH   EQU 9                   ; H
 WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
+BLOW    EQU 62                  ; a thing: no hot air yet, x is its colour when it comes
 OPEN    EQU 63                  ; a thing: cells that go
 
 ; object
@@ -572,6 +573,23 @@ isrock: cp ROCK
         cp LOCK
         ret
 
+; Colour the hot air with A.
+airs:   ld hl,CELL
+        ld de,ABASE
+        ld bc,704
+        push af
+.cell:  ld a,(hl)
+        cp HOT
+        jr nz,.no
+        pop af
+        push af
+        ld (de),a
+.no:    inc de
+        cpi
+        jp pe,.cell
+        pop af
+        ret
+
 ; Clear the way of kind A for good, and show it.
 gate:   ld e,a
         ld hl,THINGS
@@ -605,7 +623,9 @@ fulfil: and 63
         jr c,.skip
         ld d,a
         jr .find
-.skip:  cp OPEN
+.skip:  cp BLOW
+        jr z,.blow
+        cp OPEN
         jr nz,.other
 .mark   EQU $+1
         ld a,0
@@ -615,6 +635,19 @@ fulfil: and 63
 .other: inc hl
         inc hl
         jr .find
+.blow:  ld a,(.mark)            ; it waited for the lack of this mark
+        xor 192
+        cp d
+        jr nz,.other
+        xor a
+        ld (cold),a
+        ld a,(hl)
+        push hl
+        call airs
+        call renew
+        call reveal
+        pop hl
+        jr .other
 .done:  ld hl,sfxdoor
         jp sound
 
@@ -809,6 +842,7 @@ things: ld hl,0                 ; nobody is dazed here
         ld (charge),a
         ld (lair),a
         ld (weight),a
+        ld (cold),a
         ld (places),a
         ld (places+4),a
         ld (places+8),a
@@ -840,11 +874,19 @@ things: ld hl,0                 ; nobody is dazed here
         inc hl
         ld c,(hl)
         inc hl
+        cp BLOW
+        jr z,.cold
         cp OPEN
         jr nz,.live
         push hl
         ld a,b
         call clear
+        pop hl
+        jr .next
+.cold:  ld (cold),a
+        push hl
+        xor a                   ; black on black
+        call airs
         pop hl
         jr .next
 .other: cp STATUE
@@ -884,7 +926,7 @@ things: ld hl,0                 ; nobody is dazed here
 .lair:  ld (lair),a
         jr .next
 .live:  cp 1                    ; start
-        jr z,.next
+        jp z,.next
         cp 8                    ; idol
         jr z,.lair
         jr nc,.other
@@ -2339,7 +2381,11 @@ sail:   ld a,(want)             ; a jump asked for just above the ground: stay s
         call cellat
         ex de,hl
         cp HOT
+        jr nz,.glide
+        ld a,(cold)
+        or a
         jr z,.hot
+.glide:
         ld a,h
         dec a                   ; under GLIDE already?
         ret m
@@ -3735,6 +3781,7 @@ hurt:   db 0
 bosshp: db 0
 lair:   db 0                    ; the idol lives in this room
 weight: db 0                    ; which ways it goes from here: 1 up, 2 down, 128 still coming in
+cold:   db 0                    ; the hot air of this room does not blow yet
 ride:   db 0                    ; pixels a frame while it moves, 0 at rest
 deck:   db 0                    ; its top
 lean:   db 0                    ; how long she has asked for it

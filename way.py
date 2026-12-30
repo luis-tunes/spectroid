@@ -33,6 +33,7 @@ END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),No
 class Room(Plan):
     def __init__(s,n,p):
         s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHXZ' and o.get(c) in p else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
+        if n in world.blows and world.blows[n] not in p: s.c=[0 if c==5 else c for c in s.c]
         if 'ember' in p: s.c=[0 if c==3 else c for c in s.c]
         big=np.zeros((256,256),'u1'); big[:176]=np.kron(np.reshape(s.c,(22,32)),np.ones((8,8)))    # a byte a pixel: this is asked millions of times
         s.rock=np.isin(big,(1,3,4)).astype('u1').tobytes()

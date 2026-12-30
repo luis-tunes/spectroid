@@ -97,6 +97,8 @@ gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick'}
 later={(6,'S'),(9,'N'),(12,'N')}
 # the mark that lets the hero shoot, or None if nothing must happen first
 shot='lamp'
+# the mark without which there is no hot air in a room
+blows={1:'furnace'}
 def ride(n):
     """Where the counterweight of room n goes, to a neighbour that has one: 1 up, 2 down."""
     has=lambda m:m is not None and any('p' in l for l in rooms[m][2])
