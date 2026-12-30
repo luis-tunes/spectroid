@@ -34,6 +34,7 @@ BUILD
 
     make        spectroid.tap
     make test   plays the whole game on a simulated 128K
+    make fuzz   a minute of random keys, looking for faults
     make prof   where the time of a frame goes, room by room
     make check  proves the rooms are well made and the game can be finished
     make mem    what fills each bank, and what is left
@@ -68,6 +69,7 @@ FILES
     data.py         packs it all into banks
     game.py walk.py prof.py film.py   the simulated machine, the test, the
                     profile, the film
+    fuzz.py         random keys in every room
     feel.py         how the hero moves, measured
     lab.py          the room of make lab
     lens.py falena.py   the rooms of make lens, and the test that plays them

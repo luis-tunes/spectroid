@@ -20,6 +20,10 @@ check: spectroid.tap
 	python3 check.py
 	python3 way.py
 
+# A minute of random keys in every room
+fuzz: spectroid.tap
+	python3 fuzz.py
+
 mem: spectroid.tap
 	@python3 mem.py
 
@@ -78,4 +82,4 @@ clean:
 	rm -rf lab.d lens.d moth.d bell.d
 	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap spectroid.tap
 
-.PHONY: test prof film lab lens moth bell clean check mem look
+.PHONY: test fuzz prof film lab lens moth bell clean check mem look

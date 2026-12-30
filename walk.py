@@ -731,6 +731,22 @@ def pictures(w):
         want=np.where((np.array([list(r) for r in world.rooms[n][2]])=='^')&(n in world.blows),0,z[f'a{n}'])
         assert (px==z[f'b{n}']).all() and (at==want).all(),('not as painted',n,int((px!=z[f'b{n}']).sum()))
     print('every room is as painted')
+def faults(w):
+    """What fuzz.py once found, so that it does not come back."""
+    from fuzz import look,screen
+    g=w.g; g.visit(room('THE LANTERN'),222,60)                  # dust in the last column scarred the wall
+    for i in range(120): w.f('Q' if 30<i<50 else ''); look(g)
+    g.visit(room('THE LANTERN'),60,116); [w.f('P') for _ in range(20)]      # a shot on the run left her a frame behind
+    for i in range(60):
+        g.keys('P_' if i%8==0 else 'P'); g.to('main.go'); g.to('think'); screen(g); g.to('main')
+    g.put('marks',0,sym['M_HATCH']>>3); g.visit(room('THE ROPE'),190,40)     # through the hatch, and it stayed shut
+    g.put('hero',2,5); g.put('hero',0xFB,9); w.f(''); assert g.b('where')==room('WEIGHT LANDING') and g.mark('hatch'),'the hatch does not open from below'
+    g.visit(room('THE GATE'),60,116); [w.f('') for _ in range(5)]; g.put('stun',9); g.put('pace',64); g.put('over',2); g.put('wait',0)
+    for v,n in zip((room('THE GATE')+1,60,116),('camp','campx','campy')): g.put(n,v)
+    [w.f('') for _ in range(20)]; assert g.pos==(room('THE GATE'),60,116),('she wakes and slides',g.pos)
+    g.visit(room('THE LENS'),224,116); w.god=False; g.put('maxhp',15); g.put('hp',15); n=0        # one corner was safe
+    while not g.mark('falena'): w.f('' if g.b('hero',3)>221 or g.b('air') else 'P'); n+=1; assert n<4000
+    assert g.b('hp')<12,('she can sleep in the corner',g.b('hp')); w.god=True; print('old faults stay away')
 IDS={n:int(v) for n,v in re.findall(r'^(S_\S+) EQU (\d+)',open('data.inc').read(),re.M)}
 def sym_of(n): return IDS.get(n)
 def new(armed=True):
@@ -762,6 +778,7 @@ def part(k):
     elif k=='code': code(w)
     elif k=='dusk': w.side('E','leave the crash'); dusk(w)
     elif k=='arms': arms(w)
+    elif k=='faults': faults(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         morning(w); w.f('_'); [w.f('') for _ in range(5)]; assert g.pos[0]==0 and g.b('powers')==0
@@ -769,5 +786,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','walls'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','walls','faults'),1)
     print('ok')
