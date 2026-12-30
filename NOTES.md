@@ -355,6 +355,25 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
   may change it before she is gone.
 - The escape that follows is not made yet.
 
+The second meeting, in the same room. She is not beaten either: she gives it back.
+
+- The mark falena makes it the second time. The lens is dark, she is yellow with its
+  light, and the lens and her colour go the other way: bosshp climbs from 0 by 8.
+- She dives at the last light she saw, not at Alva: aimx, aimy. With the lamp out
+  one walks away and she falls on an empty place. Dust goes there too.
+- h in world.py is a lamp that only she minds. Three of them, at places .lamps in
+  far.asm knows. An ember lights one for 200 frames, long enough for her next dive.
+- In the dark she goes to the lamp that burns, sits on it and drinks. Any light that
+  hits her then sends a third back to the lens, and that lamp is spent. If nobody
+  does, it goes out and can be lit again. She has less patience each time: 112, 96
+  and 80 frames. While she sees Alva's lamp she never goes to another.
+- What a lamp is lives in its colour: $06 waits, $46 burns, $01 is spent.
+- Then she opens her wings where the lens was, magenta again, and is gone. The mark
+  falena2 brings all the light back, opens the stone, and the lamp answers.
+- F must wait for !falena2 where both meetings are in the game, and nobody may come
+  back between them without EMBER and SNUFF.
+- make moth builds moth.tap, that room alone from the east, and plays it three ways.
+
 THE CHOIR
 
 Three of salt and a bell, in THE BELL. Nothing here is a health bar: each voice is
