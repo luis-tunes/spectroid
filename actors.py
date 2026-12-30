@@ -15,6 +15,11 @@ class Fig:
             t=np.clip(((X-ax)*dx+(Y-ay)*dy)/(dx*dx+dy*dy+1e-6),0,1); f=(i+t)/n
             d=np.minimum(d,np.hypot(X-ax-t*dx,Y-ay-t*dy)-(ra+(rb-ra)*f))
         s.put(d,val,line)
+    def poly(s,q,val=1,line=.95):
+        """A convex shape, corners in screen order."""
+        d=np.full(X.shape,-99.)
+        for (ax,ay),(bx,by) in zip(q,q[1:]+q[:1]): dx,dy=bx-ax,by-ay; d=np.maximum(d,((X-ax)*dy-(Y-ay)*dx)/np.hypot(dx,dy))
+        s.put(d,val,line)
     def ell(s,c,r,val=1,line=.95,rot=0):
         a,b=X-c[0],Y-c[1]; ca,sa=np.cos(rot),np.sin(rot); a,b=a*ca+b*sa,-a*sa+b*ca
         s.put((np.hypot(a/r[0],b/r[1])-1)*min(r),val,line)
@@ -22,41 +27,48 @@ class Fig:
         f=lambda q:q.reshape(H,K,W,K).mean((1,3))
         return f(s.v)>.5, f(s.m*1.)>.45
 def P(o,a,l): return (o[0]+np.sin(np.radians(a))*l,o[1]+np.cos(np.radians(a))*l)
-def hero(hip,lean,legs,arm,arm2,cape,ears=(150,-150),blink=0):
-    """Alva, a moth: big hood, two feelers, two eyes in the dark, a short cape and a hand lamp.
-    legs: (thigh,shin) near, far; angles from straight down, forward positive"""
-    f=Fig(); hx,hy=hip; at=lambda l:P((hx,hy),180-lean,l); sh=at(6.6)
-    q=[at(7.4)]; w=P(q[0],-cape[0],4.2); q+=[w,P(w,-cape[1],4.6)]                     # cape, wide at the hem
-    f.limb(q,.9,2.1); f.limb([(q[1][0],q[1][1]),(q[2][0]-.4,q[2][1]+1.6)],.3,.3,0,0)
-    t,sn=legs[1]; k=P((hx-.7,hy),t,4.8); an=P(k,sn,4.6); f.limb([(hx-.7,hy),k,an],1.2,.9); f.limb([an,(an[0]+1.8,an[1]+.3)],1.0,.8)
-    e=P(sh,arm2[0],3.4); f.limb([sh,e,P(e,arm2[1],3.0)],.9,.8)
-    t,sn=legs[0]; k=P((hx+.6,hy),t,4.9); an=P(k,sn,4.7); f.limb([(hx+.6,hy),k],1.4,1.1); f.limb([k,an],1.1,1.2); f.limb([an,(an[0]+2.2,an[1]+.3)],1.15,.9)
-    f.limb([(hx,hy-.4),at(5.8)],2.0,1.7); f.limb([(hx-1.7,hy-1.4),(hx+2,hy-1.4)],.3,.3,0,0)   # tunic, belt
-    h=at(10.6); h=(h[0]+.5,h[1])
-    for a_ in ears: m=P((h[0]-.4,h[1]-2.4),a_,3.2); f.limb([(h[0]-.4,h[1]-2.2),m,P(m,a_*.72,2.6)],.55,.75,1,.5)
-    f.ell(h,(3.7,3.5)); f.ell((h[0]+1.3,h[1]+.5),(2.4,1.9),0,0)
-    for x in(.5,2.5): f.ell((h[0]+x,h[1]+.5),(.62,.3 if blink else 1.0),1,0)
-    e=P(sh,arm[0],3.0); w=P(e,arm[1],3.2); f.limb([sh,e,w],1.0,1.0); f.ell(P(e,arm[1],4.4),(1.9,1.9),1,.8); f.ell(P(e,arm[1],4.6),(.6,.6),0,0)
-    return f.out()
-UP=(152,-152); BK=(-118,-138); LO=(-150,-172)
-STAND=((14,-4),(-14,-10))
+def hero(hip,lean,legs,arm,hem,ears=(150,-150),swing=0,blink=0,hang=1):
+    """Alva: a moth in a round hood, two feelers, a short cape wide at the hem, a lantern hung from its handle.
+    legs: (thigh,shin) near, far; arm: (upper,fore); angles from straight down, forward positive.
+    hem: how far back and forward the cape reaches, and how much each end lifts. swing: of the lantern, which hangs or is held up."""
+    f=Fig(); hx,hy=hip; at=lambda l:P((hx,hy),180-lean,l); sh=at(5.0); h=at(9.6); h=(h[0]+.4,h[1])
+    for (t,sn),x,r in((legs[1],-1.3,.85),(legs[0],1.3,1.05)):
+        k=P((hx+x,hy),t,4.6); an=P(k,sn,4.3); f.limb([(hx+x,hy),k,an],r+.1,r); f.limb([an,(an[0]+1.7,an[1]+.4)],r,.75)
+    b0,b1,u0,u1=hem; n=at(7.0); y=hy+3.6; q=[(n[0]-1.6,n[1]),(n[0]+1.7,n[1]),(hx+b1,y-u1),(hx+(b1-b0)*.5,y+.7-(u0+u1)*.5),(hx-b0,y-u0)]
+    f.poly(q); m=lambda k,l:(n[0]+(q[4][0]+(q[2][0]-q[4][0])*k-n[0])*l,n[1]+(q[4][1]+(q[2][1]-q[4][1])*k-n[1])*l)
+    for k in(.3,.62): f.limb([m(k,.55),m(k,1.05)],.32,.4,0,0)                       # folds
+    c=(h[0]-.6,h[1]-3.0)
+    for a_ in ears: m1=P(c,a_,5.0); f.limb([c,m1,P(m1,a_*.56,3.0)],.55,.72,1,.75)
+    f.limb([(h[0]-2.6,h[1]-1.2),(h[0]-4.4,h[1]+1.6)],2.2,.9); f.ell(h,(4.3,4.0)); f.ell((h[0]+1.4,h[1]+.5),(2.75,2.35),0,0)
+    for x in(.35,2.75): f.ell((h[0]+x,h[1]+.5),(.62,.55 if blink else 1.05),1,0)
+    e=P(sh,arm[0],3.1); w=P(e,arm[1],3.3); f.limb([sh,e,w],.95,.85)
+    v,m=f.out(); x=int(round(w[0]+swing)); y=int(round(w[1]))+(1 if hang else -8)            # the lantern, a dot at a time
+    x=min(max(x,3),W-4); y=min(max(y,0),H-9)
+    for j,l in enumerate(LAMP if hang else LAMP[1:]+LAMP[:1]):
+        for i,c in enumerate(l):
+            X_,Y_=x-3+i,y+j
+            if c!=' ': m[Y_,X_]=1; v[Y_,X_]=c=='#'
+    return v,m
+LAMP='  .#.  | .###. |.#####.|.#...#.|.#.#.#.|.#.#.#.|.#...#.|.#####.| ..... '.split('|')
+UP=(160,-160); BK=(-108,-138); LO=(-138,-168)
+STAND=((8,-4),(-8,-6))
 A={
- 'idle': hero((11,18.6),3,STAND,(30,62),(-10,30),(28,10),UP),
- 'idle2':hero((11,19.0),4,((16,-8),(-16,-12)),(28,58),(-12,30),(34,14),(146,-160),1),
- 'run0': hero((11,18.0),14,((50,8),(-30,-74)),(-30,40),(50,95),(70,58),BK),
- 'run1': hero((11,18.8),14,((26,-2),(-8,-88)),(-12,55),(28,80),(60,70),(-110,-130)),
- 'run2': hero((11,17.8),14,((-6,-22),(30,-50)),(14,75),(-10,55),(72,82),(-104,-126)),
- 'run3': hero((11,18.0),14,((-30,-72),(48,8)),(42,95),(-40,30),(66,62),BK),
- 'run4': hero((11,18.8),14,((-10,-88),(26,-4)),(24,85),(-22,40),(58,74),(-110,-130)),
- 'run5': hero((11,17.8),14,((32,-50),(-8,-24)),(-4,65),(14,70),(74,80),(-104,-126)),
- 'jump': hero((11,17.0),8,((64,-18),(-12,-60)),(35,100),(-60,-20),(22,4),LO),
- 'fall': hero((11,17.4),2,((38,-10),(-22,-34)),(70,110),(-95,-130),(118,140),(168,-168)),
- 'dash': hero((12,19.2),36,((-38,-60),(-62,-78)),(70,88),(-80,-95),(84,90),(-94,-106)),
- 'shot': hero((11,18.6),0,((22,0),(-22,-18)),(84,92),(60,85),(48,24),(-130,-150)),
- 'aimu': hero((11,18.6),-4,((20,0),(-20,-14)),(140,178),(40,80),(24,8),(-128,-146)),
- 'aimx': hero((11,18.6),-2,((22,0),(-22,-16)),(128,136),(50,85),(38,18),(-128,-146)),
- 'aimd': hero((11,18.0),8,((40,-20),(-22,-40)),(40,44),(70,60),(60,50),(-126,-146)),
- 'hurt': hero((11,18.4),-22,((30,10),(4,-20)),(60,100),(40,90),(10,50),(-100,120)),
+ 'idle': hero((10.4,19.0),2,STAND,(48,78),(4.6,4.4,0,0),UP),
+ 'idle2':hero((10.4,19.4),3,STAND,(44,74),(4.9,4.6,-.1,-.1),(150,-166),0,1),
+ 'run0': hero((11,18.2),14,((50,8),(-34,-70)),(30,72),(8.4,3.0,3.6,.4),BK,-2),
+ 'run1': hero((11,18.9),14,((26,-2),(-8,-84)),(36,78),(7.8,3.0,2.6,.2),(-104,-128),-1),
+ 'run2': hero((11,18.0),14,((-6,-22),(30,-50)),(46,88),(8.2,3.2,3.2,.6),(-100,-124),0),
+ 'run3': hero((11,18.2),14,((-34,-70),(48,8)),(52,94),(8.4,3.4,3.8,.8),BK,1),
+ 'run4': hero((11,18.9),14,((-10,-84),(26,-4)),(44,86),(7.8,3.2,2.8,.4),(-104,-128),1),
+ 'run5': hero((11,18.0),14,((32,-50),(-8,-24)),(36,78),(8.2,3.0,3.0,.4),(-100,-124),-1),
+ 'jump': hero((11,17.4),8,((58,-20),(-14,-58)),(66,104),(5.0,3.6,-1.4,-.6),LO,-1),
+ 'fall': hero((11,17.6),2,((32,-8),(-24,-34)),(88,122),(8.0,7.2,5.0,4.2),(160,-160),1),
+ 'dash': hero((12.4,19.4),40,((-44,-60),(-64,-78)),(70,86),(9.6,1.0,5.6,1.0),(-92,-106),0),
+ 'shot': hero((9.8,19.0),-2,((18,0),(-20,-14)),(136,114),(5.6,4.0,.8,0),(-132,-160),0),
+ 'aimu': hero((10,19.0),-4,((14,0),(-16,-10)),(128,160),(5.0,4.4,.2,0),(-132,-160),1,0,0),
+ 'aimx': hero((9.8,19.0),-3,((18,0),(-18,-12)),(112,128),(5.4,4.2,.4,0),(-126,-154),1,0,0),
+ 'aimd': hero((10.4,18.4),8,((36,-18),(-22,-38)),(52,60),(6.0,3.4,1.4,.2),(-126,-154),2),
+ 'hurt': hero((11.4,18.8),-20,((28,10),(4,-18)),(78,112),(3.6,7.2,0,3.4),(-104,116),1),
 }
 def eye(o):
     f=Fig(); c=(12,8); f.ell(c,(6.4,6.2)); f.ell(c,(5.2,5.0),0,0); f.ell((c[0]-1.2,c[1]),(3.1,3.1)); f.ell((c[0]-1.6,c[1]),(1.3,1.4),0,0)

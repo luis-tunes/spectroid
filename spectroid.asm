@@ -1939,9 +1939,9 @@ fire:   ld e,a
         add hl,hl
         ret
 ; down, along, rocket, speed along, speed down
-ways:   db 8,18,0,80,0
+ways:   db 10,18,0,80,0
         db 0,17,1,56,-56
-        db -4,8,2,0,-80
+        db -4,10,2,0,-80
         db 15,17,7,56,56
         db 20,8,6,0,80
 
