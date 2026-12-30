@@ -31,7 +31,7 @@ DECIDED
 - Tunes are kept as notes, not as registers: sixteen take less than two did.
 - Walking tops at one sprite step a frame, so it is smooth. Full speed takes
   five frames, a stop or a turn on the ground next to none.
-- A jump is 48 pixels high and takes 35 frames, 18 at a tap. It falls faster
+- A jump is 48 pixels high and takes 38 frames, 18 at a tap. It falls faster
   than it rises. Alva is light but does not float.
 - A jump asked five frames before landing or after an edge still counts. Near
   the ground it waits for it rather than spend the wings.

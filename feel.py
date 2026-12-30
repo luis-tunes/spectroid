@@ -19,10 +19,13 @@ def meter(w):
     x=X(); w.f('O'); r['turn']=X()-x
     for _ in range(6): w.f('O')
     x=X(); w.f('OP'); r['last key wins']=X()-x
+    cell=sym['CELL']; old=[g.m[cell+i] for i in range(704)]
+    for i in range(18*32): g.m[cell+i]=0
     for name,hold in(('tap',2),('held',60)):
         place(w,60,116); y=[]
         while not y or g.b('air'): w.f('PQ' if len(y)<hold else 'P'); y.append(Y())
         r[name]=(116-min(y),len(y),X()-60)
+    for i,v in enumerate(old): g.m[cell+i]=v
     return r
 def windows(w):
     """Frames before landing and after an edge when a jump still counts."""
