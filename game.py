@@ -6,7 +6,6 @@ from skoolkit.simutils import from_snapshot
 from skoolkit.pagingtracer import PagingTracer
 sym={n:int(v,16) for n,v in re.findall(r'(\S+): EQU (\S+)',open('spectroid.sym').read())}
 KEY={'O':(0xDF,2),'P':(0xDF,1),'Q':(0xFB,1),'A':(0xFD,1),'S':(0xFD,2),'W':(0xFB,2),'D':(0xFD,4),'_':(0x7F,1),'E':(0xBF,1)}
-OBJ=29
 class Port(PagingTracer):
     def __init__(s,sim): s.simulator=sim; s.out7ffd=0; s.border=0; s.outfe=0; s.outfffd=0; s.ay=[0]*16; s.down=set(); s.env=-1
     def read_port(s,r,port):

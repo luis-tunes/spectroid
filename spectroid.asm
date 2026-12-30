@@ -32,7 +32,8 @@ INK     EQU 11                  ; 0 keeps the colours of the place
 CUR     EQU 12                  ; col, row, height, width, ink, ink col, ink width, picture
 OLD     EQU 20
 LIFE    EQU 28
-OBJ     EQU 29
+STILL   EQU 29                  ; needs no drawing
+OBJ     EQU 30
 NOBJ    EQU 14
 
         ORG $8000
@@ -528,15 +529,22 @@ scraddr:
 present:
         ld ix,hero
         ld b,NOBJ
-.un:    ld a,(ix+OLD+4)
+.un:    ld a,(ix+STILL)
+        or a
+        jr nz,.kept
+        ld a,(ix+OLD+4)
         or a
         call nz,uncolour
+.kept:
         ld de,OBJ
         add ix,de
         djnz .un
         ld ix,hero
         ld b,NOBJ
 .next:  push bc
+        ld a,(ix+STILL)
+        or a
+        jr nz,.ink
         ld a,(ix+OLD+2)
         or a
         jr z,.cur
@@ -746,13 +754,40 @@ colour: ld a,(ix+CUR+2)
         jr nz,.row
         ret
 
-; Erase every sprite from BUF, then draw them all again.
+; Erase every sprite that moved from BUF, then draw it again.
 render: ld ix,hero
         ld b,NOBJ
 .wipe:  push bc
+        ld (ix+STILL),0
         ld a,(ix+CUR+2)
+        or a
+        jr nz,.drawn
         or (ix+OLD+2)
         jr z,.gone
+        jr .moved
+.drawn: ld a,(ix+Y)             ; would it be drawn just as it is?
+        cp (ix+CUR+1)
+        jr nz,.moved
+        ld a,(ix+X)
+        rrca
+        rrca
+        rrca
+        ld e,a
+        and 31
+        cp (ix+CUR)
+        jr nz,.moved
+        ld a,e
+        and $C0
+        or (ix+SPR)
+        cp (ix+CUR+7)
+        jr nz,.moved
+        ld a,(ix+ALIVE)
+        or a
+        call nz,alone
+        ld a,(ix+STILL)
+        or a
+        jr nz,.gone
+.moved:
         push ix
         pop hl
         ld de,CUR
@@ -785,15 +820,79 @@ render: ld ix,hero
         ld ix,hero+OBJ*(NOBJ-1)
         ld b,NOBJ
 .draw:  push bc
+        ld a,(ix+STILL)
+        or a
+        ld a,(ix+INK)
+        jr nz,.same
         ld (ix+CUR+2),0
         ld (ix+CUR+4),0
         ld a,(ix+ALIVE)
         or a
         call nz,draw
-        pop bc
+        jr .on
+.same:  ld (ix+CUR+4),a
+.on:    pop bc
         ld de,-OBJ
         add ix,de
         djnz .draw
+        ret
+
+; The room was painted over: nothing is still.
+renew:  ld hl,hero+CUR+7
+        ld de,OBJ
+        ld b,NOBJ
+.l:     ld (hl),63              ; no sprite has this number
+        add hl,de
+        djnz .l
+        ret
+
+; IX, number B, is still if no other object is near, where it was or will be.
+alone:  ld h,b
+        ld l,NOBJ
+        ld d,(ix+X)
+        ld e,(ix+Y)
+        ld iy,hero
+        ld bc,OBJ
+.next:  ld a,l
+        cp h
+        jr z,.far
+        ld a,(iy+ALIVE)
+        or a
+        jr z,.was
+        ld a,(iy+X)
+        sub d
+        jr nc,$+4
+        neg
+        cp 39
+        jr nc,.was
+        ld a,(iy+Y)
+        sub e
+        jr nc,$+4
+        neg
+        cp 28
+        ret c
+.was:   ld a,(iy+CUR+2)
+        or a
+        jr z,.far
+        ld a,(iy+CUR)
+        add a,a
+        add a,a
+        add a,a
+        sub d
+        jr nc,$+4
+        neg
+        cp 39
+        jr nc,.far
+        ld a,(iy+CUR+1)
+        sub e
+        jr nc,$+4
+        neg
+        cp 28
+        ret c
+.far:   add iy,bc
+        dec l
+        jr nz,.next
+        ld (ix+STILL),1
         ret
 
 erase:  ld b,a
@@ -989,7 +1088,10 @@ setbank:
         ret
 
 ; Put the eye pixels at HL on BG, BUF and the screen.
-eyes:   ld b,24
+eyes:   push hl
+        call renew
+        pop hl
+        ld b,24
         ld c,56
         ld de,BG+56*32+11
 .row:   push bc
@@ -1938,6 +2040,7 @@ shot:   ld a,(ix+ALIVE)
         ld (hl),a
         push bc
         call clear
+        call renew
         ld hl,BG
         ld de,BUF
         ld bc,5632

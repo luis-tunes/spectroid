@@ -40,7 +40,7 @@ and this text, in the same commit.
   In memory each row is keep-mask, pixels, a byte at a time, one column
   wider than drawn, four shifts of 2 pixels. Items have one shift.
   NAME becomes S_NAME, and S_NAME_L is its mirror.
-- Objects: 29 bytes, 14 of them, offsets at the top of spectroid.asm.
+- Objects: 30 bytes, 14 of them, offsets at the top of spectroid.asm.
 - Tunes: music.py, TUNES has a name, its bars and the bar to loop to. A bar is
   96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
 - Effects: period, volume, noise for each frame, on channel B. In music.py from
