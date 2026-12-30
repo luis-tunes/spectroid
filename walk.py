@@ -169,6 +169,17 @@ def tunes(w):
             assert got==want and g.p.env==f[13],(n,i,got,want,g.p.env,f[13])
             g.to('isr')
     print('plays every tune')
+def pulse(w):
+    """A new zone waits for the pulse, then starts on its first note."""
+    import music
+    g=w.g; order=(0,1,8,11,12,2,3,9,6,7,4,5,10); first=music.regs(music.TUNES['overgrowth'][0][0])[0]
+    for wait in(3,40,60):
+        g.put('where',0); g.put('playing',0); g.put('fanfare',1); [w.f('') for _ in range(100)]
+        while g.b('beat')!=wait: g.to('isr'); g.to('isr.quiet')
+        g.put('where',4); g.put('fanfare',1); w.f(''); n=0
+        while g.b('next',1): last=g.b('beat'); g.to('isr'); g.to('isr.quiet'); n+=1; assert n<=48,'it never comes'
+        assert last in(47,95) and [g.p.ay[r] for r in order]==[int(first[r]) for r in order],(wait,last)
+    g.put('where',0); print('tunes change on the pulse')
 def weight(w):
     """A jump does not silence a wound, a wound silences a jump."""
     g=w.g; now=lambda:g.b('sfxnow')+256*g.b('sfxnow',1)
@@ -184,7 +195,7 @@ def part(k):
     w=new(); g=w.g
     if k=='death': w.side('E','leave the crash'); death(w)
     elif k=='aims': aims(w)
-    elif k=='tunes': weight(w); tunes(w)
+    elif k=='tunes': weight(w); pulse(w); tunes(w)
     elif k=='light': light(w)
     else:
         journey(w); fight(w); assert g.b('over')==1

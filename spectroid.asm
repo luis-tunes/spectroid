@@ -260,7 +260,15 @@ zone:   ld a,(where)
         sbc hl,de
         ret z
         add hl,de
-        ld a,B_SURFACE          ; all three share a bank
+        ld (playing),hl         ; it comes in on the next pulse
+        di
+        ld (next),hl
+        ld a,B_SURFACE+$10      ; all three share a bank
+        ld (nextbank),a
+        ei
+        ret
+
+; Cut to the tune at HL in bank A.
 play:   di
         or $10
         ld (tunebank),a
@@ -268,6 +276,7 @@ play:   di
         ld (playing),hl
         xor a
         ld (left),a
+        ld (next+1),a
         ld hl,255<<8|95         ; bar 0 begins on the next interrupt
         ld (beat),hl
         ei
@@ -2562,7 +2571,7 @@ pickup: ld ix,item
         ld a,B_FOUND
         ld hl,T_FOUND
         call play
-        ld a,192                ; two bars
+        ld a,180                ; two bars, less than a pulse early
         ld (fanfare),a
         ld a,(ix+ALIVE)
         ld (ix+ALIVE),0
@@ -2946,7 +2955,7 @@ ending: ld ix,hero
         ld a,B_FOUND            ; the answer, then the surface again
         ld hl,T_FOUND
         call play
-        ld a,192
+        ld a,180
         ld (fanfare),a
         ld hl,ABASE+2*32+10     ; the stone goes cold
         ld de,20
@@ -3179,8 +3188,24 @@ isr:    push af
         ld (hl),0
         inc hl
         inc (hl)
-.bar:
-        ld bc,$7FFD
+.bar:   ld a,(beat)
+        or a
+        jr z,.pulse
+        cp 48
+        jr nz,.same
+.pulse: ld hl,(next)            ; tunes change every 48 frames, or not at all
+        ld a,h
+        or a
+        jr z,.same
+        ld (song),hl
+        ld a,(nextbank)
+        ld (tunebank),a
+        ld hl,0
+        ld (beat),hl            ; and bar 0
+        ld a,l
+        ld (next+1),a
+        ld (left),a
+.same:  ld bc,$7FFD
         ld a,(tunebank)
         out (c),a
         call music
@@ -3356,6 +3381,8 @@ seed:   dw 1
 song:   dw 0
 tune:   dw 0
 tunebank: db 0
+next:   dw 0                    ; what waits for the pulse
+nextbank: db 0
 playing: dw 0
 left:   db 0
 bank:   db 0

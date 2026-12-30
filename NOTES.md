@@ -24,6 +24,8 @@ DECIDED
 - Each zone's tune opens by asking in that rhythm: fifth, ninth, tenth. Only an
   item and the end of the game answer, in the major.
 - Taking an item plays a short tune of its own, then the zone's starts again.
+- A zone's tune comes in on the next pulse, every 48 frames, so no change is a
+  cut. The idol and a found item do cut in.
 - Tunes are packed by channel and quarter bar. That paid for the new sprites.
 - Plain files, no frameworks, small commits.
 
