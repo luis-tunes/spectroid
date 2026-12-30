@@ -16,12 +16,12 @@ W='LAMP FLAME EMBER FALENA1 SAIL CHOIR FURNACE GLEAM SNUFF FALENA2 FIRST HATCH R
 E=[
 ('V1','V2','',''),('V2','V3','',''),('V3','V4','',''),('V4','V5','',''),('V3','V6','FLAME','FLAME'),('V6','P1','',''),
 ('P1','P2','',''),('P2','P3','',''),('P2','P5','EMBER','EMBER'),('P5','P6','!FALENA1|FALENA2','FALENA2'),
-('P5','P4','RUBBLE','RUBBLE'),('P1','P4','HATCH','SAIL'),('P4','P7','','SAIL'),('P7','S1','','SAIL'),
+('P5','P4','RUBBLE','RUBBLE'),('P1','P4','HATCH','SAIL'),('P4','P7','','SAIL'),('P7','S1','',''),
 ('S1','S2','',''),('S2','S3','EMBER','EMBER'),('S3','S4','',''),('S2','S5','SAIL',None),('S5','S6','CHOIR','CHOIR'),
 ('S5','S7','CHOIR GLEAM','CHOIR GLEAM'),('S1','S6','SAIL','SAIL'),('S6','L1','',''),
 ('L1','L2','',''),('L2','L5','',''),('L2','L3','SAIL FURNACE',''),('L3','L4','',''),('L4','S1','GLEAM','GLEAM'),
 ('L3','L6','SAIL FURNACE',''),('L6','P6','FALENA2 SAIL','FALENA2'),('L5','L7','GLEAM','GLEAM'),('L7','B3','SNUFF SAIL','SNUFF'),
-('P3','B1','GLEAM','GLEAM'),('B1','B2','','SAIL'),('B2','B3','','SAIL'),('B3','B4','',''),('B2','P6','SNUFF','SNUFF'),
+('P3','B1','GLEAM','GLEAM'),('B1','B2','','SAIL'),('B2','B3','','SAIL'),('B3','B4','',''),('B2','P6','SNUFF','FALENA2'),
 ('P1','N1','CHOIR FALENA2','CHOIR FALENA2'),('N1','N2','',''),('N2','N3','FIRST','FIRST')]
 # where, what happens, needed, moved to
 A=[
