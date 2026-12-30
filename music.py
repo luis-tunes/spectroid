@@ -97,6 +97,12 @@ def done(): global song; s,song=song,[]; return s
 # It is only answered when something is found, and at the end. Alva's theme is A E D F E in
 # that rhythm, and its last note hangs. Every tune is made of the two.
 SIGNAL='x..x..x.........'; ROLL=[0,3,2,4,3,5,4,2]; UPDN=[0,2,3,4,5,4,3,2]
+# ---- before the lamp: no music, only wind and water
+for v,way,hum,w in((6,'up',0,()),(8,'down',40,(6,'E6')),(6,'down',40,()),(3,'up',0,(2,'B6')),(9,'up',40,()),(9,'down',41,(4,'E6')),(3,'down',41,()),(3,'both',0,(9,'C7'))):
+    b=bar(); gust(b,v,way); under(b,hum,v-3) if hum else put(b,0,0,'off')
+    if w: water(b,*w)
+wind=done()
+
 # ---- the watch, in A minor. It starts as a pulse in the dark, gathers a beat, and is alone again.
 chord=dict(A=(33,57,60,64),F=(29,53,57,60),D=(38,53,57,62),b=(34,53,58,62),E=(28,52,56,59))
 for i,c in enumerate('AAbAAFAbDbEEAFDbFEAbAA..'):
@@ -282,9 +288,9 @@ rise=done()
 for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,73)) if i<1 else ((0,69),(4,64),(8,61),(12,57)),10-i)
 sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
 found=done()
-TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),escape1=(escape1,0),escape2=(escape2,0),escape3=(escape3,0),
- escape4=(escape4,0),salt=(salt,0),press=(press,0),pitch=(pitch,0),sleeper=(sleeper,0),choir=(choir,2),first=(first,4),
- rise=(rise,35))
+TUNES=dict(found=(found,1),wind=(wind,0),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),escape1=(escape1,0),escape2=(escape2,0),
+ escape3=(escape3,0),escape4=(escape4,0),salt=(salt,0),press=(press,0),pitch=(pitch,0),sleeper=(sleeper,0),choir=(choir,2),
+ first=(first,4),rise=(rise,35))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,
