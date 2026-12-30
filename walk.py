@@ -579,7 +579,7 @@ def gestures(w):
     g=w.g; [w.f('') for _ in range(20)]; h=sym['hero']; put=lambda:g.m[h+12+7]|64
     w.f('Q'); [w.f('Q') for _ in range(4)]
     while g.b('air'): w.f('Q')
-    assert g.b('squat')==5 and put()==254 and g.b('ghost0')==11,'no weight in the landing'
+    assert g.b('squat')==5 and put()==126 and g.b('ghost0')==11,'no weight in the landing'
     [w.f('') for _ in range(12)]; assert not g.b('squat') and put()!=254 and not g.b('ghost0'),'it does not rise'
     g.put('gun',13); g.put('squat',6); w.f(''); assert g.b('squat')==5; [w.f('') for _ in range(20)]
     inks=[]; g.put('safe',60)

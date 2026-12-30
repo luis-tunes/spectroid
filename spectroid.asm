@@ -1657,10 +1657,11 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
         push de
         push bc
         ld h,a
-        rrca                    ; no picture has these numbers: see renew
+        ld a,(clock)            ; never the number of the frame before, nor of a
+        rrca                    ; picture: see renew
         rrca
         and $40
-        or $BE
+        or $3E
         ld (ix+CUR+7),a
         ld a,(ix+Y)
         add a,h
