@@ -51,3 +51,10 @@ rooms=[
  mk(3,'idol',  left=18,floor=18,ceil=0,put=[(24,14,'======'),(2,14,'======'),(15,8,'i')]),
 ]
 names=['CRASH SITE','THE GATE','BROKEN SPIRE','SHRINE OF WINGS','ARMOURY','RIB SHAFT','BONE GARDEN','SKULL NEST','SILENT GARDEN','DEEP SHAFT','TURBINE','SHRINE OF HASTE','THE EYE','PIPE HALL','ENGINE','NADIR']
+# the rooms to the north, south, west and east
+near=[(None,None,None,1),(None,5,0,2),(None,None,1,3),(None,None,2,None),
+ (None,None,None,5),(1,9,4,6),(None,None,5,7),(None,None,6,None),
+ (None,None,None,9),(5,13,8,10),(None,None,9,11),(None,None,10,None),
+ (None,None,None,13),(9,None,12,14),(None,None,13,15),(None,None,14,None)]
+for n,r in enumerate(near):
+    for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)

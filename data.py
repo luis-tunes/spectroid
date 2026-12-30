@@ -44,8 +44,10 @@ for n in range(16):
 print('rooms',sum(len(p) for p,_ in rec),sum(len(r) for _,r in rec),{k:len(v) for k,v in banks.items()})
 jobs=sorted(((len(d),n,i) for n,r in enumerate(rec) for i,d in enumerate(r)),reverse=True)
 for _,n,i in jobs: rec[n][i]=put(rec[n][i],(1,3,7,6,4,0))
-f.write('rooms:\n'); [f.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p,r in rec]
-f.write('names:\n'); [f.write(f' db "{s.center(16)}"\n') for s in world.names]
+low=open('rooms.inc','w'); byte=lambda v:255 if v is None else v
+low.write('rooms:\n'); [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p,r in rec]
+low.write('names:\n'); [low.write(f' db "{s.center(16)}"\n') for s in world.names]
+low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]; low.close()
 # the idol's eyes
 bits=z['b15']; at=z['a15']; op=bits.copy()
 for ex_,s0 in((109,1),(149,-1)):

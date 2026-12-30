@@ -1,4 +1,4 @@
-spectroid.tap: spectroid.asm dzx0.asm data.inc sfx.inc
+spectroid.tap: spectroid.asm dzx0.asm data.inc rooms.inc sfx.inc
 	sjasmplus --nologo --msg=war --sym=spectroid.sym spectroid.asm
 
 rooms.npz: world.py scenes.py skies.py paint.py
@@ -6,6 +6,8 @@ rooms.npz: world.py scenes.py skies.py paint.py
 
 data.inc: data.py rooms.npz actors.py music.py world.py
 	python3 data.py
+
+rooms.inc: data.inc
 
 sfx.inc: music.py
 	python3 music.py

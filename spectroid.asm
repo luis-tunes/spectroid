@@ -10,6 +10,7 @@ BG      EQU $6000               ; 176 rows of 32
 ABASE   EQU $7600               ; the room's colours
 CELL    EQU $7900               ; what each cell is made of
 THINGS  EQU CELL+704
+TABLES  EQU $7C00
 BUF     EQU $A000
 GRAV    EQU $0040               ; rising
 FALL    EQU $0060               ; heavier on the way down
@@ -42,6 +43,10 @@ LIFE    EQU 28
 STILL   EQU 29                  ; needs no drawing
 OBJ     EQU 30
 NOBJ    EQU 14
+
+        ORG TABLES                 ; what the rooms are made of
+        INCLUDE "rooms.inc"
+        ASSERT $ <= $8000
 
         ORG $8000
 start:  jp load
@@ -1363,53 +1368,49 @@ shimmer:
 
 ; Walk out of a side and into the next room.
 leave:  ld ix,hero
-        ld a,(where)
-        ld c,a
+        ld c,2
         ld a,(ix+X)
         or a
-        jr z,.west
+        jr z,.out               ; west
+        inc c
         cp 230
-        jr nc,.east
+        jr nc,.out              ; east
+        ld c,1
         ld a,(ix+Y)
         cp 148
-        jr nc,.south
+        jr nc,.out              ; south
+        dec c
         cp 2
         ret nc
         bit 7,(ix+VY+1)
-        ret z
-        ld a,c                  ; north
-        sub 4
-        ret c
-        cp 11                   ; the idol's sky leads nowhere
+        ret z                   ; north
+.out:   ld a,(where)            ; four neighbours a room
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld b,h
+        add hl,bc
+        ld de,around
+        add hl,de
+        ld a,(hl)
+        cp 255
         ret z
         ld (where),a
-        ld (ix+Y),146
+        dec c
+        jp m,.north
+        jr z,.south
+        dec c
+        ld a,226
+        jr z,$+4
+        ld a,4
+        ld (ix+X),a
+        jp enter
+.south: ld (ix+Y),2
+        jp enter
+.north: ld (ix+Y),146
         ld hl,LEAP
         ld (hero+VY),hl
-        jp enter
-.south: ld a,c
-        add a,4
-        cp 16
-        ret nc
-        ld (where),a
-        ld (ix+Y),2
-        jp enter
-.west:  ld a,c
-        and 3
-        ret z
-        dec c
-        ld a,c
-        ld (where),a
-        ld (ix+X),226
-        jp enter
-.east:  ld a,c
-        cpl
-        and 3
-        ret z
-        inc c
-        ld a,c
-        ld (where),a
-        ld (ix+X),4
         jp enter
 
 ; pad: 0 left 1 right 2 jump 3 shoot 4 rocket 5 dash 6 map
@@ -3750,7 +3751,7 @@ allend:
         ORG $5D00
 basic:  db 0,10
         dw .end-.line
-.line:  db $FD,$B0,'"32767":',$E7,$B0,'"0":',$DA,$B0,'"0":',$D9,$B0,'"0":',$FB,':',$EF,'""',$AA,':'
+.line:  db $FD,$B0,'"31743":',$E7,$B0,'"0":',$DA,$B0,'"0":',$D9,$B0,'"0":',$FB,':',$EF,'""',$AA,':'
         db $F4,$B0,'"23739",',$B0,'"111":',$EF,'""',$AF,':',$F9,$C0,$B0,'"32768"',13
 .end:
         EMPTYTAP "spectroid.tap"
@@ -3758,7 +3759,7 @@ basic:  db 0,10
         ORG $4000
         INCBIN "title.scr"
         SAVETAP "spectroid.tap",CODE,"SPECTROID",$4000,6912
-        SAVETAP "spectroid.tap",CODE,"SPECTROID",$8000,allend-$8000
+        SAVETAP "spectroid.tap",CODE,"SPECTROID",TABLES,allend-TABLES
         SLOT 3
         MACRO BANK n,file
         PAGE n

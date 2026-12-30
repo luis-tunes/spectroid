@@ -63,9 +63,9 @@ and this text, in the same commit.
 - Coordinates: pixels, origin top left. A room is 256 by 176, or 32 by 22
   cells of 8. X moves in steps of 2. Speeds are 8.8 fixed point a frame.
 - Rooms: world.py, text, 22 rows of 32. # rock, = ledge, R rocket door,
-  B barrier, lower case marks a thing. A room is 0 to 15 on a 4 by 4 map,
-  its neighbours are plus or minus 1 and 4. An opening must meet the one
-  next door.
+  B barrier, lower case marks a thing. near gives
+  each room its neighbours: north, south, west, east, or None. An opening
+  must meet the one next door.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
 - Colours: rock and ledges bright, scenery not, paper black.
@@ -88,6 +88,7 @@ and this text, in the same commit.
 MEMORY
 
     4000 screen      6000 clean room    7600 colours    7900 cells, things
+    7C00 tables of rooms
     8000 code        A000 room with sprites              B600 tables, variables
     BD00 interrupt   C000 paged bank, stack below it
 
