@@ -68,7 +68,7 @@ class Walker:
         g=s.g; w=lambda a:g.m[a]+256*g.m[a+1]; h=sym['hero']; return g.m[h+3],w(h+4),s16(w(h+8)),g.b('air'),g.b('wasy')
     def go(s,goal,name):
         room=s.g.b('where'); s.f(''); p=Plan(s.g); path=p.find(s.state(),goal)
-        if path is None: shot(s.g.scr(),'stuck.png'); raise SystemExit(f'no way: {name} from {s.g.pos}')
+        if path is None: shot(s.g.scr(),'stuck.png'); raise RuntimeError(f'no way: {name} from {s.g.pos}')
         for d,j,n in path:
             for _ in range(n): s.f({1:'P',-1:'O',0:''}[d]+('Q' if j else ''))
         s.f(''); print(f'{name:28} {s.n:6} frames  at {s.g.pos} hp {s.g.b("hp")} late {s.late}')
