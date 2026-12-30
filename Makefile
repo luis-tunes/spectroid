@@ -33,7 +33,7 @@ lab: spectroid.tap lab.py
 	mkdir -p lab.d
 	cp *.py *.asm rooms.npz lab.d
 	cat lab.py >>lab.d/world.py
-	cd lab.d && python3 paint.py 0 && python3 data.py && python3 music.py && \
+	cd lab.d && python3 paint.py 0 && python3 data.py && \
 	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
 	cp lab.d/spectroid.tap lab.tap
 
