@@ -2022,7 +2022,15 @@ leave:  ld ix,hero
 .north: ld (ix+Y),146
         ld hl,LEAP
         ld (hero+VY),hl
-        jp enter
+        call enter
+        ld a,(hero+X)           ; her head is in it already
+        add a,12
+        ld b,a
+        ld c,146
+        call cellat
+        cp HATCH
+        ret nz
+        jp gate
 
 ; pad: 0 left 1 right 2 jump 3 flame 4 ember 5 gleam 6 map 7 snuff
 input:  ld e,0
