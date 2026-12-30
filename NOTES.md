@@ -21,6 +21,44 @@ DECIDED
 - Tunes are packed by channel and quarter bar. That paid for the new sprites.
 - Plain files, no frameworks, small commits.
 
+FORMATS
+
+What everyone builds on. Change one only together with the engine, the test
+and this text, in the same commit.
+
+- Coordinates: pixels, origin top left. A room is 256 by 176, or 32 by 22
+  cells of 8. X moves in steps of 2. Speeds are 8.8 fixed point a frame.
+- Rooms: world.py, text, 22 rows of 32. # rock, = ledge, R rocket door,
+  B barrier, lower case marks a thing. A room is 0 to 15 on a 4 by 4 map,
+  its neighbours are plus or minus 1 and 4. An opening must meet the one
+  next door.
+- Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
+  704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
+- Colours: rock and ledges bright, scenery not, paper black.
+- Sprites: actors.py, a name and two bitmaps, picture and mask, 24 wide or 8.
+  28 rows for the hero, 16 for foes and items, 24 for blasts, 9 for shots.
+  In memory each row is keep-mask, pixels, a byte at a time, one column
+  wider than drawn, four shifts of 2 pixels. Items have one shift.
+  NAME becomes S_NAME, and S_NAME_L is its mirror.
+- Objects: 29 bytes, 14 of them, offsets at the top of spectroid.asm.
+- Tunes: music.py, TUNES has a name, its bars and the bar to loop to. A bar is
+  96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
+- Effects: period, volume, noise for each frame, on channel B.
+- Events: what lasts is a bit in seen, taken, doors or powers. Scripts have no
+  format yet. The engine defines it.
+
+MEMORY
+
+    4000 screen      6000 clean room    7600 colours    7900 cells, things
+    8000 code        A000 room with sprites              B600 tables, variables
+    BD00 interrupt   C000 paged bank, stack below it
+
+- Banks 0 4 sprites, then some in 6. 6 the zones' tunes. 7 the idol's and the
+  item's. Rooms fill what is left of all, 1 and 3 first.
+- 2 and 5 are always there: code and screen.
+- A frame is 70908 T-states. Page through setbank only: the interrupt pages
+  the tune's bank and puts back what is in (bank).
+
 KNOWN
 
 - Difficulty is still a guess.
