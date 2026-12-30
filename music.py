@@ -208,6 +208,7 @@ def fx(n,fr):
     fr=[(int(p),int(v),int(z)) for p,v,z in fr]; assert all(0<=p<4096 and 0<=v<16 for p,v,z in fr),n
     return f'sfx{n}: '+'\n'.join(f' db {p&255},{v<<4|p>>8},{z}' for p,v,z in fr)+'\n db 0,0\n'
 o=''
+o+=fx('land',[(2600+i*495,11-i*3,30) for i in range(4)])
 o+=fx('jump',[(520-i*34,10-i*.8,255) for i in range(10)])
 o+=fx('fire',[(90+i*i*5,15-i*.8,255 if i%2 else 2) for i in range(16)])
 o+=fx('spit',[(400+(i%2)*90-i*8,9-i*.6,255) for i in range(12)])

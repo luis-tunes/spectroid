@@ -11,8 +11,15 @@ ABASE   EQU $7600               ; the room's colours
 CELL    EQU $7900               ; what each cell is made of
 THINGS  EQU CELL+704
 BUF     EQU $A000
-GRAV    EQU $0038
-LEAP    EQU -$04B0
+GRAV    EQU $0040               ; rising
+FALL    EQU $0060               ; heavier on the way down
+LEAP    EQU -$0500
+KICK    EQU 32                  ; walking, in 32nds of a pixel a frame
+FAST    EQU 64
+RUN     EQU 8                   ; gained a frame on the ground
+STEER   EQU 12                  ; and in the air
+STOP    EQU 16                  ; lost with no key held
+DRIFT   EQU 8
 
 EMPTY   EQU 0                   ; cells
 ROCK    EQU 1
@@ -1592,7 +1599,7 @@ step:   ld a,(ix+X)
         ret
 
 player: ld ix,hero
-        ld b,4                  ; safe, gun, cool, dash count down
+        ld b,varsdown-safe      ; what counts down
         ld hl,safe
 .tick:  ld a,(hl)
         or a
@@ -1600,11 +1607,24 @@ player: ld ix,hero
         dec (hl)
         inc hl
         djnz .tick
+        ld a,(press)            ; a jump is remembered for six frames
+        ld c,a
+        bit 2,c
+        jr z,$+7
+        ld a,6
+        ld (want),a
+        ld hl,lead              ; of two ways held, the last
+        ld a,c
+        and 3
+        jr z,$+3
+        ld (hl),a
         ld a,(dash)
         or a
         jp nz,dashing
-        ld a,(press)
-        bit 5,a
+        ld a,(stun)             ; thrown: no say for a moment
+        or a
+        jp nz,.move
+        bit 5,c
         jr z,.walk
         ld a,(powers)
         and 2
@@ -1620,41 +1640,145 @@ player: ld ix,hero
         call sound
         jp dashing
 .walk:  ld a,(pad)
-        ld c,a
-        bit 0,c
-        jr z,.right
-        ld a,-1
+        and 3
+        jr z,.free
+        cp 3
+        jr nz,$+3
+        ld a,(hl)
+        rra
+        ld e,1
+        jr nc,$+4
+        ld e,-1
+        ld a,e
         ld (face),a
-        ld d,-2
-        jr .go
-.right: bit 1,c
-        jr z,.still
-        ld a,1
-        ld (face),a
+        ld a,(pace)             ; B = speed along the way held
+        call turn
+        ld b,a
+        ld a,(air)
+        or a
+        ld c,STEER
+        ld a,b
+        jr nz,.air
+        ld c,RUN
+        rla                     ; on the ground a turn is at once
+        jr c,.kick
+        ld a,b
+.air:   or a
+        jr z,.kick
+        add a,c
+        jp m,.run
+        cp FAST
+        jr c,.run
+        ld a,FAST
+        jr .run
+.kick:  ld a,KICK
+        call turn
+        ld (part),a
+        ld a,KICK
+.run:   call turn
+        jr .set
+.free:  ld a,(air)
+        or a
+        ld c,STOP
+        jr z,$+4
+        ld c,DRIFT
+        ld a,(pace)
+        ld e,a
+        call turn               ; its size
+        sub c
+        jr z,.halt
+        jr c,.halt
+        call turn
+        jr .set
+.halt:  xor a
+        ld (part),a
+        ld (stride),a
+.set:   ld (pace),a
+.move:  ld a,(pace)             ; a step of two pixels when 64 have gathered
+        ld hl,part
+        add a,(hl)
+        ld e,a
         ld d,2
-.go:    call step
-        jr nz,.still
+        rla
+        jr nc,$+4
+        ld d,-2
+        ld a,e
+        call turn
+        cp 64
+        jr c,.less
+        sub 64
+        call turn
+        ld (hl),a
+        call step
+        jr nz,.wall
         ld hl,stride
         inc (hl)
         ld a,(hl)
         cp 24
         jr c,.jump
-        ld (hl),0
+        ld (hl),1               ; 0 is standing
         jr .jump
-.still: xor a
+.less:  ld (hl),e
+        jr .jump
+.wall:  ld a,(air)              ; missed a ledge by three pixels: climb it
+        or a
+        jr z,.stop
+        ld a,(hero+VY+1)
+        rla
+        jr c,.stop
+        ld e,(ix+Y)
+        ld a,e
+        add a,27
+        and $F8
+        sub 28
+        ld c,a
+        ld a,e
+        sub c
+        cp 4
+        jr nc,.stop
+        ld (ix+Y),c
+        call step
+        jr nz,.back
+        call step
+        ld (ix+4),0
+        jr .jump
+.back:  ld (ix+Y),e
+.stop:  xor a
+        ld (pace),a
+        ld (part),a
         ld (stride),a
-.jump:  ld a,(press)
-        bit 2,a
+.jump:  ld a,(stun)
+        or a
+        jr nz,.fly
+        ld a,(want)
+        or a
         jr z,.fly
+        ld b,a
         ld a,(air)
         or a
         jr z,.leap
-        cp 2                    ; wings: once more in the air
-        jr nc,.fly
-        ld a,(powers)
+        dec a
+        jr nz,.fly
+        ld a,(edge)             ; just walked off: still good
+        or a
+        jr nz,.leap
+        ld a,(powers)           ; wings: once more in the air
         rra
         jr nc,.fly
-        ld a,2
+        dec b
+        jr z,.flap
+        ld a,(hero+VY+1)        ; but wait for ground this near
+        or a
+        jp m,.flap
+        ld c,a
+        add a,a
+        add a,c
+        add a,28
+        add a,(ix+Y)
+        ld c,a
+        call floor.under
+        jr nz,.fly
+.flap:  ld a,2
         ld (air),a
         call puff
         jr .up
@@ -1662,6 +1786,8 @@ player: ld ix,hero
         ld (air),a
 .up:    ld hl,LEAP
         ld (hero+VY),hl
+        ld hl,0
+        ld (want),hl            ; and edge
         ld hl,sfxjump
         call sound
 .fly:   ld a,(air)
@@ -1671,17 +1797,26 @@ player: ld ix,hero
         jp nz,.pose
         ld a,1
         ld (air),a
+        ld a,6
+        ld (edge),a
         ld hl,0
         ld (hero+VY),hl
 .airborne:
-        ld de,GRAV
+        ld de,FALL
         ld hl,(hero+VY)
         bit 7,h
         jr z,.fall
-        ld a,(pad)              ; let go to fall sooner
+        ld de,GRAV*3            ; let go to fall sooner
+        ld a,(pad)
         bit 2,a
+        jr z,.fall
+        ld de,GRAV
+        ld a,h                  ; hang a little at the top
+        inc a
         jr nz,.fall
-        ld de,GRAV*3
+        bit 7,l
+        jr z,.fall
+        ld de,GRAV/2
 .fall:  add hl,de
         ld a,h
         cp 6
@@ -1706,18 +1841,38 @@ player: ld ix,hero
         ld a,(ix+X)
         add a,8
         ld b,a
+        ld e,0                  ; 1 left corner, 2 right, 3 both
         call hard
-        jr nz,.bump
+        jr z,$+3
+        inc e
         ld a,b
         add a,7
         ld b,a
         call hard
+        jr z,$+4
+        set 1,e
+        ld a,e
+        or a
         jr z,.pose
-.bump:  ld a,(wasy)
+        ld a,(wasy)
         ld h,a
         ld l,0
         ld (hero+4),hl
-        ld h,l
+        ld a,b                  ; one corner by a little: slip round it
+        sub 3
+        ld d,2
+        dec e
+        jr z,.slip
+        dec a
+        ld d,-2
+        dec e
+        jr nz,.bump
+.slip:  ld b,a
+        call hard
+        jr nz,.bump
+        call step
+        jr z,.pose
+.bump:  ld hl,0
         ld (hero+VY),hl
         jr .pose
 .descend:
@@ -1731,9 +1886,19 @@ player: ld ix,hero
         ld h,a
         ld l,0
         ld (hero+4),hl
-        xor a
+        ld a,(hero+VY+1)        ; from high up it is heard
+        cp 4
+        jr c,.soft
+        ld a,5
+        ld (land),a
+        ld a,(want)
+        or a
+        ld hl,sfxland
+        call z,sound
+.soft:  xor a
         ld (air),a
         ld h,a
+        ld l,a
         ld (hero+VY),hl
 .pose:  ld a,(press)
         bit 3,a
@@ -1794,6 +1959,10 @@ player: ld ix,hero
         or a
         ld a,S_SHOT
         jr nz,show
+        ld a,(land)             ; knees and eyes give
+        or a
+        ld a,S_IDLE2
+        jr nz,show
         ld a,(clock)
         and 32
         ld a,S_IDLE
@@ -1811,11 +1980,17 @@ show:   ld c,a
         ld (ix+SPR),c
         ret
 
-; Zero flag clear if there is ground under the hero's feet.
+; A with the sign turned if E is negative.
+turn:   bit 7,e
+        ret z
+        neg
+        ret
+
+; Zero flag clear if there is ground under the hero's feet, or at height C.
 floor:  ld a,(ix+Y)
         add a,28
         ld c,a
-        ld a,(ix+X)
+.under: ld a,(ix+X)
         add a,8
         ld b,a
         call .foot
@@ -1843,6 +2018,11 @@ floor:  ld a,(ix+Y)
 
 ; Six pixels a frame, through barriers, untouchable.
 dashing:
+        ld a,(face)             ; come out of it running
+        rrca
+        rrca
+        and $C0
+        ld (pace),a
         ld hl,0
         ld (hero+VY),hl
         ld a,(safe)
@@ -3483,10 +3663,20 @@ powers: db 0                    ; 0 wings, 1 dash, 2 rockets
 ammo:   db 0
 hp:     db 0
 maxhp:  db 0
-safe:   db 0                    ; these four count down
+safe:   db 0                    ; these count down
 gun:    db 0
 cool:   db 0
 dash:   db 0
+want:   db 0                    ; a jump asked for
+edge:   db 0                    ; a jump still allowed
+stun:   db 0
+land:   db 0
+struck: db 0
+varsdown:
+pace:   db 0                    ; walking speed, right is positive
+part:   db 0                    ; of a step
+lead:   db 0
+freeze: db 0
 clock:  db 0
 pad:    db 0
 press:  db 0

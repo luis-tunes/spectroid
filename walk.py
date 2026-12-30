@@ -2,39 +2,58 @@
 import sys
 from collections import deque
 from game import *
-GRAV=0x38; LEAP=-0x4B0
+GRAV,FALL,LEAP=0x40,0x60,-0x500; KICK,FAST,RUN,STEER,STOP,DRIFT=32,64,8,12,16,8
+def s8(v): return v-256 if v&0x80 else v
 def s16(v): return v-65536 if v&0x8000 else v
 class Plan:
     def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; s.wings=g.b('powers')&1
     def at(s,x,y): return s.c[(y>>3)*32+((x&255)>>3)] if 0<=y<176 else 0
     def hard(s,x,y): return s.at(x,y) in(1,3,4)
-    def floor(s,x,y,air,was):
-        fy=y+28
+    def floor(s,x,fy,air,was):
         for bx in(x+8,x+15):
             if s.hard(bx,fy): return True
             if s.at(bx,fy)==2 and (not air or ((was+27)^fy)&0xF8): return True
         return False
+    def step(s,x,y,d):
+        if any(s.hard(x+2*d+(16 if d>0 else 7),y+k) for k in(3,15,27)): return None
+        n=x+2*d; return n if 0<=n<231 else x
     def tick(s,st,d,hold,press):
-        x,yy,vy,air,was=st; y=yy>>8
+        x,yy,vy,air,was,pace,part,want,edge=st
+        want=6 if press else max(want-1,0); edge=max(edge-1,0)
         if d:
-            fx=x+(18 if d>0 else 5)
-            if not any(s.hard(fx,y+k) for k in(3,15,27)):
-                n=x+2*d
-                if 0<=n<231: x=n
-        if press and (air==0 or air==1 and s.wings): air=1 if air==0 else 2; vy=LEAP
-        if air==0 and not s.floor(x,y,air,was): air=1; vy=0
+            if pace==0 or not air and pace*d<0: pace=part=KICK*d
+            else: pace=max(-FAST,min(FAST,pace+(STEER if air else RUN)*d))
+        else:
+            k=DRIFT if air else STOP; pace=max(pace-k,0) if pace>0 else min(pace+k,0)
+            if pace==0: part=0
+        part+=pace; k=(part>=64)-(part<=-64)
+        if k:
+            part-=64*k; y=yy>>8; n=s.step(x,y,k); t=((y+27)&0xF8)-28
+            if n is None and air and vy>=0 and 0<=y-t<4:          # climb
+                n=s.step(x,t,k)
+                if n is not None: m=s.step(n,t,k); n=n if m is None else m; yy=t<<8
+            if n is None: pace=part=0
+            else: x=n
+        y=yy>>8
+        if want:
+            if air==0 or air==1 and edge: air=1; vy=LEAP; want=edge=0
+            elif air==1 and s.wings and (want==1 or vy<0 or not s.floor(x,y+28+(vy>>8)*3,air,was)): air=2; vy=LEAP; want=edge=0
+        if air==0 and not s.floor(x,y+28,air,was): air=1; vy=0; edge=6
         if air:
-            vy+=GRAV if vy>=0 or hold else GRAV*3
+            vy+=FALL if vy>=0 else GRAV*3 if not hold else GRAV//2 if vy>=-128 else GRAV
             if vy>=0x600: vy=0x5FF
             was=yy>>8; n=yy+vy
             if vy<0:
-                n=max(n,0); 
-                if s.hard(x+8,(n>>8)+2) or s.hard(x+15,(n>>8)+2): yy=was<<8; vy=0
+                n=max(n,0); c=(n>>8)+2; l,r=s.hard(x+8,c),s.hard(x+15,c)
+                if l or r:
+                    yy=was<<8; n=None if l and r or s.hard(x+(12 if l else 11),c) else s.step(x,was,1 if l else -1)
+                    if n is None: vy=0
+                    else: x=n
                 else: yy=n
             else:
                 yy=n
-                if s.floor(x,yy>>8,air,was): yy=((((yy>>8)+28)&0xF8)-28)<<8; vy=0; air=0
-        return x,yy,vy,air,was
+                if s.floor(x,(yy>>8)+28,air,was): yy=((((yy>>8)+28)&0xF8)-28)<<8; vy=0; air=0
+        return x,yy,vy,air,was,pace,part,want,edge
     def find(s,st,goal,limit=400000):
         q=deque([(st,False)]); par={(st,False):None}; seen={}
         M=4
@@ -65,12 +84,23 @@ class Walker:
         t=s.g.frame(k); s.n+=1; s.late+=t>70908 and t<200000
         if s.rec: s.rec(s.g)
     def state(s):
-        g=s.g; w=lambda a:g.m[a]+256*g.m[a+1]; h=sym['hero']; return g.m[h+3],w(h+4),s16(w(h+8)),g.b('air'),g.b('wasy')
+        g=s.g; w=lambda a:g.m[a]+256*g.m[a+1]; h=sym['hero']; return g.m[h+3],w(h+4),s16(w(h+8)),g.b('air'),g.b('wasy'),s8(g.b('pace')),s8(g.b('part')),g.b('want'),g.b('edge')
     def go(s,goal,name):
-        room=s.g.b('where'); s.f(''); p=Plan(s.g); path=p.find(s.state(),goal)
-        if path is None: shot(s.g.scr(),'stuck.png'); raise RuntimeError(f'no way: {name} from {s.g.pos}')
-        for d,j,n in path:
-            for _ in range(n): s.f({1:'P',-1:'O',0:''}[d]+('Q' if j else ''))
+        """Follow a plan; make another if a foe throws us off it."""
+        g=s.g; room=g.b('where'); s.f('')
+        for _ in range(20):
+            while g.b('stun') or g.b('freeze'): s.f('')
+            p=Plan(g); st=s.state(); path=p.find(st,goal)
+            if path is None: shot(g.scr(),'stuck.png'); raise RuntimeError(f'no way: {name} from {g.pos}')
+            old=0
+            for k,(d,j,n) in enumerate((d,j,i) for d,j,n in path for i in range(n)):
+                s.f({1:'P',-1:'O',0:''}[d]+('Q' if j else '')); st=p.tick(st,d,j,j and not old); old=j
+                if g.b('where')!=room: break
+                if g.b('stun') or g.b('freeze'): break
+                assert st==s.state(),('plan and game differ',name,g.pos,st,s.state())
+            else: break
+            if g.b('where')!=room: break
+        else: raise RuntimeError('thrown off too often: '+name)
         s.f(''); print(f'{name:28} {s.n:6} frames  at {s.g.pos} hp {s.g.b("hp")} late {s.late}')
     def side(s,w,name): 
         r=s.g.b('where'); s.go({'E':lambda t:t[0]>=230,'W':lambda t:t[0]==0,'S':lambda t:t[1]>>8>=148,'N':lambda t:t[1]>>8<2 and t[2]<0}[w],name)
