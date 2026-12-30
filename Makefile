@@ -13,10 +13,13 @@ sfx.inc: music.py
 test: spectroid.tap
 	python3 walk.py
 
+prof: spectroid.tap
+	python3 prof.py
+
 film: spectroid.tap
 	python3 film.py
 
 clean:
 	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.mp4 rooms.npz spectroid.tap
 
-.PHONY: test film clean
+.PHONY: test prof film clean

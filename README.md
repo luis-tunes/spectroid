@@ -27,6 +27,7 @@ BUILD
 
     make        spectroid.tap
     make test   plays the whole game on a simulated 128K
+    make prof   where the time of a frame goes, room by room
     make film   spectroid.mp4, picture and sound
 
 Needs sjasmplus, zx0 (https://github.com/einar-saukas/ZX0) and
@@ -43,4 +44,5 @@ FILES
     actors.py       sprites
     music.py ay.py  tunes and effects, and how to hear them
     data.py         packs it all into banks
-    game.py walk.py film.py   the simulated machine, the test, the film
+    game.py walk.py prof.py film.py   the simulated machine, the test, the
+                    profile, the film
