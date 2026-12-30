@@ -1,0 +1,106 @@
+# Paints every room and packs it: pixels, colours, cells, things.
+import numpy as np,sys,os
+from PIL import Image
+from scipy.ndimage import gaussian_filter,distance_transform_edt as edt,binary_dilation
+from scipy.spatial import cKDTree
+import scenes,skies,world
+S=2; PW,PH=256,176
+C=lambda *c:np.array(c,float)
+B=np.tile(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16+1/32,(2,2))
+def pal(i,b): return np.array([(i>>1)&1,(i>>2)&1,i&1],float)*(1 if b else .80)
+def march(f):
+    y,x=np.mgrid[0:PH*S,0:PW*S]; u=(x-PW*S/2+.5)/(96*S); v=-(y-96*S+.5)/(96*S)
+    ro=np.array([0,-.15,6.2]); rd=np.stack([u,v+.02,np.full(u.shape,-2.75)],-1); rd/=np.linalg.norm(rd,axis=-1,keepdims=True)
+    t=np.full(u.shape,3.2)
+    for _ in range(80): t+=np.clip(f(ro+rd*t[...,None]),-.2,.4)*.85
+    p=ro+rd*t[...,None]; hit=(t<9.5)&(np.abs(f(p))<.06); e=.004
+    n=np.stack([f(p+np.eye(3)[i]*e)-f(p-np.eye(3)[i]*e) for i in range(3)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True)+1e-9
+    ao=np.ones(u.shape)
+    for k in(.06,.14,.3): ao-=np.clip(k-f(p+n*k),0,k)/k*.33
+    l=np.array([-2.6,3.0,4.0])-p; r=np.linalg.norm(l,axis=-1,keepdims=True); key=np.clip((n*l/r).sum(-1),0,1)*2.3/(1+r[...,0]**2*.12)
+    rim=np.clip(1-np.abs((n*-rd).sum(-1)),0,1)**2.2
+    q=lambda a:a.reshape(PH,S,PW,S).mean((1,3)); return q(hit*1.)>.5,q(key*np.clip(ao,0,1)**1.6),q(rim*np.clip(ao,0,1)),q(p[...,2])
+# ink ramps, dark to light: ground, sculpture, sky
+THEME=[dict(g=(1,5,7),s=(1,5),sky=3),dict(g=(4,6,7),s=(5,),sky=1),dict(g=(2,6,7),s=(3,),sky=2),dict(g=(1,5,7),s=(1,5),sky=3)]
+def noise(shape,s,seed): r=np.random.default_rng(seed); n=gaussian_filter(r.standard_normal(shape),s,mode='wrap'); return n/n.std()
+def ground(solid,kind,seed):
+    m=np.kron(solid,np.ones((8,8)))>0; pad=np.pad(m,16,mode='edge'); d=edt(pad)[16:-16,16:-16]
+    yy,xx=np.mgrid[0:PH,0:PW]; r=np.random.default_rng(seed)
+    if kind==1: pts=r.uniform((-10,-10),(PH+10,PW+10),(420,2)); w=(1,1)
+    elif kind==0 or kind==3: pts=np.array([(j*12+6,i*20+(j%2)*10) for j in range(-1,17) for i in range(-1,15)])+r.uniform(-1.2,1.2,(17*0+18*16,2)); w=(1.6,1)
+    else: pts=np.array([(j*14+7,i*16+(j%2)*8) for j in range(-1,15) for i in range(-1,18)],float); w=(1.15,1)
+    dd,ii=cKDTree(pts*w).query(np.stack([yy.ravel()*w[0],xx.ravel()*w[1]],1),k=2); edge=(dd[:,1]-dd[:,0]).reshape(PH,PW); own=ii[:,0].reshape(PH,PW)
+    h=np.minimum(edge,3.2)*.9+np.minimum(d,5)*.7+.25*noise((PH,PW),1.6,seed)
+    gy,gx=np.gradient(h); nz=1/np.sqrt(gx**2+gy**2+.8); lum=np.clip((.55*gx+.75*gy+.62)*nz,0,1.3)
+    lum*=.75+.5*r.random(len(pts))[own]; lum*=np.clip(1.25-d/26,0,1); lum[edge<.9]*=.1
+    up=np.zeros_like(m); up[1:]=m[1:]&~m[:-1]; up[0]=0
+    return m,lum,up,d
+def calm(a):
+    """1 where the hero stands on something, fading out: the scenery steps back there."""
+    s=np.isin(a,('#','=')); c=np.zeros(s.shape)
+    for y in range(4,22):
+        top=s[y]&~s[y-1]; c[y-4:y]=np.maximum(c[y-4:y],top)
+    c[s]=0; return np.clip(gaussian_filter(np.kron(c,np.ones((8,8))),4),0,1)
+def fit(img,allow):
+    bits=np.zeros((PH,PW),bool); at=np.zeros((22,32),int)
+    for cy in range(22):
+        for cx in range(32):
+            t=np.clip(img[cy*8:cy*8+8,cx*8:cx*8+8],0,1); best=None
+            if t.max()<.06: at[cy,cx]=0x47; continue
+            for i,q,bs in allow(cy,cx,t):
+                for b in bs:
+                    A,P=pal(i,b),pal(q,b); d=A-P; f=np.clip(((t-P)@d)/(d@d),0,1); k=f>B
+                    e=((P+f[...,None]*d-t)**2).sum()+22*((P+k[...,None]*d-t).mean((0,1))**2).sum()+(.25 if q else 0)
+                    if best is None or e<best[0]-1e-9: best=(e,i|q<<3|b<<6,k)
+            _,at[cy,cx],bits[cy*8:cy*8+8,cx*8:cx*8+8]=best
+            if not best[2].any(): at[cy,cx]=0x47
+    return bits,at
+def ramp(l,cols):
+    """Luminance to colour along a ramp of inks."""
+    c=[C(0,0,0)]+[pal(i,1) for i in cols]; n=len(cols); x=np.clip(l,0,.999)*n; k=x.astype(int); f=(x-k)[...,None]; c=np.array(c); return c[k]*(1-f)+c[k+1]*f
+def paint(n):
+    th,back,art=world.rooms[n]; T=THEME[th]; a=np.array([list(r) for r in art]); yy,xx=np.mgrid[0:PH,0:PW]
+    hit,key,rim,z=march(getattr(scenes,back)); boss=back=='idol'
+    img=np.zeros((PH,PW,3)); cx,cy=128,62; R=np.hypot(xx-cx,yy-cy); an=np.arctan2(yy-cy,xx-cx)
+    sky=pal(T['sky'],1)
+    img=skies.sky(back,th,xx,yy,R,an,img)
+    lum=np.clip(key*1.25+.10*rim+.05,0,1.4); lum=np.clip(lum+1.1*(lum-gaussian_filter(lum,2.5)),0,1.5)
+    if boss: body=np.stack([np.clip((lum-.72)*3,0,1),np.clip((lum-.20)*1.9,0,1),np.clip(lum*2.3,0,1)],-1)*np.clip((136-yy)/30,0,1)[...,None]
+    else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
+    img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
+    m,gl,up,dep=ground(a=='#',th,n); led=np.kron(a=='=',np.ones((8,8)))>0
+    if not boss: img*=1-.55*calm(a)[...,None]
+    img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); g=ramp(gl*.85,T['g'][:2]); img=np.where(m[...,None],g,img); img[up]=pal(T['g'][2] if th else 5,1)
+    ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
+    hang=led&(ly<6); img=np.where(led[...,None],0,img); img=np.where(hang[...,None],lc,img)
+    for ch,col in(('R',2),('B',3)):
+        k=np.kron(a==ch,np.ones((8,8)))>0
+        if k.any():
+            pat=(((yy//2+xx//2)%4<2)*.45+.5*(yy%16<2)+.55*(np.abs(xx%16-8)<2)) if ch=='R' else (.5+.5*np.sin(xx*1.6+np.sin(yy*.5)*2))
+            img=np.where(k[...,None],pat[...,None]*pal(col,1),img)
+    def allow(cy,cx,t):
+        dim=(0,); lit=(1,0)
+        h=hit[cy*8:cy*8+8,cx*8:cx*8+8].mean(); gm=m[cy*8:cy*8+8,cx*8:cx*8+8].mean()
+        if a[cy,cx] in 'RB': return [(2 if a[cy,cx]=='R' else 3,0,lit)]
+        if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
+        if boss and h>.35: return [(i,q,lit) for i,q in [(7,0),(5,0),(1,0),(5,1),(7,1)]+([(7,5)] if t[...,0].mean()>=.5 else [])]
+        if h>.3: return [(i,0,dim) for i in T['s'][:1+(th==0)]]
+        return [(T['sky'],0,lit if boss or back=='moon' else dim)]+([(7,0,lit)] if back=='moon' else [])
+    bits,at=fit(img,allow); return bits,at,a
+def show(bits,at):
+    o=np.zeros((PH,PW,3))
+    for cy in range(22):
+        for cx in range(32):
+            v=at[cy,cx]; m=bits[cy*8:cy*8+8,cx*8:cx*8+8]; o[cy*8:cy*8+8,cx*8:cx*8+8]=np.where(m[...,None],pal(v&7,v>>6&1),pal(v>>3&7,v>>6&1))
+    return Image.fromarray((o*255).astype('uint8'))
+if __name__=='__main__':
+    from multiprocessing import Pool
+    todo=[int(x) for x in sys.argv[1:]] or range(16)
+    with Pool() as p: res=p.map(paint,todo)
+    old=dict(np.load('rooms.npz')) if os.path.exists('rooms.npz') else {}
+    for n,(b,a,c) in zip(todo,res): old[f'b{n}']=b; old[f'a{n}']=a
+    np.savez_compressed('rooms.npz',**old)
+    sheet=Image.new('RGB',(4*260,4*180),(50,50,50))
+    for n in range(16):
+        if f'b{n}' in old: sheet.paste(show(old[f'b{n}'],old[f'a{n}']),(n%4*260,n//4*180))
+    sheet.resize((1560,1080),0).save('sheet.png'); sheet.save('sheet1.png')
