@@ -11,12 +11,12 @@ KEYS
     O P     move            W       aim up
     Q       jump            D       aim down
     SPACE   shoot           S       haste
-    A       rocket          ENTER   map
+    A       rocket          ENTER   map, pause
 
 Hold W or D while moving to aim at a slant, standing still to aim straight.
 D aims straight down only in the air.
 Joystick: up jumps, fire shoots, down hastes, down and fire is a rocket.
-There is no aiming on the joystick yet.
+Hold fire a moment first, and up and down aim instead: each push is a shot.
 
 PLAY
 

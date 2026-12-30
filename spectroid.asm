@@ -65,6 +65,10 @@ STILL   EQU 29                  ; needs no drawing
 OBJ     EQU 30
 NOBJ    EQU 14
 
+LIFTED  EQU 8                   ; grip: fire held this long lifts the lamp
+MUTE    EQU 9
+LOB     EQU 10
+
         ORG TABLES                 ; what the rooms are made of
         INCLUDE "rooms.inc"
         ASSERT $ <= $8000
@@ -2009,20 +2013,51 @@ input:  ld e,0
         and 3
         or e
         ld e,a
-        bit 3,d
-        jr z,$+4
-        set 2,e
-        bit 2,d                 ; down dashes, or makes fire a rocket
-        jr nz,.low
+        ld a,d
+        and 12
+        ld b,a                  ; up 8, down 4
+        ld hl,grip
+        ld a,(hl)
         bit 4,d
+        jr nz,.held
+        ld (hl),0
+        cp LIFTED
+        jr c,.free
+        ld a,b                  ; fire let go: up and down wait for the middle
+        or a
+        jr z,.got
+        ld (hl),MUTE
+        jr .got
+.free:  bit 2,b
+        jr z,.up
+        set 5,e
+.up:    bit 3,b
+        jr z,.got
+        set 2,e
+        jr .got
+.held:  cp LOB
+        jr z,.lob
+        cp LIFTED
+        jr nc,.point
+        bit 2,b                 ; down and fire: a rocket
+        jr nz,.lob
+        set 3,e
+        bit 3,b
+        jr nz,.up
+        inc (hl)
+        jr .got
+.lob:   ld (hl),LOB
+        set 4,e
+        jr .up
+.point: ld (hl),LIFTED          ; each push of the stick is a shot
+        ld a,b
+        or a
         jr z,.got
         set 3,e
-        jr .got
-.low:   bit 4,d
-        jr nz,.gun
-        set 5,e
-        jr .got
-.gun:   set 4,e
+        rrca
+        rrca
+        xor 3
+        ld (aim),a
 .got:   ld hl,pad
         ld a,(hl)
         ld (hl),e
@@ -3968,6 +4003,7 @@ backy:  db 0
 tint:   db 0                    ; the halo's colour and how far down it is
 sweep:  db 0
 fanfare: db 0
+grip:   db 0                    ; how the stick's fire is held: see input
 aim:    db 0                    ; 0 ahead, 1 up, 2 down
 named:  db 0
 known:  db 0                    ; the zone last named, and one

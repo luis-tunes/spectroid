@@ -7,11 +7,11 @@ from skoolkit.pagingtracer import PagingTracer
 sym={n:int(v,16) for n,v in re.findall(r'(\S+): EQU (\S+)',open('spectroid.sym').read())}
 KEY={'O':(0xDF,2),'P':(0xDF,1),'Q':(0xFB,1),'A':(0xFD,1),'S':(0xFD,2),'W':(0xFB,2),'D':(0xFD,4),'_':(0x7F,1),'E':(0xBF,1)}
 class Port(PagingTracer):
-    def __init__(s,sim): s.simulator=sim; s.out7ffd=0; s.border=0; s.outfe=0; s.outfffd=0; s.ay=[0]*16; s.down=set(); s.env=-1
+    def __init__(s,sim): s.simulator=sim; s.out7ffd=0; s.border=0; s.outfe=0; s.outfffd=0; s.ay=[0]*16; s.down=set(); s.stick=False; s.env=-1
     def read_port(s,r,port):
-        if port&1: return 0x40 if (port&0xFF)==31 else 0xFF
+        if port&1: return sum(1<<'rldu*'.index(k) for k in s.down if k in 'rldu*') if (port&0xFF)==31 and s.stick else 0x40 if (port&0xFF)==31 else 0xFF
         v=0xFF
-        for k in s.down:
+        for k in s.down&KEY.keys():
             row,bit=KEY[k]
             if not (port>>8)&~row&0xFF: v&=~bit
         return v

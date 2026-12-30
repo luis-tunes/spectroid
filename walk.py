@@ -376,6 +376,28 @@ def shapes(w):
                 for y in range(top,top+28):
                     for c in range(wide): want[(y&192)<<5|(y&7)<<8|(y&56)<<2|col+c]=255
                 assert [g.m[16384+i] for i in range(6912)]==want,('blit',wide,col,top)
+def stick(w):
+    """One button: a tap shoots and up jumps; fire held first, up and down aim."""
+    g=w.g; g.put('kempston',1); g.p.stick=True; Y=lambda:g.b('hero',5)
+    def f(k,shot=None):
+        """Hold k for a frame; shot is the way of what is fired on it, or None."""
+        w.f(k); new=[f'shot{i}' for i in range(3) if g.b(f'shot{i}') in(1,2) and g.b(f'shot{i}',10)==59]; sg=lambda v:(v>0)-(v<0)
+        got=(sg(s8(g.b(new[0],7))),sg(s8(g.b(new[0],9)))) if new else None; assert got==shot,(k,got,shot)
+    def rest():
+        for _ in range(75): w.f('')
+        g.put('hero',60,3); w.f(''); assert g.b('air')==0
+    rest(); f('*',(1,0)); [f('*') for _ in range(3)]; f('u*'); f('u*'); assert g.b('air'),'a jump is lost'
+    rest(); f('*',(1,0)); [f('*') for _ in range(9)]; f('u*',(0,-1)); f('u*'); assert g.b('air')==0
+    f('*'); f('ru*',(1,-1)); f('r*'); f('rd*',(1,1)); f('*'); f('u*'); [f('u') for _ in range(4)]; assert g.b('air')==0,'a jump nobody asked for'
+    f(''); f('u'); assert g.b('air'),'and then none at all'
+    rest(); g.put('powers',2); f('*',(1,0)); [f('*') for _ in range(9)]; f('d*',(1,1)); f('d'); f('d'); assert g.b('dash')==0,'a dash nobody asked for'
+    f(''); f('d'); assert g.b('dash'),'no dash'
+    rest(); top=[]
+    for i in range(40): w.f('u*' if 5<i<20 else 'u'); top.append(Y())
+    assert 46<=116-min(top)<=50,('a shot cuts the jump',116-min(top))
+    rest(); g.put('ammo',5); g.put('powers',0); w.f('d'); w.f('d*'); assert g.b('ammo')==4 and g.b('pad')&16
+    for _ in range(20): w.f('*')
+    assert g.b('ammo')==4 and g.b('pad')&16; w.f(''); assert not g.b('pad'); print('one button is enough')
 def dusk(w):
     """When the hero falls the dark closes in, and only the hero is left."""
     g=w.g; w.god=False; w.f(''); g.put('hp',0); g.put('over',2); g.put('wait',100); was=705
@@ -414,6 +436,7 @@ def part(k):
     elif k=='beings': beings(w)
     elif k=='chart': chart(w)
     elif k=='shapes': shapes(w)
+    elif k=='stick': stick(w)
     elif k=='dusk': w.side('E','leave the crash'); dusk(w)
     elif k=='tunes': weight(w); tunes(w)
     else:
@@ -424,5 +447,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick'),1)
     print('ok')
