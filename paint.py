@@ -82,6 +82,7 @@ def paint(n):
     silk=np.kron(a=='X',np.ones((8,8)))>0; img=np.where(silk[...,None],((yy+xx//3+(xx//5)%2)%4<1)[...,None]*pal(5,1),img)
     r=np.hypot(xx%8-3.5,yy%8-3.5)<3.6; sun=a=='N'; moon=a=='z'              # rock of light, and floor of dark: a disc, and what a disc leaves
     for w,v,i in((sun,r,6),(moon,r&(np.hypot(xx%8-5.5,yy%8-2.5)>2.6),1)): img=np.where(np.kron(w,np.ones((8,8)))[...,None]>0,v[...,None]*pal(i,i==6),img)
+    lid=np.kron(a=='H',np.ones((8,8)))>0; img=np.where(lid[...,None],((yy%16<2)|(yy%16>12)&(yy%16<15)|(xx%16>1)&(xx%16<14)&(yy%16>3)&(yy%16<11)&((xx+yy)%2>0))[...,None]*pal(T['g'][1],1),img)      # a hatch, planks between two bars
     lamps=np.zeros(a.shape,bool)
     for cy,cx in np.argwhere(np.isin(a,('k','y'))):                      # a lamp not lit yet: k stands, y hangs from the rock
         v,q=WATCH['lamp0']; o=img[cy*8-8:cy*8+8,cx*8-8:cx*8+16]; o[:]=np.where(v[...,None],pal(6,0),np.where(q[...,None],0,o)); lamps[cy-1:cy+1,cx-1:cx+2]=1
@@ -96,6 +97,7 @@ def paint(n):
         if lamps[cy,cx]: return [(6,0,dim)]
         if a[cy,cx]=='X': return [(5,0,lit)]
         if sun[cy,cx] or moon[cy,cx]: return [(6,0,(1,)) if sun[cy,cx] else (1,0,dim)]
+        if a[cy,cx]=='H': return [(T['g'][1],0,lit)]
         if a[cy,cx] in 'RB': return [(2 if a[cy,cx]=='R' else 3,0,lit)]
         if a[cy,cx]=='~': return [(6,0,dim)]
         if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
