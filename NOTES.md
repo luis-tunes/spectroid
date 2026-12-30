@@ -42,6 +42,7 @@ DECIDED
   of flat ground, not 74. Let go and she falls. It is no second jump.
   At the top of the hot air she hovers. A jump asked just above the ground
   keeps the sail shut, so that it is not lost.
+  Her cape is the sail: it opens as a moth's wings, and her legs swing below.
 - One screen for the map and the pause: windows of a tower by night. The room
   the hero is in follows the signal. A yellow thread is a door nobody tried, a
   flame a lamp to come back to. Below, the powers held and their keys.
@@ -57,6 +58,20 @@ DECIDED
   down dashes, down and fire is the ember.
 - Being hurt throws the hero off for ten frames. A hit foe turns white, a kill
   holds the world for three frames.
+- Weight costs no pictures: squat is how many rows the hero loses at the knees,
+  one less each frame. A landing takes as many as the speed, a jump 3, a shot 2,
+  the counterweight 3 when it stops.
+- Hurt, she does not blink on and off. She is red for 12 frames, then dim for as
+  long as nothing can hurt her.
+- Standing still she blinks her eyes in the signal, every other bar. When
+  something is found or lit she holds up the lantern.
+- Dust is for quiet rooms: with two foes or an orb about there is none.
+- A lamp takes the signal to light, frames 0, 18 and 36: one cell, five, nine.
+  The great one then lights the scenery a row a frame, up and down from it.
+  What a lamp opens waits for the nine, then goes from the top, a row each four
+  frames.
+- Hot air is seen to rise: every eighth row is dim, and that climbs two pixels a
+  frame, as fast as the sail. Colours alone, on the screen only.
 - With the new jump TANK 1 can be had without wings. Left in as a shortcut.
 - "make check" must pass before new rooms go in: doors meet, colours obey,
   and from any place one can get to, with any set of powers, there is a way on.
@@ -137,7 +152,8 @@ and this text, in the same commit.
   cells of the kind in its x. opens and when in world.py write these.
 - Cells: 0 empty, 1 rock, 2 ledge, 3 crust, 4 glass, 6 wick, 8 L, 9 H, 10 X.
   From 8 up they are rock until a mark opens them. 5 is hot air, 7 is
-  kept for hidden cells and ledges of the dark.
+  kept for hidden cells and ledges of the dark. Bit 7 is a cell on its way
+  out, still rock, and bit 6 one that has turned to light. Its mark is there already.
 - Events: there is no script. A lamp sets a mark, and what depends on the mark
   follows: cells open, things come or go, the zone's tune changes, the hero may
   shoot. gives in world.py names the mark: m by a touch, with a tune that
@@ -182,6 +198,8 @@ MEMORY
   4 to 7, so half the sprites would be slower there. Not tried yet.
 - foes.asm runs from bank 4, F600 to F9FF: the creatures, once a frame.
 - light.asm runs after it, FA00 up: what the lamp does. light goes there and back.
+- moves.asm runs from bank 3, FC00 up: the hero's pose, lamps, doors and hot air.
+  Go there with moves, from any bank: it puts back the one it came from.
 - far.asm runs from the end of bank 7, EE00 up: the words, the map, the endings,
   the counterweight and Falena. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.

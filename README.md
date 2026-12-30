@@ -50,6 +50,7 @@ FILES
     spectroid.asm   the game
     far.asm         the map, the ending and Falena, in a bank
     light.asm       what the lamp does: the weapons, in another
+    moves.asm       the pose of the hero, lamps, doors and hot air, in another
     dzx0.asm        unpacker, by Einar Saukas and Urusergi
     world.py        rooms, as text
     graph.py        the world to come, and proof that it can be finished
