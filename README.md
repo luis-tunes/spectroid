@@ -37,6 +37,7 @@ BUILD
     make look   rooms.png, sprites.png, moves.gif
     make film   spectroid.mp4, picture and sound
     make lab    lab.tap, a room to try the hero in, with every power
+    make lens   lens.tap, the first meeting with Falena, played by itself
 
 Needs sjasmplus, zx0 (https://github.com/einar-saukas/ZX0) and
 pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
@@ -44,7 +45,7 @@ pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
 FILES
 
     spectroid.asm   the game
-    far.asm         the map and the ending, in a bank
+    far.asm         the map, the ending and Falena, in a bank
     dzx0.asm        unpacker, by Einar Saukas and Urusergi
     world.py        rooms, as text
     graph.py        the world to come, and proof that it can be finished
@@ -59,6 +60,7 @@ FILES
                     profile, the film
     feel.py         how the hero moves, measured
     lab.py          the room of make lab
+    lens.py falena.py   the rooms of make lens, and the test that plays them
     check.py        shape, doors, things and colours of the rooms
     way.py          walks every room with the real physics, looking for traps
     mem.py          the memory map

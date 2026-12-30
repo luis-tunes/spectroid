@@ -155,6 +155,8 @@ and this text, in the same commit.
   What it hides is kept in the printer's buffer, 5B28 to 5BFF.
 - Hatch: H opens, and sets its mark, when a head hits it from below. Use L or X
   for what only another mark opens.
+- Bosses: kinds from 20 up, F is Falena. things puts the kind in lair and the boss
+  in foe0; boss sends it to far.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
 
 MEMORY
 
@@ -171,9 +173,9 @@ MEMORY
   4 to 7, so half the sprites would be slower there. Not tried yet.
 - foes.asm runs from bank 4, F700 to FAFF: the creatures. FB00 up is kept for
   the weapons. think goes there once a frame.
-- far.asm runs from the end of bank 7, EE00 up: the words, the map and the
-  endings. Go there with afar. It may call anything but what changes
-  the bank. New bosses should live in a bank the same way.
+- far.asm runs from the end of bank 7, EE00 up: the words, the map, the endings,
+  the counterweight and Falena. Go there with afar. It may call anything but
+  what changes the bank. New bosses should live in a bank the same way.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
@@ -229,6 +231,26 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   spider moves up and down only, so it needs one shift. 768 bytes for both.
 - With three or more in a room and shots flying, one frame in nine is late. Two
   is a good number.
+
+FALENA
+
+The first meeting, in THE LENS. She cannot be beaten, only outlasted.
+
+- One number, bosshp, is the light left in the lens: 24, six rings of four. Each
+  bar takes one, each shot that feeds her two, at most one shot a pulse. What the
+  lens loses she wears: magenta, cyan, yellow, and she strikes more often.
+- She warns with the signal: wings lit short, short, long, and strikes in the
+  dark. Lit from the middle out it is dust, from the tips in it is a dive.
+- Dust falls over the hero and one step ahead. In the second and third part it comes with wind.
+  A dive passes over whoever stands near a wall; in the middle one must jump.
+- Her wings are drawn in the room in black and only coloured, so they cost
+  nothing while they do not change. Alva's light shows them in the dark.
+- At the end she drinks the last ring, opens twice as large where the lens was,
+  and is gone. It sets the mark falena, which opens the silk on the door.
+- She needs columns 2 to 9 and 22 to 29 black in rows 2 to 9, the lens in 10 to 21,
+  and no ledge in columns 8 to 23 above row 18.
+- make lens builds lens.tap, that room alone, and plays it three ways.
+- Her tune is still the idol's. The escape that follows is not made yet.
 
 STONE
 
