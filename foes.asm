@@ -43,20 +43,23 @@ creatures:
         add ix,de
         djnz .next
         ret
-.act:   ld a,(ix+ALIVE)
-        cp WALKER
-        jp z,walker
-        cp MOTH
-        jp z,moth
-        cp SPIDER
-        jp z,spider
-        cp WHEEL
-        jp z,wheel
-        cp STATUE
-        ld a,$05                ; dim: it does no harm
-        ret z
-        bit 0,(ix+ALIVE)
-        jp nz,crawler
+.act:   ld l,(ix+ALIVE)
+        ld h,0
+        add hl,hl
+        ld de,acts-12
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        jp (hl)
+acts:   dw lamp,crawler,0,0,0,0,0,stands,moth,walker,spider,wheel,0
+; by kind, from 6: what an ember takes, and a flame
+weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11,0
+KINDS   EQU $-weak+6
+
+stands: ld a,$05                ; dim: it does no harm
+        ret
 
 ; Lamps drift on a wave, look at you, and spit in the deeper rooms.
 lamp:   inc (ix+TIME)

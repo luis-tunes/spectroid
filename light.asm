@@ -612,7 +612,7 @@ harm:   cp BOSS
         jr nc,.of
         cp 6
         jr c,.none
-        cp 18
+        cp KINDS
         jr nc,.none
         ld hl,weak-6
         add a,l
@@ -634,5 +634,3 @@ harm:   cp BOSS
         ret
 .none:  xor a
         ret
-; by kind, from 6: what an ember takes, and a flame
-weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11

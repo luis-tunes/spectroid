@@ -18,7 +18,7 @@ class Fight:
         while g.b('where')==0: s.f('P')
         s.log.clear(); s.n=0
         for _ in range(10): s.f('P')
-        assert g.b('lair')==20
+        assert g.b('lair')==32
     def keys(s,shoot):
         """What a careful player does: walk out from under the dust, jump the dive, and maybe shoot at her."""
         g=s.g; x,y=g.b('hero',3),g.b('hero',5); d=''
@@ -54,7 +54,7 @@ def one(how):
         s.enter(); g=s.g; n=0
         while not g.b('over'): s.f('',False); assert s.n<6000,'she cannot hurt'
         for _ in range(400): s.f('',False)
-        assert g.b('where')==0 and g.b('hp')==g.b('maxhp'),'not back at the lamp'; s.enter(); [s.f('') for _ in range(150)]; assert g.b('foe0')==20 and g.b('bosshp')>20,'no second try'
+        assert g.b('where')==0 and g.b('hp')==g.b('maxhp'),'not back at the lamp'; s.enter(); [s.f('') for _ in range(150)]; assert g.b('foe0')==32 and g.b('bosshp')>20,'no second try'
         return report(how,s,('lost',0,0))
     r=s.play(how=='fed'); assert r[2]<5,'more than a life'; return report(how,s,r)
 if __name__=='__main__':

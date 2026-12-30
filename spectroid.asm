@@ -14,7 +14,7 @@ TABLES  EQU $7C00
 BUF     EQU $A000
 FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
-FOES    EQU $F600               ; and in another: foes.asm
+FOES    EQU $F200               ; and in another: foes.asm
 B_FOES  EQU 4
 MOVES   EQU $FC00               ; and in a third: moves.asm
 B_MOVES EQU 3
@@ -50,7 +50,7 @@ MOTH    EQU 14                  ; drifts
 WALKER  EQU 15                  ; a statue that walks, and does
 SPIDER  EQU 16                  ; comes down a thread
 WHEEL   EQU 17                  ; rolls
-BOSS    EQU 20                  ; and above: each has its own code, in far.asm
+BOSS    EQU 32                  ; and above: each has its own code, in far.asm
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
