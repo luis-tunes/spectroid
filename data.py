@@ -9,7 +9,7 @@ z=np.load('rooms.npz')
 def zx0(d):
     open('q.bin','wb').write(d); subprocess.run([os.environ.get('ZX0','zx0'),'-f','q.bin'],capture_output=True,check=True)
     d=open('q.bin.zx0','rb').read(); os.remove('q.bin'); os.remove('q.bin.zx0'); return d
-banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x3700}.get(b,16384)      # far.asm ends bank 7, foes.asm and light.asm bank 4
+banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x3600}.get(b,16384)      # far.asm ends bank 7, foes.asm and light.asm bank 4
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]

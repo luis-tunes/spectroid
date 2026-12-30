@@ -14,11 +14,11 @@ TABLES  EQU $7C00
 BUF     EQU $A000
 FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
-FOES    EQU $F700               ; and in another: foes.asm
+FOES    EQU $F600               ; and in another: foes.asm
 B_FOES  EQU 4
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
-LIGHT   EQU $FB00               ; and after them: light.asm
+LIGHT   EQU $FA00               ; and after them: light.asm
 B_LIGHT EQU 4
 GRAV    EQU $0040               ; rising
 FALL    EQU $0060               ; heavier on the way down
@@ -141,7 +141,7 @@ newgame:
         ld (hp),a
         ld (maxhp),a
         IFDEF LAB
-        ld a,7+16
+        ld a,31
         ld (powers),a
         ENDIF
         ld a,1
@@ -773,7 +773,10 @@ clear:  ld (.kind),a
 
 ; Put the room's things in place: kind, x, y. A byte of 64 or more comes before
 ; one that needs a mark, or with 128, that needs it missing.
-things: xor a
+things: ld hl,0                 ; nobody is dazed here
+        ld (daze),hl
+        ld (daze+2),hl
+        xor a
         ld (charge),a
         ld (lair),a
         ld (weight),a
@@ -1977,7 +1980,7 @@ leave:  ld ix,hero
         ld (hero+VY),hl
         jp enter
 
-; pad: 0 left 1 right 2 jump 3 flame 4 ember 5 gleam 6 map
+; pad: 0 left 1 right 2 jump 3 flame 4 ember 5 gleam 6 map 7 snuff
 input:  ld e,0
         ld bc,$DFFE
         in a,(c)
@@ -2008,6 +2011,9 @@ input:  ld e,0
         rra
         jr c,$+4
         ld (hl),2               ; D
+        rra
+        jr c,$+4
+        set 7,e                 ; F
         ld b,$7F
         in a,(c)
         rra
@@ -2559,7 +2565,7 @@ player: ld ix,hero
         ld l,a
         ld (hero+VY),hl
 .pose:  ld a,(press)
-        and 8
+        and $88
         ld hl,pad
         bit 4,(hl)              ; the ember gathers
         jr z,$+3
@@ -2970,7 +2976,10 @@ wound:  ld a,(safe)
         ret
 
 ; An orb leaves BC for the hero and takes 64 frames.
-spit:   ld iy,orb0
+spit:   ld a,(dark)             ; nor at what it cannot see
+        or a
+        ret nz
+        ld iy,orb0
         ld h,3
 .find:  ld a,(iy+ALIVE)
         or a
@@ -3586,8 +3595,10 @@ ghost1: ds OBJ
 where:  db 0
 marks:  ds 8
 last:   db 0
-powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 4 sail
+powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 3 snuff, 4 sail
 charge: db 0                    ; of the ember, 40 is enough
+dark:   db 0                    ; the lamp is out
+daze:   ds 4                    ; foes that see nothing: frames left, foe3 first
 hp:     db 0
 maxhp:  db 0
 safe:   db 0                    ; these count down
@@ -3651,6 +3662,7 @@ gale:   db 0                    ; frames of wind left
 gulp:   db 0                    ; frames until she can eat again
 strip:  ds 16
 varsend:
+        ASSERT high daze = high (daze+3)
 
 allend:
         ASSERT allend <= $BDBD

@@ -3,6 +3,7 @@
 ;   the statue wakes in the lantern's light, comes to it and takes a little,
 ;   the spider lets itself down over a light, and flees one held up to it,
 ;   the wheel is turned back by a shot,
+;   and a lamp put out is not there, while its glare dazes them all,
 ;   the moth goes to a shot, then to a lamp not yet lit, then to Alva.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
@@ -13,7 +14,20 @@ creatures:
         dec a                   ; nobody, or a boss: see far.asm
         cp BOSS-1
         jr nc,.none
-        ld a,(clock)
+        ld hl,daze-1            ; dazed: it stops, and is dim
+        ld a,b
+        add a,l
+        ld l,a
+        ld a,(hl)
+        or a
+        jr z,.awake
+        dec (hl)
+        ld a,(struck)
+        or a
+        jr nz,.none
+        ld (ix+INK),$07
+        jr .none
+.awake: ld a,(clock)
         add a,b
         rra
         jr c,.none
@@ -242,7 +256,8 @@ toward: ld a,(hero+X)
 
 ; Carry if the lantern shines on IX: held level, that way, near enough.
 shone:  ld a,(aim)
-        or a
+        ld hl,dark
+        or (hl)
         ret nz
         call toward
         ld hl,face
@@ -264,6 +279,9 @@ spider: call tick
         cp (ix+TIME)
         jr z,.hang
         ld (ix+TIME),a
+        ld a,(dark)
+        or a
+        jr nz,.up
         ld a,(ix+X)
         add a,12
         ld b,a

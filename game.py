@@ -5,7 +5,7 @@ from skoolkit.snapshot import Snapshot
 from skoolkit.simutils import from_snapshot
 from skoolkit.pagingtracer import PagingTracer
 sym={n:int(v,16) for n,v in re.findall(r'(\S+): EQU (\S+)',open('spectroid.sym').read())}
-KEY={'O':(0xDF,2),'P':(0xDF,1),'Q':(0xFB,1),'A':(0xFD,1),'S':(0xFD,2),'W':(0xFB,2),'D':(0xFD,4),'_':(0x7F,1),'E':(0xBF,1)}
+KEY={'O':(0xDF,2),'P':(0xDF,1),'Q':(0xFB,1),'A':(0xFD,1),'S':(0xFD,2),'W':(0xFB,2),'D':(0xFD,4),'F':(0xFD,8),'_':(0x7F,1),'E':(0xBF,1)}
 TYPE={c:(255-(1<<i),1<<j) for i,l in enumerate(('^ZXCV','ASDFG','QWERT','12345','09876','POIUY','\nLKJH',' .MNB')) for j,c in enumerate(l)}      # the whole keyboard
 class Port(PagingTracer):
     def __init__(s,sim): s.simulator=sim; s.out7ffd=0; s.border=0; s.outfe=0; s.outfffd=0; s.ay=[0]*16; s.down=set(); s.typed=None; s.stick=False; s.env=-1

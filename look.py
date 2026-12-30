@@ -45,7 +45,7 @@ if __name__=='__main__':
     todo=[int(a) for a in sys.argv[1:]] or range(len(world.rooms)); text=not os.path.exists('spectroid.tap') or os.path.getmtime('world.py')>os.path.getmtime('spectroid.tap')
     if text: pics=[plain(n) for n in todo]; print('from the text: the tape is older than world.py')
     else:
-        import game; g=game.Game(); g.rgb=game.rgb; g.start(); g.put('powers',7); pics=[visit(g,n) for n in todo]
+        import game; g=game.Game(); g.rgb=game.rgb; g.start(); g.put('powers',15); pics=[visit(g,n) for n in todo]
     if len(sys.argv)>1: [grid(p).save(f'room{n}.png') for n,p in zip(todo,pics)]
     else:
         w=4; o=Image.new('RGB',(w*264,-(-len(pics)//w)*196),(40,40,40)); d=ImageDraw.Draw(o)

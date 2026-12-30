@@ -2,10 +2,26 @@
 ; A shot is 1 a flame, 2 an ember in the air, 3 one that lies burning, 4 one that
 ; gathers in the lamp, 5 fire on a wick, 9 what is left of any.
 
-; The keys: SPACE a flame, A held and let go an ember.
+; The keys: SPACE a flame, A held and let go an ember, F the lamp itself.
 trigger:
         ld a,(press)
-        bit 3,a
+        ld c,a
+        ld a,(dark)
+        or a
+        jr z,.lit
+        ld a,c                  ; in the dark either key lights it first
+        and $88
+        ret z
+        push bc
+        call rekindle
+        pop bc
+        jr .flame
+.lit:   bit 7,c
+        jr z,.flame
+        ld a,(powers)
+        and 8
+        jp nz,snuff
+.flame: bit 3,c
         call nz,fire
         ld a,(powers)
         and 4
@@ -64,6 +80,77 @@ throw:  ld a,(iy+ALIVE)
         ld hl,sfxrock
         jp sound
 drop:   ld (iy+ALIVE),0
+        ret
+
+; Put out the lamp. Nobody sees her, and she cannot shoot.
+snuff:  ld a,50                 ; a second to rest
+        ld (cool),a
+        ld (dark),a
+        ld a,$41
+        ld (hero+INK),a
+        ld iy,shot2
+        ld a,(iy+ALIVE)
+        cp 4
+        call z,drop
+        xor a
+        ld (charge),a
+        ld hl,sfxland
+        jp sound
+
+; Light it. A lamp that has rested dazes who is near.
+rekindle:
+        xor a
+        ld (dark),a
+        ld a,$47
+        ld (hero+INK),a
+        ld a,(cool)
+        or a
+        ld hl,sfxjump
+        jp nz,sound
+        call puff
+        ld hl,sfxdash
+        call sound
+        ld hl,44<<8|40
+        jr daze1
+; Gleaming she dazes those she goes through.
+gleam:  xor a
+        ld (dark),a
+        ld a,$47
+        ld (hero+INK),a
+        ld hl,16<<8|22
+; Daze every foe closer to her than H by L.
+daze1:  call herod
+        ld iy,foe0
+        ld a,4
+.next:  ld (count),a
+        ld a,(iy+ALIVE)         ; nobody, or a boss, who minds no glare
+        dec a
+        cp BOSS-1
+        jr nc,.no
+        ld a,(iy+X)
+        add a,12
+        ld b,a
+        ld a,(iy+Y)
+        add a,8
+        ld c,a
+        call near
+        jr nc,.no
+        push hl
+        call dazed
+        ld (hl),60
+        pop hl
+.no:    ld bc,OBJ
+        add iy,bc
+        ld a,(count)
+        dec a
+        jr nz,.next
+        ret
+
+; HL = how long foe (count) is still dazed.
+dazed:  ld a,(count)
+        ld hl,daze-1
+        add a,l
+        ld l,a
         ret
 
 ; A flame, if one is free.
@@ -165,7 +252,10 @@ ways:   db 13,18,80,0
         db 20,8,0,80
 
 ; All that flies, a frame.
-volley: ld ix,shot0
+volley: ld a,(dash)
+        or a
+        call nz,gleam
+        ld ix,shot0
         call fly
         ld ix,shot1
         call fly
@@ -461,6 +551,13 @@ target: ld a,(spot)
 .hit:   ld a,(iy+ALIVE)
         call harm
         ld e,a
+        call dazed
+        ld a,(hl)
+        or a
+        ld a,e
+        jr z,$+3
+        add a,a                 ; twice to the dazed
+        ld e,a
         ld a,(iy+LIFE)
         sub e
         jr c,.kill
@@ -481,10 +578,15 @@ target: ld a,(spot)
         ld a,(iy+Y)
         add a,8
         ld c,a
-        ld hl,mercy             ; every other one mends you
+        call dazed              ; the dazed mend you, and every other one
+        ld a,(hl)
+        or a
+        jr nz,.mend
+        ld hl,mercy
         inc (hl)
         bit 0,(hl)
         jr nz,.whole
+.mend:
         ld a,(maxhp)
         ld hl,hp
         cp (hl)
