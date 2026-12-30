@@ -29,6 +29,7 @@ BUILD
     make test   plays the whole game on a simulated 128K
     make prof   where the time of a frame goes, room by room
     make film   spectroid.mp4, picture and sound
+    make lab    lab.tap, a room to try the hero in, with every power
 
 Needs sjasmplus, zx0 (https://github.com/einar-saukas/ZX0) and
 pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
@@ -48,3 +49,5 @@ FILES
     data.py         packs it all into banks
     game.py walk.py prof.py film.py   the simulated machine, the test, the
                     profile, the film
+    feel.py         how the hero moves, measured
+    lab.py          the room of make lab

@@ -27,6 +27,17 @@ DECIDED
 - A zone's tune comes in on the next pulse, every 48 frames, so no change is a
   cut. The idol and a found item do cut in.
 - Tunes are packed by channel and quarter bar. That paid for the new sprites.
+- Walking tops at one sprite step a frame, so it is smooth. Full speed takes
+  five frames, a stop or a turn on the ground next to none.
+- A jump is 48 pixels high and takes 35 frames, 18 at a tap. It falls faster
+  than it rises. Alva is light but does not float.
+- A jump asked five frames before landing or after an edge still counts. Near
+  the ground it waits for it rather than spend the wings.
+- A corner clipped by three pixels does not stop a jump.
+- Of two ways held, the last wins.
+- Being hurt throws the hero off for ten frames. A hit foe turns white, a kill
+  holds the world for three frames.
+- With the new jump TANK 1 can be had without wings. Left in as a shortcut.
 - Plain files, no frameworks, small commits.
 
 THE WORLD
@@ -63,6 +74,9 @@ and this text, in the same commit.
   In memory each row is keep-mask, pixels, a byte at a time, one column
   wider than drawn, four shifts of 2 pixels. Items have one shift.
   NAME becomes S_NAME, and S_NAME_L is its mirror.
+- Hero: pace is speed, 64 is two pixels a frame, part what is left of a step.
+  Set pace to push. While stun counts down the keys do nothing. The numbers are
+  at the top of spectroid.asm and again in walk.py, which must move alike.
 - Objects: 30 bytes, 14 of them, offsets at the top of spectroid.asm.
 - Tunes: music.py, TUNES has a name, its bars and the bar to loop to. A bar is
   96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
