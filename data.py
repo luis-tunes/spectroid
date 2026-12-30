@@ -77,18 +77,20 @@ byte=lambda v:255 if v is None else v
 low.write('rooms:\n'); [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p,r in rec]
 low.write('names:\n'); [low.write(f' db "{s.center(16)}"\n') for s in world.names]
 low.write('themes: db '+','.join(str(r[0]) for r in world.rooms)+'\n')
-low.write('zones:\n'); [low.write(f' db {used.index(s)},{c},{h},B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n') for s,t,c,h,*u in world.zones]
+low.write('zones:\n'); [low.write(f' db {used.index(s)},{c>>3&7|c&64},{h},B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n') for s,t,c,h,*u in world.zones]
 low.write(f'SHOT EQU {mark(world.shot) if world.shot else 0}\n')
+# the map: boxes as large as fit
+mw,mh=(max(p[i] for p in world.at)+1 for i in(0,1)); bw=min(5,30//mw-1); bh=min(3,18//mh-1)
+ox,oy=16-(mw*(bw+1)-1)//2,4+(17-mh*(bh+1))//2
+low.write(f'ROOMS EQU {len(world.rooms)}\nBOXW EQU {bw}\nBOXH EQU {bh}\n')
+beside=lambda n,side,dx,dy: (m:=world.near[n][side]) is not None and world.at[m]==(world.at[n][0]+dx,world.at[n][1]+dy)
 chart=open('map.inc','w'); assert len(world.regions)==len(world.zones)
 chart.write('regions:\n'); [chart.write(f' db "{s.center(16)}"\n') for s in world.regions]
+chart.write('plan:\n')
+for n,(x,y) in enumerate(world.at):
+    doors=sum(beside(n,i,*d)<<i for i,d in enumerate(((0,-1),(0,1),(-1,0),(1,0)))); lamp=any('k' in l for l in world.rooms[n][2])
+    chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
 chart.close()
-# the map: boxes as large as fit
-mw,mh=(max(p[i] for p in world.at)+1 for i in(0,1)); gap=2 if mw<6 else 1; bw=min(5,30//mw-gap); bh=min(3,18//mh-1)
-ox,oy=16-(mw*(bw+gap)-gap)//2,4+(17-mh*(bh+1))//2
-low.write(f'ROOMS EQU {len(world.rooms)}\nBOXW EQU {bw}\nBOXH EQU {bh}\nBOXGAP EQU {gap}\n')
-low.write('spots: dw '+','.join(str(0x5800+(oy+y*(bh+1))*32+ox+x*(bw+gap)) for x,y in world.at)+'\n')
-beside=lambda n,side,dx,dy: (m:=world.near[n][side]) is not None and world.at[m]==(world.at[n][0]+dx,world.at[n][1]+dy)
-low.write('links: db '+','.join(str(beside(n,3,1,0)|beside(n,1,0,1)*2) for n in range(len(world.rooms)))+'\n')
 low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
 low.close()

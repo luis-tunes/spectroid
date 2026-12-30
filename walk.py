@@ -331,10 +331,20 @@ def beings(w):
     assert 200<a<231,('the moth at the edge',a)
     print('light wakes, turns, draws and drives away')
 def chart(w):
-    """The map opens and closes, and the room is as it was."""
-    g=w.g; w.f(''); old=g.scr()[:5632]; g.keys('E'); g.to('map'); g.keys('')
-    for _ in range(3): g.to('map.draw')
-    assert g.scr()[:5632]!=old; g.keys('P'); g.to('map.close'); g.keys(''); g.to('main'); w.f(''); w.f(''); assert sum(a!=b for a,b in zip(old,g.scr()))<200; print('the map folds away')
+    """The map shows the rooms seen and the doors not tried, and folds away."""
+    import world
+    g=w.g; [w.f('') for _ in range(210)]; ink=lambda o:g.m[0x5800+o]; W,H=sym['BOXW'],sym['BOXH']; mid=H//2*32
+    for n in range(len(world.rooms)):
+        if n%2==0: g.put('marks',g.b('marks',n>>3)|1<<(n&7),n>>3)
+    g.put('powers',2); old=g.scr()[:5632]; g.keys('E'); g.to('map'); g.keys(''); g.to('map.draw'); g.to('map.draw')
+    for n in range(len(world.rooms)):
+        at=sym['plan']+3*n; o=g.m[at]+256*g.m[at+1]-0x5800; seen=g.b('marks',n>>3)>>(n&7)&1
+        assert (ink(o)!=0)==bool(seen),('window',n)
+        for side,k in enumerate((W//2-32,H*32+W//2,mid-1,mid+W)):
+            if g.m[at+2]>>side&1 and seen: q=world.near[n][side]; assert ink(o+k)==(7 if g.b('marks',q>>3)>>(q&7)&1 else 0x46),('door',n,side)
+    row=[ink(21*32+x) for x in range(32)]; assert row[12]==0x46 and not row[1] and not row[22],'the powers'
+    o=g.m[sym['plan']]+256*g.m[sym['plan']+1]-0x5800; assert len({(g.to('map.draw'),ink(o))[1] for _ in range(96)})==2,'the hero is not shown'
+    g.keys('P'); g.to('map.close'); g.keys(''); g.to('main'); w.f(''); w.f(''); assert sum(a!=b for a,b in zip(old,g.scr()))<200; print('the map folds away')
 def shapes(w):
     """Every sprite, at each shift and both ways, is drawn as actors.py has it."""
     import numpy as np; from actors import A,WATCH,cog

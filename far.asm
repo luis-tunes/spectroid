@@ -243,103 +243,120 @@ line:   ld de,16
 .in:    djnz .l
         ret
 
-; The map: a block for each room seen, in its zone's colour.
+; The map, and the pause: Vesper by night. A room seen is a window in the ink
+; of its zone; the one the hero is in follows the signal. A thread is a door,
+; yellow where nobody went yet. A flame is a lamp to come back to.
 map:    ld hl,sfxitem
         call sound
-        ld hl,$4000
-        ld de,$4001
-        ld bc,$0FFF
-        ld (hl),0
-        ldir
-        ld hl,$5000             ; the last third down to the status rows
-        ld b,8
-.third: push bc
-        push hl
-        ld b,192
-.w:     ld (hl),0
-        inc l
-        djnz .w
-        pop hl
-        inc h
-        pop bc
-        djnz .third
         ld hl,$5800
         ld de,$5801
         ld bc,703
-        ld (hl),$47
+        ld (hl),0
         ldir
-        ld hl,tmap
+        call region
         ld de,1<<8|8
         ld b,16
         call print
-.draw:  xor a
+        ld hl,$5800+32+8
+        ld c,$47
+        call tone.on
+        ld ix,skills            ; what the hero can do, and its key
+        ld a,(powers)
+.skill: rra
+        push af
+        ld e,(ix+0)
+        ld b,(ix+1)
+        inc ix
+        inc ix
+        push ix
+        pop hl
+        jr nc,.not
+        push bc
+        ld d,21
+        push de
+        call print
+        pop de
+        pop bc
+        ld h,high $5AA0
+        ld a,e
+        add a,low $5AA0
+        ld l,a
+        ld c,$46
+        push bc
+        call tone.l
+        pop bc
+        push ix
+        pop hl
+.not:   ld e,b
+        ld d,0
+        add ix,de
+        pop af
+        bit 7,(ix+0)
+        jr z,.skill
+        xor a
 .room:  ld (count),a
         call marked
         jr z,.next
-        ld a,(count)            ; zone colour
-        call zoneof
-        inc hl
-        ld c,(hl)
-        ld a,(count)
-        ld e,a
-        ld a,(where)
-        cp e
-        jr nz,.box
-        ld a,(clock)
-        and 16
-        jr nz,.box
-        ld c,$7F
-.box:   ld d,0
-        ld hl,spots
-        add hl,de
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
+        call ink
+        call window
+        ld a,(count)            ; its doors: north, south, west, east
         ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld de,around
+        add hl,de
         push hl
-        ld a,BOXH
-.rows:  ld b,BOXW
-.cells: ld (hl),c
-        inc hl
-        djnz .cells
-        ld de,32-BOXW
-        add hl,de
-        dec a
-        jr nz,.rows
-        ld a,(count)
-        ld hl,links
-        ld e,a
-        ld d,0
-        add hl,de
+        call seat
+        pop hl
+        ld c,a
+        ld ix,threads
+        ld b,4
+.door:  rr c
+        jr nc,.wall
+        push bc
+        push de
+        push hl
+        push de
         ld a,(hl)
+        call marked
+        ld c,$07
+        jr nz,$+4
+        ld c,$46
         pop hl
-        rra
-        jr nc,.south
-        push hl
-        ld de,BOXH/2*32+BOXW
+        ld e,(ix+0)
+        ld d,(ix+1)
         add hl,de
-        ld b,BOXGAP
-.east:  ld (hl),$38
-        inc hl
-        djnz .east
+        ld e,(ix+2)
+        ld d,(ix+3)
+        call stamp
         pop hl
-.south: rra
-        jr nc,.next
-        ld de,BOXH*32+BOXW/2
-        add hl,de
-        ld (hl),$38
+        pop de
+        pop bc
+.wall:  inc hl
+        push bc
+        ld bc,4
+        add ix,bc
+        pop bc
+        djnz .door
 .next:  ld a,(count)
         inc a
         cp ROOMS
-        jp nz,.room
-        halt
-        ld hl,clock
+        jr nz,.room
+.draw:  ld hl,clock
         inc (hl)
+        halt
+        ld a,(where)
+        ld (count),a
+        call beacon
+        ld c,$47
+        jr c,.lit
+        call ink
+.lit:   call window
         call input
         ld a,(press)
         or a
-        jp z,.draw
+        jr z,.draw
 .close: call paintall
         ld ix,hero              ; colours of what stands there
         xor a
@@ -347,9 +364,72 @@ map:    ld hl,sfxitem
         ld (ticks),a
         ret
 
+; C = the ink of the zone of room (count).
+ink:    ld a,(count)
+        call zoneof
+        inc hl
+        ld c,(hl)
+        ret
+
+; The window of room (count), in ink C.
+window: call seat
+        ex de,hl
+        push hl
+        push af
+        ld b,BOXH
+.row:   push bc
+        push hl
+        ld b,BOXW
+.pane:  ld de,pane
+        call stamp
+        inc l
+        djnz .pane
+        pop hl
+        ld de,32
+        add hl,de
+        pop bc
+        djnz .row
+        pop af
+        pop hl
+        and 16
+        ret z
+        ld de,BOXH/2*32+BOXW/2
+        add hl,de
+        ld de,flame
+        ld c,$46
+        jp stamp
+
+; DE = where room (count) stands on the map; A = its doors, and 16 for a lamp.
+seat:   ld a,(count)
+        ld l,a
+        ld h,0
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,de
+        ld de,plan
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(hl)
+        ret
+
+threads: dw BOXW/2-32,vert
+        dw BOXH*32+BOXW/2,vert
+        dw BOXH/2*32-1,flat
+        dw BOXH/2*32+BOXW,flat
+
 flame:  db $08,$18,$1C,$3C,$3E,$36,$1C,$00
 lid:    db $00,$18,$7E,$E7,$E7,$7E,$18,$00
 spark:  db $00,$08,$08,$1C,$7F,$1C,$08,$08
+pane:   db $00,$7E,$7E,$7E,$7E,$7E,$7E,$00
+vert:   db $18,$18,$18,$18,$18,$18,$18,$18
+flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
+
+; by bit of powers: column, letters
+skills: db 1,8,"QQ WINGS",12,7,"S HASTE",22,9,"A ROCKETS",255
 
 tend:   db " THE NADIR IS QUIET "
 tlamp:  db "LIT: RETURN HERE"
@@ -357,5 +437,4 @@ twings: db " WINGS: Q TWICE "
 trocket: db " ROCKETS: KEY A "
 tdash:  db "  HASTE: KEY S  "
 ttank:  db "   MORE LIFE    "
-tmap:   db "      MAP       "
         INCLUDE "map.inc"
