@@ -7,9 +7,8 @@ import world,music
 from paint import show,pal,B
 z=np.load('rooms.npz')
 def zx0(d):
-    open('/tmp/q','wb').write(d)
-    if os.path.exists('/tmp/q.zx0'): os.remove('/tmp/q.zx0')
-    subprocess.run([os.environ.get('ZX0','zx0'),'/tmp/q'],capture_output=True,check=True); return open('/tmp/q.zx0','rb').read()
+    open('q.bin','wb').write(d); subprocess.run([os.environ.get('ZX0','zx0'),'-f','q.bin'],capture_output=True,check=True)
+    d=open('q.bin.zx0','rb').read(); os.remove('q.bin'); os.remove('q.bin.zx0'); return d
 banks={k:bytearray() for k in(0,4,6,1,3,7)}
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=16384); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
