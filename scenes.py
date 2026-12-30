@@ -209,11 +209,6 @@ def palms(p):
     q=mir(p); d=sm(cap(q,(.68,-1.6,0),(.70,-.60,.1),.19,.23),ell(q,(.68,-.22,.15),(.36,.44,.17)),.15)
     for i,(x,l,t) in enumerate(((.42,.72,-.02),(.62,.88,.06),(.83,.80,.16),(1.02,.60,.28))): d=sm(d,cap(q,(x,.05,.15),(x+t,.05+l,.22),.105,.085),.03)
     return np.maximum(sm(d,cap(q,(.42,-.35,.25),(.13,.12,.35),.11,.09),.05),-1.28-p[...,1])*.9
-def knell(p):
-    """One bell."""
-    y=p[...,1]-.25; r=np.hypot(p[...,0],p[...,2]); w=np.interp(y,(-1.05,-.92,-.7,-.2,.5,.82,1.0,1.08),(1.18,1.14,.94,.74,.62,.48,.25,.05))
-    d=np.maximum(r-w,np.maximum(-1.05-y,y-1.08))*.6; d=np.maximum(d,.03-np.hypot(r-w,y+.62)); d=np.minimum(d,ell(p,(0,-.92,0),(.22,.22,.22)))
-    return np.minimum(d,cap(p,(0,1.3,0),(0,2.4,0),.10,.10))
 def prism(p):
     """One crystal of salt, leaning."""
     x=p[...,0]-.25; y=p[...,1]+.1; z=p[...,2]; c,s=np.cos(.30),np.sin(.30); x,y=x*c-y*s,x*s+y*c; d=np.full(x.shape,-9.)
@@ -255,3 +250,31 @@ def cage(p):
 def drop(p):
     """One drop of oil, about to fall."""
     y=p[...,1]-.42; r=np.hypot(p[...,0],p[...,2]); w=np.interp(y,(-.98,-.93,-.80,-.55,-.25,.1,.5,.9,1.3,1.7),(.02,.26,.52,.72,.77,.66,.42,.22,.13,.18)); return np.maximum(r-w,-.98-y)*.55
+def bloom(p):
+    """One flower that opens where no light comes."""
+    p=(p-np.array([-1.32,.05,0]))/.86; d=cap(p,(.10,-2.2,0),(-.12,-.9,0),.08,.075); d=sm(d,cap(p,(-.12,-.9,0),(0,.4,0),.075,.10),.05); q=p-np.array([0,.55,0]); r=np.hypot(q[...,0],q[...,1]); a=np.arctan2(q[...,0],q[...,1])
+    w=2*np.pi/8; s=((a+w/2)%w-w/2)*r; d=np.minimum(d,np.maximum(np.maximum(np.abs(s)-.29*np.sin(np.clip((r-.25)/.95,0,1)*np.pi)**.8,np.abs(q[...,2]-.25*r)-.05),r-1.2)*.6); return np.minimum(d,ell(q,(0,0,.15),(.24,.24,.2)))*.85
+def stair(p):
+    """A stair that goes down and ends."""
+    d=np.full(p.shape[:-1],9.)
+    for i in range(5): d=np.minimum(d,box(p,(-2.42+.37*i,-.13-.20*i,0),(.165,.24-.03*i,.2),.01))
+    return d*.9
+def gaze(p):
+    """One eye, half shut."""
+    q=(p-np.array([1.72,-.12,0]))/.52; x=q[...,0]; y=q[...,1]; z=np.abs(q[...,2]); r=np.hypot(x,y); h=1.02*np.clip(1-(x/1.8)**2,0,1); l=np.abs(np.abs(y)-h)-.11
+    d=np.maximum(np.maximum(l,np.abs(x)-1.8),z-.12)*.55; m=np.maximum(np.minimum(np.abs(r-.68)-.11,r-.30),np.abs(y)-h+.2); return np.minimum(d,np.maximum(m,z-.12)*.6)*.52
+def egg(p):
+    """One egg, and what was in it is gone."""
+    q=p-np.array([-.55,.12,0]); x=q[...,0]; y=q[...,1]; d=ell(q,(0,0,0),(1.0,1.38,1.0)); c=.38+.24*np.abs((x*2.6)%2-1)+.30*x
+    return np.maximum(np.maximum(d,-d-.07),y-c)*.7
+def tail(p):
+    """The end of something very long, curled up asleep."""
+    x=p[...,0]+1.62; y=p[...,1]-.10; z=p[...,2]; r=np.hypot(x,y); a=np.arctan2(y,x); d=np.full(r.shape,9.)
+    for k in range(3):
+        t=(-np.pi/2-a)%(2*np.pi)+2*np.pi*k; R=.90*np.exp(-.115*t); w=.21*np.exp(-.125*t); d=np.minimum(d,np.where(t<15,np.hypot(r-R,z)-w,9.))
+    return np.minimum(d,cap(p,(-1.62,-.80,0),(-2.9,-1.0,0),.21,.25))*.7
+def sleeper(p):
+    """What the lamp has burned: it lies round the light, one eye closed."""
+    x=.28-p[...,0]; y=p[...,1]+1.0; z=p[...,2]; r=np.hypot(x,y); t=np.clip(np.arctan2(y,x)/np.pi,0,1); w=.46*(1-t)**.75+.05
+    d=np.where(y>-.4,np.hypot(r-1.50-.10*np.sin(t*np.pi),z)-np.where((y<0)&(x<0),.05,w),9.); q=np.stack([x,p[...,1],z],-1); d=sm(d,ell(q,(1.55,-.62,.15),(.80,.56,.45)),.15); e=np.hypot(x-1.62,p[...,1]+.42)
+    return smax(d,-np.maximum(np.maximum(np.abs(e-.27)-.05,p[...,1]+.50),-z),.01)*.6

@@ -22,7 +22,8 @@ def march(f):
     q=lambda a:a.reshape(PH,S,PW,S).mean((1,3)); return q(hit*1.)>.5,q(key*np.clip(ao,0,1)**1.6),q(rim*np.clip(ao,0,1)),q(p[...,2])
 # ink ramps, dark to light: ground, sculpture, sky
 THEME=[dict(g=(1,5,7),s=(1,5),sky=3),dict(g=(4,6,7),s=(5,),sky=1),dict(g=(2,6,7),s=(3,),sky=2),dict(g=(1,5,7),s=(1,5),sky=3),
-       dict(g=(4,5,7),s=(3,),sky=1),dict(g=(5,5,7),s=(1,),sky=1),dict(g=(2,3,7),s=(2,),sky=1)]       # pendulum, salt, press
+       dict(g=(4,5,7),s=(3,),sky=1),dict(g=(5,5,7),s=(1,),sky=1),dict(g=(2,3,7),s=(2,),sky=1),    # pendulum, salt, press
+       dict(g=(1,1,7),s=(4,),sky=1),dict(g=(3,5,7),s=(1,),sky=1)]             # pitch, nadir
 def noise(shape,s,seed): r=np.random.default_rng(seed); n=gaussian_filter(r.standard_normal(shape),s,mode='wrap'); return n/n.std()
 def calm(a):
     """1 where the hero stands on something, fading out: the scenery steps back there."""
@@ -59,7 +60,7 @@ def paint(n):
     else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
     img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
     s,rb,ra=rock.lay(n,world.zones[th][0],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
-    if not boss: img*=1-(.2 if back in('chain','shell','coral') else .55)*calm(a)[...,None]
+    if not boss: img*=1-(.2 if back in('chain','shell','coral','egg','tail','sleeper') else .55)*calm(a)[...,None]
     img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); img[m]=0
     ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
     hang=led&(ly<6); img=np.where(led[...,None],0,img); img=np.where(hang[...,None],lc,img)
@@ -72,6 +73,8 @@ def paint(n):
     if k.any():
         c=xx//8; t=(np.round(xx%8-3.5-2.4*np.sin(yy/7+c*2.2))==0)&((yy+c*13)%32<20); img=np.where(k[...,None],t[...,None]*pal(T['s'][0],1),img)
     silk=np.kron(a=='X',np.ones((8,8)))>0; img=np.where(silk[...,None],((yy+xx//3+(xx//5)%2)%4<1)[...,None]*pal(5,1),img)
+    r=np.hypot(xx%8-3.5,yy%8-3.5)<3.6; sun=a=='N'; moon=a=='z'              # rock of light, and floor of dark: a disc, and what a disc leaves
+    for w,v,i in((sun,r,6),(moon,r&(np.hypot(xx%8-5.5,yy%8-2.5)>2.6),1)): img=np.where(np.kron(w,np.ones((8,8)))[...,None]>0,v[...,None]*pal(i,i==6),img)
     lamps=np.zeros(a.shape,bool)
     for cy,cx in np.argwhere(np.isin(a,('k','y'))):                      # a lamp not lit yet: k stands, y hangs from the rock
         v,q=WATCH['lamp0']; o=img[cy*8-8:cy*8+8,cx*8-8:cx*8+16]; o[:]=np.where(v[...,None],pal(6,0),np.where(q[...,None],0,o)); lamps[cy-1:cy+1,cx-1:cx+2]=1
@@ -84,6 +87,7 @@ def paint(n):
         h=hit[cy*8:cy*8+8,cx*8:cx*8+8].mean(); gm=m[cy*8:cy*8+8,cx*8:cx*8+8].mean()
         if lamps[cy,cx]: return [(6,0,dim)]
         if a[cy,cx]=='X': return [(5,0,lit)]
+        if sun[cy,cx] or moon[cy,cx]: return [(6,0,(1,)) if sun[cy,cx] else (1,0,dim)]
         if a[cy,cx] in 'RB': return [(2 if a[cy,cx]=='R' else 3,0,lit)]
         if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
         if a[cy,cx]=='^': return [(T['s'][0],0,lit)]
