@@ -2925,9 +2925,25 @@ random: push hl
 
 ; ---------------------------------------------------------------- sound
 
-sound:  di
-        ld (sfx),hl
-        ei
+; Play the effect at HL, unless a weightier one is still sounding.
+; They lie in memory from light to heavy.
+sound:  push af
+        push de
+        di
+        ld a,(sfx+1)
+        or a
+        jr z,.play
+        ld de,(sfxnow)
+        ld a,l
+        sub e
+        ld a,h
+        sbc a,d
+        jr c,.keep
+.play:  ld (sfx),hl
+        ld (sfxnow),hl
+.keep:  ei
+        pop de
+        pop af
         ret
 
 isr:    push af
@@ -3124,6 +3140,7 @@ bank:   db 0
 ticks:  db 0
 beat:   db 0
 sfx:    dw 0
+sfxnow: dw 0
 kempston: db 0
 chana:  ds 3                    ; rest, where
 chanb:  ds 3

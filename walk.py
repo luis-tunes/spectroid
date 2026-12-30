@@ -155,12 +155,22 @@ def tunes(w):
             assert got==want and g.p.env==f[13],(n,i,got,want,g.p.env,f[13])
             g.to('isr')
     print('plays every tune')
+def weight(w):
+    """A jump does not silence a wound, a wound silences a jump."""
+    g=w.g; now=lambda:g.b('sfxnow')+256*g.b('sfxnow',1)
+    for _ in range(80): w.f('')
+    w.f('Q'); assert now()==sym['sfxjump'] and g.b('sfx',1)
+    g.put('safe',0); g.put('foe0',1+6); g.put('foe0',g.b('hero',3),3); g.put('foe0',g.b('hero',5)+8,5); g.put('foe0',9,28)
+    for _ in range(3): w.f('Q')
+    assert now()==sym['sfxhurt'],'the wound is not heard'
+    g.put('foe0',0); g.put('air',0); w.f(''); w.f('Q'); assert g.b('air')==1 and now()==sym['sfxhurt'],'the jump cuts the wound'
+    print('heavy sounds win')
 def new(): g=Game(False); g.start(); return Walker(g)
 def part(k):
     w=new(); g=w.g
     if k=='death': w.side('E','leave the crash'); death(w)
     elif k=='aims': aims(w)
-    elif k=='tunes': tunes(w)
+    elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')

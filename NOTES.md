@@ -43,7 +43,8 @@ and this text, in the same commit.
 - Objects: 29 bytes, 14 of them, offsets at the top of spectroid.asm.
 - Tunes: music.py, TUNES has a name, its bars and the bar to loop to. A bar is
   96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
-- Effects: period, volume, noise for each frame, on channel B.
+- Effects: period, volume, noise for each frame, on channel B. In music.py from
+  light to heavy: a light one never cuts a heavy one.
 - Events: what lasts is a bit in seen, taken, doors or powers. Scripts have no
   format yet. The engine defines it.
 
