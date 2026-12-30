@@ -1637,7 +1637,13 @@ falena: ld ix,foe0
         ld a,(aimx)
         add a,8
         ld c,a
-.mote:  ld (iy+ALIVE),1
+        cp 229                  ; no corner is out of its reach
+        jr c,.mote
+        ld c,228
+.mote:  ld a,c
+        cp 231                  ; past the wall
+        jr nc,.past
+        ld (iy+ALIVE),1
         ld (iy+SPR),S_ORB0
         ld (iy+X),c
         ld (iy+Y),18
@@ -1645,7 +1651,7 @@ falena: ld ix,foe0
         ld (iy+VX+1),d
         ld (iy+VY),$C0
         ld (iy+VY+1),1
-        push de
+.past:  push de
         ld a,(face)
         rla
         ld a,40
