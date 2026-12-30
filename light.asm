@@ -15,6 +15,9 @@ trigger:
         push bc
         call rekindle
         pop bc
+        ld a,(dark)
+        or a
+        ret nz
         jr .flame
 .lit:   bit 7,c
         jr z,.flame
@@ -86,6 +89,7 @@ snuff:  ld a,50                 ; a second to rest
         ld (dark),a
         ld a,$41
         ld (hero+INK),a
+        call dim
         ld iy,shot2
         ld a,(iy+ALIVE)
         cp 4
@@ -95,12 +99,82 @@ snuff:  ld a,50                 ; a second to rest
         ld hl,sfxland
         jp sound
 
-; Light it. A lamp that has rested dazes who is near.
-rekindle:
-        xor a
+; The lamp burns, unless her body is in the shade: it would be rock. Zero flag clear
+; if it stays out.
+relume: ld a,(dark)
+        or a
+        ret z
+        ld a,(hero+X)
+        add a,8
+        ld b,a
+        call .side
+        ret nz
+        ld a,b
+        add a,7
+        ld b,a
+        call .side
+        ret nz
         ld (dark),a
         ld a,$47
         ld (hero+INK),a
+        call dim
+        xor a
+        ret
+.side:  ld a,(hero+Y)
+        add a,3
+        ld d,4
+.at:    ld c,a
+        call cellat
+        cp SHADE
+        jr z,.in
+        ld a,c
+        add a,8
+        dec d
+        jr nz,.at
+        xor a
+        ret
+.in:    or a
+        ret
+
+; The shade and the dusk of the room, as the lamp has them now, on the screen too.
+dim:    ld a,(shade)
+        or a
+        ret z
+        call gloom
+        ld hl,ABASE
+        ld de,$5800
+        ld bc,704
+        ldir
+        ret
+; What is there is bright yellow, what is not dull blue.
+gloom:  ld hl,$0146             ; H dusk, L shade
+        ld a,(dark)
+        or a
+        jr z,$+5
+        ld hl,$4601
+        ld (.now),hl
+        ld hl,CELL
+        ld de,ABASE
+        ld bc,704
+.cell:  ld a,(hl)
+        cp SHADE
+        ld a,(.now)
+        jr z,.set
+        ld a,(hl)
+        cp DUSK
+        jr nz,.no
+        ld a,(.now+1)
+.set:   ld (de),a
+.no:    inc de
+        cpi
+        jp pe,.cell
+        ret
+.now:   dw 0
+
+; Light it. A lamp that has rested dazes who is near.
+rekindle:
+        call relume
+        ret nz
         ld a,(cool)
         or a
         ld hl,sfxjump
@@ -111,10 +185,8 @@ rekindle:
         ld hl,44<<8|40
         jr daze1
 ; Gleaming she dazes those she goes through.
-gleam:  xor a
-        ld (dark),a
-        ld a,$47
-        ld (hero+INK),a
+gleam:  call kindle
+        ret nz
         ld hl,16<<8|22
 ; Daze every foe closer to her than H by L.
 daze1:  call herod

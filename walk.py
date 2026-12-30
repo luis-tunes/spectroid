@@ -7,7 +7,7 @@ GRAV,FALL,LEAP=0x40,0x60,-0x500; KICK,FAST,RUN,STEER,STOP,DRIFT=32,64,8,12,16,8;
 def s8(v): return v-256 if v&0x80 else v
 def s16(v): return v-65536 if v&0x8000 else v
 class Plan:
-    def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; s.c=[0 if c==5 and g.b('cold') else c for c in s.c]; p=g.b('powers'); s.wings=p&1; s.sail=p&16
+    def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; s.c=[0 if c==5 and g.b('cold') else c for c in s.c]; d=g.b('dark'); s.c=[(0 if d else 1) if c==12 else (2 if d else 0) if c==7 else c for c in s.c]; p=g.b('powers'); s.wings=p&1; s.sail=p&16
     def at(s,x,y): return s.c[(y>>3)*32+((x&255)>>3)] if 0<=y<176 else 0
     def hard(s,x,y): c=s.at(x,y); return c in(1,3,4) or c>7
     def floor(s,x,fy,air,was):
@@ -126,6 +126,25 @@ def gifts(w):
     for i,v in enumerate((61,x,g.b('hero',5)+8,255)): g.m[sym['THINGS']+i]=v
     g.call('things'); assert g.b('item')==61; [w.f('') for _ in range(3)]; assert g.b('powers')&16 and not g.b('item'),'no sail'
     print('the sail is there to take')
+def shade(w):
+    """Shade is rock and dusk is nothing while the lamp burns; put out, they change places. No lamp is lit inside shade."""
+    g=w.g; g.put('powers',31); w.f(''); x,y=g.b('hero',3)//8,(g.b('hero',5)+28)//8; g.put('named',0); C,A=sym['CELL'],sym['ABASE']
+    for r in range(4): g.m[C+(y-4+r)*32+x+4]=12                              # a wall of it, and a ledge
+    for i in range(3): g.m[C+(y-3)*32+x-4+i]=7
+    for i,v in enumerate((60,0,0,255)): g.m[sym['THINGS']+i]=v
+    g.call('things'); W,D=(y-3)*32+x+4,(y-3)*32+x-4; ink=lambda:(g.m[A+W],g.m[A+D],g.m[0x5800+W],g.m[0x5800+D])
+    assert ink()[:2]==(0x46,1),ink()
+    for _ in range(40): w.f('P')
+    assert g.b('hero',3)+18<(x+4)*8+1,('through the lit shade',g.pos)
+    w.f('F'); w.f(''); assert g.b('dark') and (*ink()[:2],ink()[3])==(1,0x46,0x46),ink()
+    for _ in range(20):
+        if g.b('hero',3)+12<(x+4)*8: w.f('P')
+    assert g.b('hero',3)+12>=(x+4)*8,('the shade is shut',g.pos); [w.f('') for _ in range(4)]
+    for k in'F ': w.f(k); w.f(''); assert g.b('dark'),'a lamp lit inside the shade'
+    for _ in range(12): w.f('P')
+    for _ in range(12): w.f('P')
+    w.f(''); w.f('F'); w.f(''); assert not g.b('dark') and ink()==(0x46,1,0x46,1),ink()
+    print('the shade opens in the dark, and the dusk holds')
 def journey(w,show=lambda:None):
     g=w.g; at=lambda n: g.b('where')==room(n)
     w.f('_'); assert not g.b('shot0'),'shoots before the lamp'
@@ -666,6 +685,7 @@ def part(k):
     elif k=='rides': rides(w)
     elif k=='gestures': gestures(w)
     elif k=='air': air(w)
+    elif k=='shade': shade(w)
     elif k=='gifts': gifts(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
@@ -679,5 +699,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade'),1)
     print('ok')

@@ -60,9 +60,12 @@ RDOOR   EQU 3
 WALL    EQU 4
 HOT     EQU 5                   ; air that lifts the sail
 HATCH   EQU 9                   ; H
+SHADE   EQU 12                  ; rock while her lamp burns, air while it is out
+DUSK    EQU 7                   ; a ledge, but only in the dark
 WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
+GLOOM   EQU 60                  ; a thing: this room has shade, dusk or both
 SAIL    EQU 61                  ; a thing: the sail to take
 BLOW    EQU 62                  ; a thing: no hot air yet, x is its colour when it comes
 OPEN    EQU 63                  ; a thing: cells that go
@@ -859,6 +862,7 @@ things: ld hl,0                 ; nobody is dazed here
         ld (lair),a
         ld (weight),a
         ld (cold),a
+        ld (shade),a
         ld (places),a
         ld (places+4),a
         ld (places+8),a
@@ -890,6 +894,8 @@ things: ld hl,0                 ; nobody is dazed here
         inc hl
         ld c,(hl)
         inc hl
+        cp GLOOM
+        jr z,.gloom
         cp BLOW
         jr z,.cold
         cp OPEN
@@ -899,6 +905,12 @@ things: ld hl,0                 ; nobody is dazed here
         call clear
         pop hl
         jr .next
+.gloom: push hl
+        ld (shade),a
+        ld hl,gloom
+        call light
+        pop hl
+        jp .next
 .cold:  ld (cold),a
         push hl
         xor a                   ; black on black
@@ -940,7 +952,7 @@ things: ld hl,0                 ; nobody is dazed here
 .placed: pop hl
         jp .next
 .lair:  ld (lair),a
-        jr .next
+        jp .next
 .live:  cp SAIL
         ld e,S_CAPE
         jr z,.item
@@ -2169,7 +2181,7 @@ cellat: ld a,c
 ; Zero flag clear if BC is in something solid to the hero.
 hard:   call cellat
         cp LOCK
-        jr nc,.yes
+        jr nc,.lock
         cp ROCK
         jr z,.yes
         cp RDOOR
@@ -2181,6 +2193,11 @@ hard:   call cellat
         jr z,.yes
 .no:    xor a
         ret
+.lock:  cp SHADE
+        jr nz,.yes
+        ld a,(dark)
+        or a
+        jr nz,.no
 .yes:   or 1
         ret
 
@@ -2233,7 +2250,12 @@ floor:  ld a,(ix+Y)
         call cellat
         cp PLANK
         jr z,.plank
-        xor a
+        cp DUSK
+        jr nz,.none
+        ld a,(dark)
+        or a
+        jr nz,.plank
+.none:  xor a
         ret
 .plank: ld a,(air)              ; only from above
         or a
@@ -3122,6 +3144,7 @@ marks:  ds 8
 last:   db 0
 powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 3 snuff, 4 sail
 charge: db 0                    ; of the ember, 40 is enough
+shade:  db 0                    ; this room has shade or dusk
 dark:   db 0                    ; the lamp is out
 daze:   ds 4                    ; foes that see nothing: frames left, foe3 first
 hp:     db 0

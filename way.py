@@ -31,12 +31,16 @@ def there(n,c,p):
 KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1,'Z':1,'p':1}
 END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),None)      # no idol, no end yet
 class Room(Plan):
-    def __init__(s,n,p):
-        s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHXZ' and o.get(c) in p else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
+    def __init__(s,n,p,dark=0):
+        s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHXZ' and o.get(c) in p else (0 if dark else 1) if c=='N' else (2 if dark else 0) if c=='z' else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
+        s.shade={i for i,c in enumerate(c for l in world.rooms[n][2] for c in l) if c=='N'}
         if n in world.blows and world.blows[n] not in p: s.c=[0 if c==5 else c for c in s.c]
         if 'ember' in p: s.c=[0 if c==3 else c for c in s.c]
         big=np.zeros((256,256),'u1'); big[:176]=np.kron(np.reshape(s.c,(22,32)),np.ones((8,8)))    # a byte a pixel: this is asked millions of times
         s.rock=np.isin(big,(1,3,4)).astype('u1').tobytes()
+    def within(s,st):
+        """Is she in the shade? Then the lamp stays out."""
+        return any(((st[1]>>8)+k>>3)*32+(st[0]+i>>3) in s.shade for i in(8,15) for k in(3,11,19,27))
     def hard(s,x,y): return s.rock[(y&255)<<8|x&255]
     def dash(s,st,d):
         """Ten frames of three steps, and on until clear of a barrier; rock ends it."""
@@ -58,7 +62,8 @@ def into(side,st):
     return {'W':(226,yy,vy,air,was,*t),'E':(4,yy,vy,air,was,*t),'S':(x,2<<8,vy,air,was,*t),'N':(x,146<<8,LEAP,air,was,*t)}[side]
 def key(n,st,held,spent): return n,st[0]>>2,st[1]>>10,st[2]>>8,st[3],held,spent
 def flood(p,seeds):
-    """Every state within reach of the seeds with powers p.
+    """Every state within reach of the seeds with powers p. Bit 0 of held is the jump key, bit 1 a lamp put out,
+    which only counts in a room with shade or dusk: elsewhere she may light it as she likes.
     Gives the states, who leads to whom, those that touch a wanted thing, and the ways out used."""
     rooms={}; at={}; pred=[]; full=[]; todo=[]; hit={}; used=set()
     spots={n:[q for q in gains(n) if q[1] not in p and there(n,q[0],p) and (q[0]!='y' or not world.shot or world.shot in p) and (q[0]!='~' or 'ember' in p)] for n in range(len(world.rooms))}
@@ -67,9 +72,10 @@ def flood(p,seeds):
         if i is None: i=at[k]=len(full); full.append((n,st,held,spent)); pred.append([]); todo.append(i)
         if frm is not None: pred[i].append(frm)
         return i
+    murk={n for n,r in enumerate(world.rooms) if any(c in l for l in r[2] for c in'Nz')} if 'snuff' in p else ()
     for s in seeds: add(*s,None)
     while todo:
-        i=todo.pop(); n,s0,held,spent=full[i]
+        i=todo.pop(); n,s0,held,spent=full[i]; dark=held&2
         if n==END: hit.setdefault(('end',n),set()).add(i)
         for c,g,ix,iy in spots[n]:
             dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
@@ -77,25 +83,26 @@ def flood(p,seeds):
             elif c=='H':
                 if dx<5 and 0<=(s0[1]>>8)+2-iy<6: hit.setdefault((g,n),set()).add(i)
             elif dx<12 and dy<18 or c in'y~' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
-        r=rooms.get(n) or rooms.setdefault(n,Room(n,p)); near=check.near(n)
+        r=rooms.get((n,dark)) or rooms.setdefault((n,dark),Room(n,p,dark)); near=check.near(n)
         if world.ride(n) and s0[3]==0 and s0[1]>>8==100 and 96<=s0[0]<=136:                       # the counterweight takes her
             for way,side in((1,'N'),(2,'S')):
                 if world.ride(n)&way and (way==1 or set(world.holds.get(n,()))<=p): used.add((n,side)); add(near[side],(s0[0],100<<8,0,0,100,0,0,0,0),False,False,i)
+        if n in murk and not(dark and r.within(s0)): add(n,s0,held^2,spent,i)                    # the lamp, out or lit again
         for d in(1,-1,0):
             for j in(0,1,2):
-                if j==2 and (not d or spent or 'gleam' not in p): continue
+                if j==2 and (dark or not d or spent or 'gleam' not in p): continue
                 st=s0; side=None
                 if j==2: st=r.dash(st,d); side=out(st)
                 else:
                     for f in range(4):
-                        st=r.tick(st,d,j,j and not held and f==0); side=out(st)
+                        st=r.tick(st,d,j,j and not held&1 and f==0); side=out(st)
                         if side: break
                 m=n
                 if side:
                     if near[side] is None:
                         if side=='S': continue                  # check.py reports the hole
                     else: used.add((n,side)); m=near[side]; st=into(side,st)
-                add(m,st,j==1,bool(st[3]) and (spent or j==2),i)
+                for h in((j==1)|dark,) if m==n else ((j==1),(j==1)|2) if m in murk else ((j==1)|0,): add(m,st,h,bool(st[3]) and (spent or j==2),i)
     return full,pred,hit,used
 def back(pred,goal):
     seen=set(goal); todo=list(goal)

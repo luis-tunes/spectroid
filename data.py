@@ -51,7 +51,7 @@ f.write(f'WING EQU {put(np.packbits(wing(),axis=1).tobytes(),(7,))[1]}\n')
 t=np.arange(32); th=[[abs(x%8-3.5-round(2.4*np.sin(y*np.pi/8+x//8*2.2)))<.6 and (y+x//8*13)%32<20 for x in range(24)] for y in t]      # hot air, three cells wide
 f.write(f'THIRD EQU {put(np.packbits(singer(2),axis=1).tobytes()+np.packbits(np.array(th),axis=1).tobytes(),(3,))[1]}\n')
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(v=61,e=13,g=13,n=14,f=15,a=16,o=17,h=LIT,F=BOSS,C=BOSS+1,**{str(i):18+i for i in range(1,9)})
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11,'N':12,'z':7}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(v=61,e=13,g=13,n=14,f=15,a=16,o=17,h=LIT,F=BOSS,C=BOSS+1,**{str(i):18+i for i in range(1,9)})
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
@@ -76,6 +76,7 @@ for n in range(len(world.rooms)):
     if ways: th+=bytes((18,ways,0))
     if ways&2:
         for m in world.holds.get(n,()): th+=need('!'+m)+bytes((18,ways&1,0))               # the last that holds wins
+    if any(c in r for r in art for c in 'Nz'): th+=bytes((60,0,0))                    # shade and dusk follow the lamp
     if n in world.blows: ink={int(at[y,x]) for y,r in enumerate(art) for x,c in enumerate(r) if c=='^'}-{0x47}; assert len(ink)==1,(n,ink); th+=need('!'+world.blows[n])+bytes((62,*ink,0))
     for c,m in world.opens.get(n,{}).items(): assert any(c in r for r in art); th+=need(m)+bytes((OPEN,cells[c],0))
     assert sum(c in 'kmy' for r in art for c in r)<4,('too many places',n)

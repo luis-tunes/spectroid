@@ -2,7 +2,7 @@
 import sys,numpy as np
 import world
 W,H=32,22
-CELLS=' #=RBLHXZ^~p'; ITEMS='wrdtv'; FOES='lcegnfaoFC12345678'; THINGS='sikmyh'+ITEMS+FOES
+CELLS=' #=RBLHXZ^~pNz'; ITEMS='wrdtv'; FOES='lcegnfaoFC12345678'; THINGS='sikmyh'+ITEMS+FOES
 OPEN={'moon','idol'}            # backdrops allowed to be bright
 def near(n):
     """The rooms next door."""
@@ -43,7 +43,7 @@ def colours(n,bits,at):
             if v>>7: yield f'flash at {x},{y}'
             if any_ and ink==paper: yield f'ink is paper at {x},{y}'
             if paper and back!='idol': yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in'#=RBLHXZ^~p': yield f'bright scenery at {x},{y}'
+            if any_ and lit and back not in OPEN and c not in'#=RBLHXZ^~pNz': yield f'bright scenery at {x},{y}'
 def stands(n):
     """Cells of floor with room for the hero above."""
     a=world.rooms[n][2]

@@ -5,6 +5,7 @@
 #   L H X Z rock, hatch or silk that a mark opens. A head from below opens H, and
 #     sets its mark
 #   ~ wick: an ember lights it, and the fire lights the y it leads to
+#   N shade: rock while her lamp burns, air while it is out. z dusk: a ledge, only then
 #   lower case marks things: s start, w wings, r ember, d gleam, t tank,
 #   v sail
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
