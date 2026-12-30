@@ -516,6 +516,18 @@ only B, so a shot never cuts the melody or the bass.
 - wind: wind and water only. The Watch has nothing else until its lamp is lit.
 - found: the answer, for an item, a lamp lit and the end.
 
+FAULTS
+
+- make fuzz holds random keys, and a stick, in every room from every door for a minute,
+  and says what must never be: a trace of a sprite, a screen that is not the room, her
+  inside rock, a stack that moved, a game that hangs. Each fault has a seed: play(seed)
+  in fuzz.py brings it back. Those already found are in faults in walk.py.
+- A small picture cannot go in the last column: its second byte falls eight lines up.
+- Who comes up from the room below starts with her head in the row of a hatch, so
+  leave opens it, not the jump.
+- On bent knees the picture has a new number every frame, for she may move and bend
+  no further. renew keeps the others.
+
 KNOWN
 
 - Difficulty is still a guess.
