@@ -20,9 +20,9 @@ def spr(name,v,m,w):
         V=np.zeros((h,(w+1)*8),bool); M=V.copy(); V[:,s*2:s*2+w*8]=v; M[:,s*2:s*2+w*8]=m|v
         if h==28: c=np.zeros_like(M); c[:,(s>1)*8:(s>1)*8+24]=1; M|=c&(edt(~M)<8)   # the hero stands in the dark
         out+=np.stack([np.packbits(~M,axis=1),np.packbits(V,axis=1)],-1).tobytes()
-    f.write(f'S_{name.upper()} EQU {len(tab)}\n'); tab.append((*put(out,(0,4,6)),h,w+1))
+    f.write(f'S_{name.upper()} EQU {len(tab)}\n'); tab.append((*put(out,(0,4,6)),h,w+1)); assert tab[-1][1]%2==0 and len(tab)<=64
 for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry'))):
-    t,at=music.build(ns,0xC000); banks[b]+=t; print('tunes',b,len(t))
+    t,at=music.build(ns,0xC000); banks[b]+=t+bytes(len(t)&1); print('tunes',b,len(t))
     for n in ns: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU {b}\n')
 SMALL=('shot0','orb0',*(f'rock{i}' for i in range(8)))
 for k,(v,m) in A.items():

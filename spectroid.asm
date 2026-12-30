@@ -609,60 +609,57 @@ blit:   ld b,a
         and $1F
         or high BUF
         ld h,a
-        ld a,c
-        cp 4
-        ld a,b
-        ld (.n2),a
-        jr nz,.two
-.r4:    ex af,af'
+        push ix
+        ld ixl,e
+        bit 2,c
+        ld c,b                  ; BC = bytes to go
+        ld b,0
+        jr z,.two
+        sla c
+        sla c
+.r4:    ldi
         ldi
         ldi
         ldi
-        ldi
-        ld bc,28
-        add hl,bc
-        ld a,e
-        sub 4
-        ld e,a
+        jp po,.out
+        ld e,ixl
+        ld a,l
+        add a,28
+        ld l,a
+        jr nc,$+3
+        inc h
         inc d
         ld a,d
         and 7
-        jr nz,.k4
-        ld a,e
-        add a,32
-        ld e,a
-        jr c,.k4
-        ld a,d
-        sub 8
-        ld d,a
-.k4:    ex af,af'
-        dec a
         jr nz,.r4
-        ret
-.two:
-.n2     EQU $+1
-        ld a,0
-.r2:    ex af,af'
+        call .down
+        jr .r4
+.two:   sla c
+.r2:    ldi
         ldi
-        ldi
-        ld bc,30
-        add hl,bc
-        dec de
-        dec e
+        jp po,.out
+        ld e,ixl
+        ld a,l
+        add a,30
+        ld l,a
+        jr nc,$+3
+        inc h
         inc d
         ld a,d
         and 7
-        jr nz,.k2
-        ld a,e
+        jr nz,.r2
+        call .down
+        jr .r2
+.out:   pop ix
+        ret
+.down:  ld a,e                  ; next row of cells
         add a,32
         ld e,a
-        jr c,.k2
+        ld ixl,a
+        ret c
         ld a,d
         sub 8
         ld d,a
-.k2:    ex af,af'
-        dec a
-        jr nz,.r2
         ret
 
 ; HL = colour cell of a box, C = cell rows. In: H row, L col, A height.
@@ -937,58 +934,49 @@ draw:   ld a,(ix+SPR)
         ld h,a
         bit 2,c
         jr z,.two
-        push ix
-        ld ixl,b
+        ex de,hl                ; sprites start on an even address
 .r4:    REPT 3
         ld a,(de)
-        inc de
         and (hl)
-        ld c,a
-        ld a,(de)
-        inc de
-        or c
-        ld (hl),a
         inc l
+        or (hl)
+        inc hl
+        ld (de),a
+        inc e
         ENDR
         ld a,(de)
-        inc de
         and (hl)
-        ld c,a
-        ld a,(de)
-        inc de
-        or c
-        ld (hl),a
-        ld a,l
-        add a,29
-        ld l,a
-        jr nc,$+3
-        inc h
-        dec ixl
-        jr nz,.r4
-        pop ix
-        ret
-.two:   push bc
-        ld a,(de)
-        inc de
-        and (hl)
-        ld c,a
-        ld a,(de)
-        inc de
-        or c
-        ld (hl),a
         inc l
-        ld a,(de)
-        inc de
+        or (hl)
+        inc hl
+        ld (de),a
+        ld a,e
+        add a,29
+        ld e,a
+        jr nc,$+3
+        inc d
+        djnz .r4
+        ret
+.two:   ex de,hl
+.r2:    ld a,(de)
         and (hl)
-        ld c,a
+        inc l
+        or (hl)
+        inc hl
+        ld (de),a
+        inc e
         ld a,(de)
-        inc de
-        or c
-        ld (hl),a
-        ld bc,31
-        add hl,bc
-        pop bc
-        djnz .two
+        and (hl)
+        inc l
+        or (hl)
+        inc hl
+        ld (de),a
+        ld a,e
+        add a,31
+        ld e,a
+        jr nc,$+3
+        inc d
+        djnz .r2
         ret
 
 setbank:
