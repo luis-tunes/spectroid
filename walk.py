@@ -416,6 +416,30 @@ def arms(w):
     set((sym['BOSS'],X+30,116),200); w.f('P'); w.f('PS'); assert not g.b('daze',3),'a boss is dazed'
     print('flame, ember, gleam and snuff')
 def hp0(g): return g.b('maxhp')
+def gestures(w):
+    """The hero sinks on landing and rises, raises dust, goes dim when hurt and never blinks."""
+    g=w.g; [w.f('') for _ in range(20)]; h=sym['hero']; put=lambda:g.m[h+12+7]|64
+    w.f('Q'); [w.f('Q') for _ in range(4)]
+    while g.b('air'): w.f('Q')
+    assert g.b('squat')==5 and put()==254 and g.b('ghost0')==11,'no weight in the landing'
+    [w.f('') for _ in range(12)]; assert not g.b('squat') and put()!=254 and not g.b('ghost0'),'it does not rise'
+    g.put('gun',13); g.put('squat',6); w.f(''); assert g.b('squat')==5; [w.f('') for _ in range(20)]
+    inks=[]; g.put('safe',60)
+    for _ in range(70): w.f(''); inks.append(g.b('hero',11)); assert g.b('hero',1)!=255
+    assert inks==[0x42]*12+[7]*47+[0x47]*11,inks
+    g.put('fanfare',180); w.f(''); assert g.b('hero',1)==sym['S_AIMU']; print('gestures')
+def air(w):
+    """Hot air climbs in the colours and never touches who stands in it; the sail has its own picture."""
+    g=w.g; [w.f('') for _ in range(20)]; cells=[(r,c) for r in range(3,18) for c in range(20,24)]
+    for r,c in cells: g.m[sym['CELL']+r*32+c]=5; g.m[sym['ABASE']+r*32+c]=g.m[0x5800+r*32+c]=0x45
+    g.put('warm',0); g.put('hero',40,3); w.f(''); w.f(''); w.f(''); w.f(''); assert g.b('warm')==2; rows=[]
+    for i in range(96):
+        w.f(''); dim=[g.m[0x5800+r*32+21]==5 for r in range(3,18)]; assert all(g.m[0x5800+r*32+c]&~64==5 for r,c in cells)
+        rows.append([r+3 for r,d in enumerate(dim) if d])
+    assert all(1<=len(r)<=3 for r in rows),rows; top=[min(r) for r in rows]; assert sum(b<a for a,b in zip(top,top[1:]))>=18,top
+    assert max(sum(not a and b for a,b in zip(q,q[1:])) for q in([r in s for s in rows] for r in range(3,18)))<=3
+    g.put('powers',16); g.put('hero',160,3); w.f(''); [w.f('Q') for _ in range(50)]; assert g.b('air') and g.b('hero',1)==sym['S_SAIL']
+    w.f(''); assert g.b('hero',1)!=sym['S_SAIL']; print('hot air rises')
 def chart(w):
     """The map shows the rooms seen and the doors not tried, and folds away."""
     import world
@@ -451,6 +475,16 @@ def shapes(w):
                 a,b=got; small=H==9; o,W=(8,8) if small else(0,24); q=slice(x,x+W)
                 want=np.zeros((H+2,256),bool); want[1:-1,q]=V[:,o:o+W]; assert (a==want).all(),(k,left,x,'pixels')
                 assert not (b&~want)[1:-1,q][M[:,o:o+W]].any() and b[0].all() and b[-1].all() and b[:,:max(0,x-8)].all() and b[:,x+W+8:].all(),(k,left,x,'mask'); n+=1
+    for k,(v,m) in A.items():                   # on bent knees it loses the rows under the fold
+        if v.shape[0]!=28: continue
+        for left in(0,1):
+            for x in(98,100,102,104):
+                for low in(1,3,5):
+                    for i in range(32*30): g.m[buf+32*39+i]=0
+                    g.put('squat',low); g.m[h+1]=sym_of('S_'+k.upper()+'_L'*left); g.m[h+3]=x; g.m[h+5]=40; g.r[8]=h>>8; g.r[9]=h&255; g.call('draw')
+                    a=np.unpackbits(np.array([g.m[buf+32*40+i] for i in range(32*28)],'u1')).reshape(28,256)>0; V=v[:,::-1] if left else v
+                    want=np.zeros((28,256),bool); want[low:21+low,x:x+24]=V[:21]; want[21+low:,x:x+24]=V[21+low:]; assert (a==want).all(),(k,left,x,low,'knees')
+    g.put('squat',0)
     print(n,'shapes drawn as they are')
     for wide in(2,4):                           # a box goes to its own place on the screen, and nowhere else
         for col in(0,7,32-wide):
@@ -547,6 +581,8 @@ def part(k):
     elif k=='beings': beings(w)
     elif k=='chart': chart(w)
     elif k=='rides': rides(w)
+    elif k=='gestures': gestures(w)
+    elif k=='air': air(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
     elif k=='code': code(w)
@@ -560,5 +596,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air'),1)
     print('ok')
