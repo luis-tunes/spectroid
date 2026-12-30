@@ -589,8 +589,10 @@ happen: ld b,(iy+1)
         call fulfil
         jp zone
 
-; Light the nine cells round B, C.
-shine:  ld a,c
+; Light the nine cells round B, C, or with bit 0 of B all the scenery.
+shine:  bit 0,b
+        jr nz,.all
+        ld a,c
         and $F8
         ld l,a
         ld h,0
@@ -615,6 +617,21 @@ shine:  ld a,c
         ld (hl),$46
         add hl,de
         djnz .row
+        ret
+.all:   ld hl,CELL
+        ld de,ABASE
+        ld bc,704
+.cell:  ld a,(de)               ; scenery is empty cells with an ink of their own
+        cp $47
+        jr z,.no
+        ld a,(hl)
+        or a                    ; EMPTY
+        jr nz,.no
+        ld a,$46
+        ld (de),a
+.no:    inc de
+        cpi
+        jp pe,.cell
         ret
 
 ; Places the hero touches: a lamp to come back to, or one that sets a mark.

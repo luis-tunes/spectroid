@@ -114,7 +114,8 @@ and this text, in the same commit.
 - Events: there is no script. A lamp sets a mark, and what depends on the mark
   follows: cells open, things come or go, the zone's tune changes, the hero may
   shoot. gives in world.py names the mark: m by a touch, with a tune that
-  answers, y by a shot. A lit lamp colours the nine cells round it. k is a lamp
+  answers, y by a shot. A lit lamp colours the nine cells round it, and m
+  all the scenery: its place has bit 0 of x set. k is a lamp
   to come back to. At most three of these a room. In memory they are kinds 9 k,
   10 m, 11 y and 12 lit.
 

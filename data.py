@@ -61,8 +61,9 @@ for n in range(len(world.rooms)):
             if c in kinds:
                 if c in 'wrdt': th+=need(f'!{c}{n}')                    # an item, until it is taken
                 elif (n,c) in world.when: th+=need(world.when[n,c])
-                if c in 'my': m=world.gives[n,c]; th+=need(m)+bytes((LIT,x*8,y*8))+need('!'+m)
-                th+=bytes((kinds[c],x*8 & 0xFE,y*8))
+                px=x*8+(c=='m')                                         # bit 0: it lights the whole scene
+                if c in 'my': m=world.gives[n,c]; th+=need(m)+bytes((LIT,px,y*8))+need('!'+m)
+                th+=bytes((kinds[c],px,y*8))
     for c,m in world.opens.get(n,{}).items(): assert any(c in r for r in art); th+=need(m)+bytes((OPEN,cells[c],0))
     assert sum(c in 'kmy' for r in art for c in r)<4,('too many places',n)
     assert len(th)<64,('too many things',n)

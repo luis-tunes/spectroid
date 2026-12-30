@@ -276,7 +276,12 @@ def lamps(w):
     x=g.b('hero',3)&0xF8; put(9,x,y); w.f(''); assert g.b('camp')==g.b('where')+1 and lit(x,y),'the lamp does not save'
     here=g.b('where'); w.side('E','away from the lamp'); g.put('over',2); g.put('wait',1)
     for _ in range(3): w.f('')
-    assert g.b('where')==here and g.b('hero',3)&0xF8==x,'the lamp does not call back'; print('lamps light')
+    assert g.b('where')==here and g.b('hero',3)&0xF8==x,'the lamp does not call back'
+    n=next(n for n,c in world.gives if c=='m'); m=sym['SHOT']; g.put('marks',g.b('marks',m>>3)&~(1<<(m&7)),m>>3); g.visit(n,200,100); art=world.rooms[n][2]
+    Y,X=next((i,r.index('m')) for i,r in enumerate(art) if 'm' in r); old=[g.m[sym['ABASE']+i] for i in range(704)]
+    g.m[sym['hero']+3]=X*8-8; g.m[sym['hero']+5]=Y*8-8; w.f(''); w.f('')
+    for i,c in enumerate(''.join(art)): assert g.m[sym['ABASE']+i]==(0x46 if g.m[sym['CELL']+i]==0 and old[i]!=0x47 else old[i]),('the lantern',i%32,i//32)
+    print('lamps light')
 def beings(w):
     """What light does to the creatures, on a flat floor."""
     g=w.g; w.f(''); foe=lambda o:g.b('foe0',o); run=lambda n,k='':[w.f(k) for _ in range(n)]
