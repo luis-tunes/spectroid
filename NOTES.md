@@ -135,7 +135,7 @@ KNOWN
 
 - Difficulty is still a guess.
 - Music is checked note by note against the machine, not by ear.
-- One frame in thirty-five is late, nearly all with the idol: three shots, its
+- One frame in thirty-two is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
 - The banks have about 20 KB left.
 
