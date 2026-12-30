@@ -209,6 +209,9 @@ THE WATCH
   stair 496, gaze 563, egg 329. Nadir: magenta rings, cyan tops, blue scenery,
   theme 8: tail 488, sleeper 494. The room of the First has void: black is his.
 - The tail in THE BOTTOM is the Sleeper's, seen before the Sleeper is.
+- The First is in first.py: a stone face, 160 by 112, for columns 6 to 25 and
+  rows 2 to 15. Eyes 32 by 16 in three states, brow 16 by 16. No ray shares a
+  cell with the face or another ray, and a pupil has two by two cells of its own.
 - N is rock of light, a disc, bright yellow. z is floor of dark, the crescent the
   disc leaves, dull blue. Only their colours change: whichever of the two is not
   there is dull blue, and whichever is there is bright.
