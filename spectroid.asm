@@ -219,9 +219,11 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ldir
         ld hl,hero+CUR
         ld b,16
-.clean: ld (hl),0
+.clean: ld (hl),b
         inc hl
         djnz .clean
+        ld (taper),bc            ; and going
+        ld (going),bc           ; and warm
         ld a,(where)            ; visited
         call mark
         ld a,(where)            ; record: two packed streams
@@ -609,32 +611,49 @@ fulfil: and 63
         ld a,0
         cp d
         ld a,(hl)
-        push de
-        push hl
-        call z,clear
-        pop hl
-        pop de
+        call z,loosen
 .other: inc hl
         inc hl
         jr .find
-.done:  call renew
-        call reveal
-        ld hl,sfxdoor
+.done:  ld hl,sfxdoor
         jp sound
+
+; Every cell of kind A is on its way out: still rock, but melt will have it.
+loosen: push hl
+        ld hl,going
+        ld (hl),1
+        ld hl,CELL
+        ld bc,704
+.next:  cpir
+        jr nz,.out
+        dec hl
+        set 7,(hl)
+        inc hl
+        jp pe,.next
+.out:   pop hl
+        ret
 
 ; The place at IY lights up, and its mark comes true.
 happen: ld b,(iy+1)
         ld c,(iy+2)
         ld (iy+0),0
-        call shine
+        call blaze
         ld a,(iy+3)
         call fulfil
         jp zone
 
-; Light the nine cells round B, C, or with bit 0 of B all the scenery.
-shine:  bit 0,b
-        jr nz,.all
-        ld a,c
+; The lamp at B, C begins to burn: moves.asm does the rest.
+blaze: call nine
+        ld (candle),hl
+        ld a,b
+        rra                     ; bit 7 if all the scenery comes last
+        ld a,2
+        rra
+        ld (taper),a
+        ret
+
+; HL = colour of the cell of B, C.
+nine:   ld a,c
         and $F8
         ld l,a
         ld h,0
@@ -648,7 +667,15 @@ shine:  bit 0,b
         ld e,a
         ld d,0
         add hl,de
-        ld de,ABASE-33
+        ld de,ABASE
+        add hl,de
+        ret
+
+; Light the nine cells round B, C, or with bit 0 of B all the scenery.
+shine:  bit 0,b
+        jr nz,.all
+        call nine
+        ld de,-33
         add hl,de
         ld de,30
         ld b,3
@@ -728,9 +755,7 @@ touch:  ld a,(spot)             ; none in most rooms
         ld (hp),a
         ld b,(iy+1)
         ld c,(iy+2)
-        call shine
-        call renew
-        call reveal
+        call blaze
         ld hl,sfxitem
         call sound
         ld de,tlamp
@@ -1838,6 +1863,13 @@ think:  ld hl,clock
         call orbs
         call pickup
         call touch
+        ld hl,(taper)            ; and going
+        ld a,(warm)
+        dec a
+        or h
+        or l
+        ld hl,lights
+        call nz,moves
         ld a,(lair)
         or a
         push af
@@ -3682,6 +3714,10 @@ campx:  db 0
 campy:  db 0
 places: ds PLACES*4             ; kind, x, y, mark
 spot:   dw 0
+taper:  db 0                    ; how long the last lamp has burned, 0 all lit
+going:  db 0                    ; some cells are on their way out
+warm:   db 0                    ; hot air here: 0 not looked, 1 none, 2 some
+candle: dw 0
 backx:  db 0
 backy:  db 0
 tint:   db 0                    ; the halo's colour and how far down it is

@@ -133,7 +133,8 @@ def journey(w,show=lambda:None):
         w.f('P' if i%20==0 else 'W_' if i%20==9 else 'W')
         if g.mark('house'): break
     assert g.mark('house'),'the floor is shut'
-    w.side('S','through the floor'); w.side('S','down the chain'); assert at('RIB SHAFT')
+    while at("KEEPER'S HOUSE"): w.f('')                  # the lamp takes its time, then the floor goes
+    w.side('S','down the chain'); assert at('RIB SHAFT')
     w.item('WINGS'); w.side('W','to the armoury'); w.item('EMBER'); w.side('E','back')
     w.side('E','bone garden'); w.side('E','skull nest'); w.item('TANK 1'); w.side('W','back'); w.side('W','back'); w.side('S','deeper')
     w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(40)]; assert g.mark('red'),'door shut'
@@ -210,7 +211,7 @@ def light(w):
             for c in(12,20):
                 x,y,n=g.m[h+c],g.m[h+c+1],g.m[h+c+2]
                 if n: hot|={r*32+k for r in range(y//8,(y+n+7)//8) for k in range(x,x+5)}
-        d=[c for c in range(704) if c not in hot and g.m[0x5800+c]!=g.m[0x7600+c]]
+        d=[c for c in range(704) if c not in hot and g.m[sym['CELL']+c]!=5 and g.m[0x5800+c]!=g.m[0x7600+c]]
         assert all(g.m[0x5800+c]=={1:5,2:3}[g.m[0x7600+c]] and g.m[sym['CELL']+c]==0 for c in d),i
         lit=max(lit,len(d)); rest=0 if d else rest+1; dark=max(dark,rest)
     assert lit>40 and dark>250,(lit,dark); print('light falls on',lit,'cells')
@@ -272,11 +273,13 @@ def marks(w):
             g.put('marks',g.b('marks',m>>3)|1<<(m&7),m>>3)
     cell=sym['CELL']+10*32+7; g.m[cell]=8; g.m[cell+1]=9
     things(64|40,63,8,0); g.call('things'); assert g.m[cell]==8
-    g.call('gate',8); assert g.m[cell]==0 and g.m[cell+1]==9 and g.b('marks',5)&1
+    g.call('gate',8); assert g.m[cell]==136 and g.b('marks',5)&1,'not on its way out'
+    for _ in range(12): w.f('')
+    assert g.m[cell]==0 and g.m[0x5800+10*32+7]==0x47 and g.m[cell+1]==9 and g.b('marks',5)&1
     g.m[cell]=8; g.call('things'); assert g.m[cell]==0
     x,y=g.b('hero',3),g.b('hero',5); row=(y-20)//8
     for c in range(32): g.m[sym['CELL']+row*32+c]=9
-    things(64|41,63,9,0); w.f('Q'); [w.f('Q') for _ in range(8)]
+    things(64|41,63,9,0); w.f('Q'); [w.f('Q') for _ in range(8)]; [w.f('') for _ in range(12)]
     assert g.b('marks',5)&2 and all(g.m[sym['CELL']+row*32+c]==0 for c in range(32)),'a head does not open the hatch'
     print('marks open and close')
 def rides(w):
@@ -289,7 +292,7 @@ def rides(w):
         n=0
         while g.b('ride'):
             w.f(''); n+=1; assert n<120 and (not g.b('ride') or g.b('hero',5)+28==g.b('deck')),(n,g.pos,g.b('deck'))
-        assert g.pos==(to,112,100),g.pos
+        assert g.pos==(to,112,100),g.pos; assert g.b('squat') and g.b('ghost0')==11,'it stops without weight'
     for n in range(len(world.rooms)):
         if world.ride(n)&2:
             m=world.near[n][1]; g.visit(m,112,100); w.f(''); low=room(); g.visit(n,112,100); w.f(''); top=room()
@@ -303,19 +306,21 @@ def lamps(w):
         for i,v in enumerate((*b,255)): g.m[at+i]=v
         g.m[cell]=8; [g.put(f,0) for f in('foe0','foe1')]; g.call('things')
     put(64|50,63,8,0,64|50,12,x,y,128|50,10,x,y); assert g.b('places')==10 and g.m[cell]==8 and not lit(x,y)
-    w.f(''); assert g.b('marks',6)&4 and g.m[cell]==0 and lit(x,y) and g.b('fanfare') and g.b('places')==0,'a touch does not light it'
+    w.f(''); assert g.b('marks',6)&4 and g.b('fanfare') and g.b('places')==0,'a touch does not light it'; seen=[]
+    for _ in range(60): w.f(''); seen.append(sum(g.m[sym['ABASE']+(y//8+j)*32+x//8+i]==0x46 for i in(-1,0,1) for j in(-1,0,1)))
+    assert [seen.count(n) for n in(1,5)]==[17,18] and seen[-1]==9 and g.m[cell]==0,('it does not take the signal to light',seen)
     g.call('things'); assert g.b('places')==0 and lit(x,y),'it does not stay lit'
     put(64|51,63,8,0,128|51,11,x+48,y); w.f('P'); assert g.b('places')==11 and not g.b('marks',6)&8
     w.f('P_')
-    for _ in range(30): w.f('')
+    for _ in range(70): w.f('')
     assert g.b('marks',6)&8 and g.m[cell]==0 and lit(x+48,y),'a shot does not light it'
-    x=g.b('hero',3)&0xF8; put(9,x,y); w.f(''); assert g.b('camp')==g.b('where')+1 and lit(x,y),'the lamp does not save'
+    x=g.b('hero',3)&0xF8; put(9,x,y); [w.f('') for _ in range(40)]; assert g.b('camp')==g.b('where')+1 and lit(x,y),'the lamp does not save'
     here=g.b('where'); w.side('E','away from the lamp'); g.put('over',2); g.put('wait',1)
     for _ in range(3): w.f('')
     assert g.b('where')==here and g.b('hero',3)&0xF8==x,'the lamp does not call back'
     n=next(n for n,c in world.gives if c=='m'); m=sym['SHOT']; g.put('marks',g.b('marks',m>>3)&~(1<<(m&7)),m>>3); g.visit(n,200,100); art=world.rooms[n][2]
     Y,X=next((i,r.index('m')) for i,r in enumerate(art) if 'm' in r); old=[g.m[sym['ABASE']+i] for i in range(704)]
-    g.m[sym['hero']+3]=X*8-8; g.m[sym['hero']+5]=Y*8-8; w.f(''); w.f('')
+    g.m[sym['hero']+3]=X*8-8; g.m[sym['hero']+5]=Y*8-8; [w.f('') for _ in range(60)]
     for i,c in enumerate(''.join(art)): assert g.m[sym['ABASE']+i]==(0x46 if g.m[sym['CELL']+i]==0 and old[i]!=0x47 else old[i]),('the lantern',i%32,i//32)
     print('lamps light')
 def beings(w):
@@ -406,7 +411,8 @@ def arms(w):
     w.f('P'); w.f('_'); [w.f('') for _ in range(50)]; assert g.m[cell(14,15)]==6,'a flame lights a wick'
     throw(w); n=0
     while not g.b('marks',6)&16: w.f(''); n+=1; assert n<120,('the wick does not burn',g.b('shot2'))
-    assert g.m[cell(9,5)]==0 and all(g.m[cell(*c)]==0 for c in line),'not burnt out'
+    [w.f('') for _ in range(90)]; assert g.m[cell(9,5)]==0,'nothing opens'          # what opens takes its time
+    assert all(g.m[cell(*c)]==0 for c in line),'not burnt out'
     set((sym['BOSS'],X+30,116),200); w.f('P'); w.f('PS'); assert not g.b('daze',3),'a boss is dazed'
     print('flame, ember, gleam and snuff')
 def hp0(g): return g.b('maxhp')
