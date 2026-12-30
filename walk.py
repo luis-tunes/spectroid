@@ -98,6 +98,7 @@ class Walker:
         g=s.g; room=g.b('where'); s.f('')
         for _ in range(20):
             while g.b('stun') or g.b('freeze'): s.f('')
+            if g.b('where')!=room: break                    # a blow took her there
             p=Plan(g); st=s.state(); path=p.find(st,goal)
             if path is None: shot(g.scr(),'stuck.png'); raise RuntimeError(f'no way: {name} from {g.pos}')
             old=0
@@ -179,13 +180,12 @@ def journey(w,show=lambda:None):
     if 'wick' in world.gives.values(): burn(w)
     w.side('E','wickworks'); n=0
     while not g.mark('falena'): w.f(''); n+=1; assert n<4000,'Falena never goes'
-    print('Falena goes after',n); w.side('W','the lens'); w.side('W','wickworks'); w.side('S','the rope'); w.side('S','counterweight'); assert at('DEEP SHAFT')
-    w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(40)]; assert g.mark('red'),'door shut'
-    w.side('W','silent garden'); w.item('TANK 2'); w.side('E','back'); w.side('E','turbine')
-    w.near(186,'face the second door'); [w.f('P') for _ in range(3)]; throw(w); [w.f('') for _ in range(40)]; assert g.mark('blue'),'door shut'
-    w.side('E','shrine of gleam'); w.item('GLEAM'); w.side('W','back'); w.side('W','back'); w.side('S','pipe hall')
-    w.near(36,'face the barrier'); dash(w,'O'); assert at('THE EYE'),g.pos; w.item('TANK 3')
-    w.side('E','back'); dash(w,'P'); w.near(190,'the other barrier'); dash(w,'P'); assert at('ENGINE'),g.pos
+    print('Falena goes after',n); w.side('W','the lens'); w.side('W','wickworks'); w.side('S','the rope'); w.side('S','counterweight'); assert at('THE FALL')
+    w.side('W','the fall'); w.go(lambda t:t[3]==0 and abs(t[0]-72)<3 and t[1]>>8==28,'before the crust'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(90)]; assert g.mark('salt'),'the crust holds'
+    w.side('W','the gallery'); w.side('N','up the tree'); w.item('SAIL'); w.side('S','two hands'); w.side('E','down the tree'); w.side('S','over the pillar'); assert at('THE BELL')
+    sing(w); w.side('E','the bell'); w.side('E','the chimney')
+    w.near(186,'face the door'); [w.f('P') for _ in range(3)]; throw(w); [w.f('') for _ in range(90)]; assert g.mark('blue'),'door shut'
+    w.side('E','shrine of gleam'); w.item('GLEAM'); w.near(190,'the barrier'); dash(w,'P'); assert at('ENGINE'),g.pos
     w.side('E','engine'); print('NADIR at',g.pos,'frames',w.n)
 def throw(w,k=''):
     """Hold until the ember is ready, and let go."""
@@ -198,6 +198,38 @@ def burn(w):
     g=w.g; w.near(104,'the end of the wick'); w.f('P'); throw(w); n=0
     while not g.mark('wick'): w.f(''); n+=1; assert n<400,'the wick does not burn'
     [w.f('') for _ in range(90)]                              # what opens takes its time
+def hymn(s,arm):
+    """What a careful player does: be there for the long note, and away when it leaves."""
+    g=s.g; go=lambda x: '' if abs(g.b('hero',3)-x)<4 else 'P' if g.b('hero',3)<x else 'O'
+    x,y,t,who,air=g.b('hero',3),g.b('hero',5),g.b('beat'),g.b('act'),g.b('air'); st=g.b('stage')
+    for o in('orb0','orb1'):                        # a note at this height
+        if st==1 and g.b(o)==1 and g.b(o,5)>90 and 0<g.b(o,3)-8-x+60<70 and abs(g.b(o,3)+4-x-12)<34: s.up=s.n; return 'Q'
+    if air and st==1: return 'Q'*(s.n-s.up<16)
+    if st==1 and who&1 and t>48 and g.b('orb2')==1: return go(100 if g.b('orb2',3)<90 else 60)    # a shard, and then a note
+    if st==1 and t>40 and g.b('orb2')==1 and abs(g.b('orb2',3)+4-x-12)<22: return 'O' if x>60 else 'P'
+    if st==1 and who&1 and s.high and g.b('strip',1): return go(150)
+    if st==1 and who&1:
+        d=go(60)
+        if t<34: return d or('O' if g.b('face')<128 else '')
+        return arm if t in(34,35,48) and g.b('face')>127 else ''
+    if st==1 and who&2: d=go(150 if s.high else 198); return d or('P'*s.high+'W'+arm if t>35 and t%8<2 and t<58 else 'W' if t<60 else '')
+    if st==2: return go(168 if g.b('furl')==72 else 116 if s.under else 60)
+    if st==3:
+        d=go(168)
+        if d: return d+('Q' if air else '')
+        if t<34 or t>84: return ('Q' if y>18 else '')+('O' if g.b('face')<128 else '') if air else 'Q'*(t%8<6)
+        if t<38: return 'O'*(g.b('face')<128)+arm*(t in(35,36))+'Q'
+        return ''
+    return ''
+def choir(s,arm):
+    """The keys of this frame, with flames ('_') or an ember ('')."""
+    k=hymn(s,arm); return k+'A'*(arm=='' and s.g.b('stage') in(1,3) and 8<s.g.b('beat')<37)
+def sing(w):
+    g=w.g; n=w.n; w.up=0; w.high=w.under=False
+    while not g.mark('choir'): w.f(choir(w,'_')); assert w.n<n+6000,'the Choir never stops'
+    print('the Choir answers after',w.n-n)
+    while g.b('lair'): w.f('')
+    [w.f('') for _ in range(90)]
 def dash(w,k):
     w.f(k); w.f(''); 
     for _ in range(30): w.f('')
@@ -223,6 +255,7 @@ def fight(w,show=lambda:None):
                 foe.sort(); d,fx,fy=foe[0]; k='P' if fx>x else 'O'; k='' if g.b('face')==(1 if fx>x else 255) and d<70 else k
                 if f%8==0: k+='_'
                 if f%70<16: k+='Q'
+        if g.b('air') and s8(g.b('hero',9))>=0: k=k.replace('Q','')      # she holds the sail by now, and would hang
         w.f(k); f+=1
         if f%600==0: print('fight',f,'boss',g.b('bosshp'),'hp',g.b('hp'),g.pos,'open',g.b('open'))
     print('fight over',f,'over',g.b('over'),'boss',g.b('bosshp'),'late',w.late); return f
@@ -267,7 +300,7 @@ def light(w):
     assert lit>40 and dark>250,(lit,dark); print('light falls on',lit,'cells')
 def edges(w):
     """Rock stops a dash that starts inside a barrier; nobody jumps out over the idol."""
-    g=w.g; g.put('powers',7); g.visit(room('PIPE HALL'),226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
+    g=w.g; g.put('powers',7); g.visit(room('SHRINE OF GLEAM'),226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
     assert g.b('dash')==0,('frozen',g.pos)
     g.visit(room('NADIR'),30,84); [w.f('') for _ in range(20)]; assert g.pos==(room('NADIR'),30,84),g.pos
     for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==room('NADIR'),('left the idol',g.pos)
@@ -294,7 +327,7 @@ def pulse(w):
     for wait in(3,40,60):
         g.put('where',0); g.put('playing',0); g.put('fanfare',1); [w.f('') for _ in range(100)]
         while g.b('beat')!=wait: g.to('isr'); g.to('isr.quiet')
-        g.put('where',room('SILENT GARDEN')); g.put('fanfare',1); w.f(''); n=0
+        g.put('where',room('THE FALL')); g.put('fanfare',1); w.f(''); n=0
         while g.b('next',1): last=g.b('beat'); g.to('isr'); g.to('isr.quiet'); n+=1; assert n<=48,'it never comes'
         assert last in(47,95) and heard(g.p.ay)==heard(first),(wait,last,heard(g.p.ay),heard(first))
     g.put('where',0); print('tunes change on the pulse')

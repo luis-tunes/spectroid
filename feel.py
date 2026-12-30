@@ -103,7 +103,7 @@ def same(w,n,frames=500):
     """Any keys at all, in room n: the plan's physics and the machine's never part."""
     g=w.g; r=random.Random(n); g.put('powers',1); visit(w,n); new=True
     for i in range(frames):
-        alone(g)
+        alone(g); g.put('item',0); g.put('places',0)    # what is found or lit would change the plan
         if g.b('where')!=n: visit(w,n); new=True
         if new: w.f(''); p=Plan(g); st=w.state(); new=False; old=0; d=j=0; left=0
         if left==0: left=r.choice((1,3,7,12,30)); d=r.choice((-1,1,1,-1,0)); j=r.random()<.6

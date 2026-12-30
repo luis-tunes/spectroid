@@ -45,7 +45,10 @@ def mk(theme,back,floor=18,left=None,right=None,top=None,bottom=None,ceil=2,put=
                 if c!='.': g[y+i][x+j]=' ' if c=='_' else c
     return theme,back,[''.join(r) for r in g]
 D='RR|RR|RR|RR|RR'; B='BB|BB|BB|BB|BB'; S='####|####'; HOLE='______|______|______|______'; P='pppppp|pppppp'
-air=lambda h:'|'.join(['^^^^^^']*h)
+air=lambda h,w=6:'|'.join(['^'*w]*h)
+def siphon(x):
+    """A deck, and under it a hanging wall: only hot air and the sail lift her over the pillar behind, and so to the shaft."""
+    return [(0,7,'#'*(x+15)),(x+13,8,'|'.join(['##']*6)),(x+6,12,'|'.join(['##']*8)),(x+8,8,air(12,5)),(x+13,18,'____|____')]
 rooms=[
  # the Watch
  mk(0,'moon', right=18,ceil=0,put=[(4,15,'s'),(13,16,S),(19,14,'====='),(25,16,'g')]),
@@ -63,41 +66,48 @@ rooms=[
   (25,2,'|'.join(['#####']*11)),(18,17,'~~~~~~'),(24,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(27,8,'~|~'),(26,10,'_~_|_y_')]),
  mk(4,'lens', left=18,put=[(0,13,D.replace('R','X')),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')]),
  mk(4,'counter',top=(6,12),put=[(6,0,air(18)),(20,18,air(4)),(24,11,'======'),(26,9,'g')]),
- # below it, rooms of before, until their zones are drawn
- mk(1,'tree',right=18,put=[(30,13,D),(6,13,'######|######'),(8,11,'t'),(14,16,'===='),(20,17,'c')]),
- mk(1,'helix',  left=18,right=18,top=(20,26),bottom=(20,26),put=[(12,6,'========'),(4,9,'====='),(22,9,'====='),(12,12,'======='),(5,15,'====='),(0,13,D),(8,6,'l')]),
+ # Salt
+ mk(5,'void', left=7,top=(20,26),put=[(3,18,HOLE),(20,0,air(18)),(3,8,air(14)),*siphon(3),(24,15,'====='),(18,11,'====='),(28,17,'k')]),
+ mk(5,'shell',left=7,right=7,put=[(2,18,HOLE),(2,8,'______'),(24,7,'########'),*siphon(2),(0,2,D),(19,15,'====='),(17,11,'===='),(25,16,'1')]),
+ mk(5,'coral',right=7,top=(19,25),put=[(25,7,'#######'),(17,15,'====='),(21,11,'===='),(19,6,'====='),(2,9,'======'),(4,7,'g'),(13,16,'3')]),
+ mk(5,'palms',put=[(19,18,HOLE),(19,18,'==='),(13,16,S),(14,14,'v')]),
+ mk(5,'choir',left=18,right=18,top=(2,8),put=[(0,13,B),(30,13,D.replace('R','L')),(15,5,'C')]),
+ mk(5,'prism',left=18,right=18,top=(3,9),put=[(0,13,D.replace('R','L')),(3,0,air(18)),(24,17,'k'),(17,15,'2')]),
+ mk(5,'husk', right=18,put=[(9,14,'===='),(3,11,'====='),(4,9,'t')]),
+ # beyond it, rooms of before, until their zones are drawn
  mk(2,'turbine',left=18,right=18,put=[(7,15,'====='),(15,12,'======'),(24,15,'===='),(30,13,D),(12,17,'c'),(23,6,'l')]),
- mk(2,'glass', left=18,put=[(0,13,D),(15,16,'####|####'),(16,14,'d')]),
- mk(2,'eye',   right=18,put=[(10,13,'######|######'),(12,11,'t'),(18,16,'====')]),
- mk(2,'pipes', left=18,right=18,top=(20,26),put=[(19,6,'========'),(10,8,'======'),(18,12,'====='),(10,15,'====='),(30,13,B),(0,13,B),(6,17,'c')]),
+ mk(2,'glass', left=18,right=18,put=[(0,13,D),(30,13,B),(15,16,'####|####'),(16,14,'d')]),
  mk(2,'heart',left=18,right=18,put=[(6,15,'===='),(14,13,'===='),(22,15,'===='),(10,6,'l'),(15,17,'c')]),
  mk(3,'idol',  left=18,floor=18,ceil=0,put=[(24,14,'======'),(2,14,'======'),(15,8,'i')]),
 ]
 names=['THE CLIFF','THE GATE',"KEEPER'S HOUSE",'THE STAIR','THE LANTERN','WEIGHT HOUSE',
  'WEIGHT LANDING','GREAT COG','HOURGLASS','THE ROPE','WICKWORKS','THE LENS','COUNTERWEIGHT',
- 'SILENT GARDEN','DEEP SHAFT','TURBINE','SHRINE OF GLEAM','THE EYE','PIPE HALL','ENGINE','NADIR']
+ 'THE FALL','THE GALLERY','SALT TREE','TWO HANDS','THE BELL','SALT CHIMNEY','THE SKULL',
+ 'TURBINE','SHRINE OF GLEAM','ENGINE','NADIR']
 # where each room stands on the map, across and down
-at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(2,3),(3,3),(4,3),(2,4),(3,4),(4,4),(2,5),(1,6),(2,6),(3,6),(4,6),(1,7),(2,7),(3,7),(4,7)]
+at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(2,3),(3,3),(4,3),(2,4),(3,4),(4,4),(2,5),
+ (2,6),(1,6),(0,6),(0,5),(1,7),(2,7),(0,7),(3,7),(4,7),(5,7),(6,7)]
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
 # changes, a mark and the theme whose line it follows until then
-zones=[('watch','watch',0x48,0,'lamp',5),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('watch','wind',0x48,0)]
+zones=[('watch','watch',0x48,0,'lamp',6),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('salt','salt',0x68,0),
+ ('watch','wind',0x48,0)]
 # what each theme is called
-regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','THE WATCH']
+regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','THE WATCH']
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,None,None),(2,6,None,None),
- (5,9,None,7),(None,10,6,8),(None,None,7,None),(6,12,None,10),(7,None,9,11),(None,None,10,None),(9,14,None,None),
- (None,None,None,14),(12,18,13,15),(None,None,14,16),(None,None,15,None),
- (None,None,None,18),(14,None,17,19),(None,None,18,20),(None,None,19,None)]
+ (5,9,None,7),(None,10,6,8),(None,None,7,None),(6,12,None,10),(7,None,9,11),(None,None,10,None),(9,13,None,None),
+ (12,18,14,None),(None,17,15,13),(16,None,None,14),(None,15,None,None),(14,None,19,18),(13,None,17,20),(None,None,None,17),
+ (None,None,18,21),(None,None,20,22),(None,None,21,23),(None,None,22,None)]
 for n,r in enumerate(near):
     for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
 opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena'},
- 13:{'R':'red'},14:{'R':'red'},15:{'R':'blue'},16:{'R':'blue'}}
+ 14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'},20:{'R':'blue'},21:{'R':'blue'}}
 when={(0,'g'):'snuff',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena',(11,'h'):'falena2'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
 gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick'}
-# ways up that wait for the sail, which Salt will give
-later={(6,'S'),(9,'N'),(12,'N')}
+# ways nobody takes: what falls into THE BELL does not climb back
+later={(17,'N')}
 # the mark that lets the hero shoot, or None if nothing must happen first
 shot='lamp'
 # the mark without which there is no hot air in a room

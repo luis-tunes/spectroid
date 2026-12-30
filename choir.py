@@ -20,33 +20,10 @@ class Fight:
         s.log.clear(); s.n=s.hits=0
         for _ in range(12): s.f('P')
         assert g.b('lair')==sym['CHOIR'],'nobody sings'
-    def go(s,x): h=s.g.b('hero',3); return '' if abs(h-x)<4 else 'P' if h<x else 'O'
-    def keys(s,arm):
-        """What a careful player does: be there for the long note, and away when it leaves."""
-        g=s.g; x,y,t,who,air=g.b('hero',3),g.b('hero',5),g.b('beat'),g.b('act'),g.b('air'); st=g.b('stage')
-        for o in('orb0','orb1'):                        # a note at this height
-            if st==1 and g.b(o)==1 and g.b(o,5)>90 and 0<g.b(o,3)-8-x+60<70 and abs(g.b(o,3)+4-x-12)<34: s.up=s.n; return 'Q'
-        if air and st==1: return 'Q'*(s.n-s.up<16)
-        if st==1 and who&1 and t>48 and g.b('orb2')==1: return s.go(100 if g.b('orb2',3)<90 else 60)    # a shard, and then a note
-        if st==1 and t>40 and g.b('orb2')==1 and abs(g.b('orb2',3)+4-x-12)<22: return 'O' if x>60 else 'P'
-        if st==1 and who&1 and s.high and g.b('strip',1): return s.go(150)
-        if st==1 and who&1:
-            d=s.go(60)
-            if t<34: return d or('O' if g.b('face')<128 else '')
-            return arm if t in(34,35,48) and g.b('face')>127 else ''
-        if st==1 and who&2: d=s.go(150 if s.high else 198); return d or('P'*s.high+'W'+arm if t>35 and t%8<2 and t<58 else 'W' if t<60 else '')
-        if st==2: return s.go(168 if g.b('furl')==72 else 116 if s.under else 60)
-        if st==3:
-            d=s.go(168)
-            if d: return d+('Q' if air else '')
-            if t<34 or t>84: return ('Q' if y>18 else '')+('O' if g.b('face')<128 else '') if air else 'Q'*(t%8<6)
-            if t<38: return 'O'*(g.b('face')<128)+arm*(t in(35,36))+'Q'
-            return ''
-        return ''
     def play(s,arm):
         g=s.g; s.enter(); st=[]
         while not g.mark('choir'):
-            k=s.keys(arm); s.f(k+'A'*(g.b('stage') in(1,3) and 8<g.b('beat')<37) if arm=='' else k); assert s.n<6000,('it never ends',[g.b('strip',i) for i in range(3)],g.b('stage'))
+            s.f(choir(s,arm)); assert s.n<6000,('it never ends',[g.b('strip',i) for i in range(3)],g.b('stage'))
             if g.b('stage')!=len(st)-1: st.append(s.n)
         for _ in range(200): s.f('')
         assert g.b('lair')==0 and g.b('foe0')==0,'they are still here'

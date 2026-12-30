@@ -105,9 +105,6 @@ shimmer:
         ld a,(clock)
         and 3
         ret nz
-        ld a,(CELL+13*32)       ; one to the west, one to the east
-        cp BARRIER
-        jr nz,.item
         ld a,(clock)
         rrca
         rrca
@@ -118,9 +115,13 @@ shimmer:
         add hl,de
         ld c,(hl)
         ld hl,ABASE+13*32
-        call .post
+        ld a,(CELL+13*32)       ; to the west
+        cp BARRIER
+        call z,.post
         ld hl,ABASE+13*32+30
-        call .post
+        ld a,(CELL+13*32+30)    ; to the east
+        cp BARRIER
+        call z,.post
 .item:  ld a,(clock)
         and 4
         ld a,$46

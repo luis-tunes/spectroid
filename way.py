@@ -7,7 +7,7 @@ import sys,time,gc,numpy as np
 from multiprocessing import Pool
 import world,check
 from walk import Plan,LEAP
-POWER={'w':'wings','r':'ember','d':'gleam','v':'sail','u':'snuff'}
+POWER={'w':'wings','r':'ember','d':'gleam','v':'sail','u':'snuff','C':'choir'}
 def gains(n):
     """What there is to win in room n: letter, power or mark, place."""
     a=world.rooms[n][2]
@@ -80,7 +80,7 @@ def flood(p,seeds):
         if n==END and (not quiet or 'snuff' in p): hit.setdefault(('end',n),set()).add(i)
         for c,g,ix,iy in spots[n]:
             dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
-            if c=='F': hit.setdefault((g,n),set()).add(i)
+            if c in'FC': hit.setdefault((g,n),set()).add(i)
             elif c=='H':
                 if dx<5 and 0<=(s0[1]>>8)+2-iy<6: hit.setdefault((g,n),set()).add(i)
             elif dx<12 and dy<18 or c in'y~' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
