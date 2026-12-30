@@ -310,6 +310,9 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
   cell every three frames and lights a y beside the wick, which sets its mark.
   Lit halfway, it burns one way and then the other. Creatures do not cross it.
 - SNUFF is powers bit 3 and has no item yet: it waits for THE NEST.
+- A flame leaves as a glare for two frames and ends as a white spark. All fire
+  that is an ember's flickers between two pictures: in the lamp when ready, in
+  the air, lying, on a wick. orb0 is for what foes throw, never hers.
 - The eight pictures of the rocket are gone, 1152 bytes.
 
 STONE
@@ -357,9 +360,9 @@ KNOWN
 - The wings are optional: ember and gleam are enough to reach the idol.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- One frame in thirty-nine is late, nearly all with the idol: three shots, its
+- One frame in thirty-two is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks have about 20 KB left, the fixed code 717 bytes.
+- The banks have about 21 KB left, the fixed code 1.3 KB.
 
 NEXT
 

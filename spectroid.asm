@@ -2860,7 +2860,7 @@ burst:  ld a,(ix+ALIVE)
         ld (ix+ALIVE),9
         ld (ix+TIME),4
         ld (ix+INK),$47
-        ld (ix+SPR),S_ORB0
+        ld (ix+SPR),S_SPARK
         ret
 blast:  ld a,b
         sub 12

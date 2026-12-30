@@ -49,10 +49,8 @@ trigger:
         ld hl,sfxspit
         call z,sound
         jr .hold
-.full:  ld a,(clock)            ; it trembles when it is ready
-        and 4
-        jr z,.hold
-        ld e,S_ORB0
+.full:  call flicker            ; it burns when it is ready
+        ld e,a
 .hold:  ld (iy+SPR),e
         call place
         ld a,11                 ; the arm stays out, with no kick
@@ -170,7 +168,7 @@ fire:   IF SHOT                 ; not before that has happened
         ret
 .free:  ld (iy+ALIVE),1
         ld (iy+TIME),60
-        ld (iy+SPR),S_SHOT0
+        ld (iy+SPR),S_FLASH
         ld (iy+INK),$46
         call place
         ld e,0
@@ -281,6 +279,10 @@ fly:    ld a,(ix+ALIVE)
         jr .gone
 .flame: dec (ix+TIME)
         jr z,.gone
+        ld a,(ix+TIME)          ; two frames of glare, then the flame
+        cp 57
+        jr nz,$+6
+        ld (ix+SPR),S_SHOT0
         call .move
         call stops
         jp nz,burst
@@ -317,7 +319,9 @@ stops:  cp PLANK
 
 ; An ember falls, slides down walls, and lies where it lands.
 ember:  dec (ix+TIME)
-        jr z,fly.gone
+        jp z,fly.gone
+        call flicker
+        ld (ix+SPR),a
         ld l,(ix+VY)
         ld h,(ix+VY+1)
         ld de,$0028
@@ -375,14 +379,19 @@ ember:  dec (ix+TIME)
         pop bc
         jp burst
 
+; A = one of the two pictures of a fire.
+flicker:
+        ld a,(clock)
+        and 4
+        ld a,S_EMBER0
+        ret z
+        ld a,S_EMBER1
+        ret
+
 ; It burns where it lies until someone comes.
 lie:    dec (ix+TIME)
         jp z,fly.gone
-        ld a,(clock)
-        and 4
-        ld a,S_SHOT0
-        jr z,$+4
-        ld a,S_ORB0
+        call flicker
         ld (ix+SPR),a
         call fly.at
         call target
@@ -391,7 +400,6 @@ lie:    dec (ix+TIME)
 
 ; Fire on a wick goes from cell to cell, and lights what waits at the end.
 kindle: ld (ix+ALIVE),5
-        ld (ix+SPR),S_ORB0
         ld (ix+TIME),1
         ld a,b
         and $F8
@@ -405,6 +413,8 @@ kindle: ld (ix+ALIVE),5
 wick:   dec (ix+TIME)
         ret nz
         ld (ix+TIME),3
+        call flicker
+        ld (ix+SPR),a
         call fly.at             ; HL = this cell, and it is spent
         ld (hl),EMPTY
         ld a,h
