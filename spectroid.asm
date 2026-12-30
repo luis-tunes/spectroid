@@ -828,7 +828,14 @@ render: ld ix,hero
         ld (ix+CUR+4),0
         ld a,(ix+ALIVE)
         or a
-        call nz,draw
+        jr z,.on
+        cp 10                   ; the images of a dash take turns
+        jr nz,.see
+        ld a,(clock)
+        add a,b
+        rra
+        jr c,.on
+.see:   call draw
         jr .on
 .same:  ld (ix+CUR+4),a
 .on:    pop bc
