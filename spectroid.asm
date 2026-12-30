@@ -4003,7 +4003,7 @@ effect: ld hl,(sfx)
         INCLUDE "dzx0.asm"
 
 tstart: db "PRESS A KEY TO START"
-twings: db "WINGS: JUMP TWICE"
+twings: db " WINGS: Q TWICE "
 trocket: db " ROCKETS: KEY A "
 tdash:  db "  HASTE: KEY S  "
 ttank:  db "   MORE LIFE    "
