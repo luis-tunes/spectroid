@@ -88,7 +88,7 @@ ending: ld ix,hero
         ld (hurt),a
         ld (pad),a
         ld (press),a
-        call player
+        call walk
         call halo
         ld hl,volley
         call light

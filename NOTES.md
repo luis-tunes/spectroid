@@ -217,7 +217,9 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
-- foes.asm runs from bank 4, F600 to F9FF: the creatures, once a frame.
+- swift.asm runs from bank 4, E900 to F1FF: the hero and what else runs every frame
+  but neither draws nor pages, for that bank is fast. Go there with swift.
+- foes.asm runs after it, F200 to F9FF: the creatures, once a frame.
 - light.asm runs after it, FA00 up: what the lamp does. light goes there and back.
 - moves.asm runs from bank 3, FC00 up: the hero's pose, lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
@@ -369,7 +371,7 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 - The dazed stand still, dim, take twice the harm, and always mend her when
   they fall. Others mend her every other time.
 - SAIL is no weapon. No weapon moves her, so none can open a way by accident.
-- weak in light.asm: a byte for each kind of foe, from 6. High half what an
+- weak in foes.asm: a byte for each kind of foe, from 6. High half what an
   ember takes, low half a flame, 0 lets shots through. Salt is weak to embers.
   From a boss an ember takes three and a flame one, and no glare dazes it.
 - daze: a byte a foe, foe0 last. dark: not 0 while the lamp is out.
@@ -433,7 +435,7 @@ KNOWN
   does the sums of sound.asm.
 - One frame in thirty-four is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks have about 26 KB left, the fixed code 1.4 KB.
+- The banks have about 24 KB left, the fixed code 2.7 KB.
 
 NEXT
 

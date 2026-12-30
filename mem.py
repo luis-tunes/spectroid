@@ -13,10 +13,10 @@ size={}; kind={}; at.sort()
 for i,(b,a,k,n) in enumerate(at):
     d=(at[i+1][1] if i+1<len(at) and at[i+1][0]==b else end[b])-a
     size[k,n]=size.get((k,n),0)+d; kind[b,k]=kind.get((b,k),0)+d
-top=lambda b: {sym['B_FAR']:sym['FAR'],sym['B_FOES']:sym['FOES'],sym['B_MOVES']:sym['MOVES']}.get(b,65536)
+top=lambda b: {sym['B_FAR']:sym['FAR'],sym['B_FOES']:sym['SWIFT'],sym['B_MOVES']:sym['MOVES']}.get(b,65536)
 print('bank   sprites  tunes  rooms  stone   free')
 for b in end: print(f'{b:4}',*(f'{kind.get((b,k),0):8}' for k in('sprites','tunes','rooms','stone')),f'{top(b)-end[b]:6}')
 print('free in banks',sum(top(b)-e for b,e in end.items()))
-print('free code',sym['BUF']-sym['codeend'],'  free far code',65536-sym['farend'],'  free creature code',sym['LIGHT']-sym['foesend'],'  free light code',65536-sym['lightend'],'  free moves code',65536-sym['movesend'],'  free tables and variables',0xBDBD-sym['varsend'])
+print('free code',sym['BUF']-sym['codeend'],'  free far code',65536-sym['farend'],'  free swift code',0xF200-sym['swiftend'],'  free creature code',sym['LIGHT']-sym['foesend'],'  free light code',65536-sym['lightend'],'  free moves code',65536-sym['movesend'],'  free tables and variables',0xBDBD-sym['varsend'])
 for k in('rooms','sprites'):              # tunes share their bars, so only their total means anything
     q=sorted(((d,n) for (j,n),d in size.items() if j==k),reverse=True); print(f'\n{k}, largest first'); print('\n'.join(f'  {n:16}{d:6}' for d,n in q[:16]))
