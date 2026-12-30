@@ -18,6 +18,7 @@ prof: spectroid.tap
 
 check: spectroid.tap
 	python3 check.py
+	python3 way.py
 
 mem: spectroid.tap
 	@python3 mem.py

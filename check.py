@@ -2,7 +2,7 @@
 import sys,numpy as np
 import world
 W,H=32,22
-CELLS=' #=RB'; ITEMS='wrdt'; FOES='lc'; THINGS='si'+ITEMS+FOES
+CELLS=' #=RBLHX'; ITEMS='wrdt'; FOES='lc'; THINGS='si'+ITEMS+FOES
 OPEN={'moon','idol'}            # backdrops allowed to be bright
 def near(n):
     """The rooms next door. A list called near in world.py wins: (north, south, west, east)."""
@@ -42,13 +42,13 @@ def colours(n,bits,at):
             if v>>7: yield f'flash at {x},{y}'
             if any_ and ink==paper: yield f'ink is paper at {x},{y}'
             if paper and back!='idol': yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in'#=RB': yield f'bright scenery at {x},{y}'
+            if any_ and lit and back not in OPEN and c not in'#=RBLHX': yield f'bright scenery at {x},{y}'
 def stands(n):
     """Cells of floor with room for the hero above."""
     a=world.rooms[n][2]
     for y in range(4,H):
         for x in range(1,W-2):
-            if any(a[y][k] in'#=' for k in(x,x+1)) and not any(a[j][k] in'#RB' for j in range(y-4,y) for k in(x,x+1)): yield x,y
+            if any(a[y][k] in'#=' for k in(x,x+1)) and not any(a[j][k] in'#RBLHX' for j in range(y-4,y) for k in(x,x+1)): yield x,y
 def behind(n,bits,at):
     """How much of the scenery is lit behind the hero, at worst: share, x, y."""
     a=np.array([list(l) for l in world.rooms[n][2]]); lum=bits*np.kron(np.where(at&64,1,.6),np.ones((8,8)))*np.kron(~np.isin(a,('#','=')),np.ones((8,8)))

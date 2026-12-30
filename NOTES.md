@@ -38,6 +38,8 @@ DECIDED
 - Being hurt throws the hero off for ten frames. A hit foe turns white, a kill
   holds the world for three frames.
 - With the new jump TANK 1 can be had without wings. Left in as a shortcut.
+- "make check" must pass before new rooms go in: doors meet, colours obey,
+  and from any place one can get to, with any set of powers, there is a way on.
 - Plain files, no frameworks, small commits.
 
 THE WORLD
@@ -134,6 +136,7 @@ against rock.py, pixel by pixel.
 KNOWN
 
 - Difficulty is still a guess.
+- The wings are optional: rockets and haste are enough to reach the idol.
 - Music is checked note by note against the machine, not by ear.
 - One frame in thirty-two is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.

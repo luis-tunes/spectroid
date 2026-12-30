@@ -28,7 +28,7 @@ BUILD
     make        spectroid.tap
     make test   plays the whole game on a simulated 128K
     make prof   where the time of a frame goes, room by room
-    make check  proves the rooms are well made
+    make check  proves the rooms are well made and the game can be finished
     make mem    what fills each bank, and what is left
     make look   rooms.png, sprites.png, moves.gif
     make film   spectroid.mp4, picture and sound
@@ -55,5 +55,6 @@ FILES
     feel.py         how the hero moves, measured
     lab.py          the room of make lab
     check.py        shape, doors, things and colours of the rooms
+    way.py          walks every room with the real physics, looking for traps
     mem.py          the memory map
     look.py         the pictures; "look.py 9" is one room with a grid

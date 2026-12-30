@@ -1,0 +1,122 @@
+# Walks every room with the hero's own physics and proves the game can
+# always be finished: from any place you can get to, there is a way on.
+#   python3 way.py       takes for granted that a rocket opens a rocket door;
+#                        "make test" fires the real ones.
+import sys,time,numpy as np
+from multiprocessing import Pool
+import world,check
+from walk import Plan,LEAP
+POWER={'w':'wings','r':'rockets','d':'haste'}
+KIND={'#':1,'=':2,'R':3,'B':4,'L':1,'H':1,'X':1}         # what a mark opens stays shut: nothing here says who sets it
+END=next(n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2]))
+class Room(Plan):
+    def __init__(s,n,p):
+        s.wings='wings' in p; s.c=[KIND.get(c,0) for l in world.rooms[n][2] for c in l]
+        if 'rockets' in p: s.c=[0 if c==3 else c for c in s.c]
+        big=np.zeros((256,256),'u1'); big[:176]=np.kron(np.reshape(s.c,(22,32)),np.ones((8,8)))    # a byte a pixel: this is asked millions of times
+        s.rock=np.isin(big,(1,3,4)).astype('u1').tobytes()
+    def hard(s,x,y): return s.rock[(y&255)<<8|x&255]
+    def dash(s,st,d):
+        """Ten frames of three steps, and on until clear of a barrier; rock ends it."""
+        x,yy=st[:2]; y=yy>>8; left=10
+        while left:
+            left-=1
+            for _ in range(3):
+                fx=x+(18 if d>0 else 5)
+                if any(s.at(fx,y+k) in(1,3) for k in(3,15,27)): return x,yy,0,1,st[4],64*d,0,0,0
+                if 0<=x+2*d<231: x+=2*d
+            if x==0 or x>=230: break
+            if not left and 4 in(s.at(x+8,y+14),s.at(x+16,y+14)): left=3
+        return x,yy,0,1,st[4],64*d,0,0,0
+def out(st):
+    x,yy,vy=st[:3]; y=yy>>8
+    return 'W' if x==0 else 'E' if x>=230 else 'S' if y>=148 else 'N' if y<2 and vy<0 else None
+def into(side,st):
+    x,yy,vy,air,was=st[:5]; t=st[5:]
+    return {'W':(226,yy,vy,air,was,*t),'E':(4,yy,vy,air,was,*t),'S':(x,2<<8,vy,air,was,*t),'N':(x,146<<8,LEAP,air,was,*t)}[side]
+def key(n,st,held,spent): return n,st[0]>>2,st[1]>>10,st[2]>>8,st[3],held,spent
+def flood(p,seeds,want):
+    """Every state within reach of the seeds with powers p.
+    Gives the states, who leads to whom, those that touch a wanted thing, and the ways out used."""
+    rooms={}; at={}; pred=[]; full=[]; todo=[]; hit={}; used=set()
+    spots={n:[(c,x*8+4,y*8+8) for y,l in enumerate(r[2]) for x,c in enumerate(l) if c in want] for n,r in enumerate(world.rooms)}
+    def add(n,st,held,spent,frm):
+        k=key(n,st,held,spent); i=at.get(k)
+        if i is None: i=at[k]=len(full); full.append((n,st,held,spent)); pred.append([]); todo.append(i)
+        if frm is not None: pred[i].append(frm)
+        return i
+    for s in seeds: add(*s,None)
+    while todo:
+        i=todo.pop(); n,s0,held,spent=full[i]
+        if n==END: hit.setdefault('i',set()).add(i)
+        for c,ix,iy in spots[n]:
+            if abs(s0[0]+12-ix)<12 and abs((s0[1]>>8)+15-iy)<18: hit.setdefault(c+str(n),set()).add(i)
+        r=rooms.get(n) or rooms.setdefault(n,Room(n,p)); near=check.near(n)
+        for d in(1,-1,0):
+            for j in(0,1,2):
+                if j==2 and (not d or spent or 'haste' not in p): continue
+                st=s0; side=None
+                if j==2: st=r.dash(st,d); side=out(st)
+                else:
+                    for f in range(4):
+                        st=r.tick(st,d,j,j and not held and f==0); side=out(st)
+                        if side: break
+                m=n
+                if side:
+                    if near[side] is None:
+                        if side=='S': continue                  # check.py reports the hole
+                    else: used.add((n,side)); m=near[side]; st=into(side,st)
+                add(m,st,j==1,bool(st[3]) and (spent or j==2),i)
+    return full,pred,hit,used
+def back(pred,goal):
+    seen=set(goal); todo=list(goal)
+    while todo:
+        for i in pred[todo.pop()]:
+            if i not in seen: seen.add(i); todo.append(i)
+    return seen
+def name(n): return world.names[n]
+def start():
+    n,x,y=next((n,x,y) for n,r in enumerate(world.rooms) for y,l in enumerate(r[2]) for x,c in enumerate(l) if c=='s')
+    return n,(x*8&254,y*8<<8,0,1,y*8,0,0,0,0),False,False
+def one(p):
+    """What powers p lead to, and what is wrong with them. The walk begins at the start of the game with them in
+    hand: whoever found them on the way is somewhere on that walk too, for a power never closes anything."""
+    want=[c for c in POWER if POWER[c] not in p]+['t']; bad=[]; new=set()
+    full,pred,hit,used=flood(p,[start()],want); label='with '+(' '.join(sorted(p)) or 'nothing'); goals=set(hit.get('i',()))
+    for h,s in hit.items():
+        if h[0] in POWER: goals|=s; new.add(p|{POWER[h[0]]})
+    rooms={f[0] for f in full}; lead=[' '.join(q-p) for q in new]+['the end']*('i' in hit)
+    say=f'{label}: {len(full)} states, {len(rooms)} rooms, leads to {", ".join(sorted(lead)) or "nowhere"}'
+    if not goals: bad.append(f'{label} there is nowhere left to go')
+    else:
+        ok=back(pred,goals); lost={(f[0],f[1][0]>>3,(f[1][1]>>8)+27>>3) for i,f in enumerate(full) if i not in ok and f[1][3]==0}
+        for m in sorted({l[0] for l in lost}): bad.append(f'{label} you can be trapped in {name(m)} at cells {sorted(l[1:] for l in lost if l[0]==m)[:6]}')
+    if len(p)==len(POWER):
+        for m,r in enumerate(world.rooms):
+            if any('t' in l for l in r[2]) and len(back(pred,hit.get(f't{m}',())))<len(full): bad.append(f'the tank in {name(m)} can be lost for good')
+    return used,rooms,new,say,bad
+def prove(say=print):
+    """Powers only ever add up, so it is enough that each set of them leads on to a larger one, or to the end."""
+    bad=[]; ways={}; been=set(); todo=[frozenset()]; seen=set(todo)
+    with Pool() as pool:
+        run={p:pool.apply_async(one,(p,)) for p in(frozenset(POWER.values()),frozenset())}      # the longest first
+        while todo:
+            p=todo.pop(0); used,rooms,new,line,b=run[p].get(); say(line); bad+=b; been|=rooms
+            for u in used: ways.setdefault(u,[]).append(p)
+            for q in sorted(new-seen,key=sorted): seen.add(q); todo.append(q); run.setdefault(q,None) or run.update({q:pool.apply_async(one,(q,))})
+    for m in range(len(world.rooms)):
+        if m not in been: bad.append(f'{name(m)} cannot be reached')
+    for m in sorted(been-{END}):
+        line=[]
+        for side,o in check.near(m).items():
+            if o is None or not check.gaps(m)[side]: continue
+            ps=ways.get((m,side))
+            if not ps: bad.append(f'{name(m)}: the way {side} is never used'); continue
+            least=[q for q in ps if not any(r<q for r in ps)]; line.append(f'{side} {name(o)}'+(f' ({" or ".join(" ".join(sorted(q)) for q in least)})' if frozenset() not in least else ''))
+        say(f'{name(m):16} {", ".join(line)}')
+    return bad
+if __name__=='__main__':
+    t=time.time(); bad=prove(); print(f'{time.time()-t:.0f} s')
+    for b in bad: print('BAD ',b)
+    if bad: sys.exit(1)
+    print('it can always be finished')
