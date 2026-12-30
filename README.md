@@ -47,7 +47,7 @@ FILES
     skies.py        what hangs behind the sculptures
     paint.py        paints the rooms in two colours a cell
     actors.py       sprites
-    rock.py rock.asm rocktest.py   stone laid by the Spectrum, a trial
+    rock.py         six stones, and how the Spectrum lays them
     music.py ay.py  tunes and effects, and how to hear them
     data.py         packs it all into banks
     game.py walk.py prof.py film.py   the simulated machine, the test, the

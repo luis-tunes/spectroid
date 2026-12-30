@@ -1,9 +1,8 @@
 # Paints every room and packs it: pixels, colours, cells, things.
 import numpy as np,sys,os
 from PIL import Image
-from scipy.ndimage import gaussian_filter,distance_transform_edt as edt,binary_dilation
-from scipy.spatial import cKDTree
-import scenes,skies,world
+from scipy.ndimage import gaussian_filter,binary_dilation
+import rock,scenes,skies,world
 S=2; PW,PH=256,176
 C=lambda *c:np.array(c,float)
 B=np.tile(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16+1/32,(2,2))
@@ -23,18 +22,6 @@ def march(f):
 # ink ramps, dark to light: ground, sculpture, sky
 THEME=[dict(g=(1,5,7),s=(1,5),sky=3),dict(g=(4,6,7),s=(5,),sky=1),dict(g=(2,6,7),s=(3,),sky=2),dict(g=(1,5,7),s=(1,5),sky=3)]
 def noise(shape,s,seed): r=np.random.default_rng(seed); n=gaussian_filter(r.standard_normal(shape),s,mode='wrap'); return n/n.std()
-def ground(solid,kind,seed):
-    m=np.kron(solid,np.ones((8,8)))>0; pad=np.pad(m,16,mode='edge'); d=edt(pad)[16:-16,16:-16]
-    yy,xx=np.mgrid[0:PH,0:PW]; r=np.random.default_rng(seed)
-    if kind==1: pts=r.uniform((-10,-10),(PH+10,PW+10),(420,2)); w=(1,1)
-    elif kind==0 or kind==3: pts=np.array([(j*12+6,i*20+(j%2)*10) for j in range(-1,17) for i in range(-1,15)])+r.uniform(-1.2,1.2,(17*0+18*16,2)); w=(1.6,1)
-    else: pts=np.array([(j*14+7,i*16+(j%2)*8) for j in range(-1,15) for i in range(-1,18)],float); w=(1.15,1)
-    dd,ii=cKDTree(pts*w).query(np.stack([yy.ravel()*w[0],xx.ravel()*w[1]],1),k=2); edge=(dd[:,1]-dd[:,0]).reshape(PH,PW); own=ii[:,0].reshape(PH,PW)
-    h=np.minimum(edge,3.2)*.9+np.minimum(d,5)*.7+.25*noise((PH,PW),1.6,seed)
-    gy,gx=np.gradient(h); nz=1/np.sqrt(gx**2+gy**2+.8); lum=np.clip((.55*gx+.75*gy+.62)*nz,0,1.3)
-    lum*=.75+.5*r.random(len(pts))[own]; lum*=np.clip(1.25-d/26,0,1); lum[edge<.9]*=.1
-    up=np.zeros_like(m); up[1:]=m[1:]&~m[:-1]; up[0]=0
-    return m,lum,up,d
 def calm(a):
     """1 where the hero stands on something, fading out: the scenery steps back there."""
     s=np.isin(a,('#','=')); c=np.zeros(s.shape)
@@ -68,9 +55,9 @@ def paint(n):
     if boss: body=np.stack([np.clip((lum-.72)*3,0,1),np.clip((lum-.20)*1.9,0,1),np.clip(lum*2.3,0,1)],-1)*np.clip((136-yy)/30,0,1)[...,None]
     else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
     img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
-    m,gl,up,dep=ground(a=='#',th,n); led=np.kron(a=='=',np.ones((8,8)))>0
+    s,rb,ra=rock.lay(n,rock.ZONE[th],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
     if not boss: img*=1-.55*calm(a)[...,None]
-    img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); g=ramp(gl*.85,T['g'][:2]); img=np.where(m[...,None],g,img); img[up]=pal(T['g'][2] if th else 5,1)
+    img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); img[m]=0
     ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
     hang=led&(ly<6); img=np.where(led[...,None],0,img); img=np.where(hang[...,None],lc,img)
     for ch,col in(('R',2),('B',3)):
@@ -86,7 +73,7 @@ def paint(n):
         if boss and h>.35: return [(i,q,lit) for i,q in [(7,0),(5,0),(1,0),(5,1),(7,1)]+([(7,5)] if t[...,0].mean()>=.5 else [])]
         if h>.3: return [(i,0,dim) for i in T['s'][:1+(th==0)]]
         return [(T['sky'],0,lit if boss or back=='moon' else dim)]+([(7,0,lit)] if back=='moon' else [])
-    bits,at=fit(img,allow); return bits,at,a
+    bits,at=fit(img,allow); return np.where(m,rb,bits),np.where(s,ra,at),a
 def show(bits,at):
     o=np.zeros((PH,PW,3))
     for cy in range(22):

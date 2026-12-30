@@ -3,7 +3,7 @@ import numpy as np,subprocess,os
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt
 from actors import A
-import world,music
+import world,music,rock
 from paint import show,pal,B
 z=np.load('rooms.npz')
 def zx0(d):
@@ -38,6 +38,10 @@ def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
 def need(s): return bytes([(128 if s[0]=='!' else 64)|mark(s.lstrip('!'))])
 rec=[]
+used=sorted(set(rock.ZONE)); size=len(used)*1152
+SB=next(b for b in(6,1,3) if len(banks[b])+size<=16384); stone=0xC000+len(banks[SB])
+for k in used: banks[SB]+=rock.pack(k)
+low.write(f'STONE EQU {stone}\nB_STONE EQU {SB}\n')
 for n in range(16):
     bits,at=z[f'b{n}'],z[f'a{n}']; art=world.rooms[n][2]; cell=bytearray(); th=bytearray()
     for y,r in enumerate(art):
@@ -49,6 +53,7 @@ for n in range(16):
                 th+=bytes((kinds[c],x*8 & 0xFE,y*8))
     for c,m in world.opens.get(n,{}).items(): assert any(c in r for r in art); th+=need(m)+bytes((OPEN,cells[c],0))
     assert len(th)<64,('too many things',n)
+    bits=bits&~(np.kron(np.array([[c in rock.ROCK for c in r] for r in art]),np.ones((8,8)))>0)   # the game lays the rock
     pix=np.packbits(bits,axis=1).T.tobytes(); rest=at.astype('uint8').tobytes()+bytes(cell)+bytes(th)+b'\xff'
     rec.append([zx0(pix),zx0(rest)])
 print('rooms',sum(len(p) for p,_ in rec),sum(len(r) for _,r in rec),{k:len(v) for k,v in banks.items()})
@@ -57,6 +62,7 @@ for _,n,i in jobs: rec[n][i]=put(rec[n][i],(1,3,7,6,4,0))
 byte=lambda v:255 if v is None else v
 low.write('rooms:\n'); [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p,r in rec]
 low.write('names:\n'); [low.write(f' db "{s.center(16)}"\n') for s in world.names]
+low.write('themes: db '+','.join(str(used.index(rock.ZONE[r[0]])) for r in world.rooms)+'\n')
 low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
 low.close()

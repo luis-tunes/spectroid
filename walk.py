@@ -245,6 +245,17 @@ def marks(w):
     g.call('gate',8); assert g.m[cell]==0 and g.m[cell+1]==9 and g.b('marks',5)&1
     g.m[cell]=8; g.call('things'); assert g.m[cell]==0
     print('marks open and close')
+def pictures(w):
+    """Every room on the machine is the room that was painted."""
+    import numpy as np
+    g=w.g; z=np.load('rooms.npz'); g.put('named',0)
+    for n in range(len(z.files)//2):
+        g.put('where',n)
+        for i in range(8): g.put('marks',0,i)
+        g.call('enter'); m=g.m; at=np.array([m[sym['ABASE']+i] for i in range(704)]).reshape(22,32)
+        px=np.unpackbits(np.array([m[sym['BG']+i] for i in range(5632)],'u1')).reshape(176,256)
+        assert (px==z[f'b{n}']).all() and (at==z[f'a{n}']).all(),('not as painted',n,int((px!=z[f'b{n}']).sum()))
+    print('every room is as painted')
 def new(): g=Game(False); g.start(); return Walker(g)
 def part(k):
     w=new(); g=w.g
@@ -255,6 +266,8 @@ def part(k):
     elif k=='feel': from feel import feel; feel(w)
     elif k=='edges': edges(w)
     elif k=='marks': marks(w)
+    elif k=='pictures': pictures(w)
+    elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')
@@ -263,5 +276,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','pictures'),1)
     print('ok')

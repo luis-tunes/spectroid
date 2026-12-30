@@ -68,6 +68,10 @@ and this text, in the same commit.
   must meet the one next door.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
+- Rock: rock.py, 16 by 8 cells of stone for each zone, joined at its edges, and
+  16 cells of tops, 1152 bytes. The room's own pixels have none: the machine
+  lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
+  the edges and thins the dim cells. lay in rock.py does the same.
 - Colours: rock and ledges bright, scenery not, paper black.
 - Sprites: actors.py, a name and two bitmaps, picture and mask, 24 wide or 8.
   28 rows for the hero, 16 for foes and items, 24 for blasts, 9 for shots.
@@ -115,16 +119,14 @@ VIGIA
 
 STONE
 
-A trial, not in the game yet. rock.asm lays stone over the solid cells, so a
-room keeps only its scenery. rock.py makes the pictures and says what must come
-out; make stone checks one against the other in all rooms.
+A room keeps only its scenery. The machine lays the stone on entry, from the
+cells, in 4 to 6 frames of the 16 to 20 a room takes. make test checks every room
+against rock.py, pixel by pixel.
 
-- Six stones: vigia, pendulo, sal, lagar, breu, nadir. One picture of 128 by 64
-  each, 1154 bytes, 441 to 976 packed.
-- Each room starts the picture elsewhere. Sides and undersides are worn by table.
-  Two cells from the air the light drops, three cells in it goes dim.
-- The 16 rooms go from 41008 bytes to 18114, plus 4348 for the stones.
-- It takes 7 to 8 frames a room, half of it finding depth. That can shrink.
+- Six stones: vigia, pendulo, sal, lagar, breu, nadir. The rooms of now use three
+  and keep their old colours.
+- Depth is read from the room's colours, so it costs nothing to find.
+- Pixels, colours and cells of the 16 rooms went from about 41 KB to 20.
 
 KNOWN
 
@@ -132,7 +134,7 @@ KNOWN
 - Music is checked note by note against the machine, not by ear.
 - One frame in thirty-five is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks are nearly full: about 3 KB left.
+- The banks have about 20 KB left.
 
 NEXT
 

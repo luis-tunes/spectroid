@@ -1,5 +1,5 @@
 # Six kinds of stone. Each is one 128x64 picture that joins itself at the sides;
-# the Spectrum lays it over the solid cells of a room. build() here is what rock.asm does.
+# the Spectrum lays it over the solid cells of a room. lay() here is what it does.
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
@@ -80,42 +80,26 @@ def cap(k):
     if k=='breu': l=np.where(y==0,1,np.where((y==2)&(np.sin(x*.4+n)>.2),1,0))
     if k=='nadir': l=np.where(y==0,1,.5+.75*np.sin(y*2*np.pi/3.4+.5*n))
     return l>bb
-def edge(seed):
-    """How a side is worn: 16 lines, how many pixels are gone."""
-    r=np.random.default_rng(seed); return np.array([(0,0,1,1,1,2)[i] for i in r.integers(0,6,16)])
-LEFT,RIGHT,DOWN=edge(1),edge(2),edge(3)
-SHADE=(2,.8,.5)                                 # how much light is let through, by depth in cells
-#          stone, top
+#          stone, top. Not used before the rooms of the zone are there
 INKS=dict(vigia=(1,5),pendulo=(4,5),sal=(5,5),lagar=(2,3),breu=(1,1),nadir=(3,5))
-def deep(solid):
-    """0 beside the air, 1 a cell in, 2 deeper. Past the room's edge is like the edge."""
-    def shrink(s): t=np.pad(s,1,mode='edge'); return np.logical_and.reduce([np.roll(t,(i,j),(0,1))[1:-1,1:-1] for i in(-1,0,1) for j in(-1,0,1)])
-    a=shrink(solid); return a.astype(int)+shrink(a)
+ZONE=('vigia','sal','lagar','vigia')            # the stone of each theme in world.py
+ROCK='#L'                                       # cells that look like rock
 def pack(k):
-    """What the Spectrum keeps of a stone."""
-    col=lambda b:np.packbits(b,axis=1).T.tobytes()
-    return col(KINDS[k]()>B)+col(cap(k))+bytes(INKS[k])
-def build(art,k,n,bits,at):
-    """Lay stone k in room n, over its scenery."""
-    f=KINDS[k]()>B; c=cap(k); s=np.pad(art=='#',1,mode='edge'); d=deep(art=='#'); ox,oy=n*5%16,n*3%8; bits,at=bits.copy(),at.copy()
-    for y in range(22):
-        for x in range(32):
-            u,v=(x+ox)%16*8,(y+oy)%8*8; t=np.zeros((8,8),bool); q=lambda j,i:s[y+1+j,x+1+i]
-            if art[y,x]=='=': t[:5]=c[:5,u:u+8]; at[y,x]=INKS[k][0]|64
-            elif art[y,x]=='#':
-                top=not q(-1,0); t=c[:,u:u+8].copy() if top else f[v:v+8,u:u+8]&(B[:8,:8]<SHADE[d[y,x]])
-                at[y,x]=INKS[k][top]|(64 if d[y,x]<2 or top else 0)
-                for i in range(8):
-                    g=LEFT[(y*8+i)%16]
-                    if not q(0,-1): t[i,:g]=0; t[i,g]=1
-                    if not q(0,1): t[i,8-RIGHT[(y*8+i)%16]:]=0
-                if not q(1,0):
-                    for i in range(8): t[8-DOWN[(x*8+i)%16]:,i]=0
-            else: continue
-            bits[y*8:y*8+8,x*8:x*8+8]=t
-    return bits,at
-def tables():
-    row=lambda n,b:f'{n}\tdb '+','.join(str(v) for v in b)+'\n'; p=lambda b:np.packbits(b,axis=1).ravel().tolist(); i=np.arange(8)
-    return (row('shade',p(np.concatenate([B[:8,:8]<q for q in SHADE])))+row('left',p(i>=LEFT[:,None]))+row('rim',p(i==LEFT[:,None]))
-        +row('right',p(i<8-RIGHT[:,None]))+row('down',p(np.concatenate([i[:,None]<8-DOWN[:8],i[:,None]<8-DOWN[8:]]))))
-if __name__=='__main__': open('wear.inc','w').write(tables())
+    """What the Spectrum keeps of a stone, a cell at a time: 16 by 8, then 16 tops."""
+    return b''.join(np.packbits(t[y:y+8,x:x+8],axis=1).tobytes() for t in(KINDS[k]()>B,cap(k)) for y in range(0,len(t),8) for x in range(0,W,8))
+def start(n): return n*5&15,n*3&7                                       # where room n begins in the torus
+def lay(n,k,art,ink):
+    """Pixels and colours of the rock of room n, as the game lays it. ink: body, tops."""
+    s=np.array([[c in ROCK for c in r] for r in art]); p=np.pad(s,1,mode='edge'); ox,oy=start(n); T,top=KINDS[k]()>B,cap(k)
+    up,dn,lf,rt=(~p[:-2,1:-1],~p[2:,1:-1],~p[1:-1,:-2],~p[1:-1,2:])
+    deep=s.copy()
+    for _ in range(2): e=np.pad(deep,1,mode='edge'); deep=deep&e[:-2,1:-1]&e[2:,1:-1]&e[1:-1,:-2]&e[1:-1,2:]
+    bits=np.zeros((176,256),bool); at=np.zeros((22,32),int)
+    for y,x in np.argwhere(s):
+        X=(x+ox)%16*8; Y=(y+oy)%8*8; t=(top[:,X:X+8] if up[y,x] else T[Y:Y+8,X:X+8]).copy()
+        if deep[y,x]: t&=np.indices((8,8)).sum(0)%2==0
+        if dn[y,x]: t[7]=0
+        if lf[y,x]: t[:,0]=0
+        if rt[y,x]: t[:,7]=0
+        bits[y*8:y*8+8,x*8:x*8+8]=t; at[y,x]=ink[int(up[y,x])]|(0 if deep[y,x] else 0x40)
+    return s,bits,at

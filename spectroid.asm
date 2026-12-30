@@ -215,30 +215,29 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ld de,CELL
         ld bc,704+64
         ldir
-        ld hl,BUF               ; columns to rows
-        ld de,BG
-        ld c,32
-.col:   push de
-        ld b,176
-.down:  ld a,(hl)
-        inc hl
-        ld (de),a
-        ld a,e
-        add a,32
-        ld e,a
-        jr nc,$+3
-        inc d
-        djnz .down
-        pop de
-        inc de
-        dec c
-        jr nz,.col
-        call things
+        ld de,BUF               ; columns to rows
         ld hl,BG
-        ld de,BUF
-        ld bc,5632
-        ldir
-        call paintall
+        ld bc,32
+        ld ixl,c
+.col:   push hl
+        ld a,22
+.down:  ex af,af'
+        REPT 8
+        ld a,(de)
+        inc de
+        ld (hl),a
+        add hl,bc
+        ENDR
+        ex af,af'
+        dec a
+        jr nz,.down
+        pop hl
+        inc hl
+        dec ixl
+        jr nz,.col
+        call rock
+        call things
+        call reveal
         call title2
         ld a,(where)
         cp 15
@@ -297,6 +296,13 @@ play:   di
         ei
         ret
 
+; The clean room to BUF, and on to the screen.
+reveal: ld hl,BG
+        ld de,BUF
+        ld a,176
+.line:  call copy32
+        dec a
+        jr nz,.line
 ; Whole room from BUF and ABASE to the screen.
 paintall:
         ld hl,BUF
@@ -307,8 +313,7 @@ paintall:
         call scraddr
         ex de,hl
         pop hl
-        ld bc,32
-        ldir
+        call copy32
         pop bc
         inc c
         ld a,c
@@ -318,6 +323,154 @@ paintall:
         ld de,$5800
         ld bc,704
         ldir
+        ret
+
+copy32: REPT 32
+        ldi
+        ENDR
+        ret
+
+; Lay the zone's rock in every rock cell of BG: a torus of 16 by 8 cells, and
+; a strip for the tops. The edges are trimmed; dim cells lose every other dot.
+rock:   ld a,B_STONE
+        call setbank
+        ld a,(where)
+        ld e,a
+        ld d,0
+        ld hl,themes
+        add hl,de
+        ld b,(hl)
+        inc b
+        ld hl,STONE-1152
+        ld de,1152
+.zone:  add hl,de
+        djnz .zone
+        ld (.torus),hl
+        ld de,1024
+        add hl,de
+        ld (.tops),hl
+        ld a,(where)            ; each room begins elsewhere in the torus
+        ld c,a
+        add a,a
+        add a,c
+        ld (.down),a
+        add a,c
+        add a,c
+        ld (.along),a
+        ld ix,CELL
+        ld b,0                  ; B row, C column
+.row:   ld c,0
+.cell:  ld a,(ix+0)
+        or a
+        jp z,.next
+        call isrock
+        jp nz,.next
+        push bc
+        ld a,c
+.along  EQU $+1
+        add a,0
+        and 15
+        ld l,a
+        ld a,b
+        or a
+        jr z,.body
+        ld a,(ix-32)
+        call isrock
+        jr z,.body
+        ld h,0
+.tops   EQU $+1
+        ld de,0
+        jr .from
+.body:  ld a,b
+.down   EQU $+1
+        add a,0
+        and 7
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        or l
+        ld l,a
+        ld h,0
+.torus  EQU $+1
+        ld de,0
+.from:  add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,de               ; HL = eight bytes of rock
+        ld a,b
+        add a,high BG
+        ld d,a
+        ld e,c                  ; DE = the cell in BG
+        ld b,255                ; what the sides leave
+        ld a,c
+        or a
+        jr z,.right
+        ld a,(ix-1)
+        call isrock
+        jr z,.right
+        res 7,b
+.right: ld a,c
+        cp 31
+        jr z,.lay
+        ld a,(ix+1)
+        call isrock
+        jr z,.lay
+        res 0,b
+.lay:   ld c,8
+.line:  ld a,(hl)
+        and b
+        ld (de),a
+        inc hl
+        ld a,e
+        add a,32
+        ld e,a
+        dec c
+        jr nz,.line
+        pop bc
+        push bc
+        ld a,b                  ; open below?
+        cp 21
+        jr z,.dim
+        ld a,(ix+32)
+        call isrock
+        jr z,.dim
+        ld a,e
+        add a,224
+        ld l,a
+        ld h,d
+        ld (hl),0
+.dim:   push ix
+        pop hl
+        ld bc,ABASE-CELL
+        add hl,bc
+        bit 6,(hl)
+        jr nz,.done
+        ex de,hl
+        ld de,32
+        ld bc,8<<8|$AA
+.dots:  ld a,(hl)
+        and c
+        ld (hl),a
+        add hl,de
+        rrc c
+        djnz .dots
+.done:  pop bc
+.next:  inc ix
+        inc c
+        ld a,c
+        cp 32
+        jp nz,.cell
+        inc b
+        ld a,b
+        cp 22
+        jp nz,.row
+        ret
+
+; Zero flag set if A is a cell that looks like rock.
+isrock: cp ROCK
+        ret z
+        cp LOCK
         ret
 
 ; Clear the way of kind A for good, and show it.
@@ -346,11 +499,7 @@ gate:   ld e,a
         ld a,e
         call clear
         call renew
-        ld hl,BG
-        ld de,BUF
-        ld bc,5632
-        ldir
-        call paintall
+        call reveal
         ld hl,sfxdoor
         jp sound
 

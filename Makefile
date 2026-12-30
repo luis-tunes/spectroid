@@ -1,7 +1,7 @@
 spectroid.tap: spectroid.asm dzx0.asm data.inc rooms.inc
 	sjasmplus --nologo --msg=war --sym=spectroid.sym spectroid.asm
 
-rooms.npz: world.py scenes.py skies.py paint.py
+rooms.npz: world.py scenes.py skies.py rock.py paint.py
 	python3 paint.py
 
 data.inc: data.py rooms.npz actors.py music.py world.py
@@ -15,9 +15,6 @@ test: spectroid.tap
 
 prof: spectroid.tap
 	python3 prof.py
-
-stone: rooms.npz
-	python3 rocktest.py
 
 check: spectroid.tap
 	python3 check.py
@@ -44,4 +41,4 @@ clean:
 	rm -rf lab.d
 	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap spectroid.tap
 
-.PHONY: test prof stone film lab clean check mem look
+.PHONY: test prof film lab clean check mem look
