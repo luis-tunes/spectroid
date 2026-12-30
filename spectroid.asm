@@ -2629,7 +2629,7 @@ crawler:
         jr z,$+3
         inc a
         ld (ix+SPR),a
-; Touching IX hurts.
+; Touching IX hurts, and throws away from BC.
 bite:   ld a,(ix+X)
         add a,12
         ld b,a
@@ -2645,6 +2645,22 @@ wound:  ld a,(safe)
         ret nz
         ld a,60
         ld (safe),a
+        ld a,10
+        ld (stun),a
+        ld a,(hero+X)
+        add a,12
+        cp b
+        ld a,FAST
+        jr nc,$+4
+        ld a,-FAST
+        ld (pace),a
+        ld hl,-$0240
+        ld (hero+VY),hl
+        ld hl,air
+        ld a,(hl)
+        or a
+        jr nz,$+3
+        inc (hl)
         ld hl,sfxhurt
         call sound
         ld hl,hp

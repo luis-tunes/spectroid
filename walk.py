@@ -218,7 +218,8 @@ def weight(w):
     g.put('safe',0); g.put('foe0',1+6); g.put('foe0',g.b('hero',3),3); g.put('foe0',g.b('hero',5)+8,5); g.put('foe0',9,28)
     for _ in range(3): w.f('Q')
     assert now()==sym['sfxhurt'],'the wound is not heard'
-    g.put('foe0',0); g.put('air',0); w.f(''); w.f('Q'); assert g.b('air')==1 and now()==sym['sfxhurt'],'the jump cuts the wound'
+    g.put('foe0',0); g.put('air',0); g.put('stun',0); w.f(''); g.put('air',0); w.f('Q'); assert g.b('air')==1 and now()==sym['sfxhurt'],'the jump cuts the wound'
+    for _ in range(90): w.f('')
     print('heavy sounds win')
 def new(): g=Game(False); g.start(); return Walker(g)
 def part(k):
