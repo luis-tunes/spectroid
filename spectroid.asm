@@ -61,10 +61,17 @@ begin:  di
 title:  halt                    ; the loading picture waits for a key
         ld hl,clock
         inc (hl)
-        ld a,(hl)
-        and 32
-        ld a,$47
-        jr z,$+4
+        ld a,(beat)             ; short, short, long, dark
+        cp 36
+        jr nc,.long
+        cp 18
+        jr c,$+4
+        sub 18
+        cp 9
+        jr .lit
+.long:  cp 60
+.lit:   ld a,$47
+        jr c,$+4
         ld a,$41
         ld hl,$5800+22*32+6
         ld b,20
