@@ -2,7 +2,8 @@
 #   # solid   = ledge you can jump through   R rocket door   B barrier (dash)
 #   L H X rock, hatch or silk that a mark opens
 #   lower case marks things: s start, w wings, r rockets, d dash, t tank
-#   l lamp, c crawler, i idol, k m y lamps to light: see gives
+#   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
+#   k m y lamps to light: see gives
 W,H=32,22
 def room(theme,back,art): 
     a=[l.ljust(W)[:W] for l in art.strip('\n').split('\n')]; assert len(a)==H,(back,len(a)); return theme,back,a

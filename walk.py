@@ -264,6 +264,24 @@ def lamps(w):
     here=g.b('where'); w.side('E','away from the lamp'); g.put('over',2); g.put('wait',1)
     for _ in range(3): w.f('')
     assert g.b('where')==here and g.b('hero',3)&0xF8==x,'the lamp does not call back'; print('lamps light')
+def beings(w):
+    """Statues and moths are harmless; a statue that walks bites, and falls to four shots."""
+    g=w.g; w.f(''); w.god=False
+    def put(kind,x,y):
+        for f in('foe0','foe1','foe2','foe3'): g.put(f,0)
+        for i,v in enumerate((kind,x,y,255)): g.m[sym['THINGS']+i]=v
+        g.put('safe',0); g.call('things')
+    x=g.b('hero',3); hp=g.b('hp'); put(13,x,128); assert g.b('foe0',5)==g.b('hero',5),'not on its feet'
+    for _ in range(30): w.f('')
+    put(14,x,100)
+    for _ in range(30): w.f('')
+    assert g.b('hp')==hp,'the harmless hurt'
+    put(15,x,128); w.f(''); w.f(''); assert g.b('hp')==hp-1,'it does not bite'
+    for _ in range(90): w.f('')
+    for f in('foe0','foe1'): g.put(f,0)
+    w.god=True; w.f('P'); put(15,g.b('hero',3)+60,128); n=0
+    while g.b('foe0') and n<200: w.f('_' if n%16==0 else ''); n+=1
+    assert 40<n<200,('shots',n); print('statues stand, walk and fall')
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np
@@ -287,6 +305,7 @@ def part(k):
     elif k=='marks': marks(w)
     elif k=='pictures': pictures(w)
     elif k=='lamps': lamps(w)
+    elif k=='beings': beings(w)
     elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
@@ -296,5 +315,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings'),1)
     print('ok')

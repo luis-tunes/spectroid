@@ -1,4 +1,4 @@
-; SPECTROID. A descent in sixteen rooms, ZX Spectrum 128K, 50 frames a second.
+; SPECTROID. A descent for the ZX Spectrum 128K, 50 frames a second.
 ;
 ; Every room is one painted screen, unpacked on entry.
 ; BG    the clean room.   BUF  the room with sprites.
@@ -30,6 +30,9 @@ TOUCH   EQU 10                  ; one that a touch lights
 STRIKE  EQU 11                  ; one that a shot lights
 LIT     EQU 12                  ; one that is lit
 PLACES  EQU 3
+STATUE  EQU 13                  ; those that do not bite: stands
+MOTH    EQU 14                  ; drifts
+WALKER  EQU 15                  ; a statue that walks, and does
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
@@ -746,7 +749,9 @@ things: xor a
         call clear
         pop hl
         jr .next
-.place: push hl
+.other: cp STATUE
+        jr nc,.foe
+        push hl
         cp LIT
         jr z,.lit
         ld hl,(spot)
@@ -778,7 +783,7 @@ things: xor a
         jr z,.next
         cp 8                    ; idol
         jr z,.lair
-        jr nc,.place
+        jr nc,.other
         cp 6
         jr nc,.foe
         ld iy,item
@@ -797,8 +802,11 @@ things: xor a
         ld (ix+X),b
         cp 7
         jr z,.crawl
+        cp STATUE
+        jr z,.tall
+        cp WALKER
+        jr z,.tall
         ld (ix+LIFE),2
-        ld (ix+INK),$42
         ld (ix+VX+1),1
         ld a,c
         ld (ix+TIME),a
@@ -806,10 +814,16 @@ things: xor a
         ld (ix+Y),c
         jr .on
 .crawl: ld (ix+LIFE),3
-        ld (ix+INK),$46
         ld (ix+VX+1),1
         ld a,c
         sub 8
+        ld (ix+Y),a
+        jr .on
+.tall:  ld (ix+LIFE),4
+        ld (ix+VX+1),1
+        ld (ix+SPR),S_SALT
+        ld a,c                  ; its feet where shorter ones have theirs
+        sub 12
         ld (ix+Y),a
 .on:    ld de,OBJ
         add ix,de
@@ -1202,7 +1216,7 @@ render: ld ix,hero
         jr nz,.moved
         ld a,e
         and $C0
-        or (ix+SPR)
+        xor (ix+SPR)
         cp (ix+CUR+7)
         jr nz,.moved
         ld a,(ix+ALIVE)
@@ -1272,7 +1286,7 @@ render: ld ix,hero
 renew:  ld hl,hero+CUR+7
         ld de,OBJ
         ld b,NOBJ
-.l:     ld (hl),63              ; no sprite has this number
+.l:     ld (hl),254             ; data.py keeps this from being a picture
         add hl,de
         djnz .l
         ret
@@ -1439,7 +1453,7 @@ draw:   ld a,(ix+SPR)
         rrca
         rrca
         and $C0
-        or (ix+SPR)
+        xor (ix+SPR)
         ld (ix+CUR+7),a
         ld a,l
         bit 2,c
@@ -2836,14 +2850,20 @@ target: ld a,(spot)
         cp 6
         jr z,.try
         cp 7
+        jr z,.try
+        cp WALKER
         jr nz,.skip
-.try:   ld a,(iy+X)
+        ld a,(iy+Y)
+        add a,14
+        ld hl,12<<8|17
+        jr .tall
+.try:   ld a,(iy+Y)
+        add a,8
+        ld hl,12<<8|11
+.tall:  ld e,a
+        ld a,(iy+X)
         add a,12
         ld d,a
-        ld a,(iy+Y)
-        add a,8
-        ld e,a
-        ld hl,12<<8|11
         call near
         jr c,.hit
 .skip:  ld de,OBJ
@@ -2966,6 +2986,9 @@ foes:   ld ix,foe0
         cp 6
         jr z,.pale
         ld (ix+INK),$46
+        cp STATUE
+        jr c,.pale
+        ld (ix+INK),$45
 .pale:  ld a,(clock)
         add a,b
         rra
@@ -2974,7 +2997,13 @@ foes:   ld ix,foe0
         cp 6
         call z,lamp
         ld a,(ix+ALIVE)
+        cp MOTH
+        call z,lamp
+        ld a,(ix+ALIVE)
         cp 7
+        call z,crawler
+        ld a,(ix+ALIVE)
+        cp WALKER
         call z,crawler
 .rest:  pop bc
         ld de,OBJ
@@ -3007,7 +3036,17 @@ lamp:   inc (ix+TIME)
         ld (ix+X),h
         jr .look
 .turn:  call reverse
-.look:  ld a,(hero+X)
+.look:  ld a,(ix+ALIVE)
+        cp MOTH
+        ld a,(ix+TIME)
+        jr nz,.stare
+        and 4
+        ld a,S_MOTH0
+        jr z,$+4
+        ld a,S_MOTH1
+        ld (ix+SPR),a
+        ret
+.stare: ld a,(hero+X)
         cp (ix+X)
         ld a,S_DRON0
         jr c,$+4
@@ -3031,6 +3070,15 @@ lamp:   inc (ix+TIME)
         ld c,a
         jp spit
 
+; A = the row to touch IX at: of the last 16, the middle.
+waist:  ld a,(ix+ALIVE)
+        cp WALKER
+        ld a,(ix+Y)
+        jr nz,$+4
+        add a,12
+        add a,8
+        ret
+
 reverse:
         xor a
         sub (ix+VX)
@@ -3049,8 +3097,8 @@ crawler:
         jr z,$+4
         sub 17
         ld b,a
-        ld a,(ix+Y)
-        add a,12
+        call waist
+        add a,4
         ld c,a
         call cellat
         or a
@@ -3064,7 +3112,11 @@ crawler:
         call move
         jr c,.walk
 .turn:  call reverse
-.walk:  ld a,S_CRAW0
+.walk:  ld a,(ix+ALIVE)
+        cp WALKER
+        ld a,S_SALT0
+        jr z,$+4
+        ld a,S_CRAW0
         bit 3,(ix+TIME)
         jr z,$+4
         add a,2
@@ -3076,8 +3128,7 @@ crawler:
 bite:   ld a,(ix+X)
         add a,12
         ld b,a
-        ld a,(ix+Y)
-        add a,8
+        call waist
         ld c,a
         call herod
         ld hl,12<<8|18

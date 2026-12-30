@@ -130,9 +130,10 @@ THE WATCH
 
 - Salt statues are moths like Alva, with nobody in the hood. Still on a plinth,
   then two steps. 24 by 28, in cyan. The small moth is 24 by 16, two frames.
-- They are in WATCH in actors.py, not packed yet. 5088 bytes with the
-  lamp, unlit and lit: the plinth needs one
-  shift and one side, the moth is its own mirror.
+- They are in WATCH in actors.py. The plinth needs one shift and one side, the
+  moth is its own mirror. e and g stand still and are harmless, f walks, bites
+  and takes four shots, n drifts and is harmless. The letter is the upper of
+  two cells above the floor for all of them.
 - Scenes chair, lantern and chain are for KEEPER'S HOUSE, THE LANTERN and
   WEIGHT HOUSE: 296, 658 and 314 bytes. The lantern is lit by colours alone.
 - A calm room shows one thing: one shape, one ink, black behind. No clutter.

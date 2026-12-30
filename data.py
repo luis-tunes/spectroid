@@ -2,7 +2,7 @@
 import numpy as np,subprocess,os
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt
-from actors import A
+from actors import A,WATCH
 import world,music,rock
 from paint import show,pal,B
 z=np.load('rooms.npz')
@@ -13,26 +13,27 @@ banks={k:bytearray() for k in(0,4,6,1,3,7)}
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=16384); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
-STILL=('wing','pod','haste','tank')
+STILL=('wing','pod','haste','tank','salt'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1')      # no shifts; no mirror
 def spr(name,v,m,w):
     h=v.shape[0]; out=b''
     for s in range(1 if name in STILL else 4):
         V=np.zeros((h,(w+1)*8),bool); M=V.copy(); V[:,s*2:s*2+w*8]=v; M[:,s*2:s*2+w*8]=m|v
         if h==28: c=np.zeros_like(M); c[:,(s>1)*8:(s>1)*8+24]=1; M|=c&(edt(~M,sampling=(1,.45))<8)   # the hero stands in the dark
         out+=np.stack([np.packbits(~M,axis=1),np.packbits(V,axis=1)],-1).tobytes()
-    f.write(f'S_{name.upper()} EQU {len(tab)}\n'); tab.append((*put(out,(0,4,6)),h,w+1)); assert tab[-1][1]%2==0 and len(tab)<64
+    if len(tab)%64==62: f.write(f'S_SPARE{len(tab)} EQU {len(tab)}\n'); tab.append(tab[-1])               # a number the game keeps for itself: see renew
+    f.write(f'S_{name.upper()} EQU {len(tab)}\n'); tab.append((*put(out,(0,4,6,3)),h,w+1)); assert tab[-1][1]%2==0 and len(tab)<192
 for n,a in music.FX.items(): f.write(f'sfx{n} EQU {0xC000+a}\n')      # the effects open every bank with a tune
 for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry'))):
     t,at=music.build(ns,0xC000+len(music.fxs)); t=music.fxs+t; banks[b]+=t+bytes(len(t)&1); print('tunes',b,len(t))
     for n in ns: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU {b}\n')
 SMALL=('shot0','orb0',*(f'rock{i}' for i in range(8)))
-for k,(v,m) in A.items():
+for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0','moth1'))):
     if k in SMALL: spr(k,v[:,8:16],m[:,8:16],1)
     else:
         spr(k,v,m,3)
-        if k not in('boom0','boom1','boom2','wing','pod','haste','tank'): spr(k+'_l',v[:,::-1],m[:,::-1],3)
+        if k not in ONE: spr(k+'_l',v[:,::-1],m[:,::-1],3)
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w},0,0,0\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(e=13,g=13,n=14,f=15)
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
