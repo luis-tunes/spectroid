@@ -44,6 +44,8 @@ DECIDED
 - In the room only life shows, as white flames; the last one beats red with the
   signal. Sparks and the idol's eyes come when there are any.
 - A new zone is named before its room. A lamp says LIT: RETURN HERE.
+- The pause shows a code of 20 letters that brings the game back another day, at
+  the last lamp. Nothing is written to tape. A wrong letter turns it red.
 - When the hero falls the dark closes in, a ring at a time, until only Alva is
   left. No menu: the lamp calls back at once.
 - On a stick of one button the order counts. Fire held for eight frames, then
@@ -138,6 +140,9 @@ and this text, in the same commit.
 - Map: data.py writes map.inc, the end of far.asm: regions, 16 letters each,
   and plan, 3 bytes a room: its colour cell on the map, then bits 0 to 3 for the
   doors north, south, west and east and 16 for a lamp to come back to.
+- Code: marks, powers, maxhp, camp and a sum that starts at ROOMS, 12 bytes, five
+  bits a letter, no I, O, 0 or 1. Changing what a mark means, or how many rooms
+  there are, makes old codes useless. What must outlive the plug goes in there.
 - Words: tell in far.asm says the 16 letters at DE on the row under the room.
   skills there has a column, a length and the letters of each power.
 - Row 23: cls draws it once, flames to column 15, eyes to 23, sparks to 31, and
@@ -148,6 +153,7 @@ MEMORY
     4000 screen      6000 clean room    7600 colours    7900 cells, things
     7C00 tables of rooms
     8000 code        A000 room with sprites              B600 tables, variables
+    5B00 the code, on the title and in the pause
     BD00 interrupt   C000 paged bank, stack below it
 
 - Banks 0 4 sprites, then some in 6. 6 the zones' tunes. 7 the idol's and the

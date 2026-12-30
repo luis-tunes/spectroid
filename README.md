@@ -12,11 +12,15 @@ KEYS
     Q       jump            D       aim down
     SPACE   shoot           S       haste
     A       rocket          ENTER   map, pause
+    C       on the title, go on from a code
 
 Hold W or D while moving to aim at a slant, standing still to aim straight.
 D aims straight down only in the air.
 Joystick: up jumps, fire shoots, down hastes, down and fire is a rocket.
 Hold fire a moment first, and up and down aim instead: each push is a shot.
+
+The pause shows a code of 20 letters. Write it down, and type it on the title
+another day to go on. 0 takes a letter back, ENTER gives up.
 
 PLAY
 

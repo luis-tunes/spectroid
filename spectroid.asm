@@ -16,6 +16,8 @@ FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
 FOES    EQU $F700               ; and in another, up to FB00: foes.asm
 B_FOES  EQU 4
+PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
+TEXT    EQU PACK+16             ; and as 20 letters in fours of five
 GRAV    EQU $0040               ; rising
 FALL    EQU $0060               ; heavier on the way down
 LEAP    EQU -$0500
@@ -108,9 +110,14 @@ title:  halt                    ; the loading picture waits for a key
         ld b,20
         call z,print
         call input
+        ld a,$FE                ; C: a code to go on from
+        in a,($FE)
+        and 8
+        ld hl,recall
+        jp z,afar
         ld a,(press)
         or a
-        jr z,title
+        jp z,title
         ld hl,(23672)
         ld a,(clock)
         xor l
@@ -141,7 +148,7 @@ newgame:
         ld (hero+X),a
         ld a,116
         ld (hero+Y),a
-        ld hl,cls
+        ld hl,opening
         call afar
         call enter
 
@@ -3863,7 +3870,7 @@ effect: ld hl,(sfx)
 
         INCLUDE "dzx0.asm"
 
-tstart: db "PRESS A KEY TO START"
+tstart: db "SPACE START   C CODE"
 
 told:   db 0
 seed:   dw 1

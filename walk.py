@@ -398,6 +398,31 @@ def stick(w):
     rest(); g.put('ammo',5); g.put('powers',0); w.f('d'); w.f('d*'); assert g.b('ammo')==4 and g.b('pad')&16
     for _ in range(20): w.f('*')
     assert g.b('ammo')==4 and g.b('pad')&16; w.f(''); assert not g.b('pad'); print('one button is enough')
+def code(w):
+    """What the pause shows, typed on another day, is the same game."""
+    import random,world
+    r=random.Random(4); abc=''.join(chr(w.g.m[sym['abc']+i]) for i in range(32)); W=lambda n,v:[w.g.put(n,x,i) for i,x in enumerate(v)]
+    state=lambda g:[g.b('marks',i) for i in range(8)]+[g.b(n) for n in('powers','maxhp','camp')]
+    text=lambda g:''.join(chr(g.m[sym['TEXT']+i]) for i in range(24))
+    def press(g,c): g.p.typed=c; g.to('key'); g.to('recall.down'); g.to('key'); g.p.typed=None
+    def type_(g,s,good=True):
+        for i,c in enumerate(s):
+            g.p.typed=c; last=good and i==len(s)-1; g.to('main' if last else 'recall.show'); g.p.typed=None
+            if not last: g.to('recall.down')
+    for t in range(5):
+        g=w.g; was=[r.randrange(256) for _ in range(8)]+[r.randrange(8),5+2*r.randrange(6),r.choice((0,1,7,len(world.rooms)))]
+        W('marks',was[:8]); [g.put(n,v) for n,v in zip(('powers','maxhp','camp'),was[8:])]
+        g.call('encode'); s=text(g).replace(' ',''); assert len(s)==20 and set(s)<=set(abc),s
+        w.g=g=Game(False); g.to('title'); g.to('title'); g.p.typed='C'; g.to('recall'); g.p.typed=None; g.to('recall.down')
+        k=r.randrange(20); bad=s[:k]+r.choice([c for c in abc if c!=s[k]])+s[k+1:]
+        type_(g,bad,False); assert g.m[0x5800+22*32+4]==0x42,'a wrong letter passes'
+        type_(g,'0'*(20-k),False); assert text(g).replace(' ','')==s[:k]+'.'*(20-k),text(g)
+        type_(g,s[k:]); g.keys('')
+        now=state(g); n=g.b('where'); was[n>>3]|=1<<(n&7); assert now==was and g.b('hp')==was[9] and n==max(was[10]-1,0),(s,was,now)
+    at=sym['THINGS']; g.put('where',0); g.put('camp',1); g.put('campx',0)
+    for i,v in enumerate((9,40,128,255)): g.m[at+i]=v
+    g.call('things'); g.call('stand'); [w.f('') for _ in range(12)]; assert g.pos==(0,32,116) and g.b('air')==0,g.pos
+    print('a code brings it back:',s)
 def dusk(w):
     """When the hero falls the dark closes in, and only the hero is left."""
     g=w.g; w.god=False; w.f(''); g.put('hp',0); g.put('over',2); g.put('wait',100); was=705
@@ -437,6 +462,7 @@ def part(k):
     elif k=='chart': chart(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
+    elif k=='code': code(w)
     elif k=='dusk': w.side('E','leave the crash'); dusk(w)
     elif k=='tunes': weight(w); tunes(w)
     else:
@@ -447,5 +473,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code'),1)
     print('ok')

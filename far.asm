@@ -231,8 +231,296 @@ cls:    ld hl,$4000
         jr nz,.cell
         ret
 
+; A black screen, and what a code brought, if one did.
+opening:
+        call cls
+        ld hl,told
+        ld a,(hl)
+        dec a
+        ret z
+        ld (hl),1
+        ld hl,PACK+1
+        ld de,marks
+        ld bc,8
+        ldir
+        ld a,(hl)
+        ld (powers),a
+        inc hl
+        ld a,(hl)
+        ld (hp),a
+        ld (maxhp),a
+        inc hl
+        ld a,(hl)
+        ld (camp),a
+        ld a,5
+        ld (ammo),a
+        ld a,(hl)
+        dec a
+        ret m
+        ld (where),a
+        ret
+
+; Letters a code may have: none that looks like another.
+abc:    db "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+; TEXT with no letters yet, HL its beginning.
+blank:  ld hl,TEXT+24
+        ld c,4
+.five:  dec hl
+        ld (hl)," "
+        ld b,5
+.l:     dec hl
+        ld (hl),"."
+        djnz .l
+        dec c
+        jr nz,.five
+        ret
+
+; A = what the 11 bytes of PACK add up to, turning.
+sum:    ld hl,PACK+1
+        ld bc,11<<8|ROOMS
+.l:     ld a,c
+        rlca
+        add a,(hl)
+        ld c,a
+        inc hl
+        djnz .l
+        ret
+
+; The state as letters, the last bits first.
+encode: ld hl,marks
+        ld de,PACK+1
+        ld bc,8
+        ldir
+        ex de,hl
+        ld a,(powers)
+        ld (hl),a
+        inc hl
+        ld a,(maxhp)
+        ld (hl),a
+        inc hl
+        ld a,(camp)
+        ld (hl),a
+        call sum
+        ld (hl),a
+        call blank
+.next:  push hl
+        ld e,5
+.bit:   ld hl,PACK+1
+        ld b,12
+        or a
+.r:     rr (hl)
+        inc hl
+        djnz .r
+        rr c
+        dec e
+        jr nz,.bit
+        ld a,c
+        rrca
+        rrca
+        rrca
+        and 31
+        ld e,a
+        ld d,0
+        ld hl,abc
+        add hl,de
+        ld a,(hl)
+        pop hl
+        ld (hl),a
+        call after
+        jr nz,.next
+        ret
+
+; HL = the next letter of TEXT. Zero flag set past the last.
+after:  inc hl
+        ld a,(hl)
+        cp " "
+        jr nz,.on
+        inc hl
+.on:    ld a,l
+        cp low TEXT+24
+        ret
+
+; The letters back to bytes. Zero flag set if they are a code.
+decode: ld hl,TEXT+23
+        ld c,20
+.next:  dec hl
+        ld a,(hl)
+        cp " "
+        jr z,.next
+        push hl
+        push bc
+        call value
+        add a,a
+        add a,a
+        add a,a
+        ld c,5
+.bit:   rla
+        ld hl,PACK+12
+        ld b,13
+.l:     rl (hl)
+        dec hl
+        djnz .l
+        dec c
+        jr nz,.bit
+        pop bc
+        pop hl
+        dec c
+        jr nz,.next
+        call sum
+        xor (hl)
+        ld c,a
+        ld a,(PACK)
+        and 15
+        or c
+        ret nz
+        ld a,(PACK+11)
+        cp ROOMS+1
+        sbc a,a
+        inc a
+        ret
+
+; A = the place of letter A in abc. Zero flag clear if it has none.
+value:  ld hl,abc
+        ld bc,32
+        cpir
+        ld a,31
+        ret nz
+        sub c
+        cp a
+        ret
+
+; Print TEXT on row D, in ink C.
+write:  ld e,4
+        ld a,d
+        rrca
+        rrca
+        rrca
+        ld l,a
+        and 3
+        or $58
+        ld h,a
+        ld a,l
+        and $E0
+        or e
+        ld l,a
+        ld b,23
+        call tone.l
+        ld hl,TEXT
+        ld b,23
+        jp print
+
+; A = the key held, as the ROM knows it, or 0.
+key:    halt
+        push hl
+        call $028E
+        ld a,0
+        jr nz,.none
+        call $031E
+        jr c,.none
+        xor a
+.none:  pop hl
+        ret
+
+; Ask for a code. 0 takes a letter back, ENTER gives up.
+recall: ld hl,$5800+22*32
+        ld b,32
+        ld c,0
+        call tone.l
+        call blank
+        ld c,$47
+.show:  push hl
+        push bc
+        ld d,22
+        call write
+        pop bc
+        pop hl
+.up:    call key
+        or a
+        jr nz,.up
+.down:  call key
+        or a
+        jr z,.down
+        ld c,$47
+        cp 13
+        jr z,.quit
+        cp "0"
+        jr z,.back
+        ld e,a
+        ld a,l                  ; full: only 0 helps
+        cp low TEXT+24
+        jr z,.show
+        ld a,e
+        push hl
+        call value
+        pop hl
+        ld c,$47
+        jr nz,.show
+        ld (hl),e
+        call after
+        ld c,$47
+        jr nz,.show
+        push hl
+        call decode
+        pop hl
+        ld c,$42                ; red: one is wrong
+        jr nz,.show
+        ld a,2
+        ld (told),a
+        jp newgame
+.back:  ld a,l
+        cp low TEXT
+        jr z,.show
+.b:     dec hl
+        ld a,(hl)
+        cp " "
+        jr z,.b
+        ld (hl),"."
+        jr .show
+.quit:  call key
+        or a
+        jr nz,.quit
+        ld (told),a
+        ld hl,$5800+22*32
+        ld b,32
+        ld c,a
+        call tone.l
+        jp title
+
+; Come back from a code: stand by the lamp of this room.
+stand:  ld a,(camp)
+        or a
+        ret z
+        ld a,(campx)
+        or a
+        ret nz
+        ld hl,places
+        ld de,4
+        ld b,PLACES
+.l:     ld a,(hl)
+        cp SAVE
+        jr z,.here
+        add hl,de
+        djnz .l
+        ret
+.here:  inc hl
+        ld a,(hl)
+        sub 8
+        and $FE
+        ld (hero+X),a
+        ld (campx),a
+        inc hl
+        ld a,(hl)
+        sub 20
+        ld (hero+Y),a
+        ld (campy),a
+        ld a,1                  ; and come down on the floor
+        ld (air),a
+        ret
+
 ; Name the room, and the zone before it if it is another.
-arrive: call region
+arrive: call stand
+        call region
         inc a
         ld de,known
         ex de,hl
@@ -321,6 +609,10 @@ map:    ld hl,sfxitem
         ld hl,$5800+32+8
         ld c,$47
         call tone.on
+        call encode             ; what to write down before the plug is pulled
+        ld d,2
+        ld c,$05
+        call write
         ld ix,skills            ; what the hero can do, and its key
         ld a,(powers)
 .skill: rra
