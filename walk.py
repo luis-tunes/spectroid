@@ -186,6 +186,13 @@ def light(w):
         assert all(g.m[0x5800+c]=={1:5,2:3}[g.m[0x7600+c]] and g.m[sym['CELL']+c]==0 for c in d),i
         lit=max(lit,len(d)); rest=0 if d else rest+1; dark=max(dark,rest)
     assert lit>40 and dark>250,(lit,dark); print('light falls on',lit,'cells')
+def edges(w):
+    """Rock stops a dash that starts inside a barrier; nobody jumps out over the idol."""
+    g=w.g; g.put('powers',7); g.visit(13,226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
+    assert g.b('dash')==0,('frozen',g.pos)
+    g.visit(15,30,84); [w.f('') for _ in range(20)]; assert g.pos==(15,30,84),g.pos
+    for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==15,('left the idol',g.pos)
+    print('edges hold')
 def tunes(w):
     """The machine plays every tune as it was written."""
     import music
@@ -229,6 +236,7 @@ def part(k):
     elif k=='tunes': weight(w); pulse(w); tunes(w)
     elif k=='light': light(w)
     elif k=='feel': from feel import feel; feel(w)
+    elif k=='edges': edges(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')
@@ -237,5 +245,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges'),1)
     print('ok')

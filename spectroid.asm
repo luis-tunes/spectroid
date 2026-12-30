@@ -1380,6 +1380,8 @@ leave:  ld ix,hero
         ld a,c                  ; north
         sub 4
         ret c
+        cp 11                   ; the idol's sky leads nowhere
+        ret z
         ld (where),a
         ld (ix+Y),146
         ld hl,LEAP
@@ -2069,7 +2071,7 @@ dashing:
         jr nz,.hit
         djnz .on
         jr .pose
-.hit:   ld a,1
+.hit:   xor a                   ; stopped by rock, even inside a barrier
         ld (dash),a
 .pose:  ld a,1
         ld (air),a

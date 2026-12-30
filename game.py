@@ -34,6 +34,10 @@ class Game:
         s.to('title')
         for i in range(8): s.to('title')
         s.keys('_'); s.to('main'); s.keys('')
+    def visit(s,n,x,y):
+        """Put the hero at x,y in room n, by the game's own door."""
+        s.put('hero',x,3); s.put('hero',0,4); s.put('hero',y,5); s.put('air',1); s.put('where',n); a=s.r[12]-2
+        s.m[a]=sym['main']&255; s.m[a+1]=sym['main']>>8; s.r[12]=a; s.r[24]=sym['enter']; s.to('main')
     def scr(s): return bytes(s.m[a] for a in range(16384,23296))
     @property
     def pos(s): return s.b('where'),s.b('hero',3),s.b('hero',5)
