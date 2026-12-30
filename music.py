@@ -169,6 +169,32 @@ for r,c,l in((28,(64,68,71),'E5:3 B5:3 C#6:10'),(33,(61,64,69),'A5:16')):
     b=bar(); drone(b,r,v=11); arp(b,c,[0,1,2,1],9,1); lead(b,l,14)
 found,song=song,[]
 
+# ---- Falena, in D minor. Alva's theme backwards, slow: A Bb G A D. It is hers too.
+# Three wingbeats on the signal, a hole in the dark, and the blow on step 10. The fight counts
+# its bars, so nothing comes in before or after its time: bar 0 the lens, bar 1 she comes, then round.
+def thump(b,steps):
+    """A kick with a floor under it. The buzz comes back when it is over."""
+    for s in steps:
+        f=s*T
+        for k,p in enumerate((200,420,800,1300,1750,2050)): b.per[f+k,0]=p; b.vol[f+k,0]=15-k//2
+        b.sh[f:f+T]=-1
+        if s<15 and b.vol[f+T,0]==16: b.sh[f+T]=8
+def crack(b,steps,v=15):
+    for s in steps:
+        for k in range(10):
+            f=s*T+k; q=v-k*4//3
+            if f<BAR and q>0: b.noi[f,1]=1; b.ton[f,1]=k<3; b.per[f,1]=380+k*220; b.vol[f,1]=q; b.np[f]=5+k
+def wings(b,m,v):
+    """Two notes a half step apart, beating faster than the eye, brighter to the third beat."""
+    for f in range(48): b.per[f,1]=tp(m+(f//3)%2); b.vol[f,1]=v+f//18*2-(f%18)//6
+b=bar(); ask(b,('A4','E5','F5'),8)
+b=bar(); bass(b,26,'x...............',False); wings(b,62,3); b.vol[48:60,0]=0; crack(b,(10,),9)
+for i,(r,m,l) in enumerate(((38,62,'A4:8 -:2 A#4:3 G4:3'),(38,62,'A4:8 -:2 D5:6'),(34,65,'F5:8 -:2 D5:3 A#4:3'),(33,64,'A4:8 -:2 C#5:6'),
+ (38,69,'A5:8 -:2 A#5:3 G5:3'),(39,70,'A#5:8 -:2 G5:6'),(31,67,'D6:8 -:2 A#5:3 G5:3'),(33,69,'E6:8 -:2 C#6:3 E6:3'))):
+    b=bar(); bass(b,r,'x..x..x...x.xoxx',True); b.vol[48:60,0]=0; wings(b,m,5+i//4*2)
+    thump(b,(0,3,6,10,13)); crack(b,(10,14) if i%4<3 else (10,12,13,14,15)); hat(b,(12,),9); lead(b,l,14)
+falena,song=song,[]
+
 # ---- packing
 # A tune is a list of three pointers a quarter bar, one a channel, ended by 0 and where to go on.
 # A block is a run of: registers that change (6 bits), frames to rest after (2 bits), values.
@@ -188,7 +214,7 @@ def pack(R,ch):
         if not m and ops and ops[-1][2]<3: ops[-1][2]+=1
         else: ops.append([m,d,0])
     return b''.join(bytes([m|n<<6]+d) for m,d,n in ops)
-TUNES=dict(idol=(idol,4),surface=(surface,0),overgrowth=(overgrowth,0),foundry=(foundry,0),found=(found,1))
+TUNES=dict(idol=(idol,4),surface=(surface,0),overgrowth=(overgrowth,0),foundry=(foundry,0),found=(found,1),falena=(falena,2))
 def build(names,org):
     """The named tunes from address org on: bytes, and where each one starts."""
     blocks={}; lists=[]; at={}; a=org

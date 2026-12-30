@@ -33,7 +33,7 @@ def spr(k,v,m,w,turn=None):
         out+=t.tobytes()
     name(k); tab.append((*put(out,(0,4,6,3)),h,f3)); assert tab[-1][1]%2==0
 for n,a in music.FX.items(): f.write(f'sfx{n} EQU {0xC000+a}\n')      # the effects open every bank with a tune
-for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry'))):
+for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry','falena'))):
     t,at=music.build(ns,0xC000+len(music.fxs)); t=music.fxs+t; banks[b]+=t+bytes(len(t)&1); print('tunes',b,len(t))
     for n in ns: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU {b}\n')
 SMALL=('shot0','orb0',*(f'rock{i}' for i in range(8)))

@@ -23,6 +23,8 @@ DECIDED
   from the top down. It never touches the rock or the hero.
 - Each zone's tune opens by asking in that rhythm: fifth, ninth, tenth. Only an
   item and the end of the game answer, in the major.
+- Falena's tune is Alva's theme backwards. Bar 0 is the lens, bar 1 she comes, then
+  eight bars go round: beats on steps 0, 3 and 6, silence, her blow on step 10.
 - Taking an item plays a short tune of its own, then the zone's starts again.
 - A zone's tune comes in on the next pulse, every 48 frames, so no change is a
   cut. The idol and a found item do cut in.
