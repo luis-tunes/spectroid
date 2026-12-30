@@ -188,7 +188,7 @@ and this text, in the same commit.
   Standing on it, D held for ten frames rides down and W up, not while she
   walks or shoots, 2 pixels a frame, through to the other
   room. It never moves alone and always waits at row 16. In memory it is kind 18
-  with 1 for up and 2 for down in x. The rest of the room stands still meanwhile.
+  with 1 for up and 2 for down in x. holds names the marks it needs to go down. The rest of the room stands still meanwhile.
   What it hides is kept in the printer's buffer, 5B28 to 5BFF.
 - Hot air may wait for a mark: blows in world.py. Until then it is black and lifts
   nothing. In memory it is kind 62, after the lack of that mark, with the colour

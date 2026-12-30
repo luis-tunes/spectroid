@@ -99,6 +99,8 @@ later={(6,'S'),(9,'N'),(12,'N')}
 shot='lamp'
 # the mark without which there is no hot air in a room
 blows={1:'furnace'}
+# the marks, all of them, without which the counterweight of a room does not go down
+holds={}
 def ride(n):
     """Where the counterweight of room n goes, to a neighbour that has one: 1 up, 2 down."""
     has=lambda m:m is not None and any('p' in l for l in rooms[m][2])
