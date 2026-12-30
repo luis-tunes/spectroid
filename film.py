@@ -20,15 +20,18 @@ class Shooter(Walker):
                 if abs(dy)<13 and (dx>0)==(face==1): k+='_'; break
                 if ('P' in k and dx>0 or 'O' in k and dx<0) and abs(abs(dx)-abs(dy))<20 or not set(k)&set('OP') and abs(dx)<14: k+=up+'_'; break
         super().f(k)
-g=Game(); g.p=Rec(g.z); g.z.set_tracer(g.p); g.p.on=True
-for i in range(170): g.to('title')
-g.keys('_'); g.to('main'); g.keys('')
-w=Shooter(g); [w.f('') for _ in range(50)]; journey(w)
-g.keys('E'); g.to('map.draw'); g.keys('')
-for i in range(100): g.to('map.draw')
-g.keys('P'); g.to('main'); g.keys(''); fight(w); [w.f('') for _ in range(420)]
-S,R=g.p.S,np.array(g.p.R); print(len(S)/50.02,'s')
-save('film.wav',render(R,fps=50.02))
-p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','256x192','-r','50.02','-i','-','-i','film.wav','-vf','pad=288:216:16:12,scale=1152:864:flags=neighbor','-c:v','libx264','-preset','veryfast','-tune','animation','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart','spectroid.mp4'],stdin=subprocess.PIPE)
-for s in S: p.stdin.write(rgb(s).tobytes())
-p.stdin.close(); p.wait()
+def write(p,name):
+    S,R=p.S,np.array(p.R); print(len(S)/50.02,'s')
+    save('film.wav',render(R,fps=50.02))
+    f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','256x192','-r','50.02','-i','-','-i','film.wav','-vf','pad=288:216:16:12,scale=1152:864:flags=neighbor','-c:v','libx264','-preset','veryfast','-tune','animation','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',name],stdin=subprocess.PIPE)
+    for s in S: f.stdin.write(rgb(s).tobytes())
+    f.stdin.close(); f.wait()
+if __name__=='__main__':
+    g=Game(); g.p=Rec(g.z); g.z.set_tracer(g.p); g.p.on=True
+    for i in range(170): g.to('title')
+    g.keys('_'); g.to('main'); g.keys('')
+    w=Shooter(g); [w.f('') for _ in range(50)]; journey(w)
+    g.keys('E'); g.to('map.draw'); g.keys('')
+    for i in range(100): g.to('map.draw')
+    g.keys('P'); g.to('main'); g.keys(''); fight(w); [w.f('') for _ in range(420)]
+    write(g.p,'spectroid.mp4')
