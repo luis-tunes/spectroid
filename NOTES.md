@@ -10,7 +10,8 @@ DECIDED
 - Runs in 128K mode, on The Spectrum and in emulators.
 - Beauty and music come first, then feel, then size.
 - Shooting only, no sword.
-- The hero is Alva, one of the moths: hood, two feelers, two eyes, short cape, hand lamp.
+- The hero is Alva, a moth: round hood, two feelers, two eyes in the dark, a short cape
+  wide at the hem, and a lantern hung from its handle, never a gun on an arm.
 - W aims up, D aims down. Moving slants the shot. Beam and rocket alike.
 - One still, painted screen a room. No scrolling.
 - No two rooms share a backdrop or a sky.
@@ -74,6 +75,19 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
+
+STONE
+
+A trial, not in the game yet. rock.asm lays stone over the solid cells, so a
+room keeps only its scenery. rock.py makes the pictures and says what must come
+out; make stone checks one against the other in all rooms.
+
+- Six stones: vigia, pendulo, sal, lagar, breu, nadir. One picture of 128 by 64
+  each, 1154 bytes, 441 to 976 packed.
+- Each room starts the picture elsewhere. Sides and undersides are worn by table.
+  Two cells from the air the light drops, three cells in it goes dim.
+- The 16 rooms go from 41008 bytes to 18114, plus 4348 for the stones.
+- It takes 7 to 8 frames a room, half of it finding depth. That can shrink.
 
 KNOWN
 
