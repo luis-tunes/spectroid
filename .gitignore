@@ -8,3 +8,5 @@
 *.mp4
 rooms.npz
 __pycache__
+lab.d
+lab.tap

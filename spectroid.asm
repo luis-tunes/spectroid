@@ -113,6 +113,11 @@ newgame:
         ld a,5
         ld (hp),a
         ld (maxhp),a
+        IFDEF LAB
+        ld (ammo),a
+        ld a,7
+        ld (powers),a
+        ENDIF
         ld a,1
         ld (face),a
         ld (hero+ALIVE),a
