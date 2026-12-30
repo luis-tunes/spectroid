@@ -17,7 +17,7 @@ DECIDED
 - No two rooms share a backdrop or a sky.
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
   bright. Alva is white in a pocket of dark, so nothing behind is lit.
-- Each zone has its own tune: surface, overgrowth, foundry. The idol has one.
+- Each zone has its own tune, and each boss. See MUSIC.
 - One signal runs through the game: short, short, long, dark, on frames 0, 18
   and 36 of a bar. Every fourth bar it falls through the scenery as light,
   from the top down. It never touches the rock or the hero.
@@ -28,7 +28,7 @@ DECIDED
 - Taking an item plays a short tune of its own, then the zone's starts again.
 - A zone's tune comes in on the next pulse, every 48 frames, so no change is a
   cut. The idol and a found item do cut in.
-- Tunes are packed by channel and quarter bar. That paid for the new sprites.
+- Tunes are kept as notes, not as registers: sixteen take less than two did.
 - Walking tops at one sprite step a frame, so it is smooth. Full speed takes
   five frames, a stop or a turn on the ground next to none.
 - A jump is 48 pixels high and takes 35 frames, 18 at a tap. It falls faster
@@ -121,6 +121,10 @@ and this text, in the same commit.
 - Objects: 30 bytes, 14 of them, offsets at the top of spectroid.asm.
 - Tunes: music.py, TUNES has a name, its bars and the bar to loop to. A bar is
   96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
+- A tune is a line of seven bytes a bar: where its three voices are, and how far
+  the bass is moved. A voice is notes, lengths and instruments, a byte each; an
+  instrument is a byte a frame. The codes are in music.py, at INS and at packing.
+  A bar written twice, or a bass moved up or down, is kept once.
 - Effects: period, volume, noise for each frame, on channel B. In music.py from
   light to heavy: a light one never cuts a heavy one. All of them open each
   bank that has a tune, so they take no room from the code.
@@ -168,8 +172,8 @@ MEMORY
     5B00 the code, on the title and in the pause
     BD00 interrupt   C000 paged bank, stack below it
 
-- Banks 0 4 sprites, then some in 6. 6 the zones' tunes. 7 the idol's and the
-  item's. Rooms fill what is left of all, 1 and 3 first.
+- Banks 0 4 sprites, then some in 6. 7 the effects, sound.asm and all the tunes.
+  Rooms fill what is left of all, 1 and 3 first.
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
@@ -178,6 +182,9 @@ MEMORY
 - far.asm runs from the end of bank 7, EE00 up: the words, the map, the endings,
   the counterweight and Falena. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.
+- sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
+  Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
+  +2A and +3 too, in another rhythm: not tried yet.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
@@ -287,12 +294,29 @@ against rock.py, pixel by pixel.
 - Depth is read from the room's colours, so it costs nothing to find.
 - Pixels, colours and cells of the 16 rooms went from about 41 KB to 20.
 
+MUSIC
+
+Three voices: A bass and kick, B drums and arpeggios, C the melody. Effects borrow
+only B, so a shot never cuts the melody or the bass.
+
+- Dark, with weight below: the bass is the envelope used as a wave. The kick is on
+  the same voice and holds a floor under it.
+- The question is E B C in A minor, on steps 0, 3 and 6. The answer is E B C# A, and
+  only found and rise have it. Alva's theme is A E D F E in the same rhythm, and its
+  last note hangs.
+- watch: a pulse in the dark that gathers a beat, and is alone again.
+- salt: Alva's theme upside down, in bells. Half the beats, each harder.
+- press: hammers, the second of the scale flat. At the end a heart under the iron.
+- first: the bass walks Alva's theme. Every eighth bar all stops but the signal.
+- found: the answer, for an item, a lamp lit and the end.
+
 KNOWN
 
 - Nothing gives the sail yet, powers bit 4, but the lab: the Pendulum will.
 - Difficulty is still a guess.
 - The wings are optional: rockets and haste are enough to reach the idol.
-- Music is checked note by note against the machine, not by ear.
+- Music is checked note by note against the machine, not by ear: frames in music.py
+  does the sums of sound.asm.
 - One frame in thirty-nine is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
 - The banks have about 20 KB left, the fixed code 717 bytes.

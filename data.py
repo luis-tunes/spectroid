@@ -33,9 +33,10 @@ def spr(k,v,m,w,turn=None):
         out+=t.tobytes()
     name(k); tab.append((*put(out,(0,4,6,3)),h,f3)); assert tab[-1][1]%2==0
 for n,a in music.FX.items(): f.write(f'sfx{n} EQU {0xC000+a}\n')      # the effects open every bank with a tune
-for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry','falena'))):
-    t,at=music.build(ns,0xC000+len(music.fxs)); t=music.fxs+t; banks[b]+=t+bytes(len(t)&1); print('tunes',b,len(t))
-    for n in ns: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU {b}\n')
+a=len(music.fxs); PLAYER=656                                       # room for sound.asm, between the effects and the tunes
+t,at,notes,table=music.build(music.TUNES,0xC000+a+PLAYER); banks[7]+=music.fxs+bytes(PLAYER)+t+bytes(a+len(t)&1); print('tunes',len(t))
+f.write(f'PLAYER EQU {0xC000+a}\nNOTES EQU {notes}\nTABLE EQU {table}\n')
+for n in music.TUNES: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU 7\n')
 SMALL=('shot0','orb0','flash','spark','ember0','ember1','dust0','dust1','dust2',*(f'rock{i}' for i in range(8)))
 for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0','moth1','spin0','spin1','wheel')),*FALENA.items()):
     if k in SMALL: spr(k,v[:,8:16],m[:,8:16],1)

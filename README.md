@@ -55,6 +55,7 @@ FILES
     actors.py       sprites
     rock.py         six stones, and how the Spectrum lays them
     music.py ay.py  tunes and effects, and how to hear them
+    sound.asm       the player of both
     data.py         packs it all into banks
     game.py walk.py prof.py film.py   the simulated machine, the test, the
                     profile, the film

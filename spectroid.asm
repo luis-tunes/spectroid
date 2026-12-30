@@ -96,8 +96,8 @@ begin:  di
         ld i,a
         im 2
         call stick
-        ld a,B_SURFACE
-        ld hl,T_SURFACE
+        ld a,B_WATCH
+        ld hl,T_WATCH
         call play
         ei
 title:  halt                    ; the loading picture waits for a key
@@ -297,13 +297,8 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ld (sight),hl
         xor a
         ld (fanfare),a
-        ld a,(lair)
-        cp BOSS
-        ld a,B_IDOL
-        ld hl,T_IDOL
-        jr c,play
-        ld a,B_FALENA
-        ld hl,T_FALENA
+        ld a,B_FIRST
+        ld hl,T_FIRST
         jr play
 .calm:  ld a,(fanfare)
         or a
@@ -3778,139 +3773,6 @@ isr:    push af
         ei
         ret
 
-; Three streams, a channel each: a byte says which of its registers change
-; and how many frames to rest after, then come the values.
-music:  ld a,(left)
-        or a
-        jr nz,.frame
-        ld hl,(song)
-.quarter:
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld a,d
-        or e
-        jr nz,.play
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        jr .quarter
-.play:  ld (chana+1),de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld (chanb+1),de
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        ld (chanc+1),de
-        ld (song),hl
-        xor a
-        ld (chana),a
-        ld (chanb),a
-        ld (chanc),a
-        ld a,24
-.frame: dec a
-        ld (left),a
-        ld hl,chana
-        ld de,mine
-        call .chan
-        ld hl,chanb
-        ld de,mine+6
-        call .chan
-        ld hl,chanc
-        ld de,mine+11
-        call .chan
-        ld hl,mine
-        ld de,regs
-        ld bc,14
-        ldir
-        ld a,255
-        ld (mine+5),a
-        ret
-.chan:  ld a,(hl)
-        or a
-        jr z,.new
-        dec (hl)
-        ret
-.new:   push hl
-        inc hl
-        ld a,(hl)
-        inc hl
-        ld h,(hl)
-        ld l,a
-        ld a,(hl)
-        inc hl
-        ld c,a
-        rlca
-        rlca
-        and 3
-        ld b,a                  ; rest
-        ld a,c
-        and 63
-        ld c,a
-.bit:   srl c
-        jr nc,.no
-        ld a,(hl)
-        ld (de),a
-        inc hl
-.no:    inc de
-        jr nz,.bit              ; inc de and ld keep the zero flag of srl
-        ex de,hl
-        pop hl
-        ld (hl),b
-        inc hl
-        ld (hl),e
-        inc hl
-        ld (hl),d
-        ret
-
-; Effects borrow channel B. A frame is period low, volume and period high in
-; one byte, noise (255 none). 0 volume ends.
-; They open every bank that has a tune, so the bank of the tune will do.
-effect: ld hl,(sfx)
-        ld a,h
-        or a
-        ret z
-        ld a,(hl)
-        ld (regs+6),a
-        inc hl
-        ld a,(hl)
-        and 15
-        ld (regs+7),a
-        ld a,(hl)
-        inc hl
-        rrca
-        rrca
-        rrca
-        rrca
-        and 15
-        ld (regs+8),a
-        jr z,.end
-        ld a,(regs+10)
-        and %11101101
-        ld c,a
-        ld a,(hl)
-        inc hl
-        cp 255
-        jr z,.tone
-        ld (regs+9),a
-        ld a,c
-        jr .mix
-.tone:  ld a,c
-        or %00010000
-.mix:   ld (regs+10),a
-        ld (sfx),hl
-        ret
-.end:   ld h,a
-        ld (sfx),a
-        ld (sfx+1),a
-        ret
-
         INCLUDE "dzx0.asm"
 
 tstart: db "SPACE START   C CODE"
@@ -3933,15 +3795,7 @@ fall:   db 72
 sfx:    dw 0
 sfxnow: dw 0
 kempston: db 0
-chana:  ds 3                    ; rest, where
-chanb:  ds 3
-chanc:  ds 3
-mine:   ds 5                    ; registers in the order of ports
-        db 255
-        ds 8
-regs:   ds 5
-        db 255
-        ds 8
+regs:   ds 14                   ; registers in the order of ports
         ALIGN 16
 ports:  db 0,1,8,11,12,13,2,3,9,6,7,4,5,10
 ; Fetch the banks with the ROM loader.
@@ -4123,5 +3977,11 @@ basic:  db 0,10
         BANK 4,"bank4.bin"
         BANK 1,"bank1.bin"
         BANK 3,"bank3.bin"
-        BANK 7,"bank7.bin"
+        PAGE 7
+        ORG $C000
+        INCBIN "bank7.bin"
+        ORG PLAYER
+        INCLUDE "sound.asm"
+        ASSERT $ <= NOTES
+        SAVETAP "spectroid.tap",HEADLESS,$C000,$4000
         BANK 6,"bank6.bin"

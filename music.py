@@ -1,233 +1,273 @@
-# Every tune and effect, as AY register frames, packed by quarter bars and channels.
+# Every tune and effect. A tune is notes on a grid, three voices of the AY-3-8912,
+# sixteen steps a bar and six frames a step. How a note sounds is an instrument.
 import numpy as np
 CLK=1773400; T=6; BAR=16*T
-N={n:i for i,n in enumerate(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'])}; N.update(Eb=3,Bb=10,Db=1,Ab=8)
+N={n:i for i,n in enumerate(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'])}
 def nt(s): return 12*(int(s[-1])+1)+N[s[:-1]]
-def hz(m): return 440*2**((m-69)/12)
-def tp(m): return int(np.clip(round(CLK/16/hz(m)),1,4095))
+def tp(m): return min(round(CLK/16/440/2**((m-69)/12)),4095)
+LOW=24                                          # note 0 is C1
+
+# ---- instruments: a byte a frame, volume in the low half. 16: noise, its period follows.
+# 32: no tone. 64: pitch follows: 1 to 7 lower by period>>n, 9 to 15 higher, 0 true;
+# where there is no note it is the period itself, over 8.
+# 128+n: rest n frames. 192+n: back n bytes. 255: the envelope buzzes, tuned to the note.
+def F(v,p=None,n=None,tone=1): return bytes([v|16*(n is not None)|32*(not tone)|64*(p is not None)]+[x for x in(n,p) if x is not None])
+def H(n): return bytes([128+n])
+def back(*f): return b''.join(f)+bytes([192+len(b''.join(f))+1])
+def fall(v,n,to=0): return b''.join(F(x)+H(n-1) for x in range(v,to,-1))+STAY
+STAY=F(0)+back(H(63))
+def vib(v,n,a,b): return (F(v,n),H(a),F(v,0),H(b),F(v,n+8),H(a),F(v,0),H(b))
+INS=dict(
+ off=STAY,
+ buzz=b'\xff'+back(H(63)),
+ sub=fall(15,5),                                # a pulse, felt more than heard
+ drone=back(F(14),H(11),F(15),H(47),F(14),H(23),F(13),H(11)),
+ thump=b''.join(F(15-k//2,p) for k,p in enumerate((25,52,100,162,219,255)))+STAY,
+ crack=b''.join(F(15-k*4//3,(47,75,102)[k] if k<3 else None,5+k,k<3) for k in range(10))+STAY,
+ hat=F(15,None,1,0)+F(11,None,1,0)+STAY,
+ blow=b''.join(F(15-k*2,88+k*68 if k<3 else None,min(18+k*3,31),k<3)+H(2) for k in range(8))+STAY,
+ clank=b''.join(F(15-k-(k>4),(11,17,8)[k%3],2+k) if k<5 else F(15-k-(k>4),(11,17,8)[k%3]) for k in range(10))+STAY,
+ tick=F(15,7,2)+F(12)+F(9)+F(6)+STAY, tock=F(15,11,2)+F(12)+F(9)+F(6)+STAY,
+ pick=F(15)+H(1)+F(11)+H(3)+STAY,
+ bell=fall(15,4),
+ cog=F(15)+H(5)+F(12)+H(5)+F(9)+H(5)+STAY,
+ wing=b''.join(F(15-k//2,12*(k%2))+H(2) for k in range(6))+STAY,
+ drop=F(15,2)+F(14,3)+F(13,0)+F(12,11)+b''.join(F(x) for x in range(11,6,-1))+STAY,
+ rise=b''.join(F(x,None,31-x*2+16,0)+H(6) for x in range(9,16))+back(H(63)),
+ fade=b''.join(F(x,None,min(31-x*2+16,31),0)+H(6) for x in range(15,8,-1))+STAY,
+ lead=F(14,4)+F(14,5)+F(15,0)+F(14)+H(6)+F(13)+H(1)+back(F(13,7),F(13,6),H(1),F(13,0),F(13,15),F(13,14),H(1),F(13,0)),
+ voice=F(11)+F(13)+F(15)+H(17)+b''.join(vib(14,7,2,1))*2+back(*vib(13,7,2,1)),
+ echo=b''.join(F(v)+H(n) for v,n in((10,9),(9,7),(7,9),(6,7),(4,6),(2,6)))+STAY)
+ID={n:i for i,n in enumerate(INS)}
+HIT={'off','thump','crack','hat','blow','clank','tick','tock','rise','fade'}      # no note
+
+# ---- writing it down. What is written later wins.
 class Bar:
-    def __init__(s):
-        s.per=np.ones((BAR,3),int)*200; s.vol=np.zeros((BAR,3),int); s.noi=np.zeros((BAR,3),bool); s.ton=np.ones((BAR,3),bool)
-        s.np=np.zeros(BAR,int)+8; s.ep=np.zeros(BAR,int)+94; s.sh=np.zeros(BAR,int)-1
-def bass(b,root,pat,buzz=False,oct2=True):
-    for i,c in enumerate(pat):
-        if c=='.': continue
-        m=root+(12 if c=='o' else 7 if c=='5' else 0); j=i+1
-        while j<16 and pat[j]=='.': j+=1
-        for f in range(i*T,min(j*T,BAR)):
-            k=f-i*T; v=[14,13,12,12,11,11,10,10,9,9,8,8][min(k,11)]
-            b.per[f,0]=tp(m); b.vol[f,0]=v
-            if buzz and k<(j-i)*T-1:
-                b.vol[f,0]=16; b.ep[f]=max(1,round(CLK/256/hz(m))); b.per[f,0]=b.ep[f]*8
-                if k==0: b.sh[f]=8
-def kick(b,steps):
-    for s in steps:
-        for k,p in enumerate((230,420,760,1300)): b.per[s*T+k,0]=p; b.vol[s*T+k,0]=15-k//2
-        if b.sh[s*T]>=0: b.sh[s*T]=-1; b.sh[s*T+4]=8
-def snare(b,steps,ch=1,v=13):
-    for s in steps:
-        for k in range(6): 
-            f=s*T+k; b.noi[f,ch]=1; b.ton[f,ch]=k<2; b.per[f,ch]=420+k*160; b.vol[f,ch]=max(v-k*2,0); b.np[f]=6+k
-def hat(b,steps,v=8):
-    for s in steps:
-        for k in range(2): b.noi[s*T+k,1]=1; b.ton[s*T+k,1]=0; b.vol[s*T+k,1]=v-k*4; b.np[s*T+k]=1
-def arp(b,ch,pat,peak=10,dec=1,octs=0):
-    prev=None
-    for i in range(16):
-        c=pat[i%len(pat)]
-        if c is None: continue
-        m=ch[c%3]+12*(c//3)+12*octs
-        for k in range(T): b.per[i*T+k,1]=tp(m); b.vol[i*T+k,1]=max(peak-k*dec-(2 if i%4 else 0),0)
-def pad(b,ch,v0,v1,octs=0):
-    for f in range(BAR): b.per[f,1]=tp(ch[(f//2)%3]+12*octs); b.vol[f,1]=round(v0+(v1-v0)*f/BAR)
-def lead(b,line,v=13,det=0):
-    s=0
-    for tok in line.split():
-        n,l=tok.split(':'); l=int(l)
-        if n!='-':
-            m=nt(n)
-            for k in range(l*T):
-                f=s*T+k
-                if f>=BAR: break
-                vib=0 if k<12 else np.sin((k-12)*.75)*min((k-12)/14,1)*.28
-                sl=-1.0*(1-k/2) if k<2 else 0
-                b.per[f,2]=tp(m+vib+sl); env=v-(0 if k<3 else 1 if k<10 else 2)
-                if k>l*T-4: env-=4
-                b.vol[f,2]=max(env,0)
-        s+=l
-def ping(b,notes):
-    for s,n in notes:
-        for e,(d,v) in enumerate(((0,12),(3,8),(6,5),(9,3))):
-            for k in range(18):
-                f=(s+d)*T+k
-                if f<BAR and v-k//3>b.vol[f,2]: b.per[f,2]=tp(nt(n)); b.vol[f,2]=v-k//3
-CH={'Dm':(50,53,57),'Bb':(46,50,53),'C':(48,52,55),'Gm':(43,46,50),'Eb':(51,55,58),'A':(45,49,52),'F':(41,45,48),'F6':(41,45,50)}
-RT={'Dm':38,'Bb':34,'C':36,'Gm':31,'Eb':39,'A':33,'F':29,'F6':29}
-up=lambda c:tuple(sorted(x+12 for x in CH[c]))
-UPDN=[0,2,3,4,5,4,3,2]; ROLL=[0,3,2,4,3,5,4,2]
+    def __init__(s): s.ev=[[None]*16 for _ in range(3)]
 song=[]
 def bar(): b=Bar(); song.append(b); return b
-for i in range(4):                                                  # ambience
-    b=bar(); bass(b,26 if i<3 else 27,'x...............') 
-    for f in range(BAR): b.vol[f,0]=int(8+2*np.sin(f/BAR*np.pi*2)); b.per[f,0]=tp(38 if i<3 else 39)+(f//3)%2
-    ping(b,[[(0,'A5')],[(2,'D5'),(8,'E5')],[(0,'F5')],[(2,'Eb5'),(8,'Bb5')]][i])
-    if i: pad(b,(62,65,69) if i<3 else (63,67,70),i,i+2)
-for i in range(4):                                                  # pulse
-    b=bar(); c=['Dm','Dm','Eb','Dm'][i]; bass(b,RT[c],'x..x..x.x..x..o.'); arp(b,up(c),UPDN,5+i,1); kick(b,[0,8] if i<3 else [0,4,8,12,14])
-    ping(b,[(0,['A5','F5','G5','D5'][i])]); hat(b,[2,6,10,14],5+i)
-A=[('Dm','A4:6 D5:6 E5:4'),('Dm','F5:10 E5:2 D5:2 C5:2'),('Bb','D5:6 Bb4:6 D5:4'),('C','E5:8 G5:4 E5:4'),
-   ('Gm','Bb5:6 A5:6 G5:4'),('Dm','F5:6 E5:6 D5:4'),('Eb','Eb5:6 G5:6 Bb5:4'),('A','A5:12 C#5:4')]
-for i,(c,l) in enumerate(A):
-    b=bar(); bass(b,RT[c],'x..x..x.x..x..o.'); arp(b,up(c),UPDN,9); kick(b,[0,6,8]); snare(b,[4,12]); hat(b,[2,10,14]); lead(b,l)
-    if i==7: snare(b,[12,13,14,15])
-B=[('Dm','D6:6 A5:2 D6:4 E6:4'),('Bb','F6:6 E6:2 D6:8'),('F','C6:6 A5:2 F5:4 A5:4'),('C','G5:6 C6:2 E6:8'),
-   ('Gm','D6:6 C6:2 Bb5:4 G5:4'),('F6','A5:6 F5:2 A5:4 D6:4'),('A','C#6:8 E6:4 A6:4'),('A','A6:12 -:4')]
-def full(c,l,fill=0):
-    b=bar(); bass(b,RT[c],'x.xox.xox.xox.xo',True); arp(b,up(c),ROLL,11); kick(b,[0,3,8,11]); snare(b,[4,12],v=15); hat(b,[2,6,10,14],10); lead(b,l,15)
-    if fill: snare(b,[8,10,12,13,14,15],v=15)
-for i,(c,l) in enumerate(B): full(c,l,i==7)
-for i in range(4):                                                  # descent
-    b=bar(); r=[38,37,36,33][i]; bass(b,r,'x.......x.....5.',True); pad(b,[(62,65,69),(61,65,68),(60,63,67),(61,64,67)][i],9,5)
-    ping(b,[(0,['A5','Ab5','G5','E5'][i]),(8,['F5','F5','Eb5','C#5'][i])]); kick(b,[0,8]); 
-    if i==3: snare(b,[4,6,8,10,11,12,13,14,15],v=14)
-for i,(c,l) in enumerate(B[:4]+[('Bb','D6:4 F6:4 Bb6:8'),('C','G6:4 E6:4 C6:8'),('A','C#6:4 E6:4 G6:4 A6:4'),('Dm','D6:14 -:2')]): full(c,l,i==7)
-idol,song=song,[]
-
-# ---- slow things: drones, bells, flutes
-def drone(b,root,fifth=True,v=8):
-    for f in range(BAR):
-        k=f%48; b.vol[f,0]=v if k<24 else v-1; b.per[f,0]=tp(root)+(f//6)%2
-def heart(b,root):
-    for s in(0,2):
-        for k in range(8): b.per[s*T+k,0]=tp(root-0)+k*40 if k<4 else tp(root); b.vol[s*T+k,0]=13-k//2
-def swell(b,ch,a,z):
-    for f in range(BAR): b.per[f,1]=tp(ch[(f//4)%len(ch)]); b.vol[f,1]=round(a+(z-a)*(f//12)/8)
-def bell(b,notes,v=12):
-    for s,n in notes:
-        for d,w in((0,0),(3,4),(6,7)):
-            for k in range(0,24):
-                f=(s+d)*T+k; q=v-w-k//4
-                if f<BAR and q>b.vol[f,2]: b.per[f,2]=tp(nt(n)); b.vol[f,2]=q
-def flute(b,line,v=11):
-    s=0
-    for tok in line.split():
-        n,l=tok.split(':'); l=int(l)
-        if n!='-':
-            for k in range(l*T):
-                f=s*T+k
-                if f<BAR: b.per[f,2]=tp(nt(n)+(np.sin((k//2)*.9)*.18 if k>18 else 0)); b.vol[f,2]=max(min(v,6+k)-(3 if k>l*T-8 else 0),0)
-        s+=l
-def drop(b,s):
-    for k in range(5): b.noi[s*T+k,1]=1; b.ton[s*T+k,1]=0; b.vol[s*T+k,1]=6-k; b.np[s*T+k]=3+k*2
-# Every zone opens with the same question, in the rhythm of the light: fifth, ninth, tenth.
-# It is only answered when something is found, and at the end.
-def ask(b,notes,v=12): bell(b,zip((0,3,6),notes),v)
-# the surface: slow, low, mostly silence, in A minor
-prog=[(33,(57,64),None,None),(33,(57,64),[(4,'F6')],None),(32,(56,63),[(0,'Eb6')],None),(33,(57,60),[(6,'C6')],None),
- (33,(57,64),None,'A4:8 C5:4 E5:4'),(29,(57,65),None,'F5:12 E5:4'),(32,(56,63),None,'Eb5:8 B4:8'),(33,(57,64),None,'C5:14 -:2'),
- (38,(62,69),None,'D5:8 F5:4 A5:4'),(33,(57,64),None,'E5:12 C5:4'),(34,(58,65),None,'D5:6 Bb4:10'),(28,(56,64),None,'B4:8 G#4:8')]
-for i,(r,c,be,fl) in enumerate(prog):
-    b=bar(); drone(b,r); heart(b,r) if i>3 else None; swell(b,c,(2,5,3,6)[i%4],(5,3,6,2)[i%4])
-    if be: bell(b,be)
-    if fl: flute(b,fl)
-    if i==0: ask(b,('E5','B5','C6'))
-    if i%2==0: drop(b,10)
-surface,song=song,[]
-
-# the overgrowth: a figure of five notes against a bar of sixteen, so it never sits still. B minor
-def pluck(b,ch,i,v=11):
-    n=(ch[0],ch[2],ch[1]+12,ch[2]-12,ch[0]+12)
-    for s in range(0,16,2):
-        m=n[(i*8+s//2)%5]
-        for k in range(12): b.per[s*T+k,1]=tp(m); b.vol[s*T+k,1]=max((v if s%4==0 else v-3)-k,0)
-grow=[(35,(59,62,66),None),(35,(59,62,66),None),(31,(59,62,67),None),(28,(59,64,67),None),
- (35,(59,62,66),'F#5:6 E5:2 D5:8'),(31,(59,62,67),'B4:10 C#5:6'),(31,(59,62,67),'D5:6 B4:4 G4:6'),(28,(59,64,67),'E5:12 -:4'),
- (38,(57,62,66),'F#5:4 A5:4 F#5:8'),(33,(57,61,64),'A5:6 F#5:2 E5:8'),(28,(59,64,67),'G5:6 E5:4 C#5:6'),(30,(58,61,66),'C#5:12 -:4')]
-for i,(r,c,l) in enumerate(grow):
-    b=bar(); drone(b,r,v=9); pluck(b,c,i%5,9 if l else 11)
-    if l: flute(b,l,12)
-    elif i: bell(b,[(8,('F#5','D6','B5','G5')[i])],11)
-    else: ask(b,('F#5','C#6','D6'),11)
-overgrowth,song=song,[]
-
-# the foundry: threes against fours, iron on iron. E, with a flat second
-def clank(b,steps,v=12):
-    for s in steps:
-        for k in range(10): f=s*T+k; b.noi[f,1]=k<5; b.ton[f,1]=1; b.per[f,1]=(89,133,61)[k%3]; b.vol[f,1]=max(v-k-(k>4),0); b.np[f]=2+k
-iron=[(28,None),(28,None),(29,None),(28,None),(28,'E4:8 G4:4 F4:4'),(28,'E4:12 B3:4'),(33,'A4:6 C5:6 B4:4'),(31,'G4:10 F4:6'),
- (29,'A4:4 C5:4 F5:8'),(33,'E5:6 D5:4 B4:6'),(29,'C5:8 A4:4 F4:4'),(35,'F#4:14 -:2')]
-for i,(r,l) in enumerate(iron):
-    b=bar(); bass(b,r,'x..x..x.x..x..x.',True); clank(b,(4,12) if i%2==0 else (4,10,12)); hat(b,(2,6,8,14),6)
-    if i>3: kick(b,(0,8))
-    if l: lead(b,l,13)
-    elif i: bell(b,[((6,2,10,0)[i],('B5','E5','C6','G5')[i])],10)
-    else: ask(b,('B4','F#5','G5'),11)
-foundry,song=song,[]
-
-# something found: the answer, in two bars, then the zone's music again
-for r,c,l in((28,(64,68,71),'E5:3 B5:3 C#6:10'),(33,(61,64,69),'A5:16')):
-    b=bar(); drone(b,r,v=11); arp(b,c,[0,1,2,1],9,1); lead(b,l,14)
-found,song=song,[]
-
-# ---- Falena, in D minor. Alva's theme backwards, slow: A Bb G A D. It is hers too.
-# Three wingbeats on the signal, a hole in the dark, and the blow on step 10. The fight counts
-# its bars, so nothing comes in before or after its time: bar 0 the lens, bar 1 she comes, then round.
+def put(b,c,s,i,m=None,v=15): b.ev[c][s]=(i,m,max(0,min(15-v,15)))
+def bass(b,root,pat,i='buzz',v=15):
+    for s,c in enumerate(pat):
+        if c!='.': put(b,0,s,i,root+dict(x=0,o=12).get(c,7),v)
+def throb(b,root,pat,v=9): bass(b,root,pat,'sub',v)
+def under(b,root,v=9): put(b,0,0,'drone',root,v)
 def thump(b,steps):
-    """A kick with a floor under it. The buzz comes back when it is over."""
+    """A kick with a floor under it. The bass comes back when it is over."""
     for s in steps:
-        f=s*T
-        for k,p in enumerate((200,420,800,1300,1750,2050)): b.per[f+k,0]=p; b.vol[f+k,0]=15-k//2
-        b.sh[f:f+T]=-1
-        if s<15 and b.vol[f+T,0]==16: b.sh[f+T]=8
-def crack(b,steps,v=15):
+        was=next((e for e in b.ev[0][s::-1] if e),('off',None,0)); put(b,0,s,'thump')
+        if s<15 and not b.ev[0][s+1]: b.ev[0][s+1]=was
+def drum(b,i,steps,v=15,room=0):
     for s in steps:
-        for k in range(10):
-            f=s*T+k; q=v-k*4//3
-            if f<BAR and q>0: b.noi[f,1]=1; b.ton[f,1]=k<3; b.per[f,1]=380+k*220; b.vol[f,1]=q; b.np[f]=5+k
+        put(b,1,s,i,None,v)
+        if room and s<15 and b.ev[1][s+1] and b.ev[1][s+1][0]=='pick': b.ev[1][s+1]=None
+def crack(b,steps,v=15): drum(b,'crack',steps,v,1)
+def hat(b,steps,v=8): drum(b,'hat',steps,v)
+def blow(b,steps,v=15): drum(b,'blow',steps,v,1)
+def clank(b,steps,v=12): drum(b,'clank',steps,v,1)
+def tick(b,steps,v=11):
+    for n,s in enumerate(steps): put(b,1,s,('tick','tock')[n%2],None,v)
+def gust(b,v=6,way='both'):
+    if way!='down': put(b,1,0 if way=='both' else 8,'rise',None,v)
+    if way!='up': put(b,1,8 if way=='both' else 0,'fade',None,v)
+def pick(b,ch,pat,v):
+    for s in range(16): c=pat[s%len(pat)]; put(b,1,s,'pick',ch[c%3]+c//3*12,v)
+def harp(b,notes,v=9,c=1):
+    for s,m in notes: put(b,c,s,'bell',m,v)
+def ask(b,notes,v=12): harp(b,[(s,nt(n)) for s,n in zip((0,3,6),notes)],v,2)
 def wings(b,m,v):
-    """Two notes a half step apart, beating faster than the eye, brighter to the third beat."""
-    for f in range(48): b.per[f,1]=tp(m+(f//3)%2); b.vol[f,1]=v+f//18*2-(f%18)//6
-b=bar(); ask(b,('A4','E5','F5'),8)
-b=bar(); bass(b,26,'x...............',False); wings(b,62,3); b.vol[48:60,0]=0; crack(b,(10,),9)
-for i,(r,m,l) in enumerate(((38,62,'A4:8 -:2 A#4:3 G4:3'),(38,62,'A4:8 -:2 D5:6'),(34,65,'F5:8 -:2 D5:3 A#4:3'),(33,64,'A4:8 -:2 C#5:6'),
- (38,69,'A5:8 -:2 A#5:3 G5:3'),(39,70,'A#5:8 -:2 G5:6'),(31,67,'D6:8 -:2 A#5:3 G5:3'),(33,69,'E6:8 -:2 C#6:3 E6:3'))):
-    b=bar(); bass(b,r,'x..x..x...x.xoxx',True); b.vol[48:60,0]=0; wings(b,m,5+i//4*2)
-    thump(b,(0,3,6,10,13)); crack(b,(10,14) if i%4<3 else (10,12,13,14,15)); hat(b,(12,),9); lead(b,l,14)
-falena,song=song,[]
+    for k in 0,1,2: put(b,1,k*3,'wing',m,v+k*2)
+    put(b,1,8,'off')
+def water(b,s,n):
+    for d,w in((0,0),(2,4),(5,7)):
+        if s+d<16: put(b,2,s+d,'drop',nt(n),10-w)
+def play(bars,line,i,v):
+    t=0; last=None
+    for tok in line.split():
+        n,l=tok.split(':'); b=bars[t//16] if t<len(bars)*16 else None
+        if n!='-': last=nt(n); put(b,2,t%16,i,last,v)
+        elif i=='voice' and last: put(b,2,t%16,'echo',last,v); last=None
+        else: put(b,2,t%16,'off')
+        t+=int(l)
+def sing(bars,line,v=11): play(bars,line,'voice',v)      # where it rests, its echo is heard
+def lead(b,line,v=13): play([b],line,'lead',v)
+def done(): global song; s,song=song,[]; return s
 
-# ---- packing
-# A tune is a list of three pointers a quarter bar, one a channel, ended by 0 and where to go on.
-# A block is a run of: registers that change (6 bits), frames to rest after (2 bits), values.
-CHAN=((0,1,8,11,12,13),(2,3,9,6,7),(4,5,10)); Q=BAR//4
-def regs(b):
-    R=np.zeros((BAR,14),int)
-    for c in range(3): R[:,c*2]=b.per[:,c]&255; R[:,c*2+1]=b.per[:,c]>>8; R[:,8+c]=b.vol[:,c]
-    R[:,6]=b.np; R[:,7]=sum((~b.ton[:,c]).astype(int)<<c|(~b.noi[:,c]).astype(int)<<(3+c) for c in range(3))
-    R[:,11]=b.ep&255; R[:,12]=b.ep>>8; R[:,13]=b.sh; return R
-def pack(R,ch):
-    ops=[]; last=None
-    for f in R:
-        m=0; d=[]
-        for i,r in enumerate(ch):
-            if f[13]>=0 if r==13 else last is None or f[r]!=last[r]: m|=1<<i; d.append(int(f[r]))
-        last=f
-        if not m and ops and ops[-1][2]<3: ops[-1][2]+=1
-        else: ops.append([m,d,0])
-    return b''.join(bytes([m|n<<6]+d) for m,d,n in ops)
-TUNES=dict(idol=(idol,4),surface=(surface,0),overgrowth=(overgrowth,0),foundry=(foundry,0),found=(found,1),falena=(falena,2))
+# Every zone opens with the same question, in the rhythm of the light: fifth, ninth, tenth.
+# It is only answered when something is found, and at the end. Alva's theme is A E D F E in
+# that rhythm, and its last note hangs. Every tune is made of the two.
+SIGNAL='x..x..x.........'; ROLL=[0,3,2,4,3,5,4,2]; UPDN=[0,2,3,4,5,4,3,2]
+# ---- the watch, in A minor. It starts as a pulse in the dark, gathers a beat, and is alone again.
+chord=dict(A=(33,57,60,64),F=(29,53,57,60),D=(38,53,57,62),b=(34,53,58,62),E=(28,52,56,59))
+for i,c in enumerate('AAbAAFAbDbEEAFDbFEAbAA..'):
+    b=bar()
+    if c=='.':
+        put(b,0,0,'off'); gust(b,4) if i<23 else water(b,4,'E5')
+        continue
+    r,x,y,z=chord[c]
+    if i<4 or i>19 or i==11:
+        throb(b,r,SIGNAL,14 if i==11 else 8 if i>19 else 11)
+        if i==11: blow(b,(0,3,6),13)
+        elif i%2: gust(b,6)
+    elif i<12: throb(b,r,'x..x..x.x..x..x.',12); harp(b,((0,x),(4,z),(8,y),(12,z)),8)
+    else:
+        bass(b,r,'x..x..x.x..x.xxo' if i%2 else 'x..x..x.x..x..x.'); pick(b,(x,y,z),(0,2,1,2,3,2,1,2),9)
+        thump(b,(0,6,8) if i<16 else (0,3,6,10)); hat(b,(2,10,14),7); crack(b,(4,12),12 if i<16 else 14)
+sing(song[0:4],'E4:3 B4:3 C5:6 -:4',9)
+sing(song[4:12],'A3:3 E4:3 D4:6 -:4 F4:3 E4:9 -:4 A3:3 E4:3 D#4:6 -:4 F4:3 E4:9 -:4 D4:3 A4:3 G#4:6 -:4 A#4:3 A4:9 -:4 G#4:3 B4:3 C5:10 B4:12 -:4',13)
+sing(song[12:22],'A4:3 E5:3 D5:6 -:4 F5:3 E5:9 -:4 D5:3 A5:3 G#5:6 -:4 A#5:3 A5:9 -:4 C5:3 F5:3 E5:10 E5:3 D5:3 B4:10 A4:3 E5:3 D5:10 F5:3 E5:13 -:16',14)
+watch=done()
+
+# ---- salt, in G minor. Alva's theme upside down, G C D Bb C, in bells: where it rose it falls.
+# Cold and wide: half the beats of the others, and each lands harder.
+salts=dict(G=(31,55,58,62),e=(27,55,58,63),C=(36,55,60,63),D=(26,54,57,62),F=(29,53,57,60),a=(32,56,60,63))
+for i,c in enumerate('GGeGGeCDGaCDGeFDGaCDGeCD'):
+    b=bar(); r,x,y,z=salts[c]
+    if i<4 or i>19:
+        throb(b,r,SIGNAL,12 if i<4 else 13)
+        if i%2: gust(b,5)
+        else: harp(b,((8,z+12),(11,y+12),(14,x+12)),7)
+        if i>19: blow(b,(0,),13)
+    elif i<12: throb(b,r+12*(r<28),'x..x..x.x.......',13); harp(b,((2,x+12),(6,z+12),(10,y+12),(14,z+12)),8); thump(b,(0,)); blow(b,(8,),12) if i%2 else None
+    else:
+        bass(b,r,'x..x..x.x..xx.o.' if i%2 else 'x..x..x.x...x.x.'); harp(b,((2,x+12),(4,y+12),(6,z+12),(10,z+12),(12,y+12),(14,x+12)),10)
+        thump(b,(0,3,6) if i%2 else (0,6,11)); blow(b,(8,),15); hat(b,(4,13),8)
+        if i%4==3: crack(b,(12,14,15),14)
+ask(song[0],('D5','A5','A#5'),10); ask(song[2],('D5','A5','A#5'),8); put(song[4],2,0,'off')
+for b,l in zip(song[4:12],('G5:3 C5:3 D5:10','A#4:3 C5:13','D#5:3 G4:3 A#4:10','A4:3 F#4:13','G5:3 C5:3 C#5:10','D#5:3 C5:13','D5:3 D#5:3 G5:10','F#5:16')): play([b],l,'bell',13)
+for b,l in zip(song[12:20],('G5:6 D5:2 A#4:4 D5:4','G5:3 A#5:3 G5:10','A5:6 F5:2 C5:4 F5:4','F#5:3 A5:3 F#5:6 D5:4','A#5:6 G5:2 D5:4 G5:4','C6:3 A#5:3 G#5:10','G5:4 D#5:4 C5:4 D#5:4','D5:6 F#5:6 A5:4')): lead(b,l,14)
+sing(song[20:],'G4:3 C4:3 D4:6 -:4 A#3:3 C4:9 -:4 G4:3 C4:3 D#4:6 -:4 A4:3 F#4:9 -:4',12)
+salt=done()
+
+# ---- the press, in E with a flat second. Hammers on the signal, and Alva's theme in the bass,
+# a bar to a note. At the end, under the iron, a heart.
+def heart(b,root,v=13): throb(b,root,'x.x.............',v)
+for i,r in enumerate((28,28,29,28,28,35,33,36,35,29,28,35,28,29,28,36,35,33,29,35,28,28,29,28)):
+    b=bar()
+    if i>19: heart(b,r,14); gust(b,5) if i%2 else blow(b,(0,),11); continue
+    if i<12: bass(b,r,'x..x..x...x.x...'); thump(b,(0,3,6))
+    else: bass(b,r,'x.xxx.xxx.xxx.xx'); thump(b,(0,3,6,10))
+    if i>3: hat(b,(2,10,14) if i<12 else (2,8,10,14),8)
+    clank(b,(4,12) if i%2==0 else (4,10,12),13+(i>11)); crack(b,(8,) if i<12 else (12,),15)
+    if i in(3,11,19): crack(b,(12,14,15),14)
+ask(song[0],('B3','F#4','G4'),11); ask(song[2],('B3','F#4','G4'),11)
+for b,l in zip(song[4:21],('E4:6 F4:2 G4:4 F4:4','D#4:6 F#4:6 B3:4','A4:6 C5:6 B4:4','G4:10 E4:6','F#4:6 D#4:10','A4:3 C5:3 F5:10','E5:6 D5:4 B4:6','D#5:16',
+ 'E5:3 F5:3 G5:10','A5:6 G5:2 F5:8','B5:3 G5:3 E5:6 G5:4','C6:6 B5:2 G5:4 E5:4','D#5:4 F#5:4 B5:8','C6:3 B5:3 A5:6 E5:4','F5:4 A5:4 C6:4 F6:4','D#6:12 B5:4','-:16')): lead(b,l,13+(b in song[12:]))
+press=done()
+
+# ---- the First, in A minor. The roots walk Alva's theme, A E D F E, a bar or two to a note,
+# and every eighth bar everything stops but the signal.
+RUN=('x.xxo.xxx.xx5.xo','x.xxx.xoo.xxx.x5')
+def drive(r,ch,l,i,hard):
+    b=bar(); bass(b,r,RUN[i%2]); pick(b,ch,ROLL,11 if hard else 9); lead(b,l,15 if hard else 14)
+    thump(b,(0,3,6,8,11) if hard else (0,3,6,10)); hat(b,(2,6,10,14),9); crack(b,(4,7,12,15) if hard else (4,12))
+def hits(r,fill=()): b=bar(); bass(b,r,SIGNAL); put(b,0,9,'off'); put(b,2,0,'off'); blow(b,(0,3,6)); crack(b,fill)
+am,em,dm,f_,e_,bb=(57,60,64),(55,59,64),(57,62,65),(57,60,65),(56,59,64),(58,62,65)
+hits(33); hits(33,(12,14,15))
+for i in 0,1: b=bar(); bass(b,33,RUN[i]); thump(b,(0,3,6,10)); hat(b,(2,6,10,14),8); crack(b,(4,12) if i<1 else (4,8,12,13,14,15))
+for i,(r,c,l) in enumerate(((33,am,'A4:3 E5:3 D5:10'),(28,em,'B4:3 E5:3 G5:6 F5:4'),(38,dm,'A4:3 F5:3 E5:10'),(38,dm,'D5:4 F5:4 A5:8'),
+ (29,f_,'A5:3 C6:3 A5:6 F5:4'),(28,e_,'G#5:12 E5:4'),(28,e_,'B5:3 D6:3 C6:4 B5:6'))): drive(r,c,l,i,0)
+hits(28,(12,13,14,15))
+for i,(r,c,l) in enumerate(((33,am,'E6:6 D6:2 C6:4 D6:4'),(28,em,'B5:10 G5:2 B5:4'),(38,dm,'A5:3 F6:3 E6:10'),(34,bb,'D6:4 F6:4 D6:4 A#5:4'),
+ (29,f_,'C6:6 A5:2 C6:4 F6:4'),(28,e_,'E6:3 F6:3 E6:6 D6:4'),(28,e_,'B5:4 D6:4 F6:4 E6:4'))): drive(r,c,l,i,1)
+hits(28)
+for r in 33,34,33,39: b=bar(); bass(b,r,'x.....x...x.....'); thump(b,(0,)); blow(b,(8,),13); hat(b,(4,6,14),6)      # it looks at you
+sing(song[-4:],'A3:3 E4:3 D4:6 -:4 F4:3 E4:9 -:4 A3:3 E4:3 D#4:6 -:4 A4:3 G4:3 D#4:6 -:4',12)
+for i,(r,c,l) in enumerate(((28,e_,'B4:16'),(29,f_,'C5:16'),(30,(57,60,66),'D#5:16'),(32,(56,62,65),'F5:4 G#5:4 B5:4 D6:4'))):
+    b=bar(); bass(b,r,'x'*16); pick(b,c,UPDN,8+i); thump(b,(0,4,8,12)); crack(b,((8,),(4,12),(4,8,12,14),(4,6,8,10,11,12,13,14,15))[i],13+i//2); lead(b,l,14)
+first=done()
+
+# ---- something found, or a lamp lit: the answer, in two bars, then the zone's music again
+for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,73)) if i<1 else ((0,69),(4,64),(8,61),(12,57)),10-i)
+sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
+found=done()
+TUNES=dict(found=(found,1),watch=(watch,0),salt=(salt,0),press=(press,0),first=(first,4))
+
+# ---- packing. A tune is a line a bar: where its three voices are written, and how far the
+# bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,
+# 96+n n+1 steps for all that follows, 112+n quieter by n, 128+n instrument n, 160+n play
+# instrument n without a note, 192 let it sound.
+def write(ev,move=0):
+    ev=list(ev); o=b''; L=A=I=None; s=0
+    while s<16:
+        e=ev[s]; n=1
+        while s+n<16 and ev[s+n] is None: n+=1
+        if n!=L: o+=bytes([95+n]); L=n
+        if e is None: o+=b'\xc0'; s+=n; continue
+        i,m,a=e
+        if a!=(A or 0) and i!='off': o+=bytes([112+a]); A=a
+        if m is None: o+=bytes([160+ID[i]])
+        else:
+            if i!=I: o+=bytes([128+ID[i]]); I=i
+            k=m-LOW-move; assert 0<=k<96; o+=bytes([k])
+        s+=n
+    return o
+def line(b,start=0):
+    ev=[list(e) for e in b.ev]
+    for e in ev:
+        if start and not e[0]: e[0]=('off',None,0)
+    low=[e[1] for e in ev[0] if e and e[1] is not None]; move=low[0]-48 if low else 0
+    return write(ev[0],move),write(ev[1]),write(ev[2]),move&255
 def build(names,org):
-    """The named tunes from address org on: bytes, and where each one starts."""
-    blocks={}; lists=[]; at={}; a=org
+    """The instruments, the notes and the named tunes, from org on: bytes, where each tune starts, and the two tables."""
+    w=lambda x:bytes((x&255,x>>8)); o=b''.join(w(tp(m)) for m in range(LOW,LOW+96)); notes=org
+    blob=b''.join(INS.values()); a=org+len(o)+2*len(INS); table=org+len(o)
+    for i in INS.values(): assert len(i)<256; o+=w(a); a+=len(i)
+    o+=blob; seen={}; lines={}
     for n in names:
-        bars,loop=TUNES[n]; at[n]=a; o=[]
-        for b in bars:
-            R=regs(b)
-            for q in range(0,BAR,Q): o+=[blocks.setdefault(pack(R[q:q+Q],c),len(blocks)) for c in CHAN]
-        lists.append((o,a+loop*24)); a+=2*len(o)+4
-    ad=[]
-    for p in blocks: ad.append(a); a+=len(p)
-    w=lambda x:bytes((x&255,x>>8))
-    return b''.join(b''.join(w(ad[i]) for i in o)+w(0)+w(l) for o,l in lists)+b''.join(blocks),at
+        lines[n]=[line(b,not k) for k,b in enumerate(TUNES[n][0])]
+        for l in lines[n]:
+            for v in l[:3]:
+                if v not in seen: seen[v]=org+len(o); o+=v
+    at={}
+    for n in names:
+        at[n]=org+len(o)
+        for l in lines[n]: o+=b''.join(w(seen[v]) for v in l[:3])+bytes([l[3]])
+        o+=w(0)+w(at[n]+7*TUNES[n][1])
+    return o,at,notes,table
+
+# ---- the player again, step for step as in sound.asm, so that what is heard here is what the machine plays
+class Voice:
+    def __init__(s): s.wait=s.hold=s.base=s.per=s.vol=s.att=s.move=0; s.mix=8; s.pat=b''; s.ins=s.cur=(b'\0',0); s.len=6
+def frames(bars,count,loop=0):
+    """count frames x 14 registers, R13 negative when not written."""
+    V=[Voice() for _ in range(3)]; R=np.zeros((count,14),int); noise=ep=0; k=-1; I=list(INS.values()); L=[line(b,not j) for j,b in enumerate(bars)]
+    for f in range(count):
+        shape=-1
+        if f%BAR==0:
+            k=k+1 if k+1<len(L) else loop
+            for c,v in enumerate(V): v.pat=L[k][c]; v.wait=v.att=0; v.move=0 if c else (L[k][3]+128)%256-128
+        for c,v in enumerate(V):
+            while not v.wait:
+                t=v.pat[0]; v.pat=v.pat[1:]
+                if t<96: v.base=v.per=tp(t+v.move+LOW); v.ins=v.cur; v.hold=0
+                elif t<112: v.len=(t-95)*T; continue
+                elif t<128: v.att=t-112; continue
+                elif t<160: v.cur=(I[t-128],0); continue
+                elif t<192: v.ins=(I[t-160],0); v.base=v.hold=0
+                v.wait=v.len
+            v.wait-=1
+            if v.hold: v.hold-=1
+            else:
+                p,i=v.ins
+                while 1:
+                    x=p[i]; i+=1
+                    if x<128 or x==255 or x<192: break
+                    i-=x-192
+                if x==255: ep=v.base+8>>4; v.per=ep*8; shape=8; v.vol=16; v.mix=8
+                elif x>127: v.hold=x-129
+                else:
+                    v.vol=max((x&15)-v.att,0); v.mix=(0 if x&16 else 8)|(1 if x&32 else 0)
+                    if x&16: noise=p[i]; i+=1
+                    if x&64:
+                        q=p[i]; i+=1
+                        if not v.base: v.per=q*8
+                        else: d=v.base>>(q&7) if q&7 else 0; v.per=v.base-d if q&8 else v.base+d
+                v.ins=(p,i)
+            if not v.wait and v.vol==16: v.vol=9
+            R[f,c*2]=v.per&255; R[f,c*2+1]=v.per>>8; R[f,8+c]=v.vol
+        R[f,6]=noise; R[f,7]=sum(v.mix<<c for c,v in enumerate(V)); R[f,11]=ep&255; R[f,12]=ep>>8; R[f,13]=shape
+    return R
 
 # ---- effects: per frame period, volume, noise; from light to heavy, a light one never cuts a heavy one
 FX={}; fxs=bytearray()                          # where each begins, and all of them
@@ -249,6 +289,5 @@ fx('hurt',[(700+(i%3)*300+i*20,15-i*.6,20 if i<4 else 255) for i in range(22)])
 fx('wake',[(3000-i*45+(i%4)*60,min(6+i*.3,15) if i<40 else max(1,15-(i-40)*.7),31-i//3 if i<60 else 255) for i in range(58)])
 if __name__=='__main__':
     import sys
-    if 'wav' in sys.argv:
-        from ay import render,save
-        for n,(bars,_) in TUNES.items(): save(n+'.wav',render(np.concatenate([regs(b) for b in bars])))
+    from ay import render,save
+    for n in sys.argv[1:] or TUNES: bars,loop=TUNES[n]; save(n+'.wav',render(frames(bars,len(bars)*BAR,loop)))

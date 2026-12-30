@@ -209,29 +209,31 @@ def edges(w):
     g.visit(room('NADIR'),30,84); [w.f('') for _ in range(20)]; assert g.pos==(room('NADIR'),30,84),g.pos
     for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==room('NADIR'),('left the idol',g.pos)
     print('edges hold')
+AY=(0,1,8,11,12,2,3,9,6,7,4,5,10)
 def tunes(w):
-    """The machine plays every tune as it was written."""
+    """The machine plays every tune as it was written, twice through where it goes round."""
     import music
-    g=w.g; order=(0,1,8,11,12,2,3,9,6,7,4,5,10)
+    g=w.g; m=g.m; g.to('main'); m[0x5B00]=0x76; m[0x5B01]=0x18; m[0x5B02]=0xFD; g.r[24]=0x5B00       # nothing else to do
     for n,(bars,loop) in music.TUNES.items():
-        R=np.concatenate([music.regs(b) for b in bars]); g.to('isr'); m=g.m; a=sym['T_'+n.upper()]
-        for v,o in((a&255,0),(a>>8,1)): g.put('song',v,o)
-        g.put('tunebank',sym['B_'+n.upper()]|16); g.put('left',0); g.put('sfx',0); g.put('sfx',0,1)
-        for i in range(len(R)+24):
-            f=R[i if i<len(R) else loop*96+i-len(R)]; g.p.env=-1; g.to('isr.quiet'); got=[g.p.ay[r] for r in order]; want=[int(f[r]) for r in order]
+        F=music.frames(bars,(2*len(bars)-loop)*music.BAR,loop); g.to('isr.quiet'); a=sym['T_'+n.upper()]
+        for v in range(sym['va'],sym['noise']+1): m[v]=0
+        for k,v in dict(song=a&255,left=0,sfx=0,next=0).items(): g.put(k,v)
+        g.put('song',a>>8,1); g.put('sfx',0,1); g.put('next',0,1)
+        for i,f in enumerate(F):
+            g.p.env=-1; g.to('isr'); g.to('isr.quiet'); got=[g.p.ay[r] for r in AY]; want=[int(f[r]) for r in AY]
             assert got==want and g.p.env==f[13],(n,i,got,want,g.p.env,f[13])
-            g.to('isr')
-    print('plays every tune')
+    g.r[24]=sym['main']; print('plays every tune')
 def pulse(w):
     """A new zone waits for the pulse, then starts on its first note."""
     import music
-    g=w.g; order=(0,1,8,11,12,2,3,9,6,7,4,5,10); first=music.regs(music.TUNES['overgrowth'][0][0])[0]
+    g=w.g; first=music.frames(music.TUNES['salt'][0],1)[0]
+    heard=lambda R:[int(R[7]),*(int(R[8+c]) for c in range(3)),*(R[c*2]+256*R[c*2+1] for c in range(3) if R[8+c])]      # a silent voice may have any period
     for wait in(3,40,60):
         g.put('where',0); g.put('playing',0); g.put('fanfare',1); [w.f('') for _ in range(100)]
         while g.b('beat')!=wait: g.to('isr'); g.to('isr.quiet')
         g.put('where',room('ARMOURY')); g.put('fanfare',1); w.f(''); n=0
         while g.b('next',1): last=g.b('beat'); g.to('isr'); g.to('isr.quiet'); n+=1; assert n<=48,'it never comes'
-        assert last in(47,95) and [g.p.ay[r] for r in order]==[int(first[r]) for r in order],(wait,last)
+        assert last in(47,95) and heard(g.p.ay)==heard(first),(wait,last,heard(g.p.ay),heard(first))
     g.put('where',0); print('tunes change on the pulse')
 def weight(w):
     """A jump does not silence a wound, a wound silences a jump."""
@@ -481,7 +483,6 @@ def part(k):
     elif k=='stick': stick(w)
     elif k=='code': code(w)
     elif k=='dusk': w.side('E','leave the crash'); dusk(w)
-    elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')
