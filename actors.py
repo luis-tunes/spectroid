@@ -205,6 +205,31 @@ def wing():
     for m in(38,46): t=(32-x)/32; v&=~(dn&(np.abs(y-(34+(m-34)*t*1.5))<.5)&(q>6))
     v&=~((np.abs(y-hem-1.5)<1.1)&(x<30))
     return v.reshape(64,k,32,k).mean((1,3))>.5
+def sing():
+    """The statue on its plinth, head back, its whole face one open mouth."""
+    f=Fig(); x,y=12,8.0
+    for s in(-1,1): f.limb([(x+s*2.4,y-2.4),(x+s*4.6,y-4.6),(x+s*(7.4+(s<0)),y-5.0)],.6,.6,1,.8)
+    f.poly([(x-2.6,y+3.2),(x+2.6,y+3.2),(x+4.6,24.4),(x-4.6,24.4)])
+    for s in(-1,1): f.limb([(x+s*2.4,y+6),(x+s*6.2,y+8.6),(x+s*7.6,y+5.0)],1.0,.9)                                  # hands held out, open
+    f.poly([(5,24),(19,24),(20.4,27.6),(3.6,27.6)]); f.limb([(5,25.9),(19,25.9)],.3,.3,0,0)
+    f.ell((x,y),(4.6,4.4)); f.ell((x,y+.6),(2.5,3.0),0,0)
+    f.limb([(x-1.4,y+8),(x+.2,y+10.5),(x-1.0,y+13),(x+.4,y+15)],.34,.34,0,0); return f.out()
+def urchin(k):
+    """A knot of salt all points, long and then short."""
+    f=Fig(); c=(12,8)
+    for i in range(12):
+        a=i*30+15; r=(7.6,5.9)[k]+(i%2)*(0,1.0)[k]; e=P(c,a,r); e=(12+(e[0]-12)*1.42,e[1]); f.limb([c,e],1.7,.3,1,.5)
+    f.ell(c,(5.4,4.2)); f.poly([(12,5.4),(14.6,8),(12,10.6),(9.4,8)],0,0); f.poly([(12,6.8),(13.2,8),(12,9.2),(10.8,8)],1,0); return tuple(q[:16] for q in f.out())
+def crab(s):
+    """A crab in a shell of salt, wider than tall. Its four places are its steps."""
+    f=Fig(); y=9.4
+    for q in(-1,1):
+        for i in range(3): o=np.sin((s/4+i/3+(q>0)*.5)*2*np.pi); f.limb([(12+q*(3+i),y+1),(12+q*(6.2+i*1.5),y+.4+i*.5),(12+q*(6.6+i*1.7)+o*1.1,15.2)],.7,.45,1,.5)
+        f.limb([(12+q*5,y-1),(12+q*8.6,y-3.0),(12+q*7.8,y-5.6)],.9,.8); f.ell((12+q*8.0,2.9),(2.4,2.2),1,.7); f.limb([(12+q*7.4,.2),(12+q*7.8,3.0)],.55,.4,0,0)    # claws up
+    f.poly([(12-6.4,y+1.6),(12-4.2,y-3.4),(12,y-4.6),(12+4.2,y-3.4),(12+6.4,y+1.6),(12,y+3.6)])
+    f.limb([(12,y-4),(12,y+1)],.35,.35,0,0)
+    for q in(-1,1): f.limb([(12+q*.4,y-1),(12+q*4.4,y+.6)],.35,.35,0,0)
+    return tuple(q[:16] for q in f.out())
 def lamp(lit):
     """The lamp that keeps your place: a round glass on a foot, hung or stood."""
     f=Fig(); f.limb([(12,.8),(12,2.4)],.5,.5); f.limb([(9.6,3.0),(14.4,3.0)],.7,.7); f.ell((12,8),(5.2,4.7)); f.ell((12,8),(4.1,3.6),0,0)
@@ -215,9 +240,11 @@ def lamp(lit):
     else: f.limb([(12,9.4),(12,11)],.5,.5,1,0)
     f.limb([(12,13),(12,13.6)],2.0,2.0); f.limb([(8,15),(16,15)],.8,.8); return tuple(q[:16] for q in f.out())
 # The creatures, and the lamps that keep your place or set a mark.
-WATCH={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1),'spin0':spin(0),'spin1':spin(1),'wheel':cog(0)}
+WATCH={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1),'spin0':spin(0),'spin1':spin(1),'wheel':cog(0),
+ 'sing':sing(),'urch0':urchin(0),'urch1':urchin(1),'crab':crab(0)}
+TURN=dict(wheel=cog,crab=crab)                                      # each of their four places is a step
 if __name__=='__main__':
-    A|=WATCH; n=list(A); im=np.full((5*32,10*28,3),40,'uint8')
+    A|=WATCH; n=list(A); im=np.full((6*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):
         v,m=A[k]; y,x=(i//10)*32+2,(i%10)*28+2; h=v.shape[0]; t=im[y:y+h,x:x+24]; t[:]=(0,0,90); t[m]=0; t[v]=255
-    Image.fromarray(im).resize((10*28*6,5*32*6),0).save('actors.png')
+    Image.fromarray(im).resize((10*28*6,6*32*6),0).save('actors.png')

@@ -4,7 +4,10 @@
 ;   the spider lets itself down over a light, and flees one held up to it,
 ;   the wheel is turned back by a shot,
 ;   and a lamp put out is not there, while its glare dazes them all,
-;   the moth goes to a shot, then to a lamp not yet lit, then to Alva.
+;   the moth goes to a shot, then to a lamp not yet lit, then to Alva,
+;   the singer is silent while the lantern is on her,
+;   the urchin floats up in the light and sinks without it,
+;   the crab flees the light and follows a turned back.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
 creatures:
@@ -54,8 +57,10 @@ creatures:
         ld l,a
         jp (hl)
 acts:   dw lamp,crawler,0,0,0,0,0,stands,moth,walker,spider,wheel,0
+        dw singer,urchin,crab
 ; by kind, from 6: what an ember takes, and a flame
 weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11,0
+        db $21,$30,$21
 KINDS   EQU $-weak+6
 
 stands: ld a,$05                ; dim: it does no harm
@@ -500,4 +505,104 @@ moth:   inc (ix+TIME)
         ret z
         or a
         sbc hl,bc
+        ret
+
+; Her mouth opens on the first tick of the bar and stays open for two, then she
+; lets go. The lantern shuts it. Shut, she is the statue that does nothing.
+singer: ld a,(ix+SPR)
+        inc a
+        jr nz,.old
+        ld a,(ix+Y)             ; her feet where shorter ones have theirs
+        sub 12
+        ld (ix+Y),a
+.old:   call shone
+        jr c,.hush
+        ld a,(dark)
+        or a
+        jr nz,.hush
+        call tick
+        or a
+        jr nz,$+6
+        inc a
+        ld (ix+TIME),a
+        cp 2
+        jr nz,.sing
+        dec (ix+TIME)
+        jr nz,.hush
+        ld a,(ix+X)
+        add a,8
+        ld b,a
+        ld a,(ix+Y)
+        add a,6
+        ld c,a
+        call spit
+.hush:  ld (ix+TIME),0
+.sing:  ld a,(ix+TIME)
+        dec a
+        ld a,$45
+        ld (ix+SPR),S_SING
+        ret z
+        ld (ix+SPR),S_SALT
+        ld a,$05
+        ret
+
+; A knot of salt. What light it has left is in VX. A flame goes through it.
+urchin: call shone
+        jr nc,$+6
+        ld (ix+VX),40
+        ld a,(ix+VX)
+        or a
+        ld a,(ix+Y)
+        jr z,.sink
+        dec (ix+VX)
+        sub 2
+        jr c,.done
+        ld c,a
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        call cellat
+        or a
+        ld a,c
+        jr z,.set
+        jr .done
+.sink:  cp (ix+VY)
+        jr z,.done
+        inc a
+.set:   ld (ix+Y),a
+.done:  ld a,(ix+VX)
+        or a
+        ld a,S_URCH0
+        jr z,$+3
+        inc a
+        ld (ix+SPR),a
+        call bite
+        ld a,$45
+        ret
+
+; A crab waits, dim, until there is a back to follow.
+crab:   ld (ix+SPR),S_CRAB
+        ld (ix+VY),0
+        call shone
+        jr c,.flee
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        call waist
+        ld c,a
+        call herod
+        ld hl,88<<8|20
+        call near
+        ld a,$05
+        ret nc
+        call toward
+        jr .go
+.flee:  call toward
+        neg
+.go:    add a,a
+        ld (ix+VX+1),a
+        call way
+        call nz,move
+        call bite
+        ld a,$45
         ret

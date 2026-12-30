@@ -339,11 +339,11 @@ def beings(w):
     """What light does to the creatures, on a flat floor."""
     g=w.g; w.f(''); foe=lambda o:g.b('foe0',o); run=lambda n,k='':[w.f(k) for _ in range(n)]
     def put(kind,x,y,hx,face='P',more=()):
-        run(80); w.god=True; run(1,face); run(8)
+        g.put('foe0',0); run(80); w.god=True; run(1,face); run(8)
         for i in range(704): g.m[sym['CELL']+i]=int(i>=18*32)
         for i in range(sym['foe0'],sym['foe0']+4*sym['OBJ']): g.m[i]=0
         for i,v in enumerate((kind,x,y,*more,255)): g.m[sym['THINGS']+i]=v
-        for v in('safe','stun','pace','air'): g.put(v,0)
+        for v in('safe','stun','pace','air','dark','cool','gun','orb0','orb1','orb2'): g.put(v,0)
         g.put('hero',hx,3); g.put('hero',116,5); g.put('hp',5); w.god=False; g.call('things')
     put(13,60,128,60); assert foe(5)==116,'not on its feet'
     run(30); put(14,60,100,60); run(60); assert g.b('hp')==5,'the harmless hurt'
@@ -379,7 +379,27 @@ def beings(w):
     put(14,200,60,220); a=0
     for _ in range(300): run(1); a=max(a,foe(3))
     assert 200<a<231,('the moth at the edge',a)
-    print('light wakes, turns, draws and drives away')
+    print('light wakes, turns, draws and drives away'); deeper(w,put)
+def deeper(w,put):
+    """The creatures of the three deeper zones, on the same floor."""
+    g=w.g; foe=lambda o:g.b('foe0',o); run=lambda n,k='':[w.f(k) for _ in range(n)]; orbs=lambda:sum(g.b(o)==1 for o in('orb0','orb1','orb2'))
+    # the singer: warns, then sings, but not into the lantern
+    put(19,140,128,60,'O'); a=0; seen=0
+    for _ in range(200): run(1); a|=orbs(); seen|=foe(11)==0x45
+    assert foe(5)==116 and a and seen,'she does not sing'
+    put(19,140,128,60); run(70); a=0
+    for _ in range(200): run(1); a|=orbs(); assert foe(11)!=0x45,'mouth open in the light'
+    assert not a,'she sings into the light'
+    # the urchin: over your head in the light, home without it
+    put(20,120,128,60); run(100); assert foe(5)<112,('it does not float',foe(5))
+    put(20,120,128,60,'O'); run(100); assert foe(5)==128; g.put('foe0',90,5); run(120); assert foe(5)==128,'it does not sink'
+    # the crab
+    put(21,120,128,60); run(120); assert foe(3)>150,('it stays in the light',foe(3))
+    put(21,120,128,60,'O'); n=0
+    while g.b('hp')==5 and n<200: run(1); n+=1
+    assert 20<n<200,('it does not follow',n)
+    put(21,200,128,30,'O'); run(60); assert foe(3)==200 and foe(11)==5,'it follows from afar'
+    print('the deeper ones sing, float and follow')
 def arms(w):
     """The ember is thrown, waits and bites; the gleam dazes; the dark hides; fire runs along a wick."""
     g=w.g; w.f(''); g.put('powers',15); X,Y=60,116
@@ -469,7 +489,7 @@ def chart(w):
     g.keys('P'); g.to('map.close'); g.keys(''); g.to('main'); w.f(''); w.f(''); assert sum(a!=b for a,b in zip(old,g.scr()))<200; print('the map folds away')
 def shapes(w):
     """Every sprite, at each shift and both ways, is drawn as actors.py has it."""
-    import numpy as np; from actors import A,WATCH,cog
+    import numpy as np; from actors import A,WATCH,TURN
     g=w.g; w.f(''); h=sym['hero']; buf=sym['BUF']; n=0
     for k,(v,m) in (A|WATCH).items():
         for left in(0,1):
@@ -477,8 +497,10 @@ def shapes(w):
             if s is None: continue
             H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
             for x in(0,98,100,102,104):
-                if x&7 and k in('wing','ember','haste','tank','salt','spin0','spin1','dust0','dust1','dust2'): continue
-                if k=='wheel': V,M=cog(x>>1&3)
+                if x&7 and k in('wing','ember','haste','tank','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1'): continue
+                if k in TURN:                    # the left is the right in a mirror, steps and all
+                    V,M=TURN[k]((-x if left else x)>>1&3)
+                    if left: V,M=V[:,::-1],M[:,::-1]
                 got=[]
                 for back in(0,255):
                     for i in range(32*(H+2)): g.m[buf+32*39+i]=back
