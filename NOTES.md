@@ -162,7 +162,7 @@ and this text, in the same commit.
 - Things: a byte of 64 + mark before a thing means only if the mark is there,
   128 + mark only if it is not. At most 63 bytes a room. Kind 63 clears all
   cells of the kind in its x. opens and when in world.py write these.
-- Cells: 0 empty, 1 rock, 2 ledge, 3 crust, 4 glass, 6 wick, 8 L, 9 H, 10 X.
+- Cells: 0 empty, 1 rock, 2 ledge, 3 crust, 4 glass, 6 wick, 8 L, 9 H, 10 X, 11 Z.
   From 8 up they are rock until a mark opens them. 5 is hot air, 7 is
   kept for hidden cells and ledges of the dark. Bit 7 is a cell on its way
   out, still rock, and bit 6 one that has turned to light. Its mark is there already.
@@ -190,7 +190,7 @@ and this text, in the same commit.
   room. It never moves alone and always waits at row 16. In memory it is kind 18
   with 1 for up and 2 for down in x. The rest of the room stands still meanwhile.
   What it hides is kept in the printer's buffer, 5B28 to 5BFF.
-- Hatch: H opens, and sets its mark, when a head hits it from below. Use L or X
+- Hatch: H opens, and sets its mark, when a head hits it from below. Use L, X or Z
   for what only another mark opens.
 - Bosses: kinds from 20 up, F is Falena. things puts the kind in lair and the boss
   in foe0; boss sends it to far.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
