@@ -28,6 +28,7 @@ BUILD
     make        spectroid.tap
     make test   plays the whole game on a simulated 128K
     make prof   where the time of a frame goes, room by room
+    make check  proves the rooms are well made
     make film   spectroid.mp4, picture and sound
     make lab    lab.tap, a room to try the hero in, with every power
 
@@ -51,3 +52,4 @@ FILES
                     profile, the film
     feel.py         how the hero moves, measured
     lab.py          the room of make lab
+    check.py        shape, doors, things and colours of the rooms
