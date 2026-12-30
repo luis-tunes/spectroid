@@ -1,0 +1,3268 @@
+; SPECTROID. A descent in sixteen rooms, ZX Spectrum 128K, 50 frames a second.
+;
+; Every room is one painted screen, unpacked on entry.
+; BG    the clean room.   BUF  the room with sprites.
+; Each frame: copy last frame's changes to the screen ahead of the beam,
+; run the game, erase from BG, draw into BUF. Music runs on the interrupt.
+
+        DEVICE ZXSPECTRUM128
+BG      EQU $6000               ; 176 rows of 32
+ABASE   EQU $7600               ; the room's colours
+CELL    EQU $7900               ; what each cell is made of
+THINGS  EQU CELL+704
+BUF     EQU $A000
+GRAV    EQU $0038
+LEAP    EQU -$04B0
+
+EMPTY   EQU 0                   ; cells
+ROCK    EQU 1
+PLANK   EQU 2
+RDOOR   EQU 3
+WALL    EQU 4
+
+; object
+ALIVE   EQU 0                   ; kind, 0 none
+SPR     EQU 1
+X       EQU 3                   ; 8.8, this is the whole part
+Y       EQU 5
+VX      EQU 6
+VY      EQU 8
+TIME    EQU 10
+INK     EQU 11                  ; 0 keeps the colours of the place
+CUR     EQU 12                  ; col, row, height, width, ink, ink col, ink width, picture
+OLD     EQU 20
+LIFE    EQU 28
+OBJ     EQU 29
+NOBJ    EQU 14
+
+        ORG $8000
+start:  jp load
+
+begin:  di
+        ld sp,$C000
+        ld hl,$BE00             ; interrupt table
+        ld de,$BE01
+        ld bc,256
+        ld (hl),$BD
+        ldir
+        ld a,$C3
+        ld ($BDBD),a
+        ld hl,isr
+        ld ($BDBE),hl
+        ld a,$BE
+        ld i,a
+        im 2
+        call stick
+        ld a,B_SURFACE
+        ld hl,T_SURFACE
+        call play
+        ei
+title:  halt                    ; the loading picture waits for a key
+        ld hl,clock
+        inc (hl)
+        ld a,(hl)
+        and 32
+        ld a,$47
+        jr z,$+4
+        ld a,$41
+        ld hl,$5800+22*32+6
+        ld b,20
+.blink: ld (hl),a
+        inc hl
+        djnz .blink
+        ld a,(told)
+        or a
+        ld a,1
+        ld (told),a
+        ld de,22<<8|6
+        ld hl,tstart
+        ld b,20
+        call z,print
+        call input
+        ld a,(press)
+        or a
+        jr z,title
+        ld hl,(23672)
+        ld a,(clock)
+        xor l
+        or 1
+        ld l,a
+        ld (seed),hl
+
+newgame:
+        ld hl,vars
+        ld de,vars+1
+        ld bc,varsend-vars-1
+        ld (hl),0
+        ldir
+        ld a,5
+        ld (hp),a
+        ld (maxhp),a
+        ld a,1
+        ld (face),a
+        ld (hero+ALIVE),a
+        ld a,$47
+        ld (hero+INK),a
+        ld a,48
+        ld (hero+X),a
+        ld a,116
+        ld (hero+Y),a
+        call cls
+        call enter
+
+main:   ld hl,ticks             ; one game frame per interrupt, or late
+.sync:  ld a,(hl)
+        or a
+        jr nz,.go
+        halt
+        jr .sync
+.go:    ld (hl),0
+        call present
+        call think
+        call render
+        jr main
+
+; ---------------------------------------------------------------- rooms
+
+; Unpack room (where) and show it.
+enter:  ld hl,hero+X            ; where to return after a fall
+        ld a,(hl)
+        ld (backx),a
+        inc hl
+        inc hl
+        ld a,(hl)
+        ld (backy),a
+        ld hl,$5800             ; lights out
+        ld de,$5801
+        ld bc,703
+        ld (hl),0
+        ldir
+        ld hl,hero+OBJ          ; everything but the hero goes
+        ld de,hero+OBJ+1
+        ld bc,OBJ*(NOBJ-1)-1
+        ld (hl),0
+        ldir
+        ld hl,hero+CUR
+        ld b,16
+.clean: ld (hl),0
+        inc hl
+        djnz .clean
+        ld a,(where)            ; visited
+        call bitof
+        ld hl,seen
+        add hl,de
+        or (hl)
+        ld (hl),a
+        ld a,(where)            ; record: two packed streams
+        ld l,a
+        ld h,0
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,de
+        add hl,hl
+        ld de,rooms
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        push hl
+        ex de,hl
+        call setbank
+        ld de,BUF
+        call dzx0_standard
+        pop hl
+        ld a,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ex de,hl
+        call setbank
+        ld de,BG                ; colours, cells and things in one
+        call dzx0_standard
+        ld hl,BG
+        ld de,ABASE
+        ld bc,704
+        ldir
+        ld de,CELL
+        ld bc,704+64
+        ldir
+        ld hl,BUF               ; columns to rows
+        ld de,BG
+        ld c,32
+.col:   push de
+        ld b,176
+.down:  ld a,(hl)
+        inc hl
+        ld (de),a
+        ld a,e
+        add a,32
+        ld e,a
+        jr nc,$+3
+        inc d
+        djnz .down
+        pop de
+        inc de
+        dec c
+        jr nz,.col
+        call unlock
+        ld hl,BG
+        ld de,BUF
+        ld bc,5632
+        ldir
+        call things
+        call paintall
+        call title2
+        ld a,(where)
+        cp 15
+        jr nz,.calm
+        ld a,(dead)
+        or a
+        jr nz,.calm
+        ld a,24
+        ld (bosshp),a
+        ld hl,150
+        ld (sight),hl
+        xor a
+        ld (fanfare),a
+        ld a,B_IDOL
+        ld hl,T_IDOL
+        jr play
+.calm:  ld a,(fanfare)
+        or a
+        ret nz
+; The tune of the zone, unless it plays already.
+zone:   ld a,(where)
+        ld hl,T_SURFACE
+        cp 4
+        jr c,.got
+        ld hl,T_OVERGROWTH
+        cp 10
+        jr c,.got
+        ld hl,T_FOUNDRY
+        cp 15
+        jr c,.got
+        ld hl,T_SURFACE
+.got:   ld de,(playing)
+        or a
+        sbc hl,de
+        ret z
+        add hl,de
+        ld a,B_SURFACE          ; all three share a bank
+play:   di
+        or $10
+        ld (tunebank),a
+        ld (song),hl
+        ld (playing),hl
+        xor a
+        ld (left),a
+        ld a,95
+        ld (beat),a
+        ei
+        ret
+
+; Whole room from BUF and ABASE to the screen.
+paintall:
+        ld hl,BUF
+        ld c,0
+.row:   push bc
+        push hl
+        ld a,c
+        call scraddr
+        ex de,hl
+        pop hl
+        ld bc,32
+        ldir
+        pop bc
+        inc c
+        ld a,c
+        cp 176
+        jr nz,.row
+        ld hl,ABASE
+        ld de,$5800
+        ld bc,704
+        ldir
+        ret
+
+; Doors that were blown open stay open.
+unlock: ld a,(where)
+        cp 8
+        jr z,.first
+        cp 9
+        jr z,.first
+        cp 10
+        jr z,.second
+        cp 11
+        ret nz
+.second:
+        ld a,(doors)
+        and 2
+        ret z
+        jr clear
+.first: ld a,(doors)
+        and 1
+        ret z
+; Remove every door cell from CELL, ABASE and BG.
+clear:  ld hl,CELL
+        ld bc,0                 ; B row, C column
+.cell:  ld a,(hl)
+        cp RDOOR
+        jr nz,.next
+        ld (hl),EMPTY
+        push hl
+        ld de,ABASE-CELL
+        add hl,de
+        ld (hl),$47
+        ld a,b                  ; BG + row*256 + col
+        add a,high BG
+        ld h,a
+        ld l,c
+        ld de,32
+        push bc
+        ld b,8
+        xor a
+.wipe:  ld (hl),a
+        add hl,de
+        djnz .wipe
+        pop bc
+        pop hl
+.next:  inc hl
+        inc c
+        ld a,c
+        cp 32
+        jr nz,.cell
+        ld c,0
+        inc b
+        ld a,b
+        cp 22
+        jr nz,.cell
+        ret
+
+; Put the room's inhabitants in place: kind, x, y.
+things: ld hl,THINGS
+        ld ix,foe0
+.next:  ld a,(hl)
+        cp 255
+        ret z
+        inc hl
+        ld b,(hl)
+        inc hl
+        ld c,(hl)
+        inc hl
+        cp 1                    ; start
+        jr z,.next
+        cp 8                    ; idol
+        jr z,.next
+        cp 6
+        jr nc,.foe
+        push hl                 ; an item, unless taken
+        push bc
+        push af
+        ld a,(where)
+        call bitof
+        ld hl,taken
+        add hl,de
+        and (hl)
+        pop de
+        pop bc
+        pop hl
+        jr nz,.next
+        ld a,d
+        ld iy,item
+        ld (iy+ALIVE),a
+        add a,S_WING-2
+        ld (iy+SPR),a
+        ld a,b
+        sub 8
+        ld (iy+X),a
+        ld (iy+Y),c
+        ld (iy+INK),$46
+        jr .next
+.foe:   ld (ix+ALIVE),a
+        ld (ix+X),b
+        cp 7
+        jr z,.crawl
+        ld (ix+LIFE),2
+        ld (ix+INK),$42
+        ld (ix+VX+1),1
+        ld a,c
+        ld (ix+TIME),a
+        ld (ix+VY),c            ; the height it keeps
+        ld (ix+Y),c
+        jr .on
+.crawl: ld (ix+LIFE),3
+        ld (ix+INK),$46
+        ld (ix+VX+1),1
+        ld a,c
+        sub 8
+        ld (ix+Y),a
+.on:    ld de,OBJ
+        add ix,de
+        jr .next
+
+; A = bit for room A, DE = 0 or 1 for which byte.
+bitof:  ld d,0
+        ld e,a
+        srl e
+        srl e
+        srl e
+        and 7
+        ld b,a
+        inc b
+        ld a,$80
+.l:     rlca
+        djnz .l
+        ret
+
+; The room's name.
+title2: ld a,(where)
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,names
+        add hl,de
+        ld de,22<<8|8
+        ld b,16
+        call print
+        ld a,100
+        ld (named),a
+        ld a,$47
+        jr named2
+named2: ld hl,$5800+22*32+8
+        ld b,16
+.l:     ld (hl),a
+        inc hl
+        djnz .l
+        ret
+
+; Print B characters from HL at row D, column E, in the ROM's letters.
+print:  push bc
+        push hl
+        ld l,(hl)
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld bc,$3C00
+        add hl,bc
+        push de
+        ld a,d
+        and $18
+        or $40
+        ld b,a
+        ld a,d
+        rrca
+        rrca
+        rrca
+        and $E0
+        or e
+        ld e,a
+        ld d,b
+        ld b,8
+.l:     ld a,(hl)
+        srl a                   ; heavier
+        or (hl)
+        ld (de),a
+        inc hl
+        inc d
+        djnz .l
+        pop de
+        inc e
+        pop hl
+        inc hl
+        pop bc
+        djnz print
+        ret
+
+cls:    ld hl,$4000
+        ld de,$4001
+        ld bc,$1AFF
+        ld (hl),0
+        ldir
+        ld hl,.glyph            ; one pip in every cell of the last row
+        ld de,$50E0
+        ld c,8
+.line:  ld b,32
+        ld a,(hl)
+        inc hl
+.cell:  ld (de),a
+        inc e
+        djnz .cell
+        ld e,$E0
+        inc d
+        dec c
+        jr nz,.line
+        ret
+.glyph: db 0,$3C,$7E,$7E,$7E,$7E,$3C,0
+
+; ---------------------------------------------------------------- screen
+
+; HL = screen address of row A.
+scraddr:
+        ld l,a
+        and 7
+        ld h,a
+        ld a,l
+        and $C0
+        rrca
+        rrca
+        rrca
+        or h
+        or $40
+        ld h,a
+        ld a,l
+        add a,a
+        add a,a
+        and $E0
+        ld l,a
+        ret
+
+; Copy what changed from BUF to the screen, colours included.
+present:
+        ld ix,hero
+        ld b,NOBJ
+.un:    ld a,(ix+OLD+4)
+        or a
+        call nz,uncolour
+        ld de,OBJ
+        add ix,de
+        djnz .un
+        ld ix,hero
+        ld b,NOBJ
+.next:  push bc
+        ld a,(ix+OLD+2)
+        or a
+        jr z,.cur
+        cp (ix+CUR+2)           ; same shape, same column: one tall box
+        jr nz,.two
+        ld b,a
+        ld a,(ix+OLD)
+        cp (ix+CUR)
+        jr nz,.two
+        ld a,(ix+CUR+1)
+        ld h,(ix+OLD+1)
+        sub h
+        jr z,.level
+        jr nc,.lower
+        neg
+        ld h,(ix+CUR+1)
+.lower: cp 12
+        jr nc,.two
+        add a,b
+        ld l,(ix+CUR)
+        ld c,(ix+CUR+3)
+        call blit
+        jr .ink
+.level: ld a,(ix+OLD+7)         ; the very same picture needs no copy
+        cp (ix+CUR+7)
+        jr z,.ink
+        xor a
+        jr .lower
+.two:   ld a,(ix+OLD+2)
+        ld h,(ix+OLD+1)
+        ld l,(ix+OLD)
+        ld c,(ix+OLD+3)
+        call blit
+.cur:   ld a,(ix+CUR+2)
+        or a
+        jr z,.done
+        ld h,(ix+CUR+1)
+        ld l,(ix+CUR)
+        ld c,(ix+CUR+3)
+        call blit
+.ink:   ld a,(ix+CUR+4)
+        or a
+        call nz,colour
+.done:  pop bc
+        ld de,OBJ
+        add ix,de
+        djnz .next
+        ret
+
+; Copy a box: A height, H row, L column, C width 2 or 4.
+blit:   ld b,a
+        ld a,h
+        ld e,l
+        push hl
+        call scraddr
+        ld a,l
+        or e
+        ld e,a
+        ld d,h
+        pop hl
+        ld a,h                  ; HL = BUF + row*32 + col
+        rrca
+        rrca
+        rrca
+        ld h,a
+        and $E0
+        or l
+        ld l,a
+        ld a,h
+        and $1F
+        or high BUF
+        ld h,a
+        ld a,c
+        cp 4
+        ld a,b
+        ld (.n2),a
+        jr nz,.two
+.r4:    ex af,af'
+        ldi
+        ldi
+        ldi
+        ldi
+        ld bc,28
+        add hl,bc
+        ld a,e
+        sub 4
+        ld e,a
+        inc d
+        ld a,d
+        and 7
+        jr nz,.k4
+        ld a,e
+        add a,32
+        ld e,a
+        jr c,.k4
+        ld a,d
+        sub 8
+        ld d,a
+.k4:    ex af,af'
+        dec a
+        jr nz,.r4
+        ret
+.two:
+.n2     EQU $+1
+        ld a,0
+.r2:    ex af,af'
+        ldi
+        ldi
+        ld bc,30
+        add hl,bc
+        dec de
+        dec e
+        inc d
+        ld a,d
+        and 7
+        jr nz,.k2
+        ld a,e
+        add a,32
+        ld e,a
+        jr c,.k2
+        ld a,d
+        sub 8
+        ld d,a
+.k2:    ex af,af'
+        dec a
+        jr nz,.r2
+        ret
+
+; HL = colour cell of a box, C = cell rows. In: H row, L col, A height.
+; The hero lights only the cells it mostly fills.
+cellbox:
+        cp 28
+        jr nz,.all
+        ld a,h
+        add a,4
+        and $F8
+        ld c,a
+        ld a,h
+        add a,32
+        and $F8
+        ld h,c
+        sub c
+.all:
+        ld c,a
+        ld a,h
+        and 7
+        add a,c
+        add a,7
+        rrca
+        rrca
+        rrca
+        and 31
+        ld c,a
+        ld a,h
+        rlca
+        rlca
+        ld h,a
+        and $E0
+        or l
+        ld l,a
+        ld a,h
+        and 3
+        or $58
+        ld h,a
+        ret
+
+uncolour:
+        push bc
+        ld a,(ix+OLD+2)
+        ld h,(ix+OLD+1)
+        ld l,(ix+OLD+5)
+        call cellbox
+        ld a,(ix+OLD+6)
+        ld b,a
+.row:   push bc
+        push hl
+        ld d,h
+        ld e,l
+        ld a,h
+        add a,high ABASE-$58
+        ld h,a
+        ld c,b
+        ld b,0
+        ldir
+        pop hl
+        ld de,32
+        add hl,de
+        pop bc
+        dec c
+        jr nz,.row
+        pop bc
+        ret
+
+colour: ld a,(ix+CUR+2)
+        ld h,(ix+CUR+1)
+        ld l,(ix+CUR+5)
+        call cellbox
+        ld a,(ix+CUR+4)
+        ld b,(ix+CUR+6)
+        ld de,32
+.row:   push hl
+        push bc
+.x:     ld (hl),a
+        inc l
+        djnz .x
+        pop bc
+        pop hl
+        add hl,de
+        dec c
+        jr nz,.row
+        ret
+
+; Erase every sprite from BUF, then draw them all again.
+render: ld ix,hero
+        ld b,NOBJ
+.wipe:  push bc
+        ld a,(ix+CUR+2)
+        or (ix+OLD+2)
+        jr z,.gone
+        push ix
+        pop hl
+        ld de,CUR
+        add hl,de
+        ld d,h
+        ld e,l
+        inc de
+        inc de
+        inc de
+        inc de
+        inc de
+        inc de
+        inc de
+        inc de
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ldi
+        ld a,(ix+OLD+2)
+        or a
+        call nz,erase
+.gone:  pop bc
+        ld de,OBJ
+        add ix,de
+        djnz .wipe
+        ld ix,hero+OBJ*(NOBJ-1)
+        ld b,NOBJ
+.draw:  push bc
+        ld (ix+CUR+2),0
+        ld (ix+CUR+4),0
+        ld a,(ix+ALIVE)
+        or a
+        call nz,draw
+        pop bc
+        ld de,-OBJ
+        add ix,de
+        djnz .draw
+        ret
+
+erase:  ld b,a
+        ld a,(ix+OLD+1)
+        rrca
+        rrca
+        rrca
+        ld h,a
+        and $E0
+        or (ix+OLD)
+        ld l,a
+        ld e,a
+        ld a,h
+        and $1F
+        ld h,a
+        or high BUF
+        ld d,a
+        ld a,h
+        or high BG
+        ld h,a
+        ld a,(ix+OLD+3)
+        cp 4
+        ld a,b
+        jr nz,.two
+        add a,a
+        add a,a
+        ld c,a
+        ld b,0
+        jr .in4
+.r4:    ld a,l
+        add a,28
+        ld l,a
+        ld e,a
+        jr nc,.in4
+        inc h
+        inc d
+.in4:   ldi
+        ldi
+        ldi
+        ldi
+        jp pe,.r4
+        ret
+.two:   add a,a
+        ld c,a
+        ld b,0
+        jr .in2
+.r2:    ld a,l
+        add a,30
+        ld l,a
+        ld e,a
+        jr nc,.in2
+        inc h
+        inc d
+.in2:   ldi
+        ldi
+        jp pe,.r2
+        ret
+
+; Draw object IX into BUF. Sprites hold keep-mask, pixels; four shifts.
+draw:   ld a,(ix+SPR)
+        cp 255
+        ret z
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,sprites
+        add hl,de
+        ld a,(hl)
+        inc hl
+        call setbank
+        ld b,(hl)               ; height
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld c,(hl)               ; width
+        ld (ix+CUR+2),b
+        ld (ix+CUR+3),c
+        ld a,(ix+INK)
+        ld (ix+CUR+4),a
+        ld (ix+CUR+6),c
+        ld a,(ix+X)             ; DE += shift * height * width * 2
+        rrca
+        and 3
+        jr z,.at
+        push bc
+        ld h,0
+        ld l,b
+        add hl,hl
+        add hl,hl
+        bit 2,c
+        jr z,.w
+        add hl,hl
+.w:     ex de,hl
+        ld b,a
+.sh:    add hl,de
+        djnz .sh
+        ex de,hl
+        pop bc
+.at:    ld a,(ix+X)
+        rrca
+        rrca
+        rrca
+        and 31
+        ld (ix+CUR),a
+        ld (ix+CUR+5),a
+        ld l,a
+        ld a,(ix+X)
+        rrca
+        rrca
+        rrca
+        and $C0
+        or (ix+SPR)
+        ld (ix+CUR+7),a
+        ld a,l
+        bit 2,c
+        jr z,.tint
+        ld (ix+CUR+6),3
+        bit 2,(ix+X)
+        jr z,.tint
+        inc (ix+CUR+5)
+.tint:
+        ld a,(ix+Y)
+        ld (ix+CUR+1),a
+        rrca
+        rrca
+        rrca
+        ld h,a
+        and $E0
+        or l
+        ld l,a
+        ld a,h
+        and $1F
+        or high BUF
+        ld h,a
+        bit 2,c
+        jr z,.two
+        push ix
+        ld ixl,b
+.r4:    REPT 3
+        ld a,(de)
+        inc de
+        and (hl)
+        ld c,a
+        ld a,(de)
+        inc de
+        or c
+        ld (hl),a
+        inc l
+        ENDR
+        ld a,(de)
+        inc de
+        and (hl)
+        ld c,a
+        ld a,(de)
+        inc de
+        or c
+        ld (hl),a
+        ld a,l
+        add a,29
+        ld l,a
+        jr nc,$+3
+        inc h
+        dec ixl
+        jr nz,.r4
+        pop ix
+        ret
+.two:   push bc
+        ld a,(de)
+        inc de
+        and (hl)
+        ld c,a
+        ld a,(de)
+        inc de
+        or c
+        ld (hl),a
+        inc l
+        ld a,(de)
+        inc de
+        and (hl)
+        ld c,a
+        ld a,(de)
+        inc de
+        or c
+        ld (hl),a
+        ld bc,31
+        add hl,bc
+        pop bc
+        djnz .two
+        ret
+
+setbank:
+        ld (bank),a
+        push bc
+        or $10
+        ld bc,$7FFD
+        out (c),a
+        pop bc
+        ret
+
+; Put the eye pixels at HL on BG, BUF and the screen.
+eyes:   ld b,24
+        ld c,56
+        ld de,BG+56*32+11
+.row:   push bc
+        push de
+        push hl
+        ld bc,10
+        ldir
+        pop hl
+        pop de
+        push de
+        push hl
+        ld a,d
+        add a,high BUF-high BG
+        ld d,a
+        ld bc,10
+        ldir
+        pop hl
+        pop de
+        pop bc
+        push bc
+        push de
+        push hl
+        ld a,c
+        call scraddr
+        ld a,l
+        add a,11
+        ld e,a
+        ld d,h
+        pop hl
+        ld bc,10
+        ldir
+        pop de
+        ex de,hl
+        ld bc,32
+        add hl,bc
+        ex de,hl
+        pop bc
+        inc c
+        djnz .row
+        ret
+
+; ---------------------------------------------------------------- game
+
+think:  ld hl,clock
+        inc (hl)
+        ld a,(named)
+        or a
+        jp z,.named
+        dec a
+        ld (named),a
+        cp 40
+        ld a,$45
+        call z,named2
+        ld a,(named)
+        cp 20
+        ld a,$41
+        call z,named2
+        ld a,(named)
+        or a
+        call z,named2
+.named: ld hl,fanfare
+        ld a,(hl)
+        or a
+        jr z,.tuned
+        dec (hl)
+        call z,zone
+.tuned: call shimmer
+        ld a,(over)
+        or a
+        jp nz,ending
+        call input
+        ld a,(press)
+        bit 6,a
+        jp nz,map
+        call player
+        call foes
+        call shots
+        call orbs
+        call pickup
+        ld a,(where)
+        cp 15
+        call z,boss
+        call status
+        jp leave
+
+; Barriers and items flicker.
+shimmer:
+        ld a,(clock)
+        and 3
+        ret nz
+        ld a,(where)
+        cp 13
+        jr nz,.item
+        ld a,(clock)
+        rrca
+        rrca
+        and 3
+        ld e,a
+        ld d,0
+        ld hl,.tints
+        add hl,de
+        ld c,(hl)
+        ld hl,ABASE+13*32
+        call .post
+        ld hl,ABASE+13*32+30
+        call .post
+.item:  ld a,(clock)
+        and 4
+        ld a,$46
+        jr z,$+4
+        ld a,$47
+        ld (item+INK),a
+        ret
+.post:  ld b,5
+.row:   ld (hl),c
+        inc hl
+        ld (hl),c
+        push hl
+        ld de,$5800-ABASE
+        add hl,de
+        ld (hl),c
+        dec hl
+        ld (hl),c
+        pop hl
+        ld de,31
+        add hl,de
+        djnz .row
+        ret
+.tints: db $43,$47,$43,$03
+
+; Walk out of a side and into the next room.
+leave:  ld ix,hero
+        ld a,(where)
+        ld c,a
+        ld a,(ix+X)
+        or a
+        jr z,.west
+        cp 230
+        jr nc,.east
+        ld a,(ix+Y)
+        cp 148
+        jr nc,.south
+        cp 2
+        ret nc
+        bit 7,(ix+VY+1)
+        ret z
+        ld a,c                  ; north
+        sub 4
+        ret c
+        ld (where),a
+        ld (ix+Y),146
+        ld hl,LEAP
+        ld (hero+VY),hl
+        jp enter
+.south: ld a,c
+        add a,4
+        cp 16
+        ret nc
+        ld (where),a
+        ld (ix+Y),2
+        jp enter
+.west:  ld a,c
+        and 3
+        ret z
+        dec c
+        ld a,c
+        ld (where),a
+        ld (ix+X),226
+        jp enter
+.east:  ld a,c
+        cpl
+        and 3
+        ret z
+        inc c
+        ld a,c
+        ld (where),a
+        ld (ix+X),4
+        jp enter
+
+; pad: 0 left 1 right 2 jump 3 shoot 4 rocket 5 dash 6 map
+input:  ld e,0
+        ld bc,$DFFE
+        in a,(c)
+        rra
+        jr c,$+4
+        set 1,e                 ; P
+        rra
+        jr c,$+4
+        set 0,e                 ; O
+        ld hl,aim
+        ld (hl),0
+        ld b,$FB
+        in a,(c)
+        rra
+        jr c,$+4
+        set 2,e                 ; Q
+        rra
+        jr c,$+4
+        ld (hl),1               ; W
+        ld b,$FD
+        in a,(c)
+        rra
+        jr c,$+4
+        set 4,e                 ; A
+        rra
+        jr c,$+4
+        set 5,e                 ; S
+        rra
+        jr c,$+4
+        ld (hl),2               ; D
+        ld b,$7F
+        in a,(c)
+        rra
+        jr c,$+4
+        set 3,e                 ; SPACE
+        ld b,$BF
+        in a,(c)
+        rra
+        jr c,$+4
+        set 6,e                 ; ENTER
+        ld b,$EF                ; Sinclair stick: 6 7 8 9 0
+        in a,(c)
+        cpl
+        and 31
+        ld d,0
+        rra
+        rl d                    ; fire
+        rra
+        rl d                    ; up
+        rra
+        rl d                    ; down
+        rra
+        rl d                    ; right
+        rra
+        rl d                    ; left
+        ld a,(kempston)
+        or a
+        jr z,.mix
+        in a,(31)               ; right 0, left 1, down 2, up 3, fire 4
+        ld l,a
+        rra
+        jr nc,$+4
+        set 1,d
+        rra
+        jr nc,$+4
+        set 0,d
+        ld a,l
+        and $1C
+        or d
+        ld d,a
+.mix:   ld a,d                  ; left 0, right 1, down 2, up 3, fire 4
+        and 3
+        or e
+        ld e,a
+        bit 3,d
+        jr z,$+4
+        set 2,e
+        bit 2,d                 ; down dashes, or makes fire a rocket
+        jr nz,.low
+        bit 4,d
+        jr z,.got
+        set 3,e
+        jr .got
+.low:   bit 4,d
+        jr nz,.gun
+        set 5,e
+        jr .got
+.gun:   set 4,e
+.got:   ld hl,pad
+        ld a,(hl)
+        ld (hl),e
+        cpl
+        and e
+        ld (press),a
+        ret
+
+; A Kempston port that is not there does not read as steady zero.
+stick:  ld bc,2000
+        ld e,0
+.l:     in a,(31)
+        or e
+        ld e,a
+        dec bc
+        ld a,b
+        or c
+        jr nz,.l
+        ld a,e
+        or a
+        ld a,1
+        jr z,.set
+        xor a
+.set:   ld (kempston),a
+        ret
+
+; A = what fills pixel B across, C down. Beyond the room is empty.
+cellat: ld a,c
+        cp 176
+        jr nc,.none
+        rrca
+        rrca
+        rrca
+        ld l,a
+        and 3
+        ld h,a
+        ld a,l                  ; row*32: low three bits of row
+        rrca
+        rrca
+        rrca
+        and $E0
+        ld l,a
+        ld a,c
+        rlca
+        rlca
+        and 3
+        ld h,a
+        ld a,b
+        rrca
+        rrca
+        rrca
+        and 31
+        or l
+        ld l,a
+        ld a,h
+        add a,high CELL
+        ld h,a
+        ld a,(hl)
+        ret
+.none:  xor a
+        ret
+
+; Zero flag clear if BC is in something solid to the hero.
+hard:   call cellat
+        cp ROCK
+        jr z,.yes
+        cp RDOOR
+        jr z,.yes
+        cp WALL
+        jr nz,.no
+        ld a,(dash)
+        or a
+        jr z,.yes
+.no:    xor a
+        ret
+.yes:   or 1
+        ret
+
+; Move the hero two pixels, D = -2 or 2. Zero flag clear if blocked.
+step:   ld a,(ix+X)
+        add a,16
+        bit 7,d
+        jr z,$+4
+        sub 9
+        add a,d
+        ld b,a
+        ld a,(ix+Y)
+        add a,3
+        ld c,a
+        call hard
+        ret nz
+        ld a,c
+        add a,12
+        ld c,a
+        call hard
+        ret nz
+        ld a,c
+        add a,12
+        ld c,a
+        call hard
+        ret nz
+        ld a,(ix+X)
+        add a,d
+        cp 231
+        ccf
+        jr c,.edge
+        ld (ix+X),a
+.edge:  xor a
+        ret
+
+player: ld ix,hero
+        ld b,4                  ; safe, gun, cool, dash count down
+        ld hl,safe
+.tick:  ld a,(hl)
+        or a
+        jr z,$+3
+        dec (hl)
+        inc hl
+        djnz .tick
+        ld a,(dash)
+        or a
+        jp nz,dashing
+        ld a,(press)
+        bit 5,a
+        jr z,.walk
+        ld a,(powers)
+        and 2
+        jr z,.walk
+        ld a,(cool)
+        or a
+        jr nz,.walk
+        ld a,10
+        ld (dash),a
+        ld a,30
+        ld (cool),a
+        ld hl,sfxdash
+        call sound
+        jp dashing
+.walk:  ld a,(pad)
+        ld c,a
+        bit 0,c
+        jr z,.right
+        ld a,-1
+        ld (face),a
+        ld d,-2
+        jr .go
+.right: bit 1,c
+        jr z,.still
+        ld a,1
+        ld (face),a
+        ld d,2
+.go:    call step
+        jr nz,.still
+        ld hl,stride
+        inc (hl)
+        ld a,(hl)
+        cp 24
+        jr c,.jump
+        ld (hl),0
+        jr .jump
+.still: xor a
+        ld (stride),a
+.jump:  ld a,(press)
+        bit 2,a
+        jr z,.fly
+        ld a,(air)
+        or a
+        jr z,.leap
+        cp 2                    ; wings: once more in the air
+        jr nc,.fly
+        ld a,(powers)
+        rra
+        jr nc,.fly
+        ld a,2
+        ld (air),a
+        call puff
+        jr .up
+.leap:  ld a,1
+        ld (air),a
+.up:    ld hl,LEAP
+        ld (hero+VY),hl
+        ld hl,sfxjump
+        call sound
+.fly:   ld a,(air)
+        or a
+        jr nz,.airborne
+        call floor              ; walked off?
+        jp nz,.pose
+        ld a,1
+        ld (air),a
+        ld hl,0
+        ld (hero+VY),hl
+.airborne:
+        ld de,GRAV
+        ld hl,(hero+VY)
+        bit 7,h
+        jr z,.fall
+        ld a,(pad)              ; let go to fall sooner
+        bit 2,a
+        jr nz,.fall
+        ld de,GRAV*3
+.fall:  add hl,de
+        ld a,h
+        cp 6
+        jr nz,$+5
+        ld hl,$05FF
+        ld (hero+VY),hl
+        ex de,hl
+        ld hl,(hero+4)
+        ld a,h
+        ld (wasy),a
+        add hl,de
+        bit 7,d
+        jr z,.descend
+        ld a,h                  ; rising: mind the ceiling
+        cp 200
+        jr c,$+5
+        ld hl,0
+        ld (hero+4),hl
+        ld a,h
+        add a,2
+        ld c,a
+        ld a,(ix+X)
+        add a,8
+        ld b,a
+        call hard
+        jr nz,.bump
+        ld a,b
+        add a,7
+        ld b,a
+        call hard
+        jr z,.pose
+.bump:  ld a,(wasy)
+        ld h,a
+        ld l,0
+        ld (hero+4),hl
+        ld h,l
+        ld (hero+VY),hl
+        jr .pose
+.descend:
+        ld (hero+4),hl
+        call floor
+        jr z,.pose
+        ld a,(ix+Y)             ; stand on the top of the cell
+        add a,28
+        and $F8
+        sub 28
+        ld h,a
+        ld l,0
+        ld (hero+4),hl
+        xor a
+        ld (air),a
+        ld h,a
+        ld (hero+VY),hl
+.pose:  ld a,(press)
+        bit 3,a
+        ld a,0
+        call nz,fire
+        ld a,(press)
+        bit 4,a
+        jr z,.anim
+        ld a,(ammo)
+        or a
+        ld a,1
+        call nz,fire
+.anim:  ld a,(safe)
+        cp 48
+        ld a,S_HURT
+        jr nc,show
+        ld a,(aim)              ; the lamp up or down, unless running
+        or a
+        jr z,.ahead
+        ld a,(air)
+        or a
+        jr nz,.point
+        ld a,(stride)
+        or a
+        jr nz,.ahead
+.point: call aimed
+        dec a
+        ld c,a
+        ld a,S_AIMX
+        jr z,show
+        dec c
+        ld a,S_AIMU
+        jr z,show
+        ld a,S_AIMD
+        jr show
+.ahead: ld a,(air)
+        or a
+        jr z,.floor
+        ld a,(gun)
+        or a
+        ld a,S_SHOT
+        jr nz,show
+        ld a,(ix+VY+1)
+        rla
+        ld a,S_JUMP
+        jr c,show
+        ld a,S_FALL
+        jr show
+.floor: ld a,(stride)
+        or a
+        jr z,.idle
+        srl a
+        srl a
+        add a,a
+        add a,S_RUN0
+        jr show
+.idle:  ld a,(gun)
+        or a
+        ld a,S_SHOT
+        jr nz,show
+        ld a,(clock)
+        and 32
+        ld a,S_IDLE
+        jr z,show
+        ld a,S_IDLE2
+show:   ld c,a
+        ld a,(face)
+        rla
+        jr nc,$+3
+        inc c
+        ld a,(safe)             ; blink while safe
+        and 2
+        jr z,$+4
+        ld c,255
+        ld (ix+SPR),c
+        ret
+
+; Zero flag clear if there is ground under the hero's feet.
+floor:  ld a,(ix+Y)
+        add a,28
+        ld c,a
+        ld a,(ix+X)
+        add a,8
+        ld b,a
+        call .foot
+        ret nz
+        ld a,b
+        add a,7
+        ld b,a
+.foot:  call hard
+        ret nz
+        call cellat
+        cp PLANK
+        jr z,.plank
+        xor a
+        ret
+.plank: ld a,(air)              ; only from above
+        or a
+        jr z,.yes
+        ld a,(wasy)
+        add a,27
+        xor c
+        and $F8
+        ret
+.yes:   or 1
+        ret
+
+; Six pixels a frame, through barriers, untouchable.
+dashing:
+        ld hl,0
+        ld (hero+VY),hl
+        ld a,(safe)
+        cp 4
+        jr nc,$+7
+        ld a,4
+        ld (safe),a
+        ld iy,ghost0            ; the images left behind
+        ld a,(clock)
+        rra
+        jr c,$+6
+        ld iy,ghost1
+        ld (iy+ALIVE),10
+        ld (iy+TIME),6
+        ld (iy+INK),$45
+        ld a,(ix+X)
+        ld (iy+X),a
+        ld a,(ix+Y)
+        ld (iy+Y),a
+        ld a,(face)
+        rla
+        ld c,S_DASH
+        jr nc,$+3
+        inc c
+        ld (iy+SPR),c
+        ld b,3
+.on:    push bc
+        ld a,(face)
+        add a,a
+        ld d,a
+        call step
+        pop bc
+        jr nz,.hit
+        djnz .on
+        jr .pose
+.hit:   ld a,1
+        ld (dash),a
+.pose:  ld a,1
+        ld (air),a
+        ld a,(face)
+        rla
+        ld a,S_DASH
+        jr nc,$+3
+        inc a
+        ld (ix+SPR),a
+        ld a,(dash)             ; never stop inside a barrier
+        cp 1
+        ret nz
+        ld a,(ix+X)
+        add a,8
+        ld b,a
+        ld a,(ix+Y)
+        add a,14
+        ld c,a
+        call cellat
+        cp WALL
+        jr z,.more
+        ld a,b
+        add a,8
+        ld b,a
+        call cellat
+        cp WALL
+        ret nz
+.more:  ld a,3
+        ld (dash),a
+        ret
+
+; A burst under the feet.
+puff:   ld iy,ghost0
+        ld (iy+ALIVE),11
+        ld (iy+TIME),9
+        ld (iy+SPR),S_BOOM1
+        ld (iy+INK),$45
+        ld a,(ix+X)
+        ld (iy+X),a
+        ld a,(ix+Y)
+        add a,14
+        cp 150
+        jr c,$+4
+        ld a,150
+        ld (iy+Y),a
+        ret
+
+; Where the lamp points: A = 0 ahead, 1 up ahead, 2 up, 3 down ahead, 4 down.
+; Walking tilts it; standing still it points straight, but not into the floor.
+aimed:  ld a,(aim)
+        or a
+        ret z
+        ld c,a
+        ld a,(pad)
+        and 3
+        ld a,c
+        jr nz,.tilt
+        dec a
+        ld a,2
+        ret z
+        ld a,(air)
+        or a
+        ld a,3
+        ret z
+        inc a
+        ret
+.tilt:  dec a
+        ld a,1
+        ret z
+        ld a,3
+        ret
+
+; A = 0 beam, 1 rocket.
+fire:   ld e,a
+        ld iy,shot0
+        ld b,3
+.find:  ld a,(iy+ALIVE)
+        or a
+        jr z,.free
+        push de
+        ld de,OBJ
+        add iy,de
+        pop de
+        djnz .find
+        ret
+.free:  ld a,e
+        inc a
+        ld (iy+ALIVE),a
+        ld (iy+TIME),60
+        ld a,12
+        ld (gun),a
+        call aimed
+        ld c,a                  ; five bytes a direction
+        add a,a
+        add a,a
+        add a,c
+        ld c,a
+        ld b,0
+        ld hl,ways
+        add hl,bc
+        ld a,(hl)
+        inc hl
+        add a,(ix+Y)
+        ld (iy+Y),a
+        ld a,(face)             ; carry: to the left, all mirrored
+        rla
+        ld a,(hl)
+        jr nc,.right
+        ld a,16
+        sub (hl)
+.right: inc hl
+        add a,(ix+X)
+        cp 247
+        jr c,.in
+        cp 250
+        ld a,246
+        jr c,.in
+        xor a
+.in:    ld (iy+X),a
+        ld b,(hl)               ; picture of a rocket
+        inc hl
+        push hl
+        ld a,e
+        or a
+        jr nz,.rocket
+        ld (iy+SPR),S_SHOT0
+        ld (iy+INK),$46
+        ld hl,sfxfire
+        jr .bang
+.rocket:
+        ld a,(face)
+        rla
+        ld a,b
+        jr nc,.pic
+        ld a,4
+        sub b
+        and 7
+.pic:   add a,S_ROCK0
+        ld (iy+SPR),a
+        ld (iy+INK),$43
+        ld hl,ammo
+        dec (hl)
+        ld hl,sfxrock
+.bang:  call sound
+        pop hl
+        ld a,(face)
+        rla
+        ld a,(hl)
+        inc hl
+        jr nc,$+4
+        neg
+        push hl
+        call .speed
+        ld (iy+VX),l
+        ld (iy+VX+1),h
+        pop hl
+        ld a,(hl)
+        call .speed
+        ld (iy+VY),l
+        ld (iy+VY+1),h
+        ret
+.speed: ld l,a                  ; sixteenths of a pixel; a rocket starts at half
+        rla
+        sbc a,a
+        ld h,a
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld a,e
+        or a
+        ret nz
+        add hl,hl
+        ret
+; down, along, rocket, speed along, speed down
+ways:   db 8,18,0,80,0
+        db 0,17,1,56,-56
+        db -4,8,2,0,-80
+        db 15,17,7,56,56
+        db 20,8,6,0,80
+
+; Move IX. No carry if it left the room.
+move:   ld c,231
+.until: ld l,(ix+2)
+        ld h,(ix+X)
+        ld e,(ix+VX)
+        ld d,(ix+VX+1)
+        add hl,de
+        ld a,h
+        cp c
+        ret nc
+        ld (ix+2),l
+        ld (ix+X),h
+        ld l,(ix+4)
+        ld h,(ix+Y)
+        ld e,(ix+VY)
+        ld d,(ix+VY+1)
+        add hl,de
+        ld a,h
+        cp 166
+        ret nc
+        ld (ix+4),l
+        ld (ix+Y),h
+        ret
+
+shots:  ld ix,shot0
+        call shot
+        ld ix,shot1
+        call shot
+        ld ix,shot2
+        call shot
+        ld ix,ghost0
+        call fade
+        ld ix,ghost1
+fade:   ld a,(ix+ALIVE)
+        or a
+        ret z
+        dec (ix+TIME)
+        ret nz
+        ld (ix+ALIVE),0
+        ret
+
+shot:   ld a,(ix+ALIVE)
+        or a
+        ret z
+        cp 3
+        jp nc,boom
+        dec (ix+TIME)
+        jr z,.gone
+        cp 2
+        jr nz,.fly
+        ld l,(ix+VX)            ; rockets gather speed
+        ld h,(ix+VX+1)
+        call .push
+        ld (ix+VX),l
+        ld (ix+VX+1),h
+        ld l,(ix+VY)
+        ld h,(ix+VY+1)
+        call .push
+        ld (ix+VY),l
+        ld (ix+VY+1),h
+.fly:   ld c,247                ; small, so it can reach the door
+        call move.until
+        jr nc,.gone
+        ld a,(ix+X)
+        add a,4
+        ld b,a
+        ld a,(ix+Y)
+        add a,4
+        ld c,a
+        call cellat
+        cp ROCK
+        jr z,burst
+        cp WALL
+        jr z,burst
+        cp RDOOR
+        jr z,.door
+        call target
+        ret nc
+        jr burst
+.gone:  ld (ix+ALIVE),0
+        ret
+.push:  ld a,h
+        or l
+        ret z
+        ld de,$0028
+        bit 7,h
+        jr z,$+5
+        ld de,-$0028
+        add hl,de
+        ret
+.door:  bit 1,(ix+ALIVE)
+        jr z,burst
+        ld a,(where)
+        cp 10
+        ld a,1
+        jr c,$+4
+        ld a,2
+        ld hl,doors
+        or (hl)
+        ld (hl),a
+        push bc
+        call clear
+        ld hl,BG
+        ld de,BUF
+        ld bc,5632
+        ldir
+        call paintall
+        ld hl,sfxdoor
+        call sound
+        pop bc
+; Turn IX, centred on BC, into an explosion; a spent beam only sparks.
+burst:  ld a,(ix+ALIVE)
+        dec a
+        jr nz,blast
+        ld (ix+ALIVE),9
+        ld (ix+TIME),4
+        ld (ix+INK),$47
+        ld (ix+SPR),S_ORB0
+        ret
+blast:  ld a,b
+        sub 12
+        jr nc,$+3
+        xor a
+        cp 230
+        jr c,$+4
+        ld a,230
+        ld (ix+X),a
+        ld a,c
+        sub 12
+        jr nc,$+3
+        xor a
+        cp 152
+        jr c,$+4
+        ld a,152
+        ld (ix+Y),a
+        ld (ix+ALIVE),9
+        ld (ix+TIME),12
+        ld (ix+INK),$47
+        ld (ix+SPR),S_BOOM0
+        ret
+boom:   dec (ix+TIME)
+        ld a,(ix+TIME)
+        jr nz,.on
+        ld (ix+ALIVE),0
+        ret
+.on:    bit 7,(ix+LIFE)
+        cp 8
+        ld b,$46
+        ld c,S_BOOM1
+        jr z,.set
+        cp 4
+        ret nz
+        ld b,$42
+        ld c,S_BOOM2
+.set:   ld (ix+INK),b
+        ld (ix+SPR),c
+        ret
+
+; Has the shot IX at BC hit anyone? Carry if so, and it hurts them.
+target: ld iy,foe0
+        ld a,4
+.next:  ld (count),a
+        ld a,(iy+ALIVE)
+        cp 6
+        jr z,.try
+        cp 7
+        jr nz,.skip
+.try:   ld a,(iy+X)
+        add a,12
+        ld d,a
+        ld a,(iy+Y)
+        add a,8
+        ld e,a
+        ld hl,12<<8|11
+        call near
+        jr c,.hit
+.skip:  ld de,OBJ
+        add iy,de
+        ld a,(count)
+        dec a
+        jr nz,.next
+        ld a,(open)             ; the idol's eyes
+        or a
+        ret z
+        ld d,109
+        ld e,69
+        ld hl,13<<8|10
+        call near
+        jr c,.idol
+        ld d,149
+        call near
+        ret nc
+.idol:  ld a,10
+        ld (hurt),a
+        ld hl,sfxhit
+        call sound
+        call harm
+        ld e,a
+        ld a,(bosshp)
+        sub e
+        jr nc,$+3
+        xor a
+        ld (bosshp),a
+        scf
+        ret nz
+        ld a,1
+        ld (dead),a
+        ld (over),a
+        ld a,250
+        ld (wait),a
+        scf
+        ret
+.hit:   call harm
+        ld e,a
+        ld a,(iy+LIFE)
+        sub e
+        jr c,.kill
+        jr z,.kill
+        ld (iy+LIFE),a
+        ld hl,sfxhit
+        call sound
+        scf
+        ret
+.kill:  ld (iy+ALIVE),0
+        ld (ix+ALIVE),2         ; worth a real explosion
+        ld b,d                  ; blow up where it was
+        ld a,(iy+Y)
+        add a,8
+        ld c,a
+        ld a,(powers)           ; and it leaves a rocket
+        and 4
+        jr z,.none
+        ld a,(ammo)
+        cp 5
+        jr nc,.none
+        inc a
+        ld (ammo),a
+.none:  ld hl,mercy             ; every other one mends you
+        inc (hl)
+        bit 0,(hl)
+        jr nz,.whole
+        ld a,(maxhp)
+        ld hl,hp
+        cp (hl)
+        jr z,.whole
+        inc (hl)
+.whole: ld hl,sfxbreak
+        call sound
+        scf
+        ret
+harm:   ld a,1
+        bit 1,(ix+ALIVE)
+        ret z
+        ld a,3
+        ret
+
+; Carry if points BC and DE are closer than H by L.
+near:   ld a,b
+        sub d
+        jr nc,$+4
+        neg
+        cp h
+        ret nc
+        ld a,c
+        sub e
+        jr nc,$+4
+        neg
+        cp l
+        ret
+
+; DE = middle of the hero.
+herod:  ld a,(hero+X)
+        add a,12
+        ld d,a
+        ld a,(hero+Y)
+        add a,15
+        ld e,a
+        ret
+
+; Half of them act on each frame.
+foes:   ld ix,foe0
+        ld b,4
+.next:  push bc
+        ld a,(clock)
+        add a,b
+        rra
+        jr c,.rest
+        ld a,(ix+ALIVE)
+        cp 6
+        call z,lamp
+        ld a,(ix+ALIVE)
+        cp 7
+        call z,crawler
+.rest:  pop bc
+        ld de,OBJ
+        add ix,de
+        djnz .next
+        ret
+
+; Lamps drift on a wave, look at you, and spit in the deeper rooms.
+lamp:   inc (ix+TIME)
+        ld a,(ix+TIME)
+        and 63
+        ld l,a
+        ld h,0
+        ld de,sine
+        add hl,de
+        ld a,(hl)
+        add a,(ix+VY)
+        ld (ix+Y),a
+        ld l,(ix+2)
+        ld h,(ix+X)
+        ld e,(ix+VX)
+        ld d,(ix+VX+1)
+        add hl,de
+        ld a,h
+        cp 24
+        jr c,.turn
+        cp 208
+        jr nc,.turn
+        ld (ix+2),l
+        ld (ix+X),h
+        jr .look
+.turn:  call reverse
+.look:  ld a,(hero+X)
+        cp (ix+X)
+        ld a,S_DRON0
+        jr c,$+4
+        ld a,S_DRON0_L
+        bit 3,(ix+TIME)
+        jr z,$+4
+        add a,2
+        ld (ix+SPR),a
+        call bite
+        ld a,(where)
+        cp 6
+        ret c
+        ld a,(ix+TIME)
+        and 63
+        ret nz
+        ld a,(ix+X)
+        add a,8
+        ld b,a
+        ld a,(ix+Y)
+        add a,4
+        ld c,a
+        jp spit
+
+reverse:
+        xor a
+        sub (ix+VX)
+        ld (ix+VX),a
+        sbc a,a
+        sub (ix+VX+1)
+        ld (ix+VX+1),a
+        ret
+
+; Crawlers walk until there is a wall or no floor.
+crawler:
+        inc (ix+TIME)
+        ld a,(ix+X)
+        add a,20
+        bit 7,(ix+VX+1)
+        jr z,$+4
+        sub 17
+        ld b,a
+        ld a,(ix+Y)
+        add a,12
+        ld c,a
+        call cellat
+        or a
+        jr nz,.turn
+        ld a,c
+        add a,6
+        ld c,a
+        call cellat
+        or a
+        jr z,.turn
+        call move
+        jr c,.walk
+.turn:  call reverse
+.walk:  ld a,S_CRAW0
+        bit 3,(ix+TIME)
+        jr z,$+4
+        add a,2
+        bit 7,(ix+VX+1)
+        jr z,$+3
+        inc a
+        ld (ix+SPR),a
+; Touching IX hurts.
+bite:   ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        ld c,a
+        call herod
+        ld hl,12<<8|18
+        call near
+        ret nc
+wound:  ld a,(safe)
+        or a
+        ret nz
+        ld a,60
+        ld (safe),a
+        ld hl,sfxhurt
+        call sound
+        ld hl,hp
+        dec (hl)
+        ret nz
+        ld a,2
+        ld (over),a
+        ld a,100
+        ld (wait),a
+        ret
+
+; An orb leaves BC for the hero and takes 64 frames.
+spit:   ld iy,orb0
+        ld h,3
+.find:  ld a,(iy+ALIVE)
+        or a
+        jr z,.free
+        ld de,OBJ
+        add iy,de
+        dec h
+        jr nz,.find
+        ret
+.free:  ld (iy+ALIVE),1
+        ld (iy+X),b
+        ld (iy+Y),c
+        ld (iy+SPR),S_ORB0
+        ld (iy+INK),$45
+        call herod
+        ld a,d
+        sub b
+        call .speed
+        ld (iy+VX),l
+        ld (iy+VX+1),h
+        ld a,e
+        sub c
+        call .speed
+        ld (iy+VY),l
+        ld (iy+VY+1),h
+        ld hl,sfxspit
+        jp sound
+.speed: ld l,a                  ; carry: negative
+        sbc a,a
+        ld h,a
+        add hl,hl
+        add hl,hl
+        ret
+
+orbs:   ld ix,orb0
+        call orb
+        ld ix,orb1
+        call orb
+        ld ix,orb2
+orb:    ld a,(ix+ALIVE)
+        or a
+        ret z
+        cp 3
+        jp nc,boom
+        ld a,(clock)
+        and 4
+        ld a,$45
+        jr z,$+4
+        ld a,$47
+        ld (ix+INK),a
+        call move
+        jr nc,.gone
+        ld a,(ix+X)
+        add a,4
+        ld b,a
+        ld a,(ix+Y)
+        add a,4
+        ld c,a
+        call cellat
+        cp ROCK
+        jr z,.gone
+        call herod
+        ld hl,8<<8|14
+        call near
+        ret nc
+        call wound
+.gone:  ld (ix+ALIVE),0
+        ret
+
+; Items: 2 wings, 3 rockets, 4 dash, 5 tank.
+pickup: ld ix,item
+        ld a,(ix+ALIVE)
+        or a
+        ret z
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        ld c,a
+        call herod
+        ld hl,14<<8|20
+        call near
+        ret nc
+        ld a,(where)
+        call bitof
+        ld hl,taken
+        add hl,de
+        or (hl)
+        ld (hl),a
+        ld a,B_FOUND
+        ld hl,T_FOUND
+        call play
+        ld a,192                ; two bars
+        ld (fanfare),a
+        ld a,(ix+ALIVE)
+        ld (ix+ALIVE),0
+        ld hl,powers
+        ld de,twings
+        cp 2
+        jr nz,.pod
+        set 0,(hl)
+        jr .tell
+.pod:   ld de,trocket
+        cp 3
+        jr nz,.haste
+        set 2,(hl)
+        ld a,5
+        ld (ammo),a
+        jr .tell
+.haste: ld de,tdash
+        cp 4
+        jr nz,.tank
+        set 1,(hl)
+        jr .tell
+.tank:  ld de,ttank
+        ld a,(maxhp)
+        add a,2
+        ld (maxhp),a
+        ld (hp),a
+.tell:  ex de,hl
+        ld de,22<<8|8
+        ld b,16
+        call print
+        ld a,200
+        ld (named),a
+        ld a,$46
+        jp named2
+
+; The idol sleeps, wakes, stares.
+boss:   call halo
+        call flash
+        ld a,(dead)
+        or a
+        ret nz
+        ld hl,(sight)
+        dec hl
+        ld (sight),hl
+        ld a,(open)
+        or a
+        jr nz,.awake
+        ld a,h
+        or l
+        jr z,.wake
+        ld a,l
+        cp 100
+        ret nz
+        ld ix,foe0              ; its lamp comes first, from afar
+        ld b,40
+        ld a,(hero+X)
+        cp 120
+        jr nc,$+4
+        ld b,190
+        ld a,(ix+ALIVE)
+        or a
+        ret nz
+        ld (ix+ALIVE),6
+        ld (ix+X),b
+        ld (ix+VY),84
+        ld (ix+VX),$80
+        ld (ix+VX+1),1
+        ld (ix+LIFE),2
+        ld (ix+INK),$42
+        ld (ix+TIME),b
+        ret
+.wake:  ld a,1
+        ld (open),a
+        ld hl,400
+        ld (sight),hl
+        ld hl,eyeopen
+        call eyes
+        ld a,1
+        call glow
+        ld hl,sfxwake
+        jp sound
+.awake: ld a,h
+        or l
+        jr z,.sleep
+        ld a,l
+        and 7
+        jr nz,.eye
+        ld a,l
+        rrca
+        rrca
+        rrca
+        and 1
+        call glow
+.eye:   ld a,(sight)
+        and 63
+        ret nz
+        ld b,105
+        ld a,(sight)
+        and 64
+        jr z,$+4
+        ld b,145
+        ld c,68
+        jp spit
+.sleep: xor a
+        ld (open),a
+        ld hl,200
+        ld (sight),hl
+        ld hl,eyeshut
+        call eyes
+        call eyeink
+        ld c,0
+        jp paint
+
+; The eyes' own colours, back from the room.
+eyeink: ld hl,keep
+        ld de,ABASE+7*32+11
+        ld a,3
+.row:   ld bc,10
+        ldir
+        push hl
+        ld hl,22
+        add hl,de
+        ex de,hl
+        pop hl
+        dec a
+        jr nz,.row
+        ret
+
+; Colour the open eyes, brighter if A is 1.
+glow:   ld c,$42
+        or a
+        ld b,$46
+        jr nz,$+4
+        ld b,$42
+        push bc
+        ld hl,ABASE+7*32+11
+        ld a,3
+.row:   ld b,5
+        ld (hl),c
+        inc hl
+        djnz $-2
+        inc hl
+        ld b,4
+        ld (hl),c
+        inc hl
+        djnz $-2
+        ld de,22
+        add hl,de
+        dec a
+        jr nz,.row
+        pop bc
+        ld a,b
+        ld hl,ABASE+8*32+12
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        inc hl
+        inc hl
+        inc hl
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        inc hl
+        ld (hl),a
+        ld a,(hurt)
+        or a
+        ret nz
+        ld c,0
+        ld a,3
+        ld hl,ABASE+7*32+10
+        jr paint.rows
+; Colour the face with C, or with ABASE if 0.
+paint:  ld hl,ABASE+2*32+10
+        ld a,12
+.rows:  ld d,h
+        ld e,l
+        ex af,af'
+        ld a,d
+        add a,$58-high ABASE
+        ld d,a
+        ld a,c
+        or a
+        jr nz,.flat
+        ex af,af'
+.row:   ld bc,12
+        ldir
+        ld c,20
+        add hl,bc
+        ex de,hl
+        add hl,bc
+        ex de,hl
+        dec a
+        jr nz,.row
+        ret
+.flat:  ex af,af'
+        ex de,hl
+.line:  ld b,12
+.x:     ld (hl),c
+        inc hl
+        djnz .x
+        ld de,20
+        add hl,de
+        dec a
+        jr nz,.line
+        ret
+
+; Whiten the face while hurt counts down.
+flash:  ld a,(hurt)
+        or a
+        ret z
+        dec a
+        ld (hurt),a
+        cp 5
+        ld c,$47
+        jr z,paint
+        or a
+        ret nz
+        ld c,a
+        jr paint
+
+; The halo beats with the music, a third of the room at a time.
+halo:   ld a,(beat)
+        ld c,$43
+        cp 48
+        jr c,$+4
+        sub 48
+        cp 12
+        jr c,.set
+        ld c,$03
+        sub 12
+.set:   cp 3
+        ret nc
+        add a,high ABASE
+        ld h,a
+        ld l,0
+        add a,$58-high ABASE
+        ld d,a
+        ld e,l
+        ld b,l
+.some:  ld a,(hl)
+        and $3F
+        cp 3
+        jr nz,.no
+        ld a,c
+        ld (hl),a
+        ld (de),a
+.no:    inc l
+        inc e
+        djnz .some
+        ret
+
+; Life, rockets, powers and the idol's life are only colours.
+status: ld hl,$5800+23*32+1
+        ld a,(maxhp)
+        ld b,a
+        ld a,(hp)
+        ld c,$42
+        call .bar
+        ld hl,$5800+23*32+14
+        ld a,(powers)
+        ld e,a
+        and 4
+        jr z,.wing
+        ld a,(ammo)
+        ld bc,5<<8|$43
+        call .bar
+.wing:  ld hl,$5800+23*32+20
+        ld a,(powers)
+        ld bc,2<<8|$45
+        call .own
+        ld a,(where)
+        cp 15
+        ret nz
+        ld hl,$5800+23*32+23
+        ld a,(bosshp)
+        add a,3
+        srl a
+        srl a
+        ld bc,6<<8|$46
+.bar:   ld d,a
+.cell:  ld a,d
+        or a
+        ld a,$01
+        jr z,.dark
+        dec d
+        ld a,c
+.dark:  ld (hl),a
+        inc hl
+        djnz .cell
+        ret
+.own:   rra
+        jr nc,$+3
+        ld (hl),c
+        inc hl
+        djnz .own
+        ret
+
+; over: 1 the idol fell, 2 the hero fell.
+ending: ld ix,hero
+        ld a,(wait)
+        or a
+        jp z,.after
+        dec a
+        ld (wait),a
+        ld a,(over)
+        dec a
+        jr z,.idol
+        ld (ix+SPR),S_HURT
+        ld a,(clock)
+        and 4
+        ret z
+        ld (ix+SPR),255
+        ret
+.idol:  xor a
+        ld (foe0),a
+        ld (foe1),a
+        ld (orb0),a
+        ld (orb1),a
+        ld (orb2),a
+        ld (open),a
+        ld (hurt),a
+        ld (pad),a
+        ld (press),a
+        call player
+        call halo
+        ld ix,shot0
+        call shot
+        ld ix,shot1
+        call shot
+        ld ix,shot2
+        call shot
+        ld a,(wait)
+        cp 60
+        jp z,.dark
+        ret c
+        and 15
+        ret nz
+        ld ix,shot0             ; explosions wander over the face
+        ld a,(wait)
+        and 16
+        jr z,$+6
+        ld ix,shot1
+        call random
+        and 63
+        add a,96
+        ld b,a
+        call random
+        and 63
+        add a,30
+        ld c,a
+        call blast
+        ld hl,sfxbreak
+        call sound
+        ld a,(wait)
+        rrca
+        rrca
+        rrca
+        rrca
+        and 7
+        or $42
+        ld c,a
+        jp paint
+.dark:  ld hl,eyeshut
+        call eyes
+        ld a,B_SURFACE
+        ld hl,T_SURFACE
+        call play
+        ld hl,ABASE+2*32+10     ; the stone goes cold
+        ld de,20
+        ld c,12
+.cold:  ld b,12
+.x:     ld (hl),$01
+        inc hl
+        djnz .x
+        add hl,de
+        dec c
+        jr nz,.cold
+        call paint
+        ld hl,tend
+        ld de,22<<8|6
+        ld b,20
+        call print
+        xor a
+        ld (named),a
+        ld hl,$5800+22*32+6
+        ld b,20
+.lit:   ld (hl),$47
+        inc hl
+        djnz .lit
+        ret
+.after: ld a,(over)
+        dec a
+        jr z,.key
+        xor a                   ; try the room again
+        ld (over),a
+        ld a,(maxhp)
+        ld (hp),a
+        ld a,60
+        ld (safe),a
+        ld a,(backx)
+        ld (hero+X),a
+        ld a,(backy)
+        ld (hero+Y),a
+        xor a
+        ld (dash),a
+        ld (open),a
+        ld (hurt),a
+        ld a,1
+        ld (air),a
+        ld hl,0
+        ld (hero+VY),hl
+        jp enter
+.key:   call input
+        ld a,(press)
+        or a
+        ret z
+        pop hl                  ; from the top
+        jp newgame
+
+; The map: a block for each room seen, in its zone's colour.
+map:    ld hl,sfxitem
+        call sound
+        ld hl,$4000
+        ld de,$4001
+        ld bc,$0FFF
+        ld (hl),0
+        ldir
+        ld hl,$5000             ; the last third down to the status rows
+        ld b,8
+.third: push bc
+        push hl
+        ld b,192
+.w:     ld (hl),0
+        inc l
+        djnz .w
+        pop hl
+        inc h
+        pop bc
+        djnz .third
+        ld hl,$5800
+        ld de,$5801
+        ld bc,703
+        ld (hl),$47
+        ldir
+        ld hl,tmap
+        ld de,1<<8|8
+        ld b,16
+        call print
+.draw:  xor a
+.room:  ld (count),a
+        call bitof
+        ld hl,seen
+        add hl,de
+        and (hl)
+        jr z,.next
+        ld a,(count)            ; zone colour
+        ld hl,zones
+        ld e,a
+        ld d,0
+        add hl,de
+        ld c,(hl)
+        ld a,(where)
+        cp e
+        jr nz,.box
+        ld a,(clock)
+        and 16
+        jr nz,.box
+        ld c,$7F
+.box:   ld a,e                  ; cell = 4 + 4*row, 3 + 7*col
+        and 12
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld a,e
+        and 3
+        ld b,a
+        add a,a
+        add a,a
+        add a,a
+        sub b
+        add a,3
+        ld e,a
+        ld d,0
+        add hl,de
+        ld de,$5800+4*32
+        add hl,de
+        push hl
+        ld a,3
+.rows:  ld b,5
+.cells: ld (hl),c
+        inc hl
+        djnz .cells
+        ld de,27
+        add hl,de
+        dec a
+        jr nz,.rows
+        ld a,(count)
+        ld hl,links
+        ld e,a
+        ld d,0
+        add hl,de
+        ld a,(hl)
+        pop hl
+        rra
+        jr nc,.south
+        push hl
+        ld de,32+5
+        add hl,de
+        ld (hl),$38
+        inc hl
+        ld (hl),$38
+        pop hl
+.south: rra
+        jr nc,.next
+        ld de,96+2
+        add hl,de
+        ld (hl),$38
+.next:  ld a,(count)
+        inc a
+        cp 16
+        jp nz,.room
+        halt
+        ld hl,clock
+        inc (hl)
+        call input
+        ld a,(press)
+        or a
+        jp z,.draw
+        call paintall
+        ld ix,hero              ; colours of what stands there
+        xor a
+        ld (press),a
+        ld (ticks),a
+        ret
+
+zones:  db $48,$48,$48,$48,$60,$60,$60,$60,$60,$60,$50,$50,$50,$50,$50,$58
+
+random: push hl
+        ld hl,(seed)
+        ld a,h
+        rra
+        ld a,l
+        rra
+        xor h
+        ld h,a
+        ld a,l
+        rra
+        ld a,h
+        rra
+        xor l
+        ld l,a
+        xor h
+        ld h,a
+        ld (seed),hl
+        pop hl
+        ret
+
+; ---------------------------------------------------------------- sound
+
+sound:  di
+        ld (sfx),hl
+        ei
+        ret
+
+isr:    push af
+        push bc
+        push de
+        push hl
+        ld hl,ticks
+        inc (hl)
+        ld hl,beat
+        inc (hl)
+        ld a,(hl)
+        cp 96
+        jr c,$+4
+        ld (hl),0
+        ld bc,$7FFD
+        ld a,(tunebank)
+        out (c),a
+        call music
+        call effect
+        ld hl,regs              ; all registers, every frame
+        ld de,ports
+.out:   ld a,(de)
+        inc e
+        cp 13                   ; envelope shape only when asked
+        jr nz,.reg
+        bit 7,(hl)
+        jr nz,.skip
+.reg:   ld b,$FF
+        ld c,$FD
+        out (c),a
+        ld b,$C0                ; outi counts B down before it writes
+        outi
+        dec hl
+.skip:  inc hl
+        cp 10
+        jr nz,.out
+.quiet: ld a,(bank)
+        or $10
+        ld bc,$7FFD
+        out (c),a
+        pop hl
+        pop de
+        pop bc
+        pop af
+        ei
+        ret
+
+; Three streams, a channel each: a byte says which of its registers change
+; and how many frames to rest after, then come the values.
+music:  ld a,(left)
+        or a
+        jr nz,.frame
+        ld hl,(song)
+.quarter:
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,d
+        or e
+        jr nz,.play
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        jr .quarter
+.play:  ld (chana+1),de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld (chanb+1),de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld (chanc+1),de
+        ld (song),hl
+        xor a
+        ld (chana),a
+        ld (chanb),a
+        ld (chanc),a
+        ld a,24
+.frame: dec a
+        ld (left),a
+        ld hl,chana
+        ld de,mine
+        call .chan
+        ld hl,chanb
+        ld de,mine+6
+        call .chan
+        ld hl,chanc
+        ld de,mine+11
+        call .chan
+        ld hl,mine
+        ld de,regs
+        ld bc,14
+        ldir
+        ld a,255
+        ld (mine+5),a
+        ret
+.chan:  ld a,(hl)
+        or a
+        jr z,.new
+        dec (hl)
+        ret
+.new:   push hl
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld a,(hl)
+        inc hl
+        ld c,a
+        rlca
+        rlca
+        and 3
+        ld b,a                  ; rest
+        ld a,c
+        and 63
+        ld c,a
+.bit:   srl c
+        jr nc,.no
+        ld a,(hl)
+        ld (de),a
+        inc hl
+.no:    inc de
+        jr nz,.bit              ; inc de and ld keep the zero flag of srl
+        ex de,hl
+        pop hl
+        ld (hl),b
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        ret
+
+; Effects borrow channel B: period, volume, noise (255 none). 0 volume ends.
+effect: ld hl,(sfx)
+        ld a,h
+        or a
+        ret z
+        ld a,(hl)
+        ld (regs+6),a
+        inc hl
+        ld a,(hl)
+        ld (regs+7),a
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld (regs+8),a
+        or a
+        jr z,.end
+        ld a,(regs+10)
+        and %11101101
+        ld c,a
+        ld a,(hl)
+        inc hl
+        cp 255
+        jr z,.tone
+        ld (regs+9),a
+        ld a,c
+        jr .mix
+.tone:  ld a,c
+        or %00010000
+.mix:   ld (regs+10),a
+        ld (sfx),hl
+        ret
+.end:   ld h,a
+        ld (sfx),a
+        ld (sfx+1),a
+        ret
+
+        INCLUDE "sfx.inc"
+        INCLUDE "dzx0.asm"
+
+tstart: db "PRESS A KEY TO START"
+twings: db "WINGS: JUMP TWICE"
+trocket: db " ROCKETS: KEY A "
+tdash:  db "  HASTE: KEY S  "
+ttank:  db "   MORE LIFE    "
+tend:   db " THE NADIR IS QUIET "
+tmap:   db "      MAP       "
+
+told:   db 0
+seed:   dw 1
+song:   dw 0
+tune:   dw 0
+tunebank: db 0
+playing: dw 0
+left:   db 0
+bank:   db 0
+ticks:  db 0
+beat:   db 0
+sfx:    dw 0
+kempston: db 0
+chana:  ds 3                    ; rest, where
+chanb:  ds 3
+chanc:  ds 3
+mine:   ds 5                    ; registers in the order of ports
+        db 255
+        ds 8
+regs:   ds 5
+        db 255
+        ds 8
+        ALIGN 16
+ports:  db 0,1,8,11,12,13,2,3,9,6,7,4,5,10
+codeend:
+        ASSERT codeend <= BUF
+
+        ORG BUF+5632
+        INCLUDE "data.inc"
+
+vars:
+hero:   ds OBJ
+shot0:  ds OBJ
+shot1:  ds OBJ
+shot2:  ds OBJ
+foe0:   ds OBJ
+foe1:   ds OBJ
+foe2:   ds OBJ
+foe3:   ds OBJ
+orb0:   ds OBJ
+orb1:   ds OBJ
+orb2:   ds OBJ
+item:   ds OBJ
+ghost0: ds OBJ
+ghost1: ds OBJ
+where:  db 0
+seen:   dw 0
+taken:  dw 0
+doors:  db 0
+powers: db 0                    ; 0 wings, 1 dash, 2 rockets
+ammo:   db 0
+hp:     db 0
+maxhp:  db 0
+safe:   db 0                    ; these four count down
+gun:    db 0
+cool:   db 0
+dash:   db 0
+clock:  db 0
+pad:    db 0
+press:  db 0
+face:   db 0
+air:    db 0
+stride: db 0
+wasy:   db 0
+backx:  db 0
+backy:  db 0
+fanfare: db 0
+aim:    db 0                    ; 0 ahead, 1 up, 2 down
+named:  db 0
+count:  db 0
+open:   db 0
+sight:  dw 0
+hurt:   db 0
+bosshp: db 0
+mercy:  db 0
+dead:   db 0
+over:   db 0
+wait:   db 0
+varsend:
+
+; ---------------------------------------------------------------- tape
+
+; Fetch the banks with the ROM loader.
+load:   ld hl,$C000             ; a 48K machine has no second bank
+        xor a
+        call .bank
+        ld (hl),$55
+        ld a,1
+        call .bank
+        ld (hl),$AA
+        xor a
+        call .bank
+        ld a,(hl)
+        cp $55
+        jr nz,.small
+        ld hl,.list
+.next:  ld a,(hl)
+        inc hl
+        cp 255
+        jp z,begin
+        push hl
+        call .bank
+        ld ix,$C000
+        ld de,$4000
+        ld a,$FF
+        scf
+        call $0556
+        pop hl
+        jr .next
+.bank:  or $10
+        ld bc,$7FFD
+        out (c),a
+        ld ($5B5C),a
+        ret
+.small: ld a,2
+        call $1601
+        ld hl,.text
+        ld b,.textend-.text
+.put:   ld a,(hl)
+        rst 16
+        inc hl
+        djnz .put
+        ret
+.list:  db 0,4,1,3,7,6,255
+.text:  db 22,11,6,16,7,17,2,"NEEDS A 128K SPECTRUM"
+.textend:
+allend:
+        ASSERT allend <= $BDBD
+
+        ORG $5D00
+basic:  db 0,10
+        dw .end-.line
+.line:  db $FD,$B0,'"32767":',$E7,$B0,'"0":',$DA,$B0,'"0":',$D9,$B0,'"0":',$FB,':',$EF,'""',$AA,':'
+        db $F4,$B0,'"23739",',$B0,'"111":',$EF,'""',$AF,':',$F9,$C0,$B0,'"32768"',13
+.end:
+        EMPTYTAP "spectroid.tap"
+        SAVETAP "spectroid.tap",BASIC,"SPECTROID",basic,basic.end-basic,10
+        ORG $4000
+        INCBIN "title.scr"
+        SAVETAP "spectroid.tap",CODE,"SPECTROID",$4000,6912
+        SAVETAP "spectroid.tap",CODE,"SPECTROID",$8000,allend-$8000
+        SLOT 3
+        MACRO BANK n,file
+        PAGE n
+        ORG $C000
+        INCBIN file
+        SAVETAP "spectroid.tap",HEADLESS,$C000,$4000
+        ENDM
+        BANK 0,"bank0.bin"
+        BANK 4,"bank4.bin"
+        BANK 1,"bank1.bin"
+        BANK 3,"bank3.bin"
+        BANK 7,"bank7.bin"
+        BANK 6,"bank6.bin"
