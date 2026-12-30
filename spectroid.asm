@@ -2943,9 +2943,11 @@ ending: ld ix,hero
         jp paint
 .dark:  ld hl,eyeshut
         call eyes
-        ld a,B_SURFACE
-        ld hl,T_SURFACE
+        ld a,B_FOUND            ; the answer, then the surface again
+        ld hl,T_FOUND
         call play
+        ld a,192
+        ld (fanfare),a
         ld hl,ABASE+2*32+10     ; the stone goes cold
         ld de,20
         ld c,12

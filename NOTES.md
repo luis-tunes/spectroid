@@ -21,6 +21,8 @@ DECIDED
 - One signal runs through the game: short, short, long, dark, on frames 0, 18
   and 36 of a bar. Every fourth bar it falls through the scenery as light,
   from the top down. It never touches the rock or the hero.
+- Each zone's tune opens by asking in that rhythm: fifth, ninth, tenth. Only an
+  item and the end of the game answer, in the major.
 - Taking an item plays a short tune of its own, then the zone's starts again.
 - Tunes are packed by channel and quarter bar. That paid for the new sprites.
 - Plain files, no frameworks, small commits.

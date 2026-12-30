@@ -119,14 +119,18 @@ def flute(b,line,v=11):
         s+=l
 def drop(b,s):
     for k in range(5): b.noi[s*T+k,1]=1; b.ton[s*T+k,1]=0; b.vol[s*T+k,1]=6-k; b.np[s*T+k]=3+k*2
+# Every zone opens with the same question, in the rhythm of the light: fifth, ninth, tenth.
+# It is only answered when something is found, and at the end.
+def ask(b,notes,v=12): bell(b,zip((0,3,6),notes),v)
 # the surface: slow, low, mostly silence, in A minor
-prog=[(33,(57,64),[(0,'E6')],None),(33,(57,64),[(4,'F6')],None),(32,(56,63),[(0,'Eb6')],None),(33,(57,60),[(6,'C6')],None),
+prog=[(33,(57,64),None,None),(33,(57,64),[(4,'F6')],None),(32,(56,63),[(0,'Eb6')],None),(33,(57,60),[(6,'C6')],None),
  (33,(57,64),None,'A4:8 C5:4 E5:4'),(29,(57,65),None,'F5:12 E5:4'),(32,(56,63),None,'Eb5:8 B4:8'),(33,(57,64),None,'C5:14 -:2'),
  (38,(62,69),None,'D5:8 F5:4 A5:4'),(33,(57,64),None,'E5:12 C5:4'),(34,(58,65),None,'D5:6 Bb4:10'),(28,(56,64),None,'B4:8 G#4:8')]
 for i,(r,c,be,fl) in enumerate(prog):
     b=bar(); drone(b,r); heart(b,r) if i>3 else None; swell(b,c,(2,5,3,6)[i%4],(5,3,6,2)[i%4])
     if be: bell(b,be)
     if fl: flute(b,fl)
+    if i==0: ask(b,('E5','B5','C6'))
     if i%2==0: drop(b,10)
 surface,song=song,[]
 
@@ -142,7 +146,8 @@ grow=[(35,(59,62,66),None),(35,(59,62,66),None),(31,(59,62,67),None),(28,(59,64,
 for i,(r,c,l) in enumerate(grow):
     b=bar(); drone(b,r,v=9); pluck(b,c,i%5,9 if l else 11)
     if l: flute(b,l,12)
-    else: bell(b,[(8,('F#5','D6','B5','G5')[i])],11)
+    elif i: bell(b,[(8,('F#5','D6','B5','G5')[i])],11)
+    else: ask(b,('F#5','C#6','D6'),11)
 overgrowth,song=song,[]
 
 # the foundry: threes against fours, iron on iron. E, with a flat second
@@ -155,11 +160,12 @@ for i,(r,l) in enumerate(iron):
     b=bar(); bass(b,r,'x..x..x.x..x..x.',True); clank(b,(4,12) if i%2==0 else (4,10,12)); hat(b,(2,6,8,14),6)
     if i>3: kick(b,(0,8))
     if l: lead(b,l,13)
-    else: bell(b,[((6,2,10,0)[i],('B5','E5','C6','G5')[i])],10)
+    elif i: bell(b,[((6,2,10,0)[i],('B5','E5','C6','G5')[i])],10)
+    else: ask(b,('B4','F#5','G5'),11)
 foundry,song=song,[]
 
-# something found: two bars, then the zone's music again
-for r,c,l in((38,(62,66,69),'E5:2 C#5:2 F#5:4 B5:8'),(33,(61,64,69),'A5:2 G#5:2 E5:12')):
+# something found: the answer, in two bars, then the zone's music again
+for r,c,l in((28,(64,68,71),'E5:3 B5:3 C#6:10'),(33,(61,64,69),'A5:16')):
     b=bar(); drone(b,r,v=11); arp(b,c,[0,1,2,1],9,1); lead(b,l,14)
 found,song=song,[]
 
