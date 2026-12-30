@@ -146,6 +146,20 @@ def moth(k):
     f.limb([(12,6.4+k),(12,12.6)],1.6,.8); f.ell((12,6+k),(1.6,1.5))
     for x in(-.6,.6): f.ell((12+x*1.1,5.8+k),(.45,.6),0,0)
     return tuple(q[:16] for q in f.out())
+def spin(k):
+    """The clockwork spider: a key on its back, one eye below, legs that open and close."""
+    f=Fig(); f.limb([(12,0),(12,3)],.5,.5,1,.6); y=8.2
+    for s in(-1,1):
+        for a,b,c in(((5.4,-3.4),(9.6,-1.4+k*1.4),(10.4,3.4-k*1.2)),((4.6,2.8),(7.6,3.6+k*.6),(6.6-k*1.6,7.0))):
+            f.limb([(12+s*2,y),*((12+s*p[0],y+p[1]) for p in(a,b,c))],.75,.45,1,.7)
+        f.ell((12+s*(1.9-k*1.0),2.6),(1.7-k*.6,1.4),1,.7)                           # the key turns
+    f.ell((12,y),(4.4,4.0)); f.ell((12,y+.9),(2.3,2.0),0,0); f.ell((12,y+1.1),(1.0,1.0),1,0)
+    return tuple(q[:16] for q in f.out())
+def cog(s):
+    """A wheel of seven teeth, turned by a quarter of a tooth for each of its four places."""
+    f=Fig(); c=(12,8); n=7
+    for i in range(n): a=360/n*(i-s/4); f.limb([P(c,a,4.5),P(c,a,7.1)],1.35,1.1)
+    f.ell(c,(5.7,5.7),1,.3); f.ell(c,(2.6,2.6),0,0); return tuple(q[:16] for q in f.out())
 def lamp(lit):
     """The lamp that keeps your place: a round glass on a foot, hung or stood."""
     f=Fig(); f.limb([(12,.8),(12,2.4)],.5,.5); f.limb([(9.6,3.0),(14.4,3.0)],.7,.7); f.ell((12,8),(5.2,4.7)); f.ell((12,8),(4.1,3.6),0,0)
@@ -155,8 +169,8 @@ def lamp(lit):
             if a%4!=2: f.limb([P((12,8),a*45,8.0 if a%2 else 7.4),P((12,8),a*45,9.6)],.5,.4,1,.5)
     else: f.limb([(12,9.4),(12,11)],.5,.5,1,0)
     f.limb([(12,13),(12,13.6)],2.0,2.0); f.limb([(8,15),(16,15)],.8,.8); return tuple(q[:16] for q in f.out())
-# Drawn, not packed: they wait for the rooms of the Watch.
-WATCH={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1)}
+# The creatures, and the lamps that keep your place or set a mark.
+WATCH={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1),'spin0':spin(0),'spin1':spin(1),'wheel':cog(0)}
 if __name__=='__main__':
     A|=WATCH; n=list(A); im=np.full((5*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):
