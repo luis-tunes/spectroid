@@ -308,6 +308,8 @@ only B, so a shot never cuts the melody or the bass.
 - salt: Alva's theme upside down, in bells. Half the beats, each harder.
 - press: hammers, the second of the scale flat. At the end a heart under the iron.
 - first: the bass walks Alva's theme. Every eighth bar all stops but the signal.
+- pendulum: a clock, ticks in fours and wheels in threes, that meet every third bar.
+  At the end the weight stops, and starts again.
 - found: the answer, for an item, a lamp lit and the end.
 
 KNOWN

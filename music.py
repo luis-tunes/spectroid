@@ -118,6 +118,31 @@ sing(song[4:12],'A3:3 E4:3 D4:6 -:4 F4:3 E4:9 -:4 A3:3 E4:3 D#4:6 -:4 F4:3 E4:9 
 sing(song[12:22],'A4:3 E5:3 D5:6 -:4 F5:3 E5:9 -:4 D5:3 A5:3 G#5:6 -:4 A#5:3 A5:9 -:4 C5:3 F5:3 E5:10 E5:3 D5:3 B4:10 A4:3 E5:3 D5:10 F5:3 E5:13 -:16',14)
 watch=done()
 
+# ---- the pendulum, in C minor. A clock that counts again: the tick in fours, the wheels in threes.
+def wheel(b,i,ch,v):
+    """A note every three steps, over the bar line, so it meets the tick every third bar."""
+    for s in range(-(i*16)%3,16,3): put(b,1,s,'cog',(ch[0],ch[2],ch[1],ch[2])[(i*16+s)//3%4],v)
+teeth=dict(C=(36,(48,51,55)),A=(32,(48,51,56)),G=(31,(47,50,55)),F=(29,(48,53,56)),D=(37,(49,53,56)))
+for i,c in enumerate('CCCCCCAGCFAGCAFGCDAG....'):
+    b=bar()
+    if i>19:                                                        # the weight stops, and starts again
+        tick(b,(0,8),(13,11,9,13)[i-20])
+        if i<21: under(b,36,8)
+        elif i<23: put(b,0,0,'off')
+        else: throb(b,31,'........x...x.xx',14); crack(b,(12,14,15),12)
+        continue
+    r,ch=teeth[c]
+    if i: wheel(b,i,ch,6+min(i,3) if i<12 else 10)
+    if i>11: bass(b,r,('x..xx.x.x..xx.xo','x..xx.x.x.xxx.oo')[i%2]); thump(b,(0,6,8,14) if i%2 else (0,6,8)); hat(b,(2,10),8); crack(b,(4,12),14)
+    elif i>3: throb(b,r+12*(r<30),'x..xx.x.x..xx.x.',13); thump(b,(0,8)) if i>7 else None
+    elif i>1: throb(b,r,'x.......x.......',11)
+    tick(b,(0,8) if i<12 else (0,),12+(i>11))
+    if i in(11,19): crack(b,(10,12,14,15),13)
+sing(song[0:4],'G4:3 D5:3 D#5:6 -:4',10)
+sing(song[4:12],'C4:3 G4:3 F4:6 -:4 G#4:3 G4:9 -:4 C4:3 G#4:3 G4:6 -:4 G4:3 F4:3 D4:6 -:4 -:16 F4:3 C5:3 B4:6 -:4 D#5:3 D5:3 C5:6 -:4 B4:12 -:4',13)
+for b,l in zip(song[12:21],('C5:3 G5:3 F5:10','G#5:3 G5:13','F5:3 G#5:3 C6:6 G#5:4','G5:3 F5:3 D5:6 B4:4','D#5:3 D5:3 C5:6 G5:4','F5:3 G#5:9 G5:4','C6:3 A#5:3 G#5:6 G5:4','G5:6 F5:3 D5:3 B4:4','-:16')): lead(b,l,14)
+pendulum=done()
+
 # ---- salt, in G minor. Alva's theme upside down, G C D Bb C, in bells: where it rose it falls.
 # Cold and wide: half the beats of the others, and each lands harder.
 salts=dict(G=(31,55,58,62),e=(27,55,58,63),C=(36,55,60,63),D=(26,54,57,62),F=(29,53,57,60),a=(32,56,60,63))
@@ -181,7 +206,7 @@ first=done()
 for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,73)) if i<1 else ((0,69),(4,64),(8,61),(12,57)),10-i)
 sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
 found=done()
-TUNES=dict(found=(found,1),watch=(watch,0),salt=(salt,0),press=(press,0),first=(first,4))
+TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),salt=(salt,0),press=(press,0),first=(first,4))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,
