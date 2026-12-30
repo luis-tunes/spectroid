@@ -399,7 +399,29 @@ def deeper(w,put):
     while g.b('hp')==5 and n<200: run(1); n+=1
     assert 20<n<200,('it does not follow',n)
     put(21,200,128,30,'O'); run(60); assert foe(3)==200 and foe(11)==5,'it follows from afar'
-    print('the deeper ones sing, float and follow')
+    # the drop: hits who stands under it, sooner than elsewhere, and spares the dark
+    def falls(hx,n=384):
+        c=0; old=0; w.god=True
+        for _ in range(n): run(1); v=foe(5)>24; c+=v and not old; old=v
+        w.god=False; return c
+    put(22,120,24,20); assert falls(20)==4,'not once a bar'
+    put(22,120,24,140); assert falls(140) in(7,8,9),'not twice'
+    put(22,120,24,112); n=0
+    while g.b('hp')==5 and n<200: run(1); n+=1
+    assert n<200,'it misses'
+    put(22,120,24,140); g.put('dark',50); run(40); assert falls(140,200)==0,'it falls for the dark'
+    # the bellows: away, and dark; a walk against them is slow, but arrives
+    put(23,120,128,150); run(110); x=g.b('hero',3); assert x>156 and g.b('dark') and g.b('hp')==5,('no wind',x)
+    g.put('dark',0)
+    # the stove: at a lamp that burns
+    put(24,60,128,180); a=0; seen=0
+    for _ in range(200): run(1); a|=orbs(); seen|=foe(11)==0x46
+    assert a and seen,'it does not throw'
+    put(24,60,128,180); g.put('dark',50); run(4); x=foe(3); a=0
+    for _ in range(200): run(1); a|=orbs()
+    assert not a and foe(3)==x and foe(11)==2,'it throws in the dark'
+    g.put('dark',0)
+    print('the deeper ones sing, float, follow, fall, blow and throw')
 def arms(w):
     """The ember is thrown, waits and bites; the gleam dazes; the dark hides; fire runs along a wick."""
     g=w.g; w.f(''); g.put('powers',15); X,Y=60,116
@@ -497,7 +519,7 @@ def shapes(w):
             if s is None: continue
             H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
             for x in(0,98,100,102,104):
-                if x&7 and k in('wing','ember','haste','tank','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1'): continue
+                if x&7 and k in('wing','ember','haste','tank','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'): continue
                 if k in TURN:                    # the left is the right in a mirror, steps and all
                     V,M=TURN[k]((-x if left else x)>>1&3)
                     if left: V,M=V[:,::-1],M[:,::-1]

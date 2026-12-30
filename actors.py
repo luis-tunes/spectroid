@@ -230,6 +230,27 @@ def crab(s):
     f.limb([(12,y-4),(12,y+1)],.35,.35,0,0)
     for q in(-1,1): f.limb([(12+q*.4,y-1),(12+q*4.4,y+.6)],.35,.35,0,0)
     return tuple(q[:16] for q in f.out())
+def drop():
+    """Oil: a point above, a belly below, one glint."""
+    f=Fig(); f.limb([(12,.6),(12,3.4)],.5,1.6); f.ell((12,5.4),(2.7,2.7)); f.ell((11.1,5.2),(.6,1.0),0,0); return tuple(q[:9] for q in f.out())
+def bellows(k):
+    """A bellows on the floor, full or pressed flat, a mouth on each side."""
+    f=Fig(); top=2.2+k*6.6
+    n=4; h=(13.4-top)/n
+    for i in range(n): y=top+h*i; f.poly([(6.4,y+h*.5),(8.4,y),(15.6,y),(17.6,y+h*.5),(15.6,y+h),(8.4,y+h)],1,.5)
+    for i in range(1,n): f.limb([(8.0,top+h*i),(16.0,top+h*i)],.3,.3,0,0)
+    f.limb([(6.4,top),(17.6,top)],.9,.9); f.limb([(4,14.8),(20,14.8)],.9,.9)
+    for s in(-1,1): f.limb([(12+s*7,12.8),(12+s*10.6,12.2)],.9,1.3)
+    return tuple(q[:16] for q in f.out())
+def stove(s):
+    """A stove on two legs, its door a grate, its chimney tall and bent. It strides."""
+    f=Fig(); t=np.sin((s/4)*2*np.pi); y=.5*abs(t)
+    for q in(-1,1): f.limb([(11+q*3,10.5),(11+q*3.4+q*t*2.2,14.6)],1.0,.8); f.limb([(11+q*3.4+q*t*2.2,15),(13+q*3.4+q*t*2.2,15)],.7,.7,1,.6)
+    f.limb([(7.6,5),(7.6,1.4),(4.2,1.2)],1.1,1.1,1,.7)
+    f.poly([(5,4.4+y),(17,4.4+y),(18,11.4+y),(4,11.4+y)]); f.limb([(4.2,4.6+y),(17.8,4.6+y)],.7,.7,1,0)
+    f.poly([(9.6,6.4+y),(16,6.4+y),(16.4,10.4+y),(9.6,10.4+y)],0,0)
+    for i in(0,2.4): f.limb([(11.8+i,6.6+y),(11.8+i,10.2+y)],.4,.4,1,0)
+    return tuple(q[:16] for q in f.out())
 def lamp(lit):
     """The lamp that keeps your place: a round glass on a foot, hung or stood."""
     f=Fig(); f.limb([(12,.8),(12,2.4)],.5,.5); f.limb([(9.6,3.0),(14.4,3.0)],.7,.7); f.ell((12,8),(5.2,4.7)); f.ell((12,8),(4.1,3.6),0,0)
@@ -241,8 +262,9 @@ def lamp(lit):
     f.limb([(12,13),(12,13.6)],2.0,2.0); f.limb([(8,15),(16,15)],.8,.8); return tuple(q[:16] for q in f.out())
 # The creatures, and the lamps that keep your place or set a mark.
 WATCH={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1),'spin0':spin(0),'spin1':spin(1),'wheel':cog(0),
- 'sing':sing(),'urch0':urchin(0),'urch1':urchin(1),'crab':crab(0)}
-TURN=dict(wheel=cog,crab=crab)                                      # each of their four places is a step
+ 'sing':sing(),'urch0':urchin(0),'urch1':urchin(1),'crab':crab(0),
+ 'drop':drop(),'bell0':bellows(0),'bell1':bellows(1),'stove':stove(0)}
+TURN=dict(wheel=cog,crab=crab,stove=stove)                                      # each of their four places is a step
 if __name__=='__main__':
     A|=WATCH; n=list(A); im=np.full((6*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):

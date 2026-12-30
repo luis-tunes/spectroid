@@ -7,7 +7,10 @@
 ;   the moth goes to a shot, then to a lamp not yet lit, then to Alva,
 ;   the singer is silent while the lantern is on her,
 ;   the urchin floats up in the light and sinks without it,
-;   the crab flees the light and follows a turned back.
+;   the crab flees the light and follows a turned back,
+;   the drop falls sooner over a lamp,
+;   the bellows blow the lamp out,
+;   the stove throws coals at a lamp that burns.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
 creatures:
@@ -58,9 +61,11 @@ creatures:
         jp (hl)
 acts:   dw lamp,crawler,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
+        dw drip,bellows,stove
 ; by kind, from 6: what an ember takes, and a flame
 weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11,0
         db $21,$30,$21
+        db 0,$30,$01
 KINDS   EQU $-weak+6
 
 stands: ld a,$05                ; dim: it does no harm
@@ -605,4 +610,157 @@ crab:   ld (ix+SPR),S_CRAB
         call nz,move
         call bite
         ld a,$45
+        ret
+
+; Oil gathers for a tick and falls on the next, once a bar, twice with a lamp
+; under it. It does not fall for the dark. A shot goes through it.
+drip:   ld a,(ix+X)
+        add a,4
+        ld b,a
+        ld a,(ix+Y)
+        cp (ix+VY)
+        jr nz,.falls
+        ld a,(dark)
+        or a
+        jr nz,.none
+        call herod
+        ld c,e
+        ld hl,40<<8|1
+        call near
+        ld bc,3
+        jr c,$+4
+        ld c,7
+        call tick
+        inc a
+        and c
+        jr z,.swell
+        dec a
+        jr nz,.none
+        or (ix+TIME)
+        jr z,.none
+.falls: ld a,(ix+VX+1)
+        cp 7
+        jr z,$+3
+        inc a
+        ld (ix+VX+1),a
+        add a,(ix+Y)
+        ld (ix+Y),a
+        add a,8
+        ld c,a
+        ld a,(ix+X)
+        add a,4
+        ld b,a
+        call cellat
+        or a
+        jr nz,.splash
+        ld a,c
+        cp 176
+        jr nc,.splash
+        sub 4
+        ld c,a
+        call herod
+        ld hl,8<<8|15
+        call near
+        call c,wound
+        ld (ix+SPR),S_DROP
+        ld a,$42
+        ret
+.splash:
+        ld hl,sfxland
+        call sound
+        ld a,(ix+VY)
+        ld (ix+Y),a
+.none:  xor a
+        ld (ix+TIME),a
+        ld (ix+VX+1),a
+        ld (ix+SPR),255
+        ret
+.swell: inc a
+        ld (ix+TIME),a
+        ld (ix+SPR),S_DROP
+        ld a,$02
+        ret
+
+; Bellows fill for four ticks, bright on the last, and blow for four: away from
+; them, and the lamp out. They do no other harm.
+bellows:
+        ld (ix+SPR),S_BELL0
+        call tick
+        cp 3
+        ld c,$02
+        jr c,.done
+        ld c,$42
+        jr z,.done
+        inc (ix+SPR)
+        cp (ix+TIME)
+        ld (ix+TIME),a
+        ld hl,sfxdash
+        call nz,sound
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        call waist
+        ld c,a
+        call herod
+        ld hl,64<<8|20
+        call near
+        ld c,$42
+        jr nc,.done
+        call toward
+        rla
+        ld a,48
+        jr nc,$+4
+        ld a,-48
+        ld (pace),a
+        ld a,(dark)
+        or a
+        call z,snuff
+        ld c,$42
+.done:  ld a,c
+        ret
+
+; A stove walks, turns to a lamp that burns, opens for two ticks and throws.
+; Without one it stands, and is cold.
+stove:  ld (ix+VY),0
+        ld a,(dark)
+        or a
+        jr nz,.cold
+        call tick
+        cp 6
+        jr nc,.open
+        ld a,(ix+TIME)          ; it has just been open
+        or a
+        jr z,.walk
+        ld a,(ix+X)
+        add a,8
+        ld b,a
+        ld a,(ix+Y)
+        add a,4
+        ld c,a
+        call spit
+.walk:  ld (ix+TIME),0
+        call way
+        push af
+        call z,reverse
+        pop af
+        call nz,move
+        ld c,$42
+        jr .hot
+.open:  ld (ix+TIME),1
+        call toward
+        ld (ix+VX+1),a
+        ld c,$46
+.hot:   push bc
+        call .look
+        call bite
+        pop bc
+        ld a,c
+        ret
+.cold:  ld (ix+TIME),0
+.look:  ld a,S_STOVE
+        bit 7,(ix+VX+1)
+        jr z,$+3
+        inc a
+        ld (ix+SPR),a
+        ld a,$02
         ret

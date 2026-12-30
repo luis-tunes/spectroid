@@ -9,6 +9,7 @@
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
 #   a spider, at the ceiling, in a cell of its own; o loose wheel
 #   1 the singer, 2 salt urchin, 3 crab: the floor is two rows down
+#   4 oil drop, under a ceiling, 5 bellows, 6 stove, also with the floor two down
 #   k m y lamps to light: see gives
 W,H=32,22
 def room(theme,back,art): 

@@ -2,7 +2,7 @@
 import sys,numpy as np
 import world
 W,H=32,22
-CELLS=' #=RBLHX^~p'; ITEMS='wrdt'; FOES='lcegnfaoF123'; THINGS='sikmy'+ITEMS+FOES
+CELLS=' #=RBLHX^~p'; ITEMS='wrdt'; FOES='lcegnfaoF123456'; THINGS='sikmy'+ITEMS+FOES
 OPEN={'moon','idol'}            # backdrops allowed to be bright
 def near(n):
     """The rooms next door."""
@@ -19,7 +19,7 @@ def shape(n):
             if c not in CELLS+THINGS: yield f'unknown cell {c!r} at {x},{y}'
             elif c in FOES+ITEMS+'s' and x*8>230: yield f'{c} at {x},{y} is off the edge'
             elif c=='~' and not(0<x<W-1 and 0<y<H-1): yield f'wick at {x},{y} is on the edge'
-            elif c in'13' and not(y+2<H and a[y+2][x] in'#='): yield f'{c} at {x},{y} has no floor two rows down'
+            elif c in'1356' and not(y+2<H and a[y+2][x] in'#='): yield f'{c} at {x},{y} has no floor two rows down'
             elif c=='c' and not any(a[k][x] in'#=' for k in range(y+1,min(y+3,H))): yield f'crawler at {x},{y} has no floor'
     t=''.join(a); foes=sum(t.count(c) for c in FOES); items=sum(t.count(c) for c in ITEMS)
     if foes>4: yield f'{foes} foes, room for 4'
