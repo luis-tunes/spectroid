@@ -3,13 +3,13 @@ import numpy as np,subprocess,os
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt
 from actors import A,WATCH,FALENA,CHOIR,TURN,wing,singer
-import world,music,rock
+import world,first,music,rock
 from paint import show,pal,B
 z=np.load('rooms.npz')
 def zx0(d):
     open('q.bin','wb').write(d); subprocess.run([os.environ.get('ZX0','zx0'),'-f','q.bin'],capture_output=True,check=True)
     d=open('q.bin.zx0','rb').read(); os.remove('q.bin'); os.remove('q.bin.zx0'); return d
-banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x2900,3:0x3600}.get(b,16384)      # far.asm ends bank 7, swift.asm, foes.asm and light.asm bank 4, choir.asm and moves.asm bank 3
+banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x2900,3:0x3080}.get(b,16384)      # far.asm ends bank 7, swift.asm, foes.asm and light.asm bank 4, choir.asm, first.asm and moves.asm bank 3
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
@@ -50,8 +50,10 @@ for k in(*(k for k in A if k not in RARE),'salt','salt0','salt1','moth0','moth1'
 f.write(f'WING EQU {put(np.packbits(wing(),axis=1).tobytes(),(7,))[1]}\n')
 t=np.arange(32); th=[[abs(x%8-3.5-round(2.4*np.sin(y*np.pi/8+x//8*2.2)))<.6 and (y+x//8*13)%32<20 for x in range(24)] for y in t]      # hot air, three cells wide
 f.write(f'THIRD EQU {put(np.packbits(singer(2),axis=1).tobytes()+np.packbits(np.array(th),axis=1).tobytes(),(3,))[1]}\n')
+f.write(f'EYES EQU {put(b"".join(np.packbits(first.eye(k),axis=1).tobytes() for k in range(3)),(3,))[1]}\n')
+rays=open('rays.inc','w'); rays.write('RAYS:\n'); [rays.write(f' db {len(r)}\n dw '+','.join(f'ABASE+{(y+2)*32+x+6}' for x,y in r)+'\n') for r in first.RAYS]; rays.close()
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11,'N':12,'z':7}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(v=61,u=59,q=58,e=13,g=13,n=14,f=15,a=16,o=17,h=LIT,F=BOSS,C=BOSS+1,**{str(i):18+i for i in range(1,9)})
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11,'N':12,'z':7}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(v=61,u=59,q=58,e=13,g=13,n=14,f=15,a=16,o=17,h=LIT,F=BOSS,C=BOSS+1,I=BOSS+2,**{str(i):18+i for i in range(1,9)})
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
@@ -108,7 +110,7 @@ for n,(x,y) in enumerate(world.at):
     chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
 chart.close()
 low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
-mark('falena'); mark('falena2'); mark('choir')
+mark('falena'); mark('falena2'); mark('choir'); mark('first')
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
 low.close()
 # the idol's eyes

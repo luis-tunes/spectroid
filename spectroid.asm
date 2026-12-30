@@ -16,7 +16,7 @@ FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
 SWIFT   EQU $E900               ; code in a fast bank, up to F200: swift.asm
 FOES    EQU $F200               ; and in another: foes.asm
-HYMN    EQU $F600               ; the Choir's: choir.asm
+HYMN    EQU $F080               ; the Choir's and the First's: choir.asm, first.asm
 B_HYMN  EQU 3
 B_FOES  EQU 4
 MOVES   EQU $FC00               ; and in a third: moves.asm
@@ -55,6 +55,7 @@ SPIDER  EQU 16                  ; comes down a thread
 WHEEL   EQU 17                  ; rolls
 BOSS    EQU 32                  ; and above: each has its own code. Falena, in far.asm
 CHOIR   EQU BOSS+1              ; in choir.asm
+FIRST   EQU BOSS+2              ; in first.asm
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
@@ -326,6 +327,8 @@ enter:  ld hl,hero+X            ; where to return after a fall
         xor a
         ld (fanfare),a
         ld a,(lair)
+        cp FIRST                ; it sleeps, in silence
+        jr z,.calm
         cp BOSS
         ld a,B_FIRST             ; theirs are all in one bank
         ASSERT B_FALENA = B_FIRST
@@ -3277,6 +3280,7 @@ farend:
         PAGE B_HYMN
         ORG HYMN
         INCLUDE "choir.asm"
+        INCLUDE "first.asm"
 choirend:
         ASSERT choirend <= MOVES
 

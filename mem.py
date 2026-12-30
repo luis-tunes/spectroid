@@ -5,7 +5,7 @@ t=open('data.inc').read()+'\n'+open('rooms.inc').read(); eq={n:int(v) for n,v in
 part=lambda n:t.split('\n'+n+':\n')[1]
 at=[(int(b),int(a),'sprites',n) for n,(b,a) in zip([k[2:] for k in eq if k[:2]=='S_'],re.findall(r'^ db (\d+),\d+\n dw (\d+)\n db \d+$',part('sprites').split('rooms:')[0],re.M))]
 at+=[(eq['B_'+k[2:]],v,'tunes',k[2:]) for k,v in eq.items() if k[:2]=='T_']
-at+=[(b,49152,'tunes','effects') for b in {eq['B_'+k[2:]] for k in eq if k[:2]=='T_'}]+[(eq['B_STONE'],eq['STONE'],'stone','stone'),(7,eq['WING'],'sprites','wing'),(3,eq['THIRD'],'sprites','third')]
+at+=[(b,49152,'tunes','effects') for b in {eq['B_'+k[2:]] for k in eq if k[:2]=='T_'}]+[(eq['B_STONE'],eq['STONE'],'stone','stone'),(7,eq['WING'],'sprites','wing'),(3,eq['THIRD'],'sprites','third'),(3,eq['EYES'],'sprites','eyes')]
 r=re.findall(r'^ db (\d+)\n dw (\d+)',part('rooms').split('names:')[0],re.M); assert len(r)==2*len(world.rooms)
 at+=[(int(b),int(a),'rooms',world.names[i//2]) for i,(b,a) in enumerate(r)]
 end={int(b):49152+int(n) for b,n in sorted(re.findall(r'^; bank (\d) (\d+)',t,re.M))}

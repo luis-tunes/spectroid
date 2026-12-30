@@ -148,7 +148,7 @@ def lantern(p):
 def lens(p):
     """Flat, as the choir is: skies.py draws them."""
     return np.full(p.shape[:-1],9.)
-choir=lens
+choir=face=lens
 def chain(p):
     """One great chain; its open links hang between the ledges."""
     d=np.full(p.shape[:-1],9.)

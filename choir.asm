@@ -22,7 +22,10 @@ BELLW   EQU 10
 BELLY   EQU 16
 BELLH   EQU 56
 
-choir:  ld ix,foe0
+choir:  ld a,(lair)
+        cp FIRST
+        jp z,first
+        ld ix,foe0
         ld hl,sight
         ld a,(hl)
         or a
