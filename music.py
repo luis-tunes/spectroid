@@ -208,6 +208,15 @@ for b,l in zip(song[4:21],('E4:6 F4:2 G4:4 F4:4','D#4:6 F#4:6 B3:4','A4:6 C5:6 B
  'E5:3 F5:3 G5:10','A5:6 G5:2 F5:8','B5:3 G5:3 E5:6 G5:4','C6:6 B5:2 G5:4 E5:4','D#5:4 F#5:4 B5:8','C6:3 B5:3 A5:6 E5:4','F5:4 A5:4 C6:4 F6:4','D#6:12 B5:4','-:16')): lead(b,l,13+(b in song[12:]))
 press=done()
 
+# ---- pitch: no music. The heart of what sleeps below, and its breath.
+def dark():
+    for i in range(8): b=bar(); heart(b,26 if i%4<3 else 27,14-i%2); gust(b,4) if i%4==1 else blow(b,(8,),7) if i%4==3 else None
+dark(); water(song[6],8,'A5'); pitch=done()
+# the lamp is out, and there she is: Alva's theme whole over the same heart
+dark(); sing(song,'A3:3 E4:3 D4:6 -:4 F4:3 E4:13 -:16 -:16 A4:3 E5:3 D5:6 -:4 F5:3 E5:13 -:16 -:16',12)
+for k in 4,5: gust(song[k],3); song[k].ev[1]=[None]*16; harp(song[k],((8,57),(12,65)),8)
+sleeper=done()
+
 # ---- the Choir, in A minor. The tune is theirs: choir.asm sings E, B and C on voice B, a bar to
 # each, so B is left empty here and what lies under must bear all three. The fight counts its
 # bars: bar 0 is empty, bar 1 they ask, then sixteen go round. Step 10, where the note leaves them, is struck.
@@ -252,7 +261,7 @@ for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,7
 sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
 found=done()
 TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),escape1=(escape1,0),escape2=(escape2,0),escape3=(escape3,0),
- escape4=(escape4,0),salt=(salt,0),press=(press,0),choir=(choir,2),first=(first,4))
+ escape4=(escape4,0),salt=(salt,0),press=(press,0),pitch=(pitch,0),sleeper=(sleeper,0),choir=(choir,2),first=(first,4))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,

@@ -315,6 +315,8 @@ only B, so a shot never cuts the melody or the bass.
 - escape1 to escape4: her notes, running. One layer more for every three lamps gone.
 - choir: only what lies under the statues. Voice B is theirs, so it is left empty, and
   they sing E B C over every root. Start it with play, and change nothing during it.
+- pitch: no music, the heart of the Sleeper. sleeper: Alva's theme over that heart,
+  for when the lamp is out.
 - found: the answer, for an item, a lamp lit and the end.
 
 KNOWN
