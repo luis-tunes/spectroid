@@ -3,7 +3,7 @@ SPECTROID
 A descent in sixteen rooms, for the ZX Spectrum 128K, in Z80 assembly.
 An original game: hero, rooms, pictures and music are its own.
 
-You are Moth, small, hooded, with a lamp that shoots. Find the wings,
+You are Alva, a moth, small, hooded, with a lamp that shoots. Find the wings,
 the rockets and haste, and three tanks of life. Then go down.
 
 KEYS
@@ -38,6 +38,7 @@ FILES
     spectroid.asm   the game
     dzx0.asm        unpacker, by Einar Saukas and Urusergi
     world.py        rooms, as text
+    graph.py        the world to come, and proof that it can be finished
     scenes.py       sculptures behind the rooms
     skies.py        what hangs behind the sculptures
     paint.py        paints the rooms in two colours a cell

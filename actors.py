@@ -23,7 +23,7 @@ class Fig:
         return f(s.v)>.5, f(s.m*1.)>.45
 def P(o,a,l): return (o[0]+np.sin(np.radians(a))*l,o[1]+np.cos(np.radians(a))*l)
 def hero(hip,lean,legs,arm,arm2,cape,ears=(150,-150),blink=0):
-    """Moth: big hood, two feelers, two eyes in the dark, a short cape and a hand lamp.
+    """Alva, a moth: big hood, two feelers, two eyes in the dark, a short cape and a hand lamp.
     legs: (thigh,shin) near, far; angles from straight down, forward positive"""
     f=Fig(); hx,hy=hip; at=lambda l:P((hx,hy),180-lean,l); sh=at(6.6)
     q=[at(7.4)]; w=P(q[0],-cape[0],4.2); q+=[w,P(w,-cape[1],4.6)]                     # cape, wide at the hem
