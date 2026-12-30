@@ -221,7 +221,7 @@ MEMORY
   but neither draws nor pages, for that bank is fast. Go there with swift.
 - foes.asm runs after it, F200 to F9FF: the creatures, once a frame.
 - light.asm runs after it, FA00 up: what the lamp does. light goes there and back.
-- moves.asm runs from bank 3, FC00 up: the hero's pose, lamps, doors and hot air.
+- moves.asm runs from bank 3, FC00 up: lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
 - far.asm runs from the end of bank 7, EE00 up: the words, the map, the endings,
   the counterweight and Falena. Go there with afar. It may call anything but
