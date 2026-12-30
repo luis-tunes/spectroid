@@ -318,7 +318,7 @@ only B, so a shot never cuts the melody or the bass.
 - pitch: no music, the heart of the Sleeper. sleeper: Alva's theme over that heart,
   for when the lamp is out.
 - rise: a voice more for each zone passed. It is answered at the top, and stops.
-- wind: wind and water only, for before the lamp is lit.
+- wind: wind and water only. The Watch has nothing else until its lamp is lit.
 - found: the answer, for an item, a lamp lit and the end.
 
 KNOWN
