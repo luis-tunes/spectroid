@@ -71,6 +71,7 @@ def paint(n):
     k=np.kron(a=='^',np.ones((8,8)))>0                                    # hot air: threads that rise and waver, broken off here and there
     if k.any():
         c=xx//8; t=(np.round(xx%8-3.5-2.4*np.sin(yy/7+c*2.2))==0)&((yy+c*13)%32<20); img=np.where(k[...,None],t[...,None]*pal(T['s'][0],1),img)
+    silk=np.kron(a=='X',np.ones((8,8)))>0; img=np.where(silk[...,None],((yy+xx//3+(xx//5)%2)%4<1)[...,None]*pal(5,1),img)
     lamps=np.zeros(a.shape,bool)
     for cy,cx in np.argwhere(np.isin(a,('k','y'))):                      # a lamp not lit yet: k stands, y hangs from the rock
         v,q=WATCH['lamp0']; o=img[cy*8-8:cy*8+8,cx*8-8:cx*8+16]; o[:]=np.where(v[...,None],pal(6,0),np.where(q[...,None],0,o)); lamps[cy-1:cy+1,cx-1:cx+2]=1
@@ -82,6 +83,7 @@ def paint(n):
         dim=(0,); lit=(1,0)
         h=hit[cy*8:cy*8+8,cx*8:cx*8+8].mean(); gm=m[cy*8:cy*8+8,cx*8:cx*8+8].mean()
         if lamps[cy,cx]: return [(6,0,dim)]
+        if a[cy,cx]=='X': return [(5,0,lit)]
         if a[cy,cx] in 'RB': return [(2 if a[cy,cx]=='R' else 3,0,lit)]
         if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
         if a[cy,cx]=='^': return [(T['s'][0],0,lit)]

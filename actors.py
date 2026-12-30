@@ -160,6 +160,34 @@ def cog(s):
     f=Fig(); c=(12,8); n=7
     for i in range(n): a=360/n*(i-s/4); f.limb([P(c,a,4.5),P(c,a,7.1)],1.35,1.1)
     f.ell(c,(5.7,5.7),1,.3); f.ell(c,(2.6,2.6),0,0); return tuple(q[:16] for q in f.out())
+# Falena, who eats light. She perches as a face between two wings, and dives with them folded.
+def falena(k):
+    f=Fig(); c=12
+    if k:                                                                              # head first, wings folded back
+        for s in(-1,1): f.limb([(c+s*2.4,15),(c+s*6.6,8.5),(c+s*10,1.6)],3.4,.7); f.limb([(c+s*5.2,13),(c+s*8.4,5.5)],.35,.35,0,0)
+        f.limb([(c,2.5),(c,14)],1.0,2.4)
+    else:
+        for s in(-1,1): f.limb([(c+s*2,6.5),(c+s*5,2.6),(c+s*10.4,1.2)],.7,.6,1,.7); [f.limb([(c+s*(5+i*1.8),2.6-i*.45),(c+s*(6+i*1.8),5.4-i*.5)],.35,.3,1,.4) for i in range(3)]      # combs
+        f.limb([(c,15),(c,21)],4.4,1.6); [f.limb([(c-5,y),(c+5,y)],.3,.3,0,0) for y in(17.5,20)]
+    y=17 if k else 10; f.ell((c,y),(6.6,5.4))
+    for s in(-1,1): f.ell((c+s*3.3,y+.2),(2.7,3.4),0,0,s*-.35); f.ell((c+s*3.0,y+1.0),(1.1,1.5),1,0)
+    return tuple(q[:24] for q in f.out())
+FALENA={'fal0':falena(0),'fal1':falena(1)}
+def wing():
+    """Her left wing, 32 by 64; the right one is its mirror. A ring in a ring on each, like the lens."""
+    k=6; yy,xx=np.mgrid[0:64*k,0:32*k]; x=(xx+.5)/k; y=(yy+.5)/k; I=lambda q,*p:np.interp(q,*zip(*p))
+    lead=I(x,(0,5),(3,1.5),(10,3.5),(20,13),(32,27)); hem=I(x,(0,6),(3,17),(7,28),(12,33),(32,37))      # the upper wing
+    up=(y>lead)&(y<hem+.9*np.sin(x*1.5)); top=I(x,(0,42),(4,37),(12,35),(32,36)); low=I(x,(0,44),(3,53),(7,62),(10,62.5),(13,55),(20,53),(32,42))
+    dn=(y>top)&(y<low)&(x>.6); v=up|dn
+    r=np.hypot((x-13)/1.05,y-18); q=np.hypot(x-13,(y-44)*1.1)
+    for a,b in((6.6,7.9),(2.6,4.6)): v&=~((r>a)&(r<b))
+    v&=~((q>3.6)&(q<5)); v&=~(q<1.5)
+    band=np.abs(y-(lead+3.0)); v&=~(up&(band<.55)&(r>8))                                                # a rim
+    for a in(0,.42,.84):                                                                                # veins, from the root
+        d=np.abs((x-32)*np.sin(a)+(y-31)*np.cos(a)*(1 if a else 1)); v&=~(up&(d<.5)&(r>9)&(x<27))
+    for m in(38,46): t=(32-x)/32; v&=~(dn&(np.abs(y-(34+(m-34)*t*1.5))<.5)&(q>6))
+    v&=~((np.abs(y-hem-1.5)<1.1)&(x<30))
+    return v.reshape(64,k,32,k).mean((1,3))>.5
 def lamp(lit):
     """The lamp that keeps your place: a round glass on a foot, hung or stood."""
     f=Fig(); f.limb([(12,.8),(12,2.4)],.5,.5); f.limb([(9.6,3.0),(14.4,3.0)],.7,.7); f.ell((12,8),(5.2,4.7)); f.ell((12,8),(4.1,3.6),0,0)
