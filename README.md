@@ -41,6 +41,7 @@ BUILD
     make film   spectroid.mp4, picture and sound
     make lab    lab.tap, a room to try the hero in, with every power
     make lens   lens.tap, the first meeting with Falena, played by itself
+    make bell   bell.tap, the Choir, the same way
 
 Needs sjasmplus, zx0 (https://github.com/einar-saukas/ZX0) and
 pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
@@ -68,6 +69,7 @@ FILES
     feel.py         how the hero moves, measured
     lab.py          the room of make lab
     lens.py falena.py   the rooms of make lens, and the test that plays them
+    bell.py choir.py    the same for the Choir
     check.py        shape, doors, things and colours of the rooms
     way.py          walks every room with the real physics, looking for traps
     mem.py          the memory map

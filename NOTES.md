@@ -201,8 +201,8 @@ and this text, in the same commit.
   to come in x.
 - Hatch: H opens, and sets its mark, when a head hits it from below. Use L, X or Z
   for what only another mark opens.
-- Bosses: kinds from 20 up, F is Falena. things puts the kind in lair and the boss
-  in foe0; boss sends it to far.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
+- Bosses: kinds from 32 up, F is Falena, C the Choir. things puts the kind in lair and the boss
+  in foe0; boss sends it to far.asm or choir.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
 
 MEMORY
 
@@ -229,6 +229,7 @@ MEMORY
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
+- choir.asm runs from the end of bank 3, F600 to FBFF, in the same way.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
@@ -353,6 +354,32 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
 - Her tune is cut in as the room opens, so its bars are the bars of the fight. Nothing
   may change it before she is gone.
 - The escape that follows is not made yet.
+
+THE CHOIR
+
+Three of salt and a bell, in THE BELL. Nothing here is a health bar: each voice is
+quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
+
+- They ask the question of the signal, E B C, one note each, before anything else.
+  There is no tune under them but a breath: what they sing is the melody. The
+  notes are made as they go, on channel B, two at once taking turns.
+- Short, short, long, then dark. In the long note the mouth is open and takes
+  light. In the dark the note leaves it, at its own height: the low one is to be
+  jumped, the high one to be stood under. Heard and seen before it moves.
+- Three flames quiet a voice, one a bar, or one ember. Each light takes
+  two rows of the robe, from the feet up. That is all the count there is.
+- With one left the bell sings along, and shakes a shard loose over Alva, if her lamp is lit.
+- With none left the bell falls. The third was behind it all the time. The air
+  under the bell comes out by its sides and lifts the sail, up to the third.
+- They bow, short, short, long, and the lamp may answer: the tune found, and the
+  mark choir. Come back and it is as she left it, so the thing C has no when.
+- The approved text shows three in niches from the start. Here the third is
+  hidden, so the fall of the bell is not only an attack.
+- The bell is not drawn twice: it moves down inside the room, a third of it a
+  frame, 72 lines. Only the third and the hot air are kept apart, 320 bytes.
+- It uses columns 3 to 6 and 25 to 28, 8 to 10, 21 to 23 and 11 to 20, on a
+  flat floor at row 18, and black behind.
+- make bell builds bell.tap, that room alone, and plays it five ways.
 
 THE LAMP
 
