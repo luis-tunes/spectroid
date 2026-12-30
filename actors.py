@@ -251,6 +251,19 @@ def stove(s):
     f.poly([(9.6,6.4+y),(16,6.4+y),(16.4,10.4+y),(9.6,10.4+y)],0,0)
     for i in(0,2.4): f.limb([(11.8+i,6.6+y),(11.8+i,10.2+y)],.4,.4,1,0)
     return tuple(q[:16] for q in f.out())
+def eyes():
+    """Two eyes and nothing else."""
+    f=Fig()
+    for s in(-1,1): f.limb([(12+s*2.6,4.8),(12+s*6.0,4.0),(12+s*9.6,2.0)],1.9,.5); f.ell((12+s*5.4,4.0),(.75,1.7),0,0)
+    return tuple(q[:8] for q in f.out())
+def blind(s):
+    """The pale moth: no eyes, long combs to hear with, narrow wings that beat as it goes."""
+    f=Fig(); h=(3.2,7.0,12.6,8.6)[s]
+    for q in(-1,1):
+        f.poly([(12+q*1.0,7.2),(12+q*10.8,h),(12+q*9.0,h+2.6),(12+q*1.0,11.0)][::q],1,.7)
+        f.limb([(12+q*.6,5.4),(12+q*2.2,2.0),(12+q*4.4,.6)],.5,.4,1,.6)
+    f.limb([(12,6.0),(12,13.6)],1.8,.7); f.limb([(10.6,9.4),(13.4,9.4)],.3,.3,0,0); f.limb([(11,11.4),(13,11.4)],.3,.3,0,0)
+    return tuple(q[:16] for q in f.out())
 def lamp(lit):
     """The lamp that keeps your place: a round glass on a foot, hung or stood."""
     f=Fig(); f.limb([(12,.8),(12,2.4)],.5,.5); f.limb([(9.6,3.0),(14.4,3.0)],.7,.7); f.ell((12,8),(5.2,4.7)); f.ell((12,8),(4.1,3.6),0,0)
@@ -263,8 +276,9 @@ def lamp(lit):
 # The creatures, and the lamps that keep your place or set a mark.
 WATCH={'salt':salt(-1),'salt0':salt(0),'salt1':salt(1),'moth0':moth(0),'moth1':moth(1),'lamp0':lamp(0),'lamp1':lamp(1),'spin0':spin(0),'spin1':spin(1),'wheel':cog(0),
  'sing':sing(),'urch0':urchin(0),'urch1':urchin(1),'crab':crab(0),
- 'drop':drop(),'bell0':bellows(0),'bell1':bellows(1),'stove':stove(0)}
-TURN=dict(wheel=cog,crab=crab,stove=stove)                                      # each of their four places is a step
+ 'drop':drop(),'bell0':bellows(0),'bell1':bellows(1),'stove':stove(0),
+ 'eyes':eyes(),'blind':blind(0)}
+TURN=dict(wheel=cog,crab=crab,stove=stove,blind=blind)                                      # each of their four places is a step
 if __name__=='__main__':
     A|=WATCH; n=list(A); im=np.full((6*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):

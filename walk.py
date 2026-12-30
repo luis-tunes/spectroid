@@ -421,7 +421,14 @@ def deeper(w,put):
     for _ in range(200): run(1); a|=orbs()
     assert not a and foe(3)==x and foe(11)==2,'it throws in the dark'
     g.put('dark',0)
-    print('the deeper ones sing, float, follow, fall, blow and throw')
+    # the eyes: straight to the lamp, shut by a shot, nothing in the dark
+    put(25,200,60,60); run(100); assert foe(3)<160 and foe(5)>90,(foe(3),foe(5))
+    g.put('foe0',254,28); run(4); x=foe(3); assert foe(1)==255; run(60); assert foe(3)==x and foe(1)==255; run(60); assert foe(3)<x and foe(1)!=255,'they stay shut'
+    g.put('dark',50); run(4); x=foe(3); run(60); assert foe(3)==x and foe(1)==255,'eyes in the dark'; g.put('dark',0)
+    # the blind moth: not for steps
+    put(26,200,60,60); run(40,'P'); assert foe(3)==200 and foe(11)==4,'it hears steps'
+    run(2,'_'); run(90); assert foe(3)<140,'it is deaf'
+    print('the deeper ones sing, float, follow, fall, blow, throw, stare and listen')
 def arms(w):
     """The ember is thrown, waits and bites; the gleam dazes; the dark hides; fire runs along a wick."""
     g=w.g; w.f(''); g.put('powers',15); X,Y=60,116

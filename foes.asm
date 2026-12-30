@@ -10,7 +10,9 @@
 ;   the crab flees the light and follows a turned back,
 ;   the drop falls sooner over a lamp,
 ;   the bellows blow the lamp out,
-;   the stove throws coals at a lamp that burns.
+;   the stove throws coals at a lamp that burns,
+;   the eyes come to a lamp that burns, and are not there without one,
+;   the blind moth goes to what it hears.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
 creatures:
@@ -62,10 +64,12 @@ creatures:
 acts:   dw lamp,crawler,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
         dw drip,bellows,stove
+        dw glare,blind
 ; by kind, from 6: what an ember takes, and a flame
 weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11,0
         db $21,$30,$21
         db 0,$30,$01
+        db $11,$21
 KINDS   EQU $-weak+6
 
 stands: ld a,$05                ; dim: it does no harm
@@ -763,4 +767,92 @@ stove:  ld (ix+VY),0
         inc a
         ld (ix+SPR),a
         ld a,$02
+        ret
+
+; Eyes, through rock and all. A shot shuts them for two seconds.
+glare:  ld a,(ix+LIFE)
+        ld (ix+LIFE),255
+        inc a
+        jr z,.same
+        cp 128
+        jr c,.same              ; they only just came
+        ld (ix+VX),50
+.same:  ld (ix+SPR),255
+        ld a,(ix+VX)
+        or a
+        jr z,.open
+        dec (ix+VX)
+        ret
+.open:  ld a,(dark)
+        or a
+        ret nz
+        call herod
+        ld a,d
+        sub 12
+        ld d,a
+        ld a,e
+        sub 8
+        ld e,a
+        call seek
+        ld (ix+SPR),S_EYES
+        call bite
+        ld a,$46
+        ret
+
+; IX goes a pixel to D across, E down. Zero flag set if it was there.
+seek:   ld c,0
+        ld a,d
+        cp (ix+X)
+        jr z,.down
+        inc c
+        inc (ix+X)
+        jr nc,.down
+        dec (ix+X)
+        dec (ix+X)
+.down:  ld a,e
+        cp (ix+Y)
+        jr z,.done
+        inc c
+        inc (ix+Y)
+        jr nc,.done
+        dec (ix+Y)
+        dec (ix+Y)
+.done:  ld a,c
+        or a
+        ret
+
+; The blind moth hears a shot, a jump, a landing, but no steps. VX and VY hold
+; the place, TIME whether she was in the air.
+blind:  ld a,(ix+SPR)
+        ld (ix+SPR),S_BLIND
+        inc a
+        jr nz,.old
+        ld a,(ix+X)
+        ld (ix+VX),a
+        ld a,(air)
+        ld (ix+TIME),a
+.old:   ld a,(air)
+        ld b,a
+        xor (ix+TIME)
+        ld (ix+TIME),b
+        ld hl,gun
+        or (hl)
+        jr z,.go
+        call herod
+        ld a,d
+        sub 12
+        ld (ix+VX),a
+        ld a,e
+        sub 8
+        jr nc,$+3
+        xor a
+        ld (ix+VY),a
+.go:    ld d,(ix+VX)
+        ld e,(ix+VY)
+        call seek
+        ld a,$04
+        ret z
+        call seek
+        call bite
+        ld a,$44
         ret
