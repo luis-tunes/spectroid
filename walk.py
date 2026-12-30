@@ -3,7 +3,7 @@ import sys
 from collections import deque
 from game import *
 import world
-GRAV,FALL,LEAP=0x40,0x60,-0x500; KICK,FAST,RUN,STEER,STOP,DRIFT=32,64,8,12,16,8
+GRAV,FALL,LEAP=0x40,0x60,-0x500; KICK,FAST,RUN,STEER,STOP,DRIFT=32,64,8,12,16,8; HOVER=0x40
 def s8(v): return v-256 if v&0x80 else v
 def s16(v): return v-65536 if v&0x8000 else v
 class Plan:
@@ -48,6 +48,7 @@ class Plan:
                 if want and vy>=0 and any(s.floor(x,y+28+d,air,was) for d in range(8,max((vy>>8)*want,1)+8,8)): pass     # she wants the ground
                 elif s.at(x+12,y+27)==5:
                     vy=max(vy-0xC0,-0x200)
+                    if -0x100<=vy<-HOVER and s.at(x+12,y+19)!=5: vy=-HOVER
                 elif vy>=0x100: vy=max(vy-0xE0,0x100)
             was=yy>>8; n=yy+vy
             if vy<0:

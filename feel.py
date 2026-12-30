@@ -59,6 +59,11 @@ def sail(w):
         while g.b('air'): w.f(''); n+=1
         place(w,40,116); [w.f('Q') for _ in range(20)]; [w.f('') for _ in range(n-k)]; [w.f('Q') for _ in range(k+1)]
         assert g.b('air')==1 and s16(g.b('hero',8)+256*g.b('hero',9))<-0x400,('the sail eats the jump',k)
+    for row in range(8,18):
+        for c in range(9,15): g.m[sym['CELL']+row*32+c]=5
+    place(w,88,116); [w.f('Q') for _ in range(90)]; y=set()
+    for _ in range(60): w.f('Q'); y.add(Y())
+    assert max(y)-min(y)<=2,('trembles over the hot air',y)
     for row in range(2,18):
         for c in range(9,15): g.m[sym['CELL']+row*32+c]=5
     place(w,88,116); n=0

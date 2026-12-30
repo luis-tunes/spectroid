@@ -25,6 +25,7 @@ FALL    EQU $0060               ; heavier on the way down
 LEAP    EQU -$0500
 GLIDE   EQU $0100               ; the fall under the sail
 LIFT    EQU -$0200              ; and the climb in hot air
+HOVER   EQU $0040               ; up, at the top of it
 KICK    EQU 32                  ; walking, in 32nds of a pixel a frame
 FAST    EQU 64
 RUN     EQU 8                   ; gained a frame on the ground
@@ -2268,7 +2269,23 @@ sail:   ld a,(want)             ; a jump asked for just above the ground: stay s
         add hl,de
         bit 7,h
         ret z
-        ld a,h
+        ld a,h                  ; at the top, unless she comes fast, she hovers
+        inc a
+        jr nz,.fast
+        ld a,c
+        sub 8
+        ld c,a
+        ex de,hl
+        call cellat
+        ex de,hl
+        cp HOT
+        ret z
+        ld a,l
+        cp low -HOVER
+        ret nc
+        ld l,low -HOVER
+        ret
+.fast:  ld a,h
         cp high LIFT
         ret nc
         ld hl,LIFT
