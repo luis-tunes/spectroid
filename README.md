@@ -40,6 +40,7 @@ pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
 FILES
 
     spectroid.asm   the game
+    far.asm         the map and the ending, in a bank
     dzx0.asm        unpacker, by Einar Saukas and Urusergi
     world.py        rooms, as text
     graph.py        the world to come, and proof that it can be finished

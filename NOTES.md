@@ -123,6 +123,9 @@ MEMORY
 - Banks 0 4 sprites, then some in 6. 6 the zones' tunes. 7 the idol's and the
   item's. Rooms fill what is left of all, 1 and 3 first.
 - 2 and 5 are always there: code and screen.
+- far.asm runs from the end of bank 7, F800 up: the map and the ending, when
+  nothing else moves. Go there with afar. It may call anything but what changes
+  the bank. New bosses should live in a bank the same way.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 

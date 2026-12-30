@@ -282,6 +282,11 @@ def beings(w):
     w.god=True; w.f('P'); put(15,g.b('hero',3)+60,128); n=0
     while g.b('foe0') and n<200: w.f('_' if n%16==0 else ''); n+=1
     assert 40<n<200,('shots',n); print('statues stand, walk and fall')
+def chart(w):
+    """The map opens and closes, and the room is as it was."""
+    g=w.g; w.f(''); old=g.scr()[:5632]; g.keys('E'); g.to('map'); g.keys('')
+    for _ in range(3): g.to('map.draw')
+    assert g.scr()[:5632]!=old; g.keys('P'); g.to('map.close'); g.keys(''); g.to('main'); w.f(''); w.f(''); assert sum(a!=b for a,b in zip(old,g.scr()))<200; print('the map folds away')
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np
@@ -306,6 +311,7 @@ def part(k):
     elif k=='pictures': pictures(w)
     elif k=='lamps': lamps(w)
     elif k=='beings': beings(w)
+    elif k=='chart': chart(w)
     elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
@@ -315,5 +321,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart'),1)
     print('ok')

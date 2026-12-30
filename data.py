@@ -9,9 +9,9 @@ z=np.load('rooms.npz')
 def zx0(d):
     open('q.bin','wb').write(d); subprocess.run([os.environ.get('ZX0','zx0'),'-f','q.bin'],capture_output=True,check=True)
     d=open('q.bin.zx0','rb').read(); os.remove('q.bin'); os.remove('q.bin.zx0'); return d
-banks={k:bytearray() for k in(0,4,6,1,3,7)}
+banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: 0x3800 if b==7 else 16384      # far.asm ends bank 7
 def put(d,order):
-    b=next(b for b in order if len(banks[b])+len(d)<=16384); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
+    b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
 STILL=('wing','pod','haste','tank','salt'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1')      # no shifts; no mirror
 def spr(name,v,m,w):
@@ -40,7 +40,7 @@ def mark(name):
 def need(s): return bytes([(128 if s[0]=='!' else 64)|mark(s.lstrip('!'))])
 rec=[]
 used=sorted({z[0] for z in world.zones}); size=len(used)*1152
-SB=next(b for b in(6,1,3) if len(banks[b])+size<=16384); stone=0xC000+len(banks[SB])
+SB=next(b for b in(6,1,3) if len(banks[b])+size<=full(b)); stone=0xC000+len(banks[SB])
 for k in used: banks[SB]+=rock.pack(k)
 low.write(f'STONE EQU {stone}\nB_STONE EQU {SB}\n')
 for n in range(len(world.rooms)):
@@ -91,7 +91,7 @@ f.write('keep: db '+','.join(map(str,at[7:10,11:21].astype(int).ravel()))+'\n')
 f.write('sine: db '+','.join(str(int(round(16+16*np.sin(i*np.pi/32)))) for i in range(64))+'\n')
 [f.write(f'; bank {b} {len(v)}\n') for b,v in banks.items()]
 f.close()
-for b in banks: open(f'bank{b}.bin','wb').write(bytes(banks[b]).ljust(16384,b'\0')); print('bank',b,len(banks[b]))
+for b in banks: assert len(banks[b])<=full(b),b; open(f'bank{b}.bin','wb').write(bytes(banks[b]).ljust(full(b),b'\0')); print('bank',b,len(banks[b]))
 # title: the idol awake under the name
 A2=at.copy(); A2[7:10,11:16]=0x42; A2[7:10,17:21]=0x42; A2[8,12:15]=0x46; A2[8,17:20]=0x46
 tb=np.zeros((192,256),bool); ta=np.full((24,32),0x47); tb[:176]=op; ta[:22]=A2; tb[112:]=0; ta[14:]=0x47
