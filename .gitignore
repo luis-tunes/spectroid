@@ -1,0 +1,10 @@
+*.bin
+*.scr
+*.inc
+*.sym
+*.z80
+*.wav
+*.png
+*.mp4
+rooms.npz
+__pycache__

@@ -1,0 +1,46 @@
+SPECTROID
+
+A descent in sixteen rooms, for the ZX Spectrum 128K, in Z80 assembly.
+An original game: hero, rooms, pictures and music are its own.
+
+You are Moth, small, hooded, with a lamp that shoots. Find the wings,
+the rockets and haste, and three tanks of life. Then go down.
+
+KEYS
+
+    O P     move            W       aim up
+    Q       jump            D       aim down
+    SPACE   shoot           S       haste
+    A       rocket          ENTER   map
+
+Hold W or D while moving to aim at a slant, standing still to aim straight.
+D aims straight down only in the air.
+Joystick: up jumps, fire shoots, down hastes, down and fire is a rocket.
+There is no aiming on the joystick yet.
+
+PLAY
+
+Load spectroid.tap in an emulator, or on The Spectrum from a FAT32 USB
+stick, with the model set to 128K.
+
+BUILD
+
+    make        spectroid.tap
+    make test   plays the whole game on a simulated 128K
+    make film   spectroid.mp4, picture and sound
+
+Needs sjasmplus, zx0 (https://github.com/einar-saukas/ZX0) and
+pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
+
+FILES
+
+    spectroid.asm   the game
+    dzx0.asm        unpacker, by Einar Saukas and Urusergi
+    world.py        rooms, as text
+    scenes.py       sculptures behind the rooms
+    skies.py        what hangs behind the sculptures
+    paint.py        paints the rooms in two colours a cell
+    actors.py       sprites
+    music.py ay.py  tunes and effects, and how to hear them
+    data.py         packs it all into banks
+    game.py walk.py film.py   the simulated machine, the test, the film
