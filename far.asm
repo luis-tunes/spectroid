@@ -1,7 +1,8 @@
 ; Words, map and endings: they live in a bank, behind the last tune.
 ; It may call anything but what changes the bank, and may jump to that.
 
-; over: 1 the idol fell, 2 the hero fell.
+; over: 1 the idol fell, 2 the hero fell, 3 the last light is out.
+HUSH    EQU 240                 ; frames of quiet before the end
 ending: ld ix,hero
         ld a,(wait)
         or a
@@ -10,7 +11,9 @@ ending: ld ix,hero
         ld (wait),a
         ld a,(over)
         dec a
-        jr z,.idol
+        jp z,.idol
+        cp 2
+        jr z,.still
         ld a,(wait)
         cp 99
         jr nz,.dim
@@ -77,6 +80,46 @@ ending: ld ix,hero
         ld l,a
         ld (hl),0
         pop hl
+        ret
+; The light leaves the room, a row every four frames, and it is over.
+.still: ld a,(wait)
+        dec a
+        jr nz,$+5
+        inc a
+        ld (over),a
+        cp HUSH-2
+        jr nz,.row4
+        ld a,B_FOUND
+        ld hl,T_FOUND
+        call play
+        ld a,180
+        ld (fanfare),a
+        ld a,(wait)
+        dec a
+.row4:  ld c,a
+        ld a,HUSH-2
+        sub c
+        ld c,a
+        and 3
+        ret nz
+        ld a,c
+        cp 88
+        ret nc
+        ld l,a                  ; four times the row, eight times that
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,ABASE
+        push hl
+        call .dull
+        pop hl
+        ld de,$5800
+.dull:  add hl,de
+        ld b,32
+.d:     ld (hl),1
+        inc hl
+        djnz .d
         ret
 .idol:  xor a
         ld (foe0),a

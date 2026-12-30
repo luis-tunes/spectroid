@@ -29,7 +29,7 @@ ALL=frozenset(g for n in range(len(world.rooms)) for _,g,_,_ in gains(n) if g!='
 def there(n,c,p):
     m=world.when.get((n,'y' if c=='~' else c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
 KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1,'Z':1,'p':1}
-END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),None)      # no idol, no end yet
+END=next((n for c in'qi' for n,r in enumerate(world.rooms) if any(c in l for l in r[2])),None)      # the last light, or the idol; neither, no end yet
 class Room(Plan):
     def __init__(s,n,p,dark=0):
         s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHXZ' and o.get(c) in p else (0 if dark else 1) if c=='N' else (2 if dark else 0) if c=='z' else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
@@ -73,10 +73,11 @@ def flood(p,seeds):
         if frm is not None: pred[i].append(frm)
         return i
     murk={n for n,r in enumerate(world.rooms) if any(c in l for l in r[2] for c in'Nz')} if 'snuff' in p else ()
+    quiet=END is not None and any('q' in l for l in world.rooms[END][2])                    # the light there must be put out
     for s in seeds: add(*s,None)
     while todo:
         i=todo.pop(); n,s0,held,spent=full[i]; dark=held&2
-        if n==END: hit.setdefault(('end',n),set()).add(i)
+        if n==END and (not quiet or 'snuff' in p): hit.setdefault(('end',n),set()).add(i)
         for c,g,ix,iy in spots[n]:
             dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
             if c=='F': hit.setdefault((g,n),set()).add(i)

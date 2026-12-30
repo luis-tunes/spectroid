@@ -2,7 +2,7 @@
 import sys,numpy as np
 import world
 W,H=32,22
-CELLS=' #=RBLHXZ^~pNz'; ITEMS='wrdtvu'; FOES='lcegnfaoFC12345678'; THINGS='sikmyh'+ITEMS+FOES
+CELLS=' #=RBLHXZ^~pNz'; ITEMS='wrdtvu'; FOES='lcegnfaoFC12345678'; THINGS='sikmyhq'+ITEMS+FOES
 OPEN={'moon','idol'}            # backdrops allowed to be bright
 def near(n):
     """The rooms next door."""

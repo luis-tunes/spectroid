@@ -128,6 +128,17 @@ def gifts(w):
         for i,v in enumerate((k,g.b('hero',3),g.b('hero',5)+8,255)): g.m[sym['THINGS']+i]=v
         g.call('things'); assert g.b('item')==k; [w.f('') for _ in range(3)]; assert g.b('powers')&bit and not g.b('item'),('not given',k)
     print('sail and snuff are there to take')
+def heart(w):
+    """Beside the last light she puts hers out, the room goes dark, and the game is over."""
+    g=w.g; g.put('powers',8); w.f(''); g.put('named',0)
+    for i,v in enumerate((58,200,g.b('hero',5)+16,255)): g.m[sym['THINGS']+i]=v
+    g.call('things'); w.f('F'); w.f(''); assert g.b('dark') and not g.b('over'),'it went out from afar'
+    [w.f('') for _ in range(30)]; w.f('F'); w.f(''); assert not g.b('dark')
+    g.m[sym['heart']+1]=g.b('hero',3)+20; w.f('F'); w.f(''); assert g.b('over')==3,'it still burns'
+    for _ in range(100): w.f('P')
+    assert all(g.m[sym['ABASE']+i]==1 for i in range(704)),'some light is left'; n=100
+    while g.b('over')==3: w.f(''); n+=1; assert n<260
+    w.f(''); assert g.b('over')==1 and g.b('wait')==0,(g.b('over'),g.b('wait')); print('the last light goes out, and it is over')
 def shade(w):
     """Shade is rock and dusk is nothing while the lamp burns; put out, they change places. No lamp is lit inside shade."""
     g=w.g; g.put('powers',31); w.f(''); x,y=g.b('hero',3)//8,(g.b('hero',5)+28)//8; g.put('named',0); C,A=sym['CELL'],sym['ABASE']
@@ -687,6 +698,7 @@ def part(k):
     elif k=='rides': rides(w)
     elif k=='gestures': gestures(w)
     elif k=='air': air(w)
+    elif k=='heart': heart(w)
     elif k=='shade': shade(w)
     elif k=='gifts': gifts(w)
     elif k=='shapes': shapes(w)
@@ -701,5 +713,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart'),1)
     print('ok')

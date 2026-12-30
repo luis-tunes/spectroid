@@ -84,8 +84,9 @@ def paint(n):
     for w,v,i in((sun,r,6),(moon,r&(np.hypot(xx%8-5.5,yy%8-2.5)>2.6),1)): img=np.where(np.kron(w,np.ones((8,8)))[...,None]>0,v[...,None]*pal(i,i==6),img)
     lid=np.kron(a=='H',np.ones((8,8)))>0; img=np.where(lid[...,None],((yy%16<2)|(yy%16>12)&(yy%16<15)|(xx%16>1)&(xx%16<14)&(yy%16>3)&(yy%16<11)&((xx+yy)%2>0))[...,None]*pal(T['g'][1],1),img)      # a hatch, planks between two bars
     lamps=np.zeros(a.shape,int)
-    for cy,cx in np.argwhere(np.isin(a,('k','y','h'))):                 # a lamp not lit yet: k and h stand, y hangs from the rock
-        v,q=WATCH['lamp0']; o=img[cy*8-8:cy*8+8,cx*8-8:cx*8+16]; o[:]=np.where(v[...,None],pal(ink:=1 if a[cy,cx]=='h' else 6,0),np.where(q[...,None],0,o)); lamps[cy-1:cy+1,cx-1:cx+2]=ink
+    for cy,cx in np.argwhere(np.isin(a,('k','y','h','q'))):             # a lamp not lit yet: k and h stand, y hangs from the rock. q burns
+        c=a[cy,cx]; ink=1 if c=='h' else 6; on=c=='q'
+        v,q=WATCH['lamp1' if on else 'lamp0']; o=img[cy*8-8:cy*8+8,cx*8-8:cx*8+16]; o[:]=np.where(v[...,None],pal(ink,int(on)),np.where(q[...,None],0,o)); lamps[cy-1:cy+1,cx-1:cx+2]=ink+8*on
         if a[cy,cx]=='y':
             for y in range(cy-2,0,-1):
                 if s[y,cx]: break
@@ -94,7 +95,7 @@ def paint(n):
     def allow(cy,cx,t):
         dim=(0,); lit=(1,0)
         h=hit[cy*8:cy*8+8,cx*8:cx*8+8].mean(); gm=m[cy*8:cy*8+8,cx*8:cx*8+8].mean()
-        if lamps[cy,cx]: return [(lamps[cy,cx],0,dim)]
+        if lamps[cy,cx]: return [(lamps[cy,cx]&7,0,dim if lamps[cy,cx]<8 else (1,))]
         if a[cy,cx]=='X': return [(5,0,lit)]
         if sun[cy,cx] or moon[cy,cx]: return [(6,0,(1,)) if sun[cy,cx] else (1,0,dim)]
         if a[cy,cx]=='H': return [(T['g'][1],0,lit)]

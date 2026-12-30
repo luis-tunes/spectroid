@@ -204,6 +204,8 @@ and this text, in the same commit.
   to come in x.
 - Hatch: H opens, and sets its mark, when a head hits it from below. Use L, X or Z
   for what only another mark opens.
+- The end: q, kind 58, is the last light. When she puts hers out within 28 pixels
+  of it, over is 3: the room loses its light row by row, and over becomes 1.
 - Bosses: kinds from 32 up, F is Falena, C the Choir. things puts the kind in lair and the boss
   in foe0; boss sends it to far.asm or choir.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
 

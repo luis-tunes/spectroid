@@ -66,6 +66,7 @@ WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
 GLOOM   EQU 60                  ; a thing: this room has shade, dusk or both
+HEART   EQU 58                  ; a thing: the light to put out in the end
 SNUFF   EQU 59                  ; a thing: the snuff to take
 SAIL    EQU 61                  ; a thing: the sail to take
 BLOW    EQU 62                  ; a thing: no hot air yet, x is its colour when it comes
@@ -864,6 +865,7 @@ things: ld hl,0                 ; nobody is dazed here
         ld (weight),a
         ld (cold),a
         ld (shade),a
+        ld (heart),a
         ld (places),a
         ld (places+4),a
         ld (places+8),a
@@ -897,6 +899,8 @@ things: ld hl,0                 ; nobody is dazed here
         inc hl
         cp GLOOM
         jr z,.gloom
+        cp HEART
+        jr z,.heart
         cp BLOW
         jr z,.cold
         cp OPEN
@@ -906,6 +910,8 @@ things: ld hl,0                 ; nobody is dazed here
         call clear
         pop hl
         jr .next
+.heart: ld (heart),bc
+        jp .next
 .gloom: push hl
         ld (shade),a
         ld hl,gloom
@@ -3153,6 +3159,7 @@ marks:  ds 8
 last:   db 0
 powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 3 snuff, 4 sail
 charge: db 0                    ; of the ember, 40 is enough
+heart:  dw 0                    ; y and x of the light to put out in the end, or y 0
 shade:  db 0                    ; this room has shade or dusk
 dark:   db 0                    ; the lamp is out
 daze:   ds 4                    ; foes that see nothing: frames left, foe3 first
