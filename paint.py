@@ -21,7 +21,8 @@ def march(f):
     rim=np.clip(1-np.abs((n*-rd).sum(-1)),0,1)**2.2
     q=lambda a:a.reshape(PH,S,PW,S).mean((1,3)); return q(hit*1.)>.5,q(key*np.clip(ao,0,1)**1.6),q(rim*np.clip(ao,0,1)),q(p[...,2])
 # ink ramps, dark to light: ground, sculpture, sky
-THEME=[dict(g=(1,5,7),s=(1,5),sky=3),dict(g=(4,6,7),s=(5,),sky=1),dict(g=(2,6,7),s=(3,),sky=2),dict(g=(1,5,7),s=(1,5),sky=3)]
+THEME=[dict(g=(1,5,7),s=(1,5),sky=3),dict(g=(4,6,7),s=(5,),sky=1),dict(g=(2,6,7),s=(3,),sky=2),dict(g=(1,5,7),s=(1,5),sky=3),
+       dict(g=(4,5,7),s=(3,),sky=1)]                                          # pendulum
 def noise(shape,s,seed): r=np.random.default_rng(seed); n=gaussian_filter(r.standard_normal(shape),s,mode='wrap'); return n/n.std()
 def calm(a):
     """1 where the hero stands on something, fading out: the scenery steps back there."""
@@ -48,7 +49,7 @@ def ramp(l,cols):
     c=[C(0,0,0)]+[pal(i,1) for i in cols]; n=len(cols); x=np.clip(l,0,.999)*n; k=x.astype(int); f=(x-k)[...,None]; c=np.array(c); return c[k]*(1-f)+c[k+1]*f
 def paint(n):
     th,back,art=world.rooms[n]; T=THEME[th]; a=np.array([list(r) for r in art]); yy,xx=np.mgrid[0:PH,0:PW]
-    hit,key,rim,z=march(getattr(scenes,back)); boss=back=='idol'; one=back in('chair','lantern','chain')        # one shape, one ink
+    hit,key,rim,z=march(getattr(scenes,back)); boss=back=='idol'; one=back in skies.ONE        # one shape, one ink
     img=np.zeros((PH,PW,3)); cx,cy=128,62; R=np.hypot(xx-cx,yy-cy); an=np.arctan2(yy-cy,xx-cx)
     sky=pal(T['sky'],1)
     img=skies.sky(back,th,xx,yy,R,an,img)

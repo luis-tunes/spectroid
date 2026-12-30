@@ -152,3 +152,35 @@ def chain(p):
         k=p-np.array([0,1.82-.47*i,.2]); q=np.hypot(k[...,0],np.maximum(np.abs(k[...,1])-.05,0)); e=np.hypot(q-.31,k[...,2])-.115
         d=np.minimum(d,cap(k,(0,-.2,0),(0,.2,0),.12,.12) if i%2<1 else e)
     return d*.85
+def landing(p):
+    """The great pendulum, stopped at the end of its swing."""
+    d=cap(p,(1.02,1.9,0),(1.72,.25,0),.055,.055); q=p-np.array([1.80,.04,0])
+    d=np.minimum(d,smax(np.linalg.norm(q/np.array([1,1,.45]),axis=-1)-.68,-(np.abs(np.hypot(q[...,0],q[...,1])-.53)-.035),.02)*.45)
+    return d
+def cog(p):
+    """One great wheel, more than the room can hold."""
+    q=p-np.array([-2.45,-.12,0]); r=np.hypot(q[...,0],q[...,1]); a=np.arctan2(q[...,1],q[...,0]); z=np.abs(q[...,2])
+    k=np.clip(np.cos(a*18)*2.2,-1,1); d=np.maximum(np.maximum(r-1.72-.13*k,1.18-r),z-.16)
+    s=np.abs(np.sin(a*2.5))*r/2.5; d=np.minimum(d,np.maximum(np.maximum(s-.11,z-.09),r-1.3)); return np.minimum(d,np.maximum(r-.45,z-.22))*.55
+def wicks(p):
+    """One candle, never lit. It stands on the ledge."""
+    q=p-np.array([-1.62,0,0]); r=np.hypot(q[...,0],q[...,2]); a=np.arctan2(q[...,2],q[...,0]); y=q[...,1]
+    d=smax(r-.38,y-1.02+.08*np.cos(a-.6),.06)
+    for t,l in((.5,-.1),(1.25,.45),(1.9,-.4),(2.7,.2)): c,s=.38*np.cos(t),.38*np.sin(t); d=sm(d,cap(q,(c,.96,s),(c,l,s),.06,.10),.05)
+    return np.minimum(np.maximum(d,-.70-y),cap(q,(0,1.0,0),(.07,1.40,0),.05,.04))*.7
+def counter(p):
+    """One weight, hanging still, its point down."""
+    q=p-np.array([.45,.1,0]); y=q[...,1]; r=np.hypot(q[...,0],q[...,2])
+    w=np.interp(y,(-1.25,-.35,.25,.42,.55),(.02,.70,.70,.55,.2)); d=np.maximum(r-w,np.maximum(-1.27-y,y-.55))*.6
+    d=np.maximum(d,.04-np.hypot(r-.72,y+.02)); d=np.minimum(d,tor(q,(0,.72,0),.17,.055)); return np.minimum(d,cap(q,(0,.88,0),(0,2.4,0),.045,.045))*.85
+def sand(p):
+    """An hourglass on its stone, nearly run out."""
+    q=p-np.array([.19,.40,0]); x=np.abs(q[...,0]); y=q[...,1]; r=np.hypot(x,q[...,2]); z=np.abs(q[...,2])
+    w=.07+.62*np.sin(np.clip(np.abs(y)/1.0,0,1)*2.25)**.9; d=np.maximum(np.maximum(np.abs(x-w)-.045,z-.05),np.abs(y)-1.0)*.6
+    for h in(-1.05,1.05): d=np.minimum(d,np.maximum(r-.78,np.abs(y-h)-.075))
+    d=np.minimum(d,np.maximum(r-w+.13,np.maximum(-.96-y,y+.42+r*.6))*.5); return np.minimum(d,np.maximum(r-w+.13,np.maximum(.1-y,y-.30))*.5)
+def rope(p):
+    """One great rope of three strands, down through the floor."""
+    x=p[...,0]+1.31; z=p[...,2]; a=p[...,1]*3.2; d=np.full(x.shape,9.)
+    for k in range(3): b=a+k*2*np.pi/3; d=np.minimum(d,np.hypot(x-.21*np.cos(b),z-.21*np.sin(b))-.235)
+    return d*.7

@@ -189,6 +189,11 @@ THE WATCH
 - A calm room shows one thing: one shape, one ink, black behind. No clutter.
 - The house has one empty chair, not a table for six. The chain hangs its open
   links between the ledges, so they never cut one in half.
+- Pendulum: green bronze stone, cyan tops, magenta scenery, theme 4 in paint.py.
+  Seven scenes, none used twice: landing 370 bytes, cog 622, sand 513, rope 620,
+  wicks 309, counter 483, and the lens. They wait for their rooms.
+- glass and helix stay with the old rooms. HOURGLASS has sand, THE ROPE has rope.
+- The candle of WICKWORKS stands on the ledge at (5,15).
 - The Watch has its six rooms. No shot before the great lamp is lit; the small
   lamp then takes a shot and opens the floor of KEEPER'S HOUSE. A moth that comes
   with the great lamp circles the small one, to show where to shoot.

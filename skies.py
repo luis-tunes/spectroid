@@ -2,6 +2,7 @@
 import numpy as np
 from scipy.ndimage import gaussian_filter
 INK={1:(0,0,1),2:(1,0,0),3:(1,0,1),5:(0,1,1)}
+ONE=('chair','lantern','chain','landing','cog','wicks','counter','sand','rope')        # scenes of one shape
 def sky(back,th,xx,yy,R,an,img):
     ink=np.array(INK[1 if th==1 else 2 if th==2 else 3],float); f=lambda a:np.clip(a,0,1)[...,None]*ink
     ring=lambda r,w:np.exp(-((R-r)/w)**2)
@@ -24,5 +25,5 @@ def sky(back,th,xx,yy,R,an,img):
     if back=='eye': return f(.55*np.exp(-((yy-64)/34)**2)*(.35+.65*(np.sin(yy*.8)>.2)))
     if back=='glass': return f(.6*np.clip(1-np.hypot(xx-128,yy-150)/110,0,1))
     if back=='heart': return f(.55*low*(.5+.5*np.cos(xx*.12)))
-    if back in('chair','lantern','chain'): return img                                              # one shape, and the dark
+    if back in ONE: return img                                              # one shape, and the dark
     return img
