@@ -67,7 +67,7 @@ def paint(n):
     else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
     img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
     s,rb,ra=rock.lay(n,world.zones[th][0],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
-    if not boss: img*=1-(.2 if back in('chain','shell','coral','egg','tail','sleeper') else .55)*calm(a)[...,None]
+    if not boss and back not in('lens','choir'): img*=1-(.2 if back in('chain','shell','coral','egg','tail','sleeper') else .55)*calm(a)[...,None]
     img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); img[m]=0
     ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
     hang=led&(ly<6); img=np.where(led[...,None],0,img); img=np.where(hang[...,None],lc,img)

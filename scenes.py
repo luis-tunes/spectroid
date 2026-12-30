@@ -146,8 +146,9 @@ def lantern(p):
     for h,a,b in((1.12,.50,.13),(-1.12,.55,.13)): d=np.minimum(d,np.maximum(r-a,np.abs(y-h)-b))
     return np.minimum(d,np.maximum(r-.24,np.maximum(y+1.2,-2.8-y)))*.6
 def lens(p):
-    """Flat glass: skies.py cuts it."""
+    """Flat, as the choir is: skies.py draws them."""
     return np.full(p.shape[:-1],9.)
+choir=lens
 def chain(p):
     """One great chain; its open links hang between the ledges."""
     d=np.full(p.shape[:-1],9.)
