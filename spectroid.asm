@@ -297,8 +297,13 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ld (sight),hl
         xor a
         ld (fanfare),a
-        ld a,B_FIRST
+        ld a,(lair)
+        cp BOSS
+        ld a,B_FIRST             ; theirs are all in one bank
+        ASSERT B_FALENA = B_FIRST
         ld hl,T_FIRST
+        jr c,play
+        ld hl,T_FALENA
         jr play
 .calm:  ld a,(fanfare)
         or a
