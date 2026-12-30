@@ -5,7 +5,7 @@ def alone(g):
     for o in('foe0','foe1','foe2','foe3','orb0','orb1','orb2'): g.put(o,0)
 def place(w,x,y):
     g=w.g; alone(g); g.put('hero',0,8); g.put('hero',0,9)
-    for n in('pace','part','want','edge','land','stun','air','safe','dash','cool'): g.put(n,0)
+    for n in('pace','part','want','edge','squat','stun','air','safe','dash','cool'): g.put(n,0)
     g.put('hero',x,3); g.put('hero',0,4); g.put('hero',y,5); w.f(''); assert g.b('air')==0,(x,y)
 def meter(w):
     """Flat ground: start, stop, turn, jump."""

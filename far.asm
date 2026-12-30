@@ -155,7 +155,7 @@ ending: ld ix,hero
         ld (over),a
         ld a,(maxhp)
         ld (hp),a
-        ld a,60
+        ld a,47
         ld (safe),a
         ld a,(camp)             ; the last lamp, or where the room began
         or a
@@ -876,7 +876,10 @@ lift:   ld ix,hero
         ld a,(ix+Y)
         ld (backy),a
         ld hl,sfxland
-        jp sound
+        call sound
+        ld a,3                  ; it stops, and her knees take it
+        ld (squat),a
+        jp puff
 
 .move:  ld a,(ride)
         ld (ix+VY+1),a          ; leave asks which way

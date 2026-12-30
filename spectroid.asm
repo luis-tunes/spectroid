@@ -16,6 +16,8 @@ FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
 FOES    EQU $F600               ; and in another: foes.asm
 B_FOES  EQU 4
+MOVES   EQU $FC00               ; and in a third: moves.asm
+B_MOVES EQU 3
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
 LIGHT   EQU $FA00               ; and after them: light.asm
@@ -32,6 +34,7 @@ RUN     EQU 8                   ; gained a frame on the ground
 STEER   EQU 12                  ; and in the air
 STOP    EQU 16                  ; lost with no key held
 DRIFT   EQU 8
+KNEES   EQU 21                  ; the row where the hero folds
 
 EMPTY   EQU 0                   ; cells
 ROCK    EQU 1
@@ -1526,7 +1529,49 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
         pop bc
 .at:    ld a,(ix+Y)
         ld (ix+CUR+1),a
+        ld a,ixl
+        cp low hero
+        jr nz,.high
+        ld a,(squat)            ; the hero sinks on bent knees
+        or a
+        jr z,.high
+        push de
+        push bc
+        ld h,a
+        rrca                    ; no picture has these numbers: see renew
         rrca
+        and $40
+        or $BE
+        ld (ix+CUR+7),a
+        ld a,(ix+Y)
+        add a,h
+        ld b,KNEES
+        call .part
+        pop bc
+        pop de
+        ld a,(squat)            ; what is below, less the rows that are lost
+        add a,KNEES
+        ld l,a
+        ld a,28
+        sub l
+        ld b,a
+        ld a,l
+        add a,a
+        ld h,a
+        add a,h
+        add a,h
+        bit 0,c                 ; two bytes a column, three columns or four
+        jr z,$+3
+        add a,h
+        add a,e
+        ld e,a
+        jr nc,$+3
+        inc d
+        ld a,(ix+Y)
+        add a,l
+        jr .part
+.high:  ld a,(ix+Y)
+.part:  rrca
         rrca
         rrca
         ld h,a
@@ -1679,6 +1724,14 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
         jp nz,0
         pop ix
         ret
+
+; Call HL in the bank of moves.asm, and come back to the bank of the caller.
+moves:  ld a,(bank)
+        push af
+        ld a,B_MOVES
+        call afar.to
+        pop af
+        jr setbank
 
 ; Go on at HL, in the bank of far.asm.
 afar:   ld a,B_FAR
@@ -2481,6 +2534,8 @@ player: ld ix,hero
         ld (hero+VY),hl
         ld hl,0
         ld (want),hl            ; and edge
+        ld a,3
+        ld (squat),a
         ld hl,sfxjump
         call sound
 .fly:   ld a,(air)
@@ -2594,12 +2649,11 @@ player: ld ix,hero
         ld h,a
         ld l,0
         ld (hero+4),hl
-        ld a,(hero+VY+1)        ; from high up it is heard
+        ld a,(hero+VY+1)        ; the faster, the deeper the knees
+        ld (squat),a
         cp 4
         jr c,.soft
-        ld a,5
-        ld (land),a
-        ld a,(want)
+        ld a,(want)             ; from high up it is heard, and raises dust
         or a
         ld hl,sfxland
         call z,sound
@@ -2621,74 +2675,8 @@ player: ld ix,hero
         or a
         ld hl,trigger
         call nz,light
-.anim:  ld a,(safe)
-        cp 48
-        ld a,S_HURT
-        jr nc,show
-        ld a,(aim)              ; the lamp up or down, unless running
-        or a
-        jr z,.ahead
-        ld a,(air)
-        or a
-        jr nz,.point
-        ld a,(stride)
-        or a
-        jr nz,.ahead
-.point: call aimed
-        dec a
-        ld c,a
-        ld a,S_AIMX
-        jr z,show
-        dec c
-        ld a,S_AIMU
-        jr z,show
-        ld a,S_AIMD
-        jr show
-.ahead: ld a,(air)
-        or a
-        jr z,.floor
-        ld a,(gun)
-        or a
-        ld a,S_SHOT
-        jr nz,show
-        ld a,(ix+VY+1)
-        rla
-        ld a,S_JUMP
-        jr c,show
-        ld a,S_FALL
-        jr show
-.floor: ld a,(stride)
-        or a
-        jr z,.idle
-        srl a
-        srl a
-        add a,a
-        add a,S_RUN0
-        jr show
-.idle:  ld a,(gun)
-        or a
-        ld a,S_SHOT
-        jr nz,show
-        ld a,(land)             ; knees and eyes give
-        or a
-        ld a,S_IDLE2
-        jr nz,show
-        ld a,(clock)
-        and 32
-        ld a,S_IDLE
-        jr z,show
-        ld a,S_IDLE2
-show:   ld c,a
-        ld a,(face)
-        rla
-        jr nc,$+3
-        inc c
-        ld a,(safe)             ; blink while safe
-        and 2
-        jr z,$+4
-        ld c,255
-        ld (ix+SPR),c
-        ret
+show:   ld hl,pose
+        jp moves
 
 ; A with the sign turned if E is negative.
 turn:   bit 7,e
@@ -3652,7 +3640,7 @@ dash:   db 0
 want:   db 0                    ; a jump asked for
 edge:   db 0                    ; a jump still allowed
 stun:   db 0
-land:   db 0
+squat:  db 0                    ; rows the hero loses at the knees
 struck: db 0
 varsdown:
 pace:   db 0                    ; walking speed, right is positive
@@ -3730,6 +3718,12 @@ foesend:
         INCLUDE "light.asm"
 lightend:
         ASSERT lightend <= $FFFF
+
+        PAGE B_MOVES
+        ORG MOVES
+        INCLUDE "moves.asm"
+movesend:
+        ASSERT movesend <= $FFFF
 
         ORG $5D00
 basic:  db 0,10
