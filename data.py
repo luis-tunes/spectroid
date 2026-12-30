@@ -1,0 +1,99 @@
+# Packs rooms, sprites and music into banks; writes data.inc.
+import numpy as np,subprocess,os
+from PIL import Image
+from scipy.ndimage import distance_transform_edt as edt
+from actors import A
+import world,music
+from paint import show,pal,B
+z=np.load('rooms.npz')
+def zx0(d):
+    open('/tmp/q','wb').write(d)
+    if os.path.exists('/tmp/q.zx0'): os.remove('/tmp/q.zx0')
+    subprocess.run([os.environ.get('ZX0','zx0'),'/tmp/q'],capture_output=True,check=True); return open('/tmp/q.zx0','rb').read()
+banks={k:bytearray() for k in(0,4,6,1,3,7)}
+def put(d,order):
+    b=next(b for b in order if len(banks[b])+len(d)<=16384); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
+f=open('data.inc','w'); tab=[]
+STILL=('wing','pod','haste','tank')
+def spr(name,v,m,w):
+    h=v.shape[0]; out=b''
+    for s in range(1 if name in STILL else 4):
+        V=np.zeros((h,(w+1)*8),bool); M=V.copy(); V[:,s*2:s*2+w*8]=v; M[:,s*2:s*2+w*8]=m|v
+        if h==28: c=np.zeros_like(M); c[:,(s>1)*8:(s>1)*8+24]=1; M|=c&(edt(~M)<8)   # the hero stands in the dark
+        out+=np.stack([np.packbits(~M,axis=1),np.packbits(V,axis=1)],-1).tobytes()
+    f.write(f'S_{name.upper()} EQU {len(tab)}\n'); tab.append((*put(out,(0,4,6)),h,w+1))
+for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry'))):
+    t,at=music.build(ns,0xC000); banks[b]+=t; print('tunes',b,len(t))
+    for n in ns: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU {b}\n')
+SMALL=('shot0','orb0',*(f'rock{i}' for i in range(8)))
+for k,(v,m) in A.items():
+    if k in SMALL: spr(k,v[:,8:16],m[:,8:16],1)
+    else:
+        spr(k,v,m,3)
+        if k not in('boom0','boom1','boom2','wing','pod','haste','tank'): spr(k+'_l',v[:,::-1],m[:,::-1],3)
+f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w},0,0,0\n') for b,a,h,w in tab]
+cells={' ':0,'#':1,'=':2,'R':3,'B':4}; kinds={c:i+1 for i,c in enumerate('swrdtlci')}
+rec=[]
+for n in range(16):
+    bits,at=z[f'b{n}'],z[f'a{n}']; art=world.rooms[n][2]; cell=bytearray(); th=bytearray()
+    for y,r in enumerate(art):
+        for x,c in enumerate(r):
+            cell.append(cells.get(c,0))
+            if c in kinds: th+=bytes((kinds[c],x*8 & 0xFE,y*8))
+    pix=np.packbits(bits,axis=1).T.tobytes(); rest=at.astype('uint8').tobytes()+bytes(cell)+bytes(th)+b'\xff'
+    rec.append([zx0(pix),zx0(rest)])
+print('rooms',sum(len(p) for p,_ in rec),sum(len(r) for _,r in rec),{k:len(v) for k,v in banks.items()})
+jobs=sorted(((len(d),n,i) for n,r in enumerate(rec) for i,d in enumerate(r)),reverse=True)
+for _,n,i in jobs: rec[n][i]=put(rec[n][i],(1,3,7,6,4,0))
+f.write('rooms:\n'); [f.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p,r in rec]
+f.write('names:\n'); [f.write(f' db "{s.center(16)}"\n') for s in world.names]
+# the idol's eyes
+bits=z['b15']; at=z['a15']; op=bits.copy()
+for ex_,s0 in((109,1),(149,-1)):
+    for y in range(58,80):
+        for x in range(ex_-14,ex_+15):
+            q0=np.hypot((x-ex_)/12,(y-69-(x-ex_)*s0*.12)/6.2); q=np.hypot((x-ex_-s0*2)/3.2,(y-69)/4.2)
+            if q0<1.25: op[y,x]=q0<1 and (q>1 or q<.35) and (1.25-q0*.75>B[y%8,x%8])
+rows=lambda q:np.packbits(q[56:80,88:168],axis=1).tobytes()
+for n,q in(('eyeshut',bits),('eyeopen',op)): f.write(n+':\n db '+','.join(map(str,rows(q)))+'\n')
+f.write('keep: db '+','.join(map(str,at[7:10,11:21].astype(int).ravel()))+'\n')
+f.write('sine: db '+','.join(str(int(round(16+16*np.sin(i*np.pi/32)))) for i in range(64))+'\n')
+con=[]
+for n in range(16):
+    a=world.rooms[n][2]; con.append((any(a[y][31] in ' B' for y in range(18)))*1|(any(a[21][x]==' ' for x in range(32)))*2)
+con[8]|=1; con[10]|=1; con[13]|=1; f.write('links: db '+','.join(map(str,con))+'\n'); f.close()
+for b in banks: open(f'bank{b}.bin','wb').write(bytes(banks[b]).ljust(16384,b'\0')); print('bank',b,len(banks[b]))
+# title: the idol awake under the name
+A2=at.copy(); A2[7:10,11:16]=0x42; A2[7:10,17:21]=0x42; A2[8,12:15]=0x46; A2[8,17:20]=0x46
+tb=np.zeros((192,256),bool); ta=np.full((24,32),0x47); tb[:176]=op; ta[:22]=A2; tb[112:]=0; ta[14:]=0x47
+yy,xx=np.mgrid[0:176*0+192,0:256]
+def poly(p):
+    r=np.zeros((192,256),bool); j=len(p)-1
+    for i in range(len(p)):
+        (xi,yi),(xj,yj)=p[i],p[j]
+        if yi!=yj: r^=((yi>yy+.5)!=(yj>yy+.5))&(xx+.5<(xj-xi)*(yy+.5-yi)/(yj-yi)+xi)
+        j=i
+    return r
+# letters 34 by 44: outlines, holes last
+L=dict(S=[[(7,0),(34,0),(34,8),(10,8),(8,10),(8,16),(10,18),(28,18),(34,24),(34,37),(27,44),(0,44),(0,36),(24,36),(26,34),(26,28),(24,26),(6,26),(0,20),(0,7)]],
+ P=[[(0,0),(27,0),(34,7),(34,20),(27,27),(8,27),(8,44),(0,44)],[(8,8),(24,8),(26,10),(26,17),(24,19),(8,19)]],
+ E=[[(0,0),(34,0),(34,8),(8,8),(8,18),(27,18),(27,26),(8,26),(8,36),(34,36),(34,44),(0,44)]],
+ C=[[(8,0),(34,0),(34,8),(12,8),(8,12),(8,32),(12,36),(34,36),(34,44),(8,44),(0,36),(0,8)]],
+ T=[[(0,0),(34,0),(34,8),(21,8),(21,44),(13,44),(13,8),(0,8)]],
+ R=[[(0,0),(27,0),(34,7),(34,19),(28,26),(34,44),(25,44),(19,27),(8,27),(8,44),(0,44)],[(8,8),(24,8),(26,10),(26,17),(24,19),(8,19)]],
+ O=[[(8,0),(26,0),(34,8),(34,36),(26,44),(8,44),(0,36),(0,8)],[(12,8),(22,8),(26,12),(26,32),(22,36),(12,36),(8,32),(8,12)]],
+ I=[[(13,0),(21,0),(21,44),(13,44)]],D=[[(0,0),(24,0),(34,10),(34,34),(24,44),(0,44)],[(8,8),(21,8),(26,13),(26,31),(21,36),(8,36)]])
+x=10
+for c in 'SPECTROID':
+    r=np.zeros((192,256),bool)
+    for p in L[c]: r^=poly([((a-13*(c=='I'))*.68+x,b+118) for a,b in p])
+    e=r&~np.roll(r,(1,1),(0,1)); sh=1.05-(yy-118)/52; tb|=(r&(sh>B[yy%8,xx%8]))|e; x+=13 if c=='I' else 28
+ta[14:16]=0x47; ta[16:18]=0x45; ta[18:21]=0x41
+raw=bytearray(6912); pk=np.packbits(tb,axis=1)
+for y in range(192): o=(y&0xC0)<<5|(y&7)<<8|(y&0x38)<<2; raw[o:o+32]=pk[y].tobytes()
+raw[6144:]=bytes(ta.astype('uint8').ravel()); open('title.scr','wb').write(raw)
+o=np.zeros((192,256,3))
+for cy in range(24):
+    for cx in range(32):
+        v=ta[cy,cx]; m=tb[cy*8:cy*8+8,cx*8:cx*8+8]; o[cy*8:cy*8+8,cx*8:cx*8+8]=np.where(m[...,None],pal(v&7,v>>6&1),pal(v>>3&7,v>>6&1))
+Image.fromarray((o*255).astype('uint8')).resize((768,576),0).save('title.png')
