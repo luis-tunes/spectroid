@@ -471,6 +471,7 @@ def arms(w):
     while g.b('foe0',3)==x: w.f(''); n+=1; assert n<70,'it never wakes'
     assert g.b('daze',3)==0
     set((6,X+30,100)); g.put('spits',1); w.f('F'); w.f(''); assert g.b('dark') and g.b('hero',11)==0x41
+    w.f(''); assert g.b('dark') and all(g.m[0x5800+23*32+i]==1 for i in range(26,31)),'sparks in the dark'
     for _ in range(140): w.f(''); assert not any(g.b(o)==1 for o in('orb0','orb1','orb2')),'it sees in the dark'
     set((7,X+30,128)); w.f('_'); assert not g.b('dark') and g.b('daze',3) and g.b('shot0')==1 and g.b('hero',11)==0x47,'no flare'
     set(); w.f('F'); w.f(''); w.f('A'); w.f('A'); assert g.b('shot2')==0,'an ember in the dark'

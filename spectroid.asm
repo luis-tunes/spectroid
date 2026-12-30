@@ -3509,7 +3509,11 @@ status: ld a,(hp)
         ld a,(powers)
         and 4
         jr z,.boss
+        ld a,(dark)             ; a lamp put out has none to show
+        or a
         ld a,(charge)
+        jr z,$+3
+        xor a
         rrca
         rrca
         rrca
