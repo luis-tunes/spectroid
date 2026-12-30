@@ -23,6 +23,9 @@ stone: rooms.npz
 check: spectroid.tap
 	python3 check.py
 
+mem: spectroid.tap
+	@python3 mem.py
+
 film: spectroid.tap
 	python3 film.py
 
@@ -39,4 +42,4 @@ clean:
 	rm -rf lab.d
 	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.mp4 rooms.npz lab.tap spectroid.tap
 
-.PHONY: test prof stone film lab clean check
+.PHONY: test prof stone film lab clean check mem

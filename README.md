@@ -29,6 +29,7 @@ BUILD
     make test   plays the whole game on a simulated 128K
     make prof   where the time of a frame goes, room by room
     make check  proves the rooms are well made
+    make mem    what fills each bank, and what is left
     make film   spectroid.mp4, picture and sound
     make lab    lab.tap, a room to try the hero in, with every power
 
@@ -53,3 +54,4 @@ FILES
     feel.py         how the hero moves, measured
     lab.py          the room of make lab
     check.py        shape, doors, things and colours of the rooms
+    mem.py          the memory map

@@ -60,6 +60,7 @@ f.write('sine: db '+','.join(str(int(round(16+16*np.sin(i*np.pi/32)))) for i in 
 con=[]
 for n in range(16):
     a=world.rooms[n][2]; con.append((any(a[y][31] in ' B' for y in range(18)))*1|(any(a[21][x]==' ' for x in range(32)))*2)
+[f.write(f'; bank {b} {len(v)}\n') for b,v in banks.items()]
 con[8]|=1; con[10]|=1; con[13]|=1; f.write('links: db '+','.join(map(str,con))+'\n'); f.close()
 for b in banks: open(f'bank{b}.bin','wb').write(bytes(banks[b]).ljust(16384,b'\0')); print('bank',b,len(banks[b]))
 # title: the idol awake under the name
