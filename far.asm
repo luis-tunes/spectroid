@@ -1,4 +1,4 @@
-; What runs while the game waits: it lives in a bank, behind the last tune.
+; Words, map and endings: they live in a bank, behind the last tune.
 ; It may call anything but what changes the bank, and may jump to that.
 
 ; over: 1 the idol fell, 2 the hero fell.
@@ -90,11 +90,6 @@ ending: ld ix,hero
         call print
         xor a
         ld (named),a
-        ld hl,$5800+22*32+6
-        ld b,20
-.lit:   ld (hl),$47
-        inc hl
-        djnz .lit
         ret
 .after: ld a,(over)
         dec a
@@ -125,12 +120,128 @@ ending: ld ix,hero
         ld hl,0
         ld (hero+VY),hl
         jp enter
-.key:   call input
+.key:   call blink
+        call input
         ld a,(press)
         or a
         ret z
         pop hl                  ; from the top
         jp newgame
+
+; Ink a cell: HL its colour, DE eight bytes of picture, C the ink.
+stamp:  push hl
+        push bc
+        ld (hl),c
+        ld a,h
+        and 3
+        add a,a
+        add a,a
+        add a,a
+        or $40
+        ld h,a
+        ld b,8
+.l:     ld a,(de)
+        ld (hl),a
+        inc de
+        inc h
+        djnz .l
+        pop bc
+        pop hl
+        ret
+
+; A black screen. The last row is drawn once, and status colours it.
+cls:    ld hl,$4000
+        ld de,$4001
+        ld bc,$1AFF
+        ld (hl),0
+        ldir
+        ld c,b
+        ld hl,$5800+23*32
+.cell:  ld a,l
+        ld de,flame
+        cp $F0
+        jr c,.put
+        ld de,lid
+        cp $F8
+        jr c,.put
+        ld de,spark
+.put:   call stamp
+        inc l
+        jr nz,.cell
+        ret
+
+; Name the room, and the zone before it if it is another.
+arrive: call region
+        inc a
+        ld de,known
+        ex de,hl
+        cp (hl)
+        ld (hl),a
+        ex de,hl
+        ld c,$45
+        jr nz,.zone
+.room:  ld hl,names
+        ld a,(where)
+        call line
+        ld c,$47
+        xor a
+.zone:  ld (soon),a
+        ld a,100
+; Say the 16 letters at HL for A frames in ink C.
+say:    ld (named),a
+        ld de,22<<8|8
+        push bc
+        ld b,16
+        call print
+        pop bc
+tone:   ld hl,$5800+22*32+8
+.on:    ld b,16
+.l:     ld (hl),c
+        inc hl
+        djnz .l
+        ret
+
+; Say what is at DE for four seconds.
+tell:   ex de,hl
+        ld c,$46
+        ld a,200
+        jr say
+
+; The line fades, and the next one comes.
+caption:
+        ld hl,named
+        dec (hl)
+        ld a,(hl)
+        ld c,$45
+        cp 40
+        jr z,tone
+        ld c,$41
+        cp 20
+        jr z,tone
+        or a
+        ret nz
+        ld c,a
+        ld a,(soon)
+        or a
+        jr z,tone
+        jr arrive.room
+
+; HL = the name of this zone, A its number.
+region: ld a,(where)
+        ld e,a
+        ld d,0
+        ld hl,themes
+        add hl,de
+        ld a,(hl)
+        ld hl,regions
+; HL = line A of 16 letters from HL. Keeps A.
+line:   ld de,16
+        ld b,a
+        inc b
+        jr .in
+.l:     add hl,de
+.in:    djnz .l
+        ret
 
 ; The map: a block for each room seen, in its zone's colour.
 map:    ld hl,sfxitem
@@ -236,5 +347,15 @@ map:    ld hl,sfxitem
         ld (ticks),a
         ret
 
+flame:  db $08,$18,$1C,$3C,$3E,$36,$1C,$00
+lid:    db $00,$18,$7E,$E7,$E7,$7E,$18,$00
+spark:  db $00,$08,$08,$1C,$7F,$1C,$08,$08
+
 tend:   db " THE NADIR IS QUIET "
+tlamp:  db "LIT: RETURN HERE"
+twings: db " WINGS: Q TWICE "
+trocket: db " ROCKETS: KEY A "
+tdash:  db "  HASTE: KEY S  "
+ttank:  db "   MORE LIFE    "
 tmap:   db "      MAP       "
+        INCLUDE "map.inc"

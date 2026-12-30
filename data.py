@@ -79,6 +79,9 @@ low.write('names:\n'); [low.write(f' db "{s.center(16)}"\n') for s in world.name
 low.write('themes: db '+','.join(str(r[0]) for r in world.rooms)+'\n')
 low.write('zones:\n'); [low.write(f' db {used.index(s)},{c},{h},B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n') for s,t,c,h,*u in world.zones]
 low.write(f'SHOT EQU {mark(world.shot) if world.shot else 0}\n')
+chart=open('map.inc','w'); assert len(world.regions)==len(world.zones)
+chart.write('regions:\n'); [chart.write(f' db "{s.center(16)}"\n') for s in world.regions]
+chart.close()
 # the map: boxes as large as fit
 mw,mh=(max(p[i] for p in world.at)+1 for i in(0,1)); gap=2 if mw<6 else 1; bw=min(5,30//mw-gap); bh=min(3,18//mh-1)
 ox,oy=16-(mw*(bw+gap)-gap)//2,4+(17-mh*(bh+1))//2

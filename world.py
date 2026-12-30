@@ -65,6 +65,8 @@ at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(1,3),(2,3),(3,3),(4,3),(1,4),(2,4),(3,4
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
 # changes, a mark and the theme whose line it follows until then
 zones=[('watch','surface',0x48,0),('salt','overgrowth',0x60,1),('press','foundry',0x50,1),('watch','surface',0x58,1)]
+# what each theme is called
+regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP']
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,None,None),(2,7,None,None),
  (None,None,None,7),(5,11,6,8),(None,None,7,9),(None,None,8,None),

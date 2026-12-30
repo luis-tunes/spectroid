@@ -94,23 +94,7 @@ begin:  di
 title:  halt                    ; the loading picture waits for a key
         ld hl,clock
         inc (hl)
-        ld a,(beat)             ; short, short, long, dark
-        cp 36
-        jr nc,.long
-        cp 18
-        jr c,$+4
-        sub 18
-        cp 9
-        jr .lit
-.long:  cp 60
-.lit:   ld a,$47
-        jr c,$+4
-        ld a,$41
-        ld hl,$5800+22*32+6
-        ld b,20
-.blink: ld (hl),a
-        inc hl
-        djnz .blink
+        call blink
         ld a,(told)
         or a
         ld a,1
@@ -153,7 +137,8 @@ newgame:
         ld (hero+X),a
         ld a,116
         ld (hero+Y),a
-        call cls
+        ld hl,cls
+        call afar
         call enter
 
 main:   ld hl,ticks             ; one game frame per interrupt, or late
@@ -167,6 +152,30 @@ main:   ld hl,ticks             ; one game frame per interrupt, or late
         call think
         call render
         jr main
+
+; Carry while the signal is lit: short, short, long, dark.
+beacon: ld a,(beat)
+        cp 36
+        jr nc,.long
+        cp 18
+        jr c,$+4
+        sub 18
+        cp 9
+        ret
+.long:  cp 60
+        ret
+
+; The 20 letters of the last line of text follow it.
+blink:  call beacon
+        ld a,$47
+        jr c,$+4
+        ld a,$41
+        ld hl,$5800+22*32+6
+        ld b,20
+.l:     ld (hl),a
+        inc hl
+        djnz .l
+        ret
 
 ; ---------------------------------------------------------------- rooms
 
@@ -256,7 +265,8 @@ enter:  ld hl,hero+X            ; where to return after a fall
         call rock
         call things
         call reveal
-        call title2
+        ld hl,arrive            ; where are we?
+        call afar
         ld a,(lair)
         or a
         jr z,.calm
@@ -693,7 +703,10 @@ touch:  ld a,(spot)             ; none in most rooms
         call renew
         call reveal
         ld hl,sfxitem
-        jp sound
+        call sound
+        ld de,tlamp
+        ld hl,tell
+        jp afar
 
 ; Remove every cell of kind A from CELL, ABASE and BG.
 clear:  ld (.kind),a
@@ -884,30 +897,6 @@ bitof:  ld hl,marks
         djnz .l
         ret
 
-; The room's name.
-title2: ld a,(where)
-        ld l,a
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        ld de,names
-        add hl,de
-        ld de,22<<8|8
-        ld b,16
-        call print
-        ld a,100
-        ld (named),a
-        ld a,$47
-        jr named2
-named2: ld hl,$5800+22*32+8
-        ld b,16
-.l:     ld (hl),a
-        inc hl
-        djnz .l
-        ret
-
 ; Print B characters from HL at row D, column E, in the ROM's letters.
 print:  push bc
         push hl
@@ -946,27 +935,6 @@ print:  push bc
         pop bc
         djnz print
         ret
-
-cls:    ld hl,$4000
-        ld de,$4001
-        ld bc,$1AFF
-        ld (hl),0
-        ldir
-        ld hl,.glyph            ; one pip in every cell of the last row
-        ld de,$50E0
-        ld c,8
-.line:  ld b,32
-        ld a,(hl)
-        inc hl
-.cell:  ld (de),a
-        inc e
-        djnz .cell
-        ld e,$E0
-        inc d
-        dec c
-        jr nz,.line
-        ret
-.glyph: db 0,$3C,$7E,$7E,$7E,$7E,$3C,0
 
 ; ---------------------------------------------------------------- screen
 
@@ -1744,20 +1712,9 @@ think:  ld hl,clock
         ret
         ld a,(named)
         or a
-        jp z,.named
-        dec a
-        ld (named),a
-        cp 40
-        ld a,$45
-        call z,named2
-        ld a,(named)
-        cp 20
-        ld a,$41
-        call z,named2
-        ld a,(named)
-        or a
-        call z,named2
-.named: ld hl,fanfare
+        ld hl,caption
+        call nz,afar
+        ld hl,fanfare
         ld a,(hl)
         or a
         jr z,.tuned
@@ -3345,14 +3302,8 @@ pickup: ld ix,item
         add a,2
         ld (maxhp),a
         ld (hp),a
-.tell:  ex de,hl
-        ld de,22<<8|8
-        ld b,16
-        call print
-        ld a,200
-        ld (named),a
-        ld a,$46
-        jp named2
+.tell:  ld hl,tell
+        jp afar
 
 ; The idol sleeps, wakes, stares.
 boss:   call halo
@@ -3586,36 +3537,45 @@ halo:   ld a,(beat)
         djnz .some
         ret
 
-; Life, rockets, powers and the idol's life are only colours.
-status: ld hl,$5800+23*32+1
-        ld a,(maxhp)
+; Life, rockets and the idol's life are only colours. The last flame of life
+; beats with the signal.
+status: ld a,(hp)
+        ld d,a
+        or a
+        jr z,.now
+        ld a,(clock)            ; every other frame will do
+        rra
+        ret c
+.now:   ld a,(maxhp)
         ld b,a
-        ld a,(hp)
+        ld a,d
+        ld c,$47
+        dec a
+        jr nz,.life
+        call beacon
+        jr c,.life
         ld c,$42
+.life:  ld hl,$5800+23*32+1
         call .bar
-        ld hl,$5800+23*32+14
         ld a,(powers)
-        ld e,a
         and 4
-        jr z,.wing
+        jr z,.boss
         ld a,(ammo)
+        ld d,a
         ld bc,5<<8|$43
+        ld hl,$5800+23*32+26
         call .bar
-.wing:  ld hl,$5800+23*32+20
-        ld a,(powers)
-        ld bc,2<<8|$45
-        call .own
-        ld a,(lair)
+.boss:  ld a,(lair)
         or a
         ret z
-        ld hl,$5800+23*32+23
         ld a,(bosshp)
         add a,3
         srl a
         srl a
+        ld d,a
         ld bc,6<<8|$46
-.bar:   ld d,a
-.cell:  ld a,d
+        ld hl,$5800+23*32+17
+.bar:   ld a,d
         or a
         ld a,$01
         jr z,.dark
@@ -3623,15 +3583,8 @@ status: ld hl,$5800+23*32+1
         ld a,c
 .dark:  ld (hl),a
         inc hl
-        djnz .cell
+        djnz .bar
         ret
-.own:   rra
-        jr nc,$+3
-        ld (hl),c
-        inc hl
-        djnz .own
-        ret
-
 
 random: push hl
         ld hl,(seed)
@@ -3876,11 +3829,6 @@ effect: ld hl,(sfx)
         INCLUDE "dzx0.asm"
 
 tstart: db "PRESS A KEY TO START"
-twings: db " WINGS: Q TWICE "
-trocket: db " ROCKETS: KEY A "
-tdash:  db "  HASTE: KEY S  "
-ttank:  db "   MORE LIFE    "
-
 
 told:   db 0
 seed:   dw 1
@@ -4022,6 +3970,8 @@ sweep:  db 0
 fanfare: db 0
 aim:    db 0                    ; 0 ahead, 1 up, 2 down
 named:  db 0
+known:  db 0                    ; the zone last named, and one
+soon:   db 0                    ; the room's name comes after the zone's
 count:  db 0
 open:   db 0
 sight:  dw 0
