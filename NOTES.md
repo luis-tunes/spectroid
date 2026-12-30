@@ -313,6 +313,8 @@ only B, so a shot never cuts the melody or the bass.
 - falena: Alva's theme backwards. Bar 0 is the lens, bar 1 she comes, then eight bars
   go round; the blow is on step 10. Start it with play, and change nothing during it.
 - escape1 to escape4: her notes, running. One layer more for every three lamps gone.
+- choir: only what lies under the statues. Voice B is theirs, so it is left empty, and
+  they sing E B C over every root. Start it with play, and change nothing during it.
 - found: the answer, for an item, a lamp lit and the end.
 
 KNOWN

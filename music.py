@@ -208,6 +208,23 @@ for b,l in zip(song[4:21],('E4:6 F4:2 G4:4 F4:4','D#4:6 F#4:6 B3:4','A4:6 C5:6 B
  'E5:3 F5:3 G5:10','A5:6 G5:2 F5:8','B5:3 G5:3 E5:6 G5:4','C6:6 B5:2 G5:4 E5:4','D#5:4 F#5:4 B5:8','C6:3 B5:3 A5:6 E5:4','F5:4 A5:4 C6:4 F6:4','D#6:12 B5:4','-:16')): lead(b,l,13+(b in song[12:]))
 press=done()
 
+# ---- the Choir, in A minor. The tune is theirs: choir.asm sings E, B and C on voice B, a bar to
+# each, so B is left empty here and what lies under must bear all three. The fight counts its
+# bars: bar 0 is empty, bar 1 they ask, then sixteen go round. Step 10, where the note leaves them, is struck.
+def toll(b,m,v): put(b,2,0,'bell',m,v)
+b=bar(); under(b,33,9); toll(b,45,13)
+b=bar(); throb(b,33,'x...............',9); put(b,2,0,'off')
+for i,(r,m) in enumerate(((33,57),(33,52),(29,53),(29,57),(26,50),(26,57),(28,56),(28,52),(33,60),(36,55),(29,57),(35,54),(26,53),(29,57),(34,58),(28,56))):
+    b=bar(); k=i%4==3
+    if i<8: throb(b,r+12*(r<28),'x..x..x...x...x.',14); thump(b,(0,10))
+    else: bass(b,r,'x..x..x.x.x.x.xo'); thump(b,(0,6,10) if i<12 else (0,3,6,10))
+    for s in (10,12,14) if k else (10,): put(b,2,s,'crack' if k else 'blow',None,15 if i>7 else 13)
+    if i%2==0: put(b,2,0,'bell',m,12)
+    if i>7: put(b,2,7,'bell',m+12*(i>11),12)
+    if i>7 and not k: put(b,2,13,'bell',m-1 if r in(33,28) else m+2,10)
+    if i<8 and not k: put(b,2,14,'bell',m+12,8)
+choir=done()
+
 # ---- the First, in A minor. The roots walk Alva's theme, A E D F E, a bar or two to a note,
 # and every eighth bar everything stops but the signal.
 RUN=('x.xxo.xxx.xx5.xo','x.xxx.xoo.xxx.x5')
@@ -235,7 +252,7 @@ for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,7
 sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
 found=done()
 TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),escape1=(escape1,0),escape2=(escape2,0),escape3=(escape3,0),
- escape4=(escape4,0),salt=(salt,0),press=(press,0),first=(first,4))
+ escape4=(escape4,0),salt=(salt,0),press=(press,0),choir=(choir,2),first=(first,4))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,
