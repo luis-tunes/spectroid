@@ -265,23 +265,50 @@ def lamps(w):
     for _ in range(3): w.f('')
     assert g.b('where')==here and g.b('hero',3)&0xF8==x,'the lamp does not call back'; print('lamps light')
 def beings(w):
-    """Statues and moths are harmless; a statue that walks bites, and falls to four shots."""
-    g=w.g; w.f(''); w.god=False
-    def put(kind,x,y):
-        for f in('foe0','foe1','foe2','foe3'): g.put(f,0)
-        for i,v in enumerate((kind,x,y,255)): g.m[sym['THINGS']+i]=v
-        g.put('safe',0); g.call('things')
-    x=g.b('hero',3); hp=g.b('hp'); put(13,x,128); assert g.b('foe0',5)==g.b('hero',5),'not on its feet'
-    for _ in range(30): w.f('')
-    put(14,x,100)
-    for _ in range(30): w.f('')
-    assert g.b('hp')==hp,'the harmless hurt'
-    put(15,x,128); w.f(''); w.f(''); assert g.b('hp')==hp-1,'it does not bite'
-    for _ in range(90): w.f('')
-    for f in('foe0','foe1'): g.put(f,0)
-    w.god=True; w.f('P'); put(15,g.b('hero',3)+60,128); n=0
-    while g.b('foe0') and n<200: w.f('_' if n%16==0 else ''); n+=1
-    assert 40<n<200,('shots',n); print('statues stand, walk and fall')
+    """What light does to the creatures, on a flat floor."""
+    g=w.g; w.f(''); foe=lambda o:g.b('foe0',o); run=lambda n,k='':[w.f(k) for _ in range(n)]
+    def put(kind,x,y,hx,face='P',more=()):
+        run(80); w.god=True; run(1,face); run(8)
+        for i in range(704): g.m[sym['CELL']+i]=int(i>=18*32)
+        for i in range(sym['foe0'],sym['foe0']+4*sym['OBJ']): g.m[i]=0
+        for i,v in enumerate((kind,x,y,*more,255)): g.m[sym['THINGS']+i]=v
+        for v in('safe','stun','pace','air'): g.put(v,0)
+        g.put('hero',hx,3); g.put('hero',116,5); g.put('hp',5); w.god=False; g.call('things')
+    put(13,60,128,60); assert foe(5)==116,'not on its feet'
+    run(30); put(14,60,100,60); run(60); assert g.b('hp')==5,'the harmless hurt'
+    # its back to you and yours to it: it sleeps, even at arm's length
+    put(15,140,128,80,'O'); run(120); assert foe(3)==140 and foe(11)==5,'it wakes in the dark'
+    g.put('hero',134,3); run(20); assert g.b('hp')==5,'it bites asleep'
+    g.put('hero',80,3); run(1,'P'); run(30); assert foe(3)==140,'no warning'
+    run(40); assert foe(3)<140 and foe(11)==0x45,'light does not wake it'
+    run(1,'O'); run(1); g.put('hero',30,3); run(90); x=foe(3); assert foe(11)==5; run(60); assert foe(3)==x,'it walks on in the dark'
+    run(1,'P'); n=0
+    while g.b('hp')==5 and n<400: run(1); n+=1
+    assert 60<n<400,('it does not reach you',n)
+    run(2); assert foe(11)==5 or foe(8)==0,'it does not rest'
+    w.god=True; put(15,140,128,60); n=0
+    while foe(0) and n<200: w.f('_' if n%16==0 else ''); n+=1
+    assert 40<n<200,('shots',n)
+    # the spider: only over a light, no lower than it, up from one held up; the room keeps no trace
+    put(16,120,16,20); bg=lambda:bytes(g.m[sym['BG']+i] for i in range(5632)); old=bg(); run(60); assert foe(5)==16 and bg()==old,'it comes for nothing'
+    g.put('hero',150,3); run(60); assert 48<=foe(5)<=64 and bg()!=old,foe(5)
+    run(150); assert foe(5)==120,foe(5)
+    g.put('hero',120,3); g.put('safe',255); run(160,'W'); assert foe(5)==16 and bg()==old,'thread left behind'
+    # the wheel: a tooth a tick, back from a shot, never broken
+    put(17,120,128,40); run(30); x=foe(3); run(96); assert foe(3)-x==64,('not in time',x,foe(3))
+    run(1,'P'); g.put('foe0',254,7); run(1,'_'); n=0
+    while s8(foe(7))<0 and n<80: run(1); n+=1
+    assert n<80,'a shot does not turn it'
+    for _ in range(12): run(8,'_')
+    run(400); assert foe(0)==17 and foe(5)==128,'broken'
+    # the moth finds the lamp that is not lit
+    put(14,40,60,60,more=(11,200,64)); run(500); a=[]
+    for _ in range(100): run(2); a.append((foe(3),foe(5)))
+    assert all(abs(x+12-200)<60 and abs(y-64)<40 for x,y in a),(min(a),max(a))
+    put(14,200,60,220); a=0
+    for _ in range(300): run(1); a=max(a,foe(3))
+    assert 200<a<231,('the moth at the edge',a)
+    print('light wakes, turns, draws and drives away')
 def chart(w):
     """The map opens and closes, and the room is as it was."""
     g=w.g; w.f(''); old=g.scr()[:5632]; g.keys('E'); g.to('map'); g.keys('')
@@ -289,7 +316,7 @@ def chart(w):
     assert g.scr()[:5632]!=old; g.keys('P'); g.to('map.close'); g.keys(''); g.to('main'); w.f(''); w.f(''); assert sum(a!=b for a,b in zip(old,g.scr()))<200; print('the map folds away')
 def shapes(w):
     """Every sprite, at each shift and both ways, is drawn as actors.py has it."""
-    import numpy as np; from actors import A,WATCH
+    import numpy as np; from actors import A,WATCH,cog
     g=w.g; w.f(''); h=sym['hero']; buf=sym['BUF']; n=0
     for k,(v,m) in (A|WATCH).items():
         for left in(0,1):
@@ -297,7 +324,8 @@ def shapes(w):
             if s is None: continue
             H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
             for x in(0,98,100,102,104):
-                if x&7 and k in('wing','pod','haste','tank','salt'): continue
+                if x&7 and k in('wing','pod','haste','tank','salt','spin0','spin1'): continue
+                if k=='wheel': V,M=cog(x>>1&3)
                 got=[]
                 for back in(0,255):
                     for i in range(32*(H+2)): g.m[buf+32*39+i]=back

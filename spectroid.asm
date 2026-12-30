@@ -14,6 +14,8 @@ TABLES  EQU $7C00
 BUF     EQU $A000
 FAR     EQU $F800               ; code in a bank: far.asm
 B_FAR   EQU 7
+FOES    EQU $F700               ; and in another, up to FB00: foes.asm
+B_FOES  EQU 4
 GRAV    EQU $0040               ; rising
 FALL    EQU $0060               ; heavier on the way down
 LEAP    EQU -$0500
@@ -35,6 +37,8 @@ PLACES  EQU 3
 STATUE  EQU 13                  ; those that do not bite: stands
 MOTH    EQU 14                  ; drifts
 WALKER  EQU 15                  ; a statue that walks, and does
+SPIDER  EQU 16                  ; comes down a thread
+WHEEL   EQU 17                  ; rolls
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
@@ -801,6 +805,7 @@ things: xor a
         ld (iy+LIFE),a
         jp .next
 .foe:   ld (ix+ALIVE),a
+        ld (ix+SPR),255         ; unseen until it acts
         ld (ix+X),b
         cp 7
         jr z,.crawl
@@ -1649,7 +1654,7 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
 
 ; Go on at HL, in the bank of far.asm.
 afar:   ld a,B_FAR
-        call setbank
+.to:    call setbank
         jp (hl)
 
 setbank:
@@ -1749,7 +1754,9 @@ think:  ld hl,clock
         ld hl,map
         jp nz,afar
         call player
-        call foes
+        ld hl,creatures
+        ld a,B_FOES
+        call afar.to
         call shots
         call orbs
         call pickup
@@ -2983,7 +2990,8 @@ target: ld a,(spot)
         cp 7
         jr z,.try
         cp WALKER
-        jr nz,.skip
+        jr c,.skip
+        jr nz,.try
         ld a,(iy+Y)
         add a,14
         ld hl,12<<8|17
@@ -3105,101 +3113,6 @@ herod:  ld a,(hero+X)
         ld e,a
         ret
 
-; Half of them act on each frame.
-foes:   ld ix,foe0
-        ld b,4
-.next:  ld a,(ix+ALIVE)
-        or a
-        jr z,.none
-        cp STATUE
-        ld c,$45
-        jr nc,.ink
-        cp 6
-        ld c,$42
-        jr z,.ink
-        ld c,$46
-.ink:   ld a,(struck)           ; white for a moment when hit
-        or a
-        jr nz,$+5
-        ld (ix+INK),c
-        ld a,(clock)
-        add a,b
-        rra
-        jr c,.none
-        push bc
-        ld a,(ix+ALIVE)         ; 6 and the moth drift, 7 and the walker walk
-        cp STATUE
-        jr z,.rest
-        rra
-        push af
-        call nc,lamp
-        pop af
-        call c,crawler
-.rest:  pop bc
-.none:  ld de,OBJ
-        add ix,de
-        djnz .next
-        ret
-
-; Lamps drift on a wave, look at you, and spit in the deeper rooms.
-lamp:   inc (ix+TIME)
-        ld a,(ix+TIME)
-        and 63
-        ld l,a
-        ld h,0
-        ld de,sine
-        add hl,de
-        ld a,(hl)
-        add a,(ix+VY)
-        ld (ix+Y),a
-        ld l,(ix+2)
-        ld h,(ix+X)
-        ld e,(ix+VX)
-        ld d,(ix+VX+1)
-        add hl,de
-        ld a,h
-        cp 24
-        jr c,.turn
-        cp 208
-        jr nc,.turn
-        ld (ix+2),l
-        ld (ix+X),h
-        jr .look
-.turn:  call reverse
-.look:  ld a,(ix+ALIVE)
-        cp MOTH
-        ld a,(ix+TIME)
-        jr nz,.stare
-        and 4
-        ld a,S_MOTH0
-        jr z,$+4
-        ld a,S_MOTH1
-        ld (ix+SPR),a
-        ret
-.stare: ld a,(hero+X)
-        cp (ix+X)
-        ld a,S_DRON0
-        jr c,$+4
-        ld a,S_DRON0_L
-        bit 3,(ix+TIME)
-        jr z,$+4
-        add a,2
-        ld (ix+SPR),a
-        call bite
-        ld a,(spits)
-        or a
-        ret z
-        ld a,(ix+TIME)
-        and 63
-        ret nz
-        ld a,(ix+X)
-        add a,8
-        ld b,a
-        ld a,(ix+Y)
-        add a,4
-        ld c,a
-        jp spit
-
 ; A = the row to touch IX at: of the last 16, the middle.
 waist:  ld a,(ix+ALIVE)
         cp WALKER
@@ -3209,51 +3122,6 @@ waist:  ld a,(ix+ALIVE)
         add a,8
         ret
 
-reverse:
-        xor a
-        sub (ix+VX)
-        ld (ix+VX),a
-        sbc a,a
-        sub (ix+VX+1)
-        ld (ix+VX+1),a
-        ret
-
-; Crawlers walk until there is a wall or no floor.
-crawler:
-        inc (ix+TIME)
-        ld a,(ix+X)
-        add a,20
-        bit 7,(ix+VX+1)
-        jr z,$+4
-        sub 17
-        ld b,a
-        call waist
-        add a,4
-        ld c,a
-        call cellat
-        or a
-        jr nz,.turn
-        ld a,c
-        add a,6
-        ld c,a
-        call cellat
-        or a
-        jr z,.turn
-        call move
-        jr c,.walk
-.turn:  call reverse
-.walk:  ld a,(ix+ALIVE)
-        cp WALKER
-        ld a,S_SALT0
-        jr z,$+4
-        ld a,S_CRAW0
-        bit 3,(ix+TIME)
-        jr z,$+4
-        add a,2
-        bit 7,(ix+VX+1)
-        jr z,$+3
-        inc a
-        ld (ix+SPR),a
 ; Touching IX hurts, and throws away from BC.
 bite:   ld a,(ix+X)
         add a,12
@@ -4118,6 +3986,12 @@ allend:
         INCLUDE "far.asm"
 farend:
         ASSERT farend <= $FFFF
+
+        PAGE B_FOES
+        ORG FOES
+        INCLUDE "foes.asm"
+foesend:
+        ASSERT foesend <= $FB00
 
         ORG $5D00
 basic:  db 0,10

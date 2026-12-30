@@ -3,6 +3,7 @@
 #   L H X rock, hatch or silk that a mark opens
 #   lower case marks things: s start, w wings, r rockets, d dash, t tank
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
+#   a spider, at the ceiling, in a cell of its own; o loose wheel
 #   k m y lamps to light: see gives
 W,H=32,22
 def room(theme,back,art): 

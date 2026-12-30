@@ -1,0 +1,481 @@
+; The creatures. They live in a bank, behind the last room in it, and may call
+; anything but what changes the bank. Light is what moves them:
+;   the statue wakes in the lantern's light, comes to it and takes a little,
+;   the spider lets itself down over a light, and flees one held up to it,
+;   the wheel is turned back by a shot,
+;   the moth goes to a shot, then to a lamp not yet lit, then to Alva.
+; An act takes IX and gives its colour in A. Half of them act on each frame.
+
+creatures:
+        ld ix,foe0
+        ld b,4
+.next:  ld a,(ix+ALIVE)
+        or a
+        jr z,.none
+        ld a,(clock)
+        add a,b
+        rra
+        jr c,.none
+        push bc
+        call .act
+        ld c,a
+        ld a,(struck)           ; white for a moment when hit
+        or a
+        jr nz,$+5
+        ld (ix+INK),c
+        pop bc
+.none:  ld de,OBJ
+        add ix,de
+        djnz .next
+        ret
+.act:   ld a,(ix+ALIVE)
+        cp WALKER
+        jp z,walker
+        cp MOTH
+        jp z,moth
+        cp SPIDER
+        jp z,spider
+        cp WHEEL
+        jp z,wheel
+        cp STATUE
+        ld a,$05                ; dim: it does no harm
+        ret z
+        bit 0,(ix+ALIVE)
+        jp nz,crawler
+
+; Lamps drift on a wave, look at you, and spit in the deeper rooms.
+lamp:   inc (ix+TIME)
+        ld a,(ix+TIME)
+        and 63
+        ld l,a
+        ld h,0
+        ld de,sine
+        add hl,de
+        ld a,(hl)
+        add a,(ix+VY)
+        ld (ix+Y),a
+        ld l,(ix+2)
+        ld h,(ix+X)
+        ld e,(ix+VX)
+        ld d,(ix+VX+1)
+        add hl,de
+        ld a,h
+        cp 24
+        jr c,.turn
+        cp 208
+        jr nc,.turn
+        ld (ix+2),l
+        ld (ix+X),h
+        jr .look
+.turn:  call reverse
+.look:  ld a,(hero+X)
+        cp (ix+X)
+        ld a,S_DRON0
+        jr c,$+4
+        ld a,S_DRON0_L
+        bit 3,(ix+TIME)
+        jr z,$+4
+        add a,2
+        ld (ix+SPR),a
+        call bite
+        ld a,(spits)
+        or a
+        jr z,.done
+        ld a,(ix+TIME)
+        and 63
+        jr nz,.done
+        ld a,(ix+X)
+        add a,8
+        ld b,a
+        ld a,(ix+Y)
+        add a,4
+        ld c,a
+        call spit
+.done:  ld a,$42
+        ret
+
+; Crawlers walk until there is a wall or no floor.
+crawler:
+        inc (ix+TIME)
+        call way
+        jr z,.turn
+        call move
+        jr c,.walk
+.turn:  call reverse
+.walk:  ld a,S_CRAW0
+        call gait
+        call bite
+        ld a,$46
+        ret
+
+; A = which eighth of the bar it is: a tick, here as in the tunes.
+tick:   ld a,(beat)
+        ld e,255
+.count: inc e
+        sub 12
+        jr nc,.count
+        ld a,e
+        ret
+
+reverse:
+        xor a
+        sub (ix+VX)
+        ld (ix+VX),a
+        sbc a,a
+        sub (ix+VX+1)
+        ld (ix+VX+1),a
+        ret
+
+; Zero flag set if there is a wall or no floor before IX.
+way:    ld a,(ix+X)
+        add a,20
+        bit 7,(ix+VX+1)
+        jr z,$+4
+        sub 17
+        ld b,a
+        call waist
+        add a,4
+        ld c,a
+        call cellat
+        or a
+        jr z,.floor
+        xor a
+        ret
+.floor: ld a,c
+        add a,6
+        ld c,a
+        call cellat
+        or a
+        ret
+
+; Pictures from A: two steps, each with its mirror.
+gait:   bit 3,(ix+TIME)
+        jr z,$+4
+        add a,2
+        bit 7,(ix+VX+1)
+        jr z,$+3
+        inc a
+        ld (ix+SPR),a
+        ret
+
+; A statue, its back to you. The light it has left is in VY: from WOKEN down to
+; WALKS it turns, then it walks to the lantern, and stops when that runs out.
+; VX holds the life it had, to feel a shot.
+WOKEN   EQU 52
+WALKS   EQU 32
+walker: ld a,(ix+TIME)
+        or a
+        jr nz,.old
+        inc (ix+TIME)
+        ld a,(ix+LIFE)
+        ld (ix+VX),a
+        call toward
+        neg
+        ld (ix+VX+1),a
+.old:   call shone
+        jr c,.lit
+        ld a,(ix+LIFE)
+        cp (ix+VX)
+        jr z,.dark
+.lit:   ld a,(ix+LIFE)
+        ld (ix+VX),a
+        ld a,(ix+VY)
+        or a
+        ld b,WOKEN
+        jr z,.wake
+        cp WALKS
+        ld b,WALKS
+        jr nc,.dark
+        jr .set
+.wake:  ld hl,sfxrock
+        call sound
+.set:   ld (ix+VY),b
+.dark:  ld a,(ix+VY)
+        or a
+        jr z,.asleep
+        dec (ix+VY)
+        cp WOKEN-10             ; it hears you, then it turns
+        jr nc,.asleep
+        call toward
+        ld (ix+VX+1),a
+        ld a,(ix+VY)
+        cp WALKS
+        jr nc,.stand
+        inc (ix+TIME)
+        ld a,(ix+TIME)
+        and 15
+        ld hl,sfxland
+        call z,sound
+        call way
+        jr z,.arm
+        ld a,(ix+X)
+        add a,(ix+VX+1)
+        cp 231
+        jr nc,.arm
+        ld (ix+X),a
+.arm:   ld a,(hp)
+        push af
+        call bite
+        pop bc
+        ld a,(hp)               ; it has a little of your light, and is still
+        cp b
+        jr z,.stand
+        ld (ix+VY),0
+.stand: ld a,S_SALT0
+        call gait
+        ld a,$45
+        ret
+.asleep:
+        ld a,S_SALT0
+        call gait
+        ld a,$05
+        ret
+
+; A = 1 or -1, the way from IX to the hero.
+toward: ld a,(hero+X)
+        cp (ix+X)
+        ld a,1
+        ret nc
+        ld a,-1
+        ret
+
+; Carry if the lantern shines on IX: held level, that way, near enough.
+shone:  ld a,(aim)
+        or a
+        ret nz
+        call toward
+        ld hl,face
+        add a,(hl)              ; it must look the other way
+        or a
+        ret nz
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        call waist
+        ld c,a
+        call herod
+        ld hl,96<<8|20
+        jp near
+
+; A spider of clockwork on a thread, a tooth of 8 lines at each tick. The
+; thread is drawn on the clean room, and rubbed out the same way.
+spider: call tick
+        cp (ix+TIME)
+        jr z,.hang
+        ld (ix+TIME),a
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld c,(ix+Y)
+        call herod
+        ld hl,44<<8|176
+        call near
+        jr nc,.up
+        ld a,(aim)
+        dec a
+        jr nz,.down
+        ld hl,32<<8|176
+        call near
+        jr nc,.down
+        ld a,c
+        cp e
+        jr c,.up
+.down:  ld a,c                  ; no lower than the lantern, nor through a floor
+        add a,16
+        cp e
+        jr nc,.hang
+        ld c,a
+        call cellat
+        or a
+        jr nz,.hang
+        call thread
+        ld a,(ix+Y)
+        add a,8
+        jr .moved
+.up:    ld a,(ix+Y)
+        cp (ix+VY)
+        jr z,.hang
+        sub 8
+        ld (ix+Y),a
+        push af
+        call thread
+        pop af
+.moved: ld (ix+Y),a
+        ld hl,sfxland
+        call sound
+.hang:  bit 3,(ix+Y)
+        ld a,S_SPIN0
+        jr z,$+3
+        inc a
+        ld (ix+SPR),a
+        call bite
+        ld a,(ix+Y)
+        cp (ix+VY)
+        ld a,$02
+        ret z
+        ld a,$42
+        ret
+
+; Eight lines of thread, there or not, from the top of IX down.
+thread: ld a,(ix+Y)
+        rrca
+        rrca
+        rrca
+        ld h,a
+        and $E0
+        ld l,a
+        ld a,h
+        and $1F
+        or high BG
+        ld h,a
+        ld a,(ix+X)
+        rrca
+        rrca
+        rrca
+        and 31
+        inc a
+        or l
+        ld l,a
+        ld de,32
+        ld b,8
+.line:  ld a,(hl)
+        xor $08
+        ld (hl),a
+        add hl,de
+        djnz .line
+        ret
+
+; A loose wheel turns by one tooth at each tick. Nothing breaks it, a shot
+; sends it back. LIFE is 255 until one hits it.
+wheel:  ld (ix+SPR),S_WHEEL
+        ld a,(ix+LIFE)
+        inc a
+        jr z,.whole
+        ld (ix+LIFE),255
+        cp 128
+        ld a,2                  ; it only just came
+        jr c,.new
+        call toward
+        neg
+        add a,a
+.new:   ld (ix+VX+1),a
+.whole: ld a,(ix+X)
+        ld b,a
+        and 7
+        jr nz,.roll             ; in the middle of a tooth
+        ld a,b
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,16
+        ld c,a
+        cp 176
+        jr nc,.gone
+        call cellat
+        or a
+        jr z,.fall
+        call tick
+        cp (ix+TIME)
+        jr z,.done
+        ld (ix+TIME),a
+        call .ahead
+        jr z,.go
+        call reverse
+        call .ahead
+        jr nz,.done
+.go:    ld hl,sfxland
+        call sound
+.roll:  ld a,(ix+X)
+        add a,(ix+VX+1)
+        ld (ix+X),a
+.done:  call bite
+        ld a,$46
+        ret
+.fall:  ld a,(ix+Y)
+        add a,4
+        ld (ix+Y),a
+        jr .done
+.gone:  ld (ix+ALIVE),0
+        ret
+.ahead: ld a,(ix+X)
+        add a,24
+        bit 7,(ix+VX+1)
+        jr z,$+4
+        sub 28
+        cp 239                  ; the doors turn it too
+        ret nc
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        ld c,a
+        call cellat
+        cp 2                    ; it passes over a ledge
+        ret z
+        or a
+        ret
+
+; The small moth swings round what is lit, or could be. It does no harm.
+moth:   inc (ix+TIME)
+        ld iy,shot0
+        ld a,(iy+ALIVE)
+        dec a
+        cp 2
+        jr c,.shot
+        ld hl,places
+        ld a,(hl)
+        cp TOUCH
+        jr c,.hero
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld e,(hl)
+        jr .to
+.shot:  ld d,(iy+X)
+        ld e,(iy+Y)
+        jr .to
+.hero:  call herod
+        ld a,e                  ; above the hood
+        sub 28
+        jr nc,$+3
+        xor a
+        ld e,a
+.to:    ld a,d
+        sub 8
+        jr nc,$+3
+        xor a
+        cp (ix+X)
+        ld l,(ix+VX)
+        ld h,(ix+VX+1)
+        ld bc,5
+        call .pull
+        ld (ix+VX),l
+        ld (ix+VX+1),h
+        ld a,e
+        cp (ix+Y)
+        ld l,(ix+VY)
+        ld h,(ix+VY+1)
+        ld bc,8
+        call .pull
+        ld (ix+VY),l
+        ld (ix+VY+1),h
+        call move
+        call nc,reverse
+        ld a,S_MOTH0
+        bit 2,(ix+TIME)
+        jr z,$+3
+        inc a
+        ld (ix+SPR),a
+        ld a,$43
+        ret
+.pull:  jr c,.less               ; HL gains BC, or with carry loses it, up to one and a bit
+        ld a,h
+        dec a
+        ret z
+        add hl,bc
+        ret
+.less:  ld a,h
+        cp -2
+        ret z
+        or a
+        sbc hl,bc
+        ret
