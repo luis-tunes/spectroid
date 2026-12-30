@@ -82,7 +82,6 @@ def cap(k):
     return l>bb
 #          stone, top. Not used before the rooms of the zone are there
 INKS=dict(vigia=(1,5),pendulo=(4,5),sal=(5,5),lagar=(2,3),breu=(1,1),nadir=(3,5))
-ZONE=('vigia','sal','lagar','vigia')            # the stone of each theme in world.py
 ROCK='#L'                                       # cells that look like rock
 def pack(k):
     """What the Spectrum keeps of a stone, a cell at a time: 16 by 8, then 16 tops."""

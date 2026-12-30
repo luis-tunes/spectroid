@@ -5,9 +5,8 @@ W,H=32,22
 CELLS=' #=RBLHX'; ITEMS='wrdt'; FOES='lc'; THINGS='si'+ITEMS+FOES
 OPEN={'moon','idol'}            # backdrops allowed to be bright
 def near(n):
-    """The rooms next door. A list called near in world.py wins: (north, south, west, east)."""
-    if hasattr(world,'near'): return dict(zip('NSWE',world.near[n]))
-    return dict(N=n-4 if n>3 and n!=15 else None,S=n+4 if n<11 else None,W=n-1 if n%4 else None,E=n+1 if n%4<3 else None)
+    """The rooms next door."""
+    return dict(zip('NSWE',world.near[n]))
 def gaps(n):
     """The cells of each side one can go through."""
     a=world.rooms[n][2]; f=lambda s:{i for i,c in enumerate(s) if c not in'#='}

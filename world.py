@@ -1,4 +1,4 @@
-# The world: sixteen rooms of 32x22 cells on a 4x4 map.
+# The world: rooms of 32x22 cells, joined by near.
 #   # solid   = ledge you can jump through   R rocket door   B barrier (dash)
 #   L H X rock, hatch or silk that a mark opens
 #   lower case marks things: s start, w wings, r rockets, d dash, t tank
@@ -52,6 +52,10 @@ rooms=[
  mk(3,'idol',  left=18,floor=18,ceil=0,put=[(24,14,'======'),(2,14,'======'),(15,8,'i')]),
 ]
 names=['CRASH SITE','THE GATE','BROKEN SPIRE','SHRINE OF WINGS','ARMOURY','RIB SHAFT','BONE GARDEN','SKULL NEST','SILENT GARDEN','DEEP SHAFT','TURBINE','SHRINE OF HASTE','THE EYE','PIPE HALL','ENGINE','NADIR']
+# where each room stands on the map, across and down
+at=[(n%4,n//4) for n in range(len(rooms))]
+# by theme: stone, tune, colour on the map, whether the lamps spit
+zones=[('vigia','surface',0x48,0),('sal','overgrowth',0x60,1),('lagar','foundry',0x50,1),('vigia','surface',0x58,1)]
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,5,0,2),(None,None,1,3),(None,None,2,None),
  (None,None,None,5),(1,9,4,6),(None,None,5,7),(None,None,6,None),

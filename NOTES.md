@@ -67,7 +67,10 @@ and this text, in the same commit.
 - Rooms: world.py, text, 22 rows of 32. # rock, = ledge, R rocket door,
   B barrier, lower case marks a thing. near gives
   each room its neighbours: north, south, west, east, or None. An opening
-  must meet the one next door.
+  must meet the one next door. at is its place on the map, on a grid of any
+  size: the boxes shrink to fit.
+- Zones: world.py, a line for each theme: stone, tune, colour on the map,
+  whether its lamps spit. The engine knows no room by number.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
 - Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops,

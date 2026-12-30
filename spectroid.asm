@@ -24,6 +24,7 @@ DRIFT   EQU 8
 
 EMPTY   EQU 0                   ; cells
 ROCK    EQU 1
+BARRIER EQU 4
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
@@ -239,9 +240,9 @@ enter:  ld hl,hero+X            ; where to return after a fall
         call things
         call reveal
         call title2
-        ld a,(where)
-        cp 15
-        jr nz,.calm
+        ld a,(lair)
+        or a
+        jr z,.calm
         ld a,(dead)
         or a
         jr nz,.calm
@@ -259,25 +260,30 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ret nz
 ; The tune of the zone, unless it plays already.
 zone:   ld a,(where)
-        ld hl,T_SURFACE
-        cp 4
-        jr c,.got
-        ld hl,T_OVERGROWTH
-        cp 10
-        jr c,.got
-        ld hl,T_FOUNDRY
-        cp 15
-        jr c,.got
-        ld hl,T_SURFACE
-.got:   ld de,(playing)
+        call zoneof
+        inc hl
+        inc hl
+        inc hl
+        ld c,(hl)               ; its bank
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld de,(playing)
         or a
         sbc hl,de
-        ret z
         add hl,de
-        ld (playing),hl         ; it comes in on the next pulse
+        jr nz,.new
+        ld a,(tunebank)         ; same place, another bank?
+        xor c
+        and 7
+        ret z
+.new:   ld (playing),hl         ; it comes in on the next pulse
         di
         ld (next),hl
-        ld a,B_SURFACE+$10      ; all three share a bank
+        ld a,c
+        or $10
         ld (nextbank),a
         ei
         ret
@@ -330,16 +336,33 @@ copy32: REPT 32
         ENDR
         ret
 
+; HL = what is known of the zone of room A: stone, colour on the map, whether
+; its lamps spit, bank and place of its tune.
+zoneof: ld hl,themes
+        ld e,a
+        ld d,0
+        add hl,de
+        ld a,(hl)
+        ld e,a
+        add a,a
+        add a,e
+        add a,a
+        ld e,a
+        ld hl,zones
+        add hl,de
+        ret
+
 ; Lay the zone's rock in every rock cell of BG: a picture of 16 by 8 cells, and
 ; a strip for the tops. The edges are trimmed; dim cells lose every other dot.
 rock:   ld a,B_STONE
         call setbank
         ld a,(where)
-        ld e,a
-        ld d,0
-        ld hl,themes
-        add hl,de
+        call zoneof
         ld b,(hl)
+        inc hl
+        inc hl
+        ld a,(hl)
+        ld (spits),a
         inc b
         ld hl,STONE-1152
         ld de,1152
@@ -548,7 +571,9 @@ clear:  ld (.kind),a
 
 ; Put the room's things in place: kind, x, y. A byte of 64 or more comes before
 ; one that needs a mark, or with 128, that needs it missing.
-things: ld hl,THINGS
+things: xor a
+        ld (lair),a
+        ld hl,THINGS
         ld ix,foe0
 .next:  ld a,(hl)
         cp 255
@@ -581,11 +606,12 @@ things: ld hl,THINGS
         call clear
         pop hl
         jr .next
-.live:
-        cp 1                    ; start
+.lair:  ld (lair),a
+        jr .next
+.live:  cp 1                    ; start
         jr z,.next
         cp 8                    ; idol
-        jr z,.next
+        jr z,.lair
         cp 6
         jr nc,.foe
         ld iy,item
@@ -1415,12 +1441,12 @@ think:  ld hl,clock
         call shots
         call orbs
         call pickup
-        ld a,(where)
-        cp 15
+        ld a,(lair)
+        or a
         push af
-        call z,boss
+        call nz,boss
         pop af
-        call nz,signal          ; the idol has its halo
+        call z,signal           ; the idol has its halo
         call status
         jp leave
 
@@ -1524,8 +1550,8 @@ shimmer:
         ld a,(clock)
         and 3
         ret nz
-        ld a,(where)
-        cp 13
+        ld a,(CELL+13*32)       ; one to the west, one to the east
+        cp BARRIER
         jr nz,.item
         ld a,(clock)
         rrca
@@ -2788,9 +2814,9 @@ lamp:   inc (ix+TIME)
         add a,2
         ld (ix+SPR),a
         call bite
-        ld a,(where)
-        cp 6
-        ret c
+        ld a,(spits)
+        or a
+        ret z
         ld a,(ix+TIME)
         and 63
         ret nz
@@ -3266,9 +3292,9 @@ status: ld hl,$5800+23*32+1
         ld a,(powers)
         ld bc,2<<8|$45
         call .own
-        ld a,(where)
-        cp 15
-        ret nz
+        ld a,(lair)
+        or a
+        ret z
         ld hl,$5800+23*32+23
         ld a,(bosshp)
         add a,3
@@ -3451,11 +3477,11 @@ map:    ld hl,sfxitem
         call marked
         jr z,.next
         ld a,(count)            ; zone colour
-        ld hl,zones
-        ld e,a
-        ld d,0
-        add hl,de
+        call zoneof
+        inc hl
         ld c,(hl)
+        ld a,(count)
+        ld e,a
         ld a,(where)
         cp e
         jr nz,.box
@@ -3463,35 +3489,21 @@ map:    ld hl,sfxitem
         and 16
         jr nz,.box
         ld c,$7F
-.box:   ld a,e                  ; cell = 4 + 4*row, 3 + 7*col
-        and 12
+.box:   ld d,0
+        ld hl,spots
+        add hl,de
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
         ld l,a
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        ld a,e
-        and 3
-        ld b,a
-        add a,a
-        add a,a
-        add a,a
-        sub b
-        add a,3
-        ld e,a
-        ld d,0
-        add hl,de
-        ld de,$5800+4*32
-        add hl,de
         push hl
-        ld a,3
-.rows:  ld b,5
+        ld a,BOXH
+.rows:  ld b,BOXW
 .cells: ld (hl),c
         inc hl
         djnz .cells
-        ld de,27
+        ld de,32-BOXW
         add hl,de
         dec a
         jr nz,.rows
@@ -3505,20 +3517,21 @@ map:    ld hl,sfxitem
         rra
         jr nc,.south
         push hl
-        ld de,32+5
+        ld de,BOXH/2*32+BOXW
         add hl,de
-        ld (hl),$38
+        ld b,BOXGAP
+.east:  ld (hl),$38
         inc hl
-        ld (hl),$38
+        djnz .east
         pop hl
 .south: rra
         jr nc,.next
-        ld de,96+2
+        ld de,BOXH*32+BOXW/2
         add hl,de
         ld (hl),$38
 .next:  ld a,(count)
         inc a
-        cp 16
+        cp ROOMS
         jp nz,.room
         halt
         ld hl,clock
@@ -3533,8 +3546,6 @@ map:    ld hl,sfxitem
         ld (press),a
         ld (ticks),a
         ret
-
-zones:  db $48,$48,$48,$48,$60,$60,$60,$60,$60,$60,$50,$50,$50,$50,$50,$58
 
 random: push hl
         ld hl,(seed)
@@ -3920,6 +3931,8 @@ open:   db 0
 sight:  dw 0
 hurt:   db 0
 bosshp: db 0
+lair:   db 0                    ; the idol lives in this room
+spits:  db 0                    ; the lamps of this zone spit
 mercy:  db 0
 dead:   db 0
 over:   db 0

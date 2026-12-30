@@ -55,7 +55,7 @@ def paint(n):
     if boss: body=np.stack([np.clip((lum-.72)*3,0,1),np.clip((lum-.20)*1.9,0,1),np.clip(lum*2.3,0,1)],-1)*np.clip((136-yy)/30,0,1)[...,None]
     else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart','table','lantern','chain') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
     img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
-    s,rb,ra=rock.lay(n,rock.ZONE[th],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
+    s,rb,ra=rock.lay(n,world.zones[th][0],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
     if not boss: img*=1-(.2 if back=='chain' else .55)*calm(a)[...,None]
     img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); img[m]=0
     ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
@@ -82,12 +82,12 @@ def show(bits,at):
     return Image.fromarray((o*255).astype('uint8'))
 if __name__=='__main__':
     from multiprocessing import Pool
-    todo=[int(x) for x in sys.argv[1:]] or range(16)
+    todo=[int(x) for x in sys.argv[1:]] or range(len(world.rooms))
     with Pool() as p: res=p.map(paint,todo)
     old=dict(np.load('rooms.npz')) if os.path.exists('rooms.npz') else {}
     for n,(b,a,c) in zip(todo,res): old[f'b{n}']=b; old[f'a{n}']=a
     np.savez_compressed('rooms.npz',**old)
-    sheet=Image.new('RGB',(4*260,4*180),(50,50,50))
-    for n in range(16):
+    sheet=Image.new('RGB',(4*260,(len(world.rooms)+3)//4*180),(50,50,50))
+    for n in range(len(world.rooms)):
         if f'b{n}' in old: sheet.paste(show(old[f'b{n}'],old[f'a{n}']),(n%4*260,n//4*180))
-    sheet.resize((1560,1080),0).save('sheet.png'); sheet.save('sheet1.png')
+    sheet.resize((1560,sheet.height*3//2),0).save('sheet.png'); sheet.save('sheet1.png')

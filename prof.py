@@ -22,7 +22,7 @@ if __name__=='__main__':
     g=Timed(); g.start(); w=Walker(g)
     with contextlib.redirect_stdout(io.StringIO()): journey(w); fight(w)
     print(f'{"T-states":16}{"frames":>6}{"copy":>7}{"max":>7}{"think":>7}{"max":>7}{"draw":>7}{"max":>7}{"all":>7}{"max":>7}{"late":>6}')
-    for r in range(16):
+    for r in range(len(world.rooms)):
         L=[l for l in g.log if l[0]==r]
         if L: row(world.names[r],L)
     row('all',g.log); print('interrupt',*interrupt(g),'of',FRAME)

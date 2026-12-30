@@ -38,11 +38,11 @@ def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
 def need(s): return bytes([(128 if s[0]=='!' else 64)|mark(s.lstrip('!'))])
 rec=[]
-used=sorted(set(rock.ZONE)); size=len(used)*1152
+used=sorted({z[0] for z in world.zones}); size=len(used)*1152
 SB=next(b for b in(6,1,3) if len(banks[b])+size<=16384); stone=0xC000+len(banks[SB])
 for k in used: banks[SB]+=rock.pack(k)
 low.write(f'STONE EQU {stone}\nB_STONE EQU {SB}\n')
-for n in range(16):
+for n in range(len(world.rooms)):
     bits,at=z[f'b{n}'],z[f'a{n}']; art=world.rooms[n][2]; cell=bytearray(); th=bytearray()
     for y,r in enumerate(art):
         for x,c in enumerate(r):
@@ -62,12 +62,20 @@ for _,n,i in jobs: rec[n][i]=put(rec[n][i],(1,3,7,6,4,0))
 byte=lambda v:255 if v is None else v
 low.write('rooms:\n'); [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p,r in rec]
 low.write('names:\n'); [low.write(f' db "{s.center(16)}"\n') for s in world.names]
-low.write('themes: db '+','.join(str(used.index(rock.ZONE[r[0]])) for r in world.rooms)+'\n')
+low.write('themes: db '+','.join(str(r[0]) for r in world.rooms)+'\n')
+low.write('zones:\n'); [low.write(f' db {used.index(s)},{c},{h},B_{t.upper()}\n dw T_{t.upper()}\n') for s,t,c,h in world.zones]
+# the map: boxes as large as fit
+mw,mh=(max(p[i] for p in world.at)+1 for i in(0,1)); gap=2 if mw<6 else 1; bw=min(5,30//mw-gap); bh=min(3,18//mh-1)
+ox,oy=16-(mw*(bw+gap)-gap)//2,4+(17-mh*(bh+1))//2
+low.write(f'ROOMS EQU {len(world.rooms)}\nBOXW EQU {bw}\nBOXH EQU {bh}\nBOXGAP EQU {gap}\n')
+low.write('spots: dw '+','.join(str(0x5800+(oy+y*(bh+1))*32+ox+x*(bw+gap)) for x,y in world.at)+'\n')
+beside=lambda n,side,dx,dy: (m:=world.near[n][side]) is not None and world.at[m]==(world.at[n][0]+dx,world.at[n][1]+dy)
+low.write('links: db '+','.join(str(beside(n,3,1,0)|beside(n,1,0,1)*2) for n in range(len(world.rooms)))+'\n')
 low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
 low.close()
 # the idol's eyes
-bits=z['b15']; at=z['a15']; op=bits.copy()
+n=next(n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])); bits=z[f'b{n}']; at=z[f'a{n}']; op=bits.copy()
 for ex_,s0 in((109,1),(149,-1)):
     for y in range(58,80):
         for x in range(ex_-14,ex_+15):
@@ -77,11 +85,8 @@ rows=lambda q:np.packbits(q[56:80,88:168],axis=1).tobytes()
 for n,q in(('eyeshut',bits),('eyeopen',op)): f.write(n+':\n db '+','.join(map(str,rows(q)))+'\n')
 f.write('keep: db '+','.join(map(str,at[7:10,11:21].astype(int).ravel()))+'\n')
 f.write('sine: db '+','.join(str(int(round(16+16*np.sin(i*np.pi/32)))) for i in range(64))+'\n')
-con=[]
-for n in range(16):
-    a=world.rooms[n][2]; con.append((any(a[y][31] in ' B' for y in range(18)))*1|(any(a[21][x]==' ' for x in range(32)))*2)
 [f.write(f'; bank {b} {len(v)}\n') for b,v in banks.items()]
-con[8]|=1; con[10]|=1; con[13]|=1; f.write('links: db '+','.join(map(str,con))+'\n'); f.close()
+f.close()
 for b in banks: open(f'bank{b}.bin','wb').write(bytes(banks[b]).ljust(16384,b'\0')); print('bank',b,len(banks[b]))
 # title: the idol awake under the name
 A2=at.copy(); A2[7:10,11:16]=0x42; A2[7:10,17:21]=0x42; A2[8,12:15]=0x46; A2[8,17:20]=0x46

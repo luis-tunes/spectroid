@@ -1,5 +1,5 @@
 # Measures how the hero moves, on the real tape, and holds it to numbers.
-import random
+import random,world
 from walk import *
 def alone(g):
     for o in('foe0','foe1','foe2','foe3','orb0','orb1','orb2'): g.put(o,0)
@@ -61,7 +61,11 @@ def thrown(w):
         d=(g.b('hero',3)-60)*way; assert 12<=d<=40 and g.b('air')==0,(side,d)
 def visit(w,n):
     """Into room n from next door, on some ground."""
-    g=w.g; e=n%4>0; [g.put(v,0) for v in('pace','part','freeze')]; g.put('where',n-1 if e else n+1); g.put('hero',230 if e else 0,3); w.f(''); assert g.b('where')==n
+    g=w.g; [g.put(v,0) for v in('pace','part','freeze')]; north,_,west,east=world.near[n]
+    if west is not None: g.put('where',west); g.put('hero',230,3)
+    elif east is not None: g.put('where',east); g.put('hero',0,3)
+    else: g.put('where',north); g.put('hero',148,5)
+    w.f(''); assert g.b('where')==n
     p=Plan(g); place(w,*next((x,y) for x in range(60,200,8) for y in range(4,146) if p.floor(x,y+28,0,0) and not any(p.hard(x+i,y+k) for i in(7,16) for k in(3,15,27))))
 def same(w,n,frames=500):
     """Any keys at all, in room n: the plan's physics and the machine's never part."""
@@ -78,6 +82,6 @@ def feel(w):
     assert r['first step']==2 and r['frames to full speed']<=6 and r['pixels to stop']<=4 and r['turn']==-2 and r['last key wins']==2
     assert 14<=r['tap'][0]<=22 and 46<=r['held'][0]<=50 and r['held'][1]<=40; assert e==(5,5)
     wings(w); thrown(w); w.god=True
-    for n in range(16): same(w,n)
+    for n in range(len(world.rooms)): same(w,n)
     print('thrown fairly; model and machine agree')
 if __name__=='__main__': Game(); feel(new())

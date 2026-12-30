@@ -1,6 +1,6 @@
 SPECTROID
 
-A descent in sixteen rooms, for the ZX Spectrum 128K, in Z80 assembly.
+A descent for the ZX Spectrum 128K, in Z80 assembly.
 An original game: hero, rooms, pictures and music are its own.
 
 You are Alva, a moth, small, hooded, with a lamp that shoots. Find the wings,
