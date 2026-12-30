@@ -3141,6 +3141,50 @@ regs:   ds 5
         ds 8
         ALIGN 16
 ports:  db 0,1,8,11,12,13,2,3,9,6,7,4,5,10
+; Fetch the banks with the ROM loader.
+load:   ld hl,$C000             ; a 48K machine has no second bank
+        xor a
+        call .bank
+        ld (hl),$55
+        ld a,1
+        call .bank
+        ld (hl),$AA
+        xor a
+        call .bank
+        ld a,(hl)
+        cp $55
+        jr nz,.small
+        ld hl,.list
+.next:  ld a,(hl)
+        inc hl
+        cp 255
+        jp z,begin
+        push hl
+        call .bank
+        ld ix,$C000
+        ld de,$4000
+        ld a,$FF
+        scf
+        call $0556
+        pop hl
+        jr .next
+.bank:  or $10
+        ld bc,$7FFD
+        out (c),a
+        ld ($5B5C),a
+        ret
+.small: ld a,2
+        call $1601
+        ld hl,.text
+        ld b,.textend-.text
+.put:   ld a,(hl)
+        rst 16
+        inc hl
+        djnz .put
+        ret
+.list:  db 0,4,1,3,7,6,255
+.text:  db 22,11,6,16,7,17,2,"NEEDS A 128K SPECTRUM"
+.textend:
 codeend:
         ASSERT codeend <= BUF
 
@@ -3197,52 +3241,6 @@ over:   db 0
 wait:   db 0
 varsend:
 
-; ---------------------------------------------------------------- tape
-
-; Fetch the banks with the ROM loader.
-load:   ld hl,$C000             ; a 48K machine has no second bank
-        xor a
-        call .bank
-        ld (hl),$55
-        ld a,1
-        call .bank
-        ld (hl),$AA
-        xor a
-        call .bank
-        ld a,(hl)
-        cp $55
-        jr nz,.small
-        ld hl,.list
-.next:  ld a,(hl)
-        inc hl
-        cp 255
-        jp z,begin
-        push hl
-        call .bank
-        ld ix,$C000
-        ld de,$4000
-        ld a,$FF
-        scf
-        call $0556
-        pop hl
-        jr .next
-.bank:  or $10
-        ld bc,$7FFD
-        out (c),a
-        ld ($5B5C),a
-        ret
-.small: ld a,2
-        call $1601
-        ld hl,.text
-        ld b,.textend-.text
-.put:   ld a,(hl)
-        rst 16
-        inc hl
-        djnz .put
-        ret
-.list:  db 0,4,1,3,7,6,255
-.text:  db 22,11,6,16,7,17,2,"NEEDS A 128K SPECTRUM"
-.textend:
 allend:
         ASSERT allend <= $BDBD
 
