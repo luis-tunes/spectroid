@@ -470,9 +470,13 @@ The keepers drew on the walls, in chalk, what they could not say aloud. chalk.py
   screw, egg, tail. A room that takes the scene has the drawing.
 - In THE NEST the Sleeper opens an eye half a second after the lamp goes out,
   and shuts it again.
+- WEIGHT LANDING has two empty places on the wall, a clapper in the cyan of SALT
+  and a moth in the blue of Falena's wings. The marks choir and falena2 turn them
+  yellow. It is the only list of things to do in the game.
 - In the room their cells are 40 hex, black on black, and 7 in the dark: no other
   scenery may be 7 there. An eye is 0, and 6 while open. A thing of kind 60 says
-  the room has some, with 1 in x if there is an eye.
+  the room has some, with 1 in x if there is an eye. Kind 57 turns the cells of
+  colour x into colour y: glows in world.py.
 
 STONE
 

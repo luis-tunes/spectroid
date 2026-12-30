@@ -78,6 +78,7 @@ for n in range(len(world.rooms)):
         for m in world.holds.get(n,()): th+=need('!'+m)+bytes((18,ways&1,0))               # the last that holds wins
     if any(c in r for r in art for c in 'Nz') or (at==0x40).any(): th+=bytes((60,int((at==0).any()),0))                    # shade, dusk and drawings follow the lamp
     if n in world.blows: ink={int(at[y,x]) for y,r in enumerate(art) for x,c in enumerate(r) if c=='^'}-{0x47}; assert len(ink)==1,(n,ink); th+=need('!'+world.blows[n])+bytes((62,*ink,0))
+    for m,(i,j) in world.glows.get(n,{}).items(): assert (at==i).any(); th+=need(m)+bytes((57,i,j))
     assert not((at==0x40).any() and (at==7).any()),('drawings are shown in 7',n)
     for c,m in world.opens.get(n,{}).items(): assert any(c in r for r in art); th+=need(m)+bytes((OPEN,cells[c],0))
     assert sum(c in 'kmy' for r in art for c in r)<4,('too many places',n)

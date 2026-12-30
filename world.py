@@ -112,6 +112,9 @@ later={(17,'N')}
 shot='lamp'
 # the mark without which there is no hot air in a room
 blows={1:'furnace'}
+# the colours that a mark changes in a room, from and to: the two places over the
+# way down, empty until the bell and the moth fill them
+glows={6:{'choir':(5,0x46),'falena2':(1,0x46)}}
 # the marks, all of them, without which the counterweight of a room does not go down
 holds={}
 def ride(n):

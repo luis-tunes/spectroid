@@ -160,7 +160,7 @@ def shade(w):
     w.f(''); w.f('F'); w.f(''); assert not g.b('dark') and ink()==(0x46,1,0x46,1),ink()
     print('the shade opens in the dark, and the dusk holds')
 def walls(w):
-    """What is drawn on the walls is seen while the lamp is out, and only then."""
+    """What is drawn on the walls is seen while the lamp is out, and only then. The two places fill by their marks."""
     import numpy as np
     g=w.g; z=np.load('rooms.npz'); g.put('powers',31); A,S=sym['ABASE'],0x5800; seen=0; n40=lambda b,v:sum(g.m[b+i]==v for i in range(704))
     for n in range(len(world.rooms)):
@@ -176,6 +176,10 @@ def walls(w):
     for _ in range(60): w.f(''); t.append(g.m[A+c])
     assert t[0]==0 and t[25]==6 and t[-1]==0,t
     w.f('F')
+    for n,q in world.glows.items():
+        for m,(a,b) in q.items():
+            k=sym['M_'+m.upper()]; old=g.b('marks',k>>3); g.put('marks',old&~(1<<(k&7)),k>>3); g.visit(n,100,100); p=n40(A,a); e=n40(A,b); assert p
+            g.put('marks',old|1<<(k&7),k>>3); g.visit(n,100,100); assert not n40(A,a) and n40(A,b)==e+p,('still empty',n,m)
     print(seen,'drawings in the dark, and an eye that opens;',w.late,'late frames of',w.n)
 def journey(w,show=lambda:None):
     g=w.g; at=lambda n: g.b('where')==room(n)

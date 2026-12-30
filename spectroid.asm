@@ -65,6 +65,7 @@ DUSK    EQU 7                   ; a ledge, but only in the dark
 WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
+GLOW    EQU 57                  ; a thing: the cells of colour x are of colour y
 GLOOM   EQU 60                  ; a thing: this room has shade, dusk or a drawing; x is 1 if an eye opens there
 HEART   EQU 58                  ; a thing: the light to put out in the end
 SNUFF   EQU 59                  ; a thing: the snuff to take
@@ -897,6 +898,8 @@ things: ld hl,0                 ; nobody is dazed here
         inc hl
         ld c,(hl)
         inc hl
+        cp GLOW
+        jr z,.glow
         cp GLOOM
         jr z,.gloom
         cp HEART
@@ -913,9 +916,13 @@ things: ld hl,0                 ; nobody is dazed here
 .heart: ld (heart),bc
         jp .next
 .gloom: add a,b
-        push hl
         ld (shade),a
-        ld hl,gloom
+        ld de,gloom
+        jr $+5
+.glow:  ld de,recolour
+        push hl
+        ex de,hl
+        ld a,c
         call light
         pop hl
         jp .next

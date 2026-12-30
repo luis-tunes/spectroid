@@ -51,11 +51,18 @@ def body():
 def eye(): return bow(204,82,16,9,180,360,1.4)|disc(204,81,4.5)
 # scene: what the dark shows, and what opens there for a moment
 WALL={'chair':(six,),'sand':(asks,),'prism':(gives,),'screw':(burns,),'egg':(body,eye),'tail':(dawn,)}
+def clapper(): return bow(48,30,3.5,3.5)|line((48,33),(48,45))|bow(48,53,8,8)|line((48,61),(48,66),w=2)
+def moth():
+    d=line((92,38),(92,58),w=1.6)|line((91,36),(87,30))|line((93,36),(97,30))
+    for s in(-1,1): d|=line(*((92+s*x,y) for x,y in((2,44),(10,33),(18,32),(17,42),(9,49),(15,56),(10,63),(2,54))))
+    return d
+# and what is there for all to see: two places over the way down, empty until something fills them
+SOCKET={'landing':((clapper,5),(moth,1))}
 def draw(back):
     """For each part its pixels, and the colour of its cells."""
-    return [(f(),c) for f,c in zip(WALL.get(back,()),(0x40,0))]
+    return [(f(),c) for f,c in zip(WALL.get(back,()),(0x40,0))]+[(f(),c) for f,c in SOCKET.get(back,())]
 if __name__=='__main__':
     from PIL import Image
     o=Image.new('L',(3*260,3*180),60)
-    for i,b in enumerate(WALL): o.paste(Image.fromarray(np.any([p for p,_ in draw(b)],0).astype('u1')*200),(i%3*260,i//3*180))
+    for i,b in enumerate((*WALL,*SOCKET)): o.paste(Image.fromarray(np.any([p for p,_ in draw(b)],0).astype('u1')*200),(i%3*260,i//3*180))
     o.resize((1560,1080),0).save('chalk.png')
