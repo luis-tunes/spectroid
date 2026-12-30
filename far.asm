@@ -831,7 +831,7 @@ vert:   db $18,$18,$18,$18,$18,$18,$18,$18
 flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
-skills: db 0,8,"QQ WINGS",9,7,"S GLEAM",17,7,"A EMBER",25,7,"F SNUFF",1,7,"Q SAIL ",255
+skills: db 0,8,"QQ WINGS",9,7,"S GLEAM",17,7,"A EMBER",25,7,"F SNUFF",0,8," Q SAIL ",255 ; over the wings
 
 tend:   db "  IT IS MORNING "
 tfail:  db "YOUR LIGHT FAILS"
