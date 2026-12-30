@@ -41,6 +41,7 @@ def colours(n,bits,at):
         for x in range(W):
             v=int(at[y,x]); ink,paper,lit,c=v&7,v>>3&7,v>>6&1,a[y][x]; any_=bits[y*8:y*8+8,x*8:x*8+8].any()
             if v>>7: yield f'flash at {x},{y}'
+            if v in(0,0x40): continue                                    # drawn on the wall, black on black until the lamp is out
             if any_ and ink==paper: yield f'ink is paper at {x},{y}'
             if paper and back!='idol': yield f'paper {paper} at {x},{y}'
             if any_ and lit and back not in OPEN and c not in'#=RBLHXZ^~pNz': yield f'bright scenery at {x},{y}'
@@ -52,7 +53,7 @@ def stands(n):
             if any(a[y][k] in'#=' for k in(x,x+1)) and not any(a[j][k] in'#RBLHXZ' for j in range(y-4,y) for k in(x,x+1)): yield x,y
 def behind(n,bits,at):
     """How much of the scenery is lit behind the hero, at worst: share, x, y."""
-    a=np.array([list(l) for l in world.rooms[n][2]]); lum=bits*np.kron(np.where(at&64,1,.6),np.ones((8,8)))*np.kron(~np.isin(a,('#','=')),np.ones((8,8)))
+    a=np.array([list(l) for l in world.rooms[n][2]]); lum=bits*np.kron(np.where(at&7,np.where(at&64,1,.6),0),np.ones((8,8)))*np.kron(~np.isin(a,('#','=')),np.ones((8,8)))
     return max(((lum[y*8-28:y*8,x*8-4:x*8+20].mean(),x,y) for x,y in stands(n)),default=(0,0,0))
 if __name__=='__main__':
     bad=0; z=np.load('rooms.npz'); worst=[]

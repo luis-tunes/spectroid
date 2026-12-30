@@ -2,7 +2,7 @@
 import numpy as np,sys,os
 from PIL import Image
 from scipy.ndimage import gaussian_filter,binary_dilation
-import rock,scenes,skies,world
+import chalk,rock,scenes,skies,world
 from actors import WATCH
 S=2; PW,PH=256,176
 C=lambda *c:np.array(c,float)
@@ -107,7 +107,11 @@ def paint(n):
         if one: return [(T['s'][0],0,dim)]
         if h>.3: return [(i,0,dim) for i in T['s'][:1+(th==0)]]
         return [(T['sky'],0,lit if boss or back=='moon' else dim)]+([(7,0,lit)] if back=='moon' else [])
-    bits,at=fit(img,allow); return np.where(m,rb,bits),np.where(s,ra,at),a
+    bits,at=fit(img,allow)
+    free=(at==0x47)&~s&(a==' ')                                           # what is drawn on the wall has cells of its own, and goes behind the rest
+    for d,i in chalk.draw(back):
+        c=d.reshape(22,8,32,8).any((1,3))&free; at[c]=i; free&=~c; bits|=d&(np.kron(c,np.ones((8,8)))>0)
+    return np.where(m,rb,bits),np.where(s,ra,at),a
 def show(bits,at):
     o=np.zeros((PH,PW,3))
     for cy in range(22):

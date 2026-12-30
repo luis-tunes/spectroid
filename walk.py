@@ -159,6 +159,24 @@ def shade(w):
     for _ in range(12): w.f('P')
     w.f(''); w.f('F'); w.f(''); assert not g.b('dark') and ink()==(0x46,1,0x46,1),ink()
     print('the shade opens in the dark, and the dusk holds')
+def walls(w):
+    """What is drawn on the walls is seen while the lamp is out, and only then."""
+    import numpy as np
+    g=w.g; z=np.load('rooms.npz'); g.put('powers',31); A,S=sym['ABASE'],0x5800; seen=0; n40=lambda b,v:sum(g.m[b+i]==v for i in range(704))
+    for n in range(len(world.rooms)):
+        k=int((z[f'a{n}']==0x40).sum())
+        if not k: continue
+        g.visit(n,100,100); [w.f('') for _ in range(9)]; assert n40(A,0x40)==k and not n40(S,7),('seen by lamplight',n)
+        w.f('F'); w.f(''); assert g.b('dark') and n40(A,7)==k and n40(S,7)>k*.6,('not seen in the dark',n)
+        g.call('enter'); assert n40(A,7)==k,('not seen on the way in',n)
+        w.f('F'); w.f(''); assert not g.b('dark') and n40(A,0x40)==k and not n40(A,7),('it stays',n); seen+=1
+    c=next(i for i in range(704) if g.m[A+i]==0x47 and i<200); g.m[A+c]=0                           # an eye, for a moment
+    for i,v in enumerate((60,1,0,255)): g.m[sym['THINGS']+i]=v
+    g.call('things'); w.f('F'); t=[]
+    for _ in range(60): w.f(''); t.append(g.m[A+c])
+    assert t[0]==0 and t[25]==6 and t[-1]==0,t
+    w.f('F')
+    print(seen,'drawings in the dark, and an eye that opens;',w.late,'late frames of',w.n)
 def journey(w,show=lambda:None):
     g=w.g; at=lambda n: g.b('where')==room(n)
     w.f('_'); assert not g.b('shot0'),'shoots before the lamp'
@@ -734,6 +752,7 @@ def part(k):
     elif k=='heart': heart(w)
     elif k=='shade': shade(w)
     elif k=='gifts': gifts(w)
+    elif k=='walls': walls(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
     elif k=='code': code(w)
@@ -746,5 +765,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','walls'),1)
     print('ok')

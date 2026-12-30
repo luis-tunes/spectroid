@@ -16,6 +16,9 @@
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
 creatures:
+        ld a,(shade)
+        cp GLOOM+1
+        call z,peep
         ld ix,foe0
         ld b,4
 .next:  ld a,(ix+ALIVE)
@@ -61,6 +64,17 @@ creatures:
         ld h,(hl)
         ld l,a
         jp (hl)
+; When she has just put her lamp out an eye opens, and shuts again.
+peep:   ld a,(cool)
+        ld bc,$0006
+        cp 40
+        jr z,.look
+        ld bc,$0600
+        cp 12
+        ret nz
+.look:  call recolour
+        jp dim.show
+
 acts:   dw lamp,crawler,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
         dw drip,bellows,stove

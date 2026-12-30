@@ -454,6 +454,26 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
   the air, lying, on a wick. orb0 is for what foes throw, never hers.
 - The eight pictures of the rocket are gone, 1152 bytes.
 
+THE WALLS
+
+The keepers drew on the walls, in chalk, what they could not say aloud. chalk.py.
+
+- It is seen only while the lamp is out. So who has SNUFF goes back through every
+  zone and reads it; until then a jump or a flame across it shows a stroke or two.
+- One drawing a zone, each of one idea, no words. In any order they make sense; from
+  the top down they say it all:
+  KEEPER'S HOUSE, there were six, and one still has light. HOURGLASS, an eye says
+  short, short, long. SALT CHIMNEY, the great moth gives light to the small. SCREW
+  PRESS, the lamp drinks from an eye. THE NEST, the Sleeper is all round the
+  room. THE BOTTOM, Vesper with no light, and the sun.
+- They go with the scene, not with the number of the room: chair, sand, prism,
+  screw, egg, tail. A room that takes the scene has the drawing.
+- In THE NEST the Sleeper opens an eye half a second after the lamp goes out,
+  and shuts it again.
+- In the room their cells are 40 hex, black on black, and 7 in the dark: no other
+  scenery may be 7 there. An eye is 0, and 6 while open. A thing of kind 60 says
+  the room has some, with 1 in x if there is an eye.
+
 STONE
 
 A room keeps only its scenery. The machine lays the stone on entry, from the

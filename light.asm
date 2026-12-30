@@ -157,7 +157,7 @@ dim:    ld a,(shade)
         or a
         ret z
         call gloom
-        ld hl,ABASE
+.show:  ld hl,ABASE
         ld de,$5800
         ld bc,704
         ldir
@@ -184,8 +184,25 @@ gloom:  ld hl,$0146             ; H dusk, L shade
 .no:    inc de
         cpi
         jp pe,.cell
-        ret
+        ld bc,$0740             ; a drawing is black on black while the lamp burns
+        ld a,(.now)
+        dec a
+        jr nz,recolour
+        ld bc,$4007
+        jr recolour
 .now:   dw 0
+; Every cell of colour B is of colour C.
+recolour:
+        ld hl,ABASE
+.cell:  ld a,(hl)
+        cp b
+        jr nz,$+3
+        ld (hl),c
+        inc hl
+        ld a,h
+        cp high CELL
+        jr nz,.cell
+        ret
 
 ; Light it. A lamp that has rested dazes who is near.
 rekindle:

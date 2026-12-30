@@ -59,6 +59,7 @@ FILES
     graph.py        the world to come, and proof that it can be finished
     scenes.py       sculptures behind the rooms
     skies.py        what hangs behind the sculptures
+    chalk.py        what the keepers drew on the walls, seen in the dark
     paint.py        paints the rooms in two colours a cell
     actors.py       sprites
     rock.py         six stones, and how the Spectrum lays them
