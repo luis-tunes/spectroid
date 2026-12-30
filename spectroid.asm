@@ -48,6 +48,7 @@ RDOOR   EQU 3
 WALL    EQU 4
 HOT     EQU 5                   ; air that lifts the sail
 LOCK    EQU 8                   ; and above: rock until a mark opens it
+HATCH   EQU 9                   ; H
 
 OPEN    EQU 63                  ; a thing: cells that go
 
@@ -2491,6 +2492,15 @@ player: ld ix,hero
         jr z,.pose
 .bump:  ld hl,0
         ld (hero+VY),hl
+        ld a,(ix+X)             ; a hatch opens to a head from below
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        sub 3
+        ld c,a
+        call cellat
+        cp HATCH
+        call z,gate
         jr .pose
 .descend:
         ld (hero+4),hl

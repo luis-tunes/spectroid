@@ -260,6 +260,10 @@ def marks(w):
     things(64|40,63,8,0); g.call('things'); assert g.m[cell]==8
     g.call('gate',8); assert g.m[cell]==0 and g.m[cell+1]==9 and g.b('marks',5)&1
     g.m[cell]=8; g.call('things'); assert g.m[cell]==0
+    x,y=g.b('hero',3),g.b('hero',5); row=(y-20)//8
+    for c in range(32): g.m[sym['CELL']+row*32+c]=9
+    things(64|41,63,9,0); w.f('Q'); [w.f('Q') for _ in range(8)]
+    assert g.b('marks',5)&2 and all(g.m[sym['CELL']+row*32+c]==0 for c in range(32)),'a head does not open the hatch'
     print('marks open and close')
 def lamps(w):
     """A lamp lights by a touch or a shot, opens what waited, and calls the fallen back."""

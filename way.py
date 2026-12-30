@@ -13,6 +13,7 @@ def gains(n):
     for y,l in enumerate(world.rooms[n][2]):
         for x,c in enumerate(l):
             g=POWER.get(c) or world.gives.get((n,c)) or ('t' if c=='t' else None)
+            if c=='H' and world.rooms[n][2][(y+1)%22][x]==' ': g=world.opens.get(n,{}).get(c)        # by a head from below
             if g: yield c,g,x*8+4,y*8+8
 ALL=frozenset(g for n in range(len(world.rooms)) for _,g,_,_ in gains(n) if g!='t')
 def there(n,c,p):
@@ -61,7 +62,9 @@ def flood(p,seeds):
         if n==END: hit.setdefault(('end',n),set()).add(i)
         for c,g,ix,iy in spots[n]:
             dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
-            if dx<12 and dy<18 or c=='y' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
+            if c=='H':
+                if dx<5 and 0<=(s0[1]>>8)+2-iy<6: hit.setdefault((g,n),set()).add(i)
+            elif dx<12 and dy<18 or c=='y' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
         r=rooms.get(n) or rooms.setdefault(n,Room(n,p)); near=check.near(n)
         for d in(1,-1,0):
             for j in(0,1,2):
