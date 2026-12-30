@@ -17,10 +17,13 @@ test: spectroid.tap
 prof: spectroid.tap
 	python3 prof.py
 
+stone: rooms.npz
+	python3 rocktest.py
+
 film: spectroid.tap
 	python3 film.py
 
 clean:
 	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.mp4 rooms.npz spectroid.tap
 
-.PHONY: test prof film clean
+.PHONY: test prof stone film clean
