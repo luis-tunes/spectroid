@@ -4,19 +4,22 @@ A descent for the ZX Spectrum 128K, in Z80 assembly.
 An original game: hero, rooms, pictures and music are its own.
 
 You are Alva, a moth, small, hooded, with a lamp that shoots. Find the wings,
-the rockets and haste, and three tanks of life. Then go down.
+the ember and the gleam, and three tanks of life. Then go down.
 
 KEYS
 
     O P     move            W       aim up
     Q       jump            D       aim down
-    SPACE   shoot           S       haste
-    A       rocket          ENTER   map, pause
+    SPACE   shoot           S       gleam
+    A       ember           F       put out the lamp
+    ENTER   map, pause
     C       on the title, go on from a code
 
 Hold W or D while moving to aim at a slant, standing still to aim straight.
 D aims straight down only in the air.
-Joystick: up jumps, fire shoots, down hastes, down and fire is a rocket.
+Hold A until five lights are lit, and let go: the ember flies in an arc, lies
+burning where it lands, breaks crusts and lights wicks.
+Joystick: up jumps, fire shoots, down gleams, down and fire is the ember.
 Hold fire a moment first, and up and down aim instead: each push is a shot.
 
 The pause shows a code of 20 letters. Write it down, and type it on the title
@@ -46,6 +49,7 @@ FILES
 
     spectroid.asm   the game
     far.asm         the map, the ending and Falena, in a bank
+    light.asm       what the lamp does: the weapons, in another
     dzx0.asm        unpacker, by Einar Saukas and Urusergi
     world.py        rooms, as text
     graph.py        the world to come, and proof that it can be finished

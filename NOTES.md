@@ -12,7 +12,7 @@ DECIDED
 - Shooting only, no sword.
 - The hero is Alva, a moth: round hood, two feelers, two eyes in the dark, a short cape
   wide at the hem, and a lantern hung from its handle, never a gun on an arm.
-- W aims up, D aims down. Moving slants the shot. Beam and rocket alike.
+- W aims up, D aims down. Moving slants the shot. Flame and ember alike.
 - One still, painted screen a room. No scrolling.
 - No two rooms share a backdrop or a sky.
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
@@ -52,7 +52,7 @@ DECIDED
   left. No menu: the lamp calls back at once.
 - On a stick of one button the order counts. Fire held for eight frames, then
   up or down, aims, and each push shoots. The stick first is as ever: up jumps,
-  down dashes, down and fire is a rocket.
+  down dashes, down and fire is the ember.
 - Being hurt throws the hero off for ten frames. A hit foe turns white, a kill
   holds the world for three frames.
 - With the new jump TANK 1 can be had without wings. Left in as a shortcut.
@@ -87,8 +87,8 @@ and this text, in the same commit.
 
 - Coordinates: pixels, origin top left. A room is 256 by 176, or 32 by 22
   cells of 8. X moves in steps of 2. Speeds are 8.8 fixed point a frame.
-- Rooms: world.py, text, 22 rows of 32. # rock, = ledge, R rocket door,
-  B barrier, lower case marks a thing. near gives
+- Rooms: world.py, text, 22 rows of 32. # rock, = ledge, R crust,
+  B glass, ~ wick, lower case marks a thing. near gives
   each room its neighbours: north, south, west, east, or None. An opening
   must meet the one next door. at is its place on the map, on a grid of any
   size: the windows shrink to fit.
@@ -133,9 +133,9 @@ and this text, in the same commit.
 - Things: a byte of 64 + mark before a thing means only if the mark is there,
   128 + mark only if it is not. At most 63 bytes a room. Kind 63 clears all
   cells of the kind in its x. opens and when in world.py write these.
-- Cells: 0 empty, 1 rock, 2 ledge, 3 rocket door, 4 barrier, 8 L, 9 H, 10 X.
-  From 8 up they are rock until a mark opens them. 5 is hot air. 6 and 7
-  are kept for wicks and for hidden cells and ledges of the dark.
+- Cells: 0 empty, 1 rock, 2 ledge, 3 crust, 4 glass, 6 wick, 8 L, 9 H, 10 X.
+  From 8 up they are rock until a mark opens them. 5 is hot air, 7 is
+  kept for hidden cells and ledges of the dark.
 - Events: there is no script. A lamp sets a mark, and what depends on the mark
   follows: cells open, things come or go, the zone's tune changes, the hero may
   shoot. gives in world.py names the mark: m by a touch, with a tune that
@@ -177,8 +177,8 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
-- foes.asm runs from bank 4, F700 to FAFF: the creatures. FB00 up is kept for
-  the weapons. think goes there once a frame.
+- foes.asm runs from bank 4, F600 to F9FF: the creatures, once a frame.
+- light.asm runs after it, FA00 up: what the lamp does. light goes there and back.
 - far.asm runs from the end of bank 7, EE00 up: the words, the map, the endings,
   the counterweight and Falena. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.
@@ -283,6 +283,35 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
   may change it before she is gone.
 - The escape that follows is not made yet.
 
+THE LAMP
+
+All weapons are one lamp, and none runs out. light.asm holds them, from FA00 in
+bank 4; light goes there and back, whatever bank is in. It must not draw.
+
+- FLAME, SPACE: straight, eight ways, three in the air. Lights lamps.
+- EMBER, A: gathers for 20 frames while held, flies when let go. It is thrown
+  in an arc, slides down walls and lies burning for 96 frames until someone
+  steps on it. One at a time, and it takes the place of a flame. She may walk,
+  jump and shoot flames while it gathers. Breaks crusts, lights wicks.
+- GLEAM, S: whoever she goes through is dazed for a second.
+- SNUFF, F: her light goes out. Nothing aims at her, and she cannot shoot. F or
+  SPACE light it again, and SPACE shoots in the same frame. A lamp that rested
+  for a second flares and dazes who is near.
+- The dazed stand still, dim, take twice the harm, and always mend her when
+  they fall. Others mend her every other time.
+- SAIL is no weapon. No weapon moves her, so none can open a way by accident.
+- weak in light.asm: a byte for each kind of foe, from 6. High half what an
+  ember takes, low half a flame, 0 lets shots through. Salt is weak to embers.
+  From a boss an ember takes three and a flame one, and no glare dazes it.
+- daze: a byte a foe, foe0 last. dark: not 0 while the lamp is out.
+- Shots: 1 flame, 2 ember in the air, 3 lying, 4 gathering, 5 on a wick, 9
+  a blast.
+- Wick: cells of ~ in a line, never on the edge of the room. The fire goes a
+  cell every three frames and lights a y beside the wick, which sets its mark.
+  Lit halfway, it burns one way and then the other. Creatures do not cross it.
+- SNUFF is powers bit 3 and has no item yet: it waits for THE NEST.
+- The eight pictures of the rocket are gone, 1152 bytes.
+
 STONE
 
 A room keeps only its scenery. The machine lays the stone on entry, from the
@@ -325,7 +354,7 @@ KNOWN
 
 - Nothing gives the sail yet, powers bit 4, but the lab: the Pendulum will.
 - Difficulty is still a guess.
-- The wings are optional: rockets and haste are enough to reach the idol.
+- The wings are optional: ember and gleam are enough to reach the idol.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
 - One frame in thirty-nine is late, nearly all with the idol: three shots, its
