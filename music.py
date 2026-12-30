@@ -256,12 +256,35 @@ for i,(r,c,l) in enumerate(((28,e_,'B4:16'),(29,f_,'C5:16'),(30,(57,60,66),'D#5:
     b=bar(); bass(b,r,'x'*16); pick(b,c,UPDN,8+i); thump(b,(0,4,8,12)); crack(b,((8,),(4,12),(4,8,12,14),(4,6,8,10,11,12,13,14,15))[i],13+i//2); lead(b,l,14)
 first=done()
 
+# ---- the way up. Alva's theme alone, then a voice more for every zone she passes:
+# the pulse of the watch, the wheels, the bells, the hammers. At the top it is answered, and stops.
+up=((33,am),(29,(57,60,64)),(38,dm),(28,e_))
+for i in range(32):
+    b=bar(); r,c=up[i%4]
+    if i in(28,29): r,c=33,(57,61,64)
+    if i in(30,31): r,c=((38,(57,62,66)),(33,(57,61,64)))[i-30]
+    if i<4: put(b,0,0,'off')
+    elif i<8: throb(b,r,'x..x..x.x..x..x.',11); harp(b,((0,c[0]),(4,c[2]),(8,c[1]),(12,c[2])),8) if i>5 else None
+    elif i<12: throb(b,r,'x..x..x.x..x..x.',13); wheel(b,i,c,9); thump(b,(0,8))
+    elif i<16: bass(b,r,'x..x..x.x..x..x.'); harp(b,((2,c[0]+12),(6,c[2]+12),(10,c[1]+12),(14,c[2]+12)),11); thump(b,(0,6,8)); crack(b,(4,12),12)
+    elif i<28: bass(b,r,RUN[i%2]); pick(b,c,ROLL,9+i//8); thump(b,(0,3,6,10)); hat(b,(2,6,10,14),8); clank(b,(4,),12) if i<20 else None; crack(b,(4,12) if i<24 else (4,7,12,15),14)
+    else: bass(b,r,'x.xxx.xxx.xxx.xx'); pick(b,c,UPDN,11); thump(b,(0,4,8,12)); crack(b,(4,12),15); hat(b,(2,6,10,14),9)
+    if i in(15,27): crack(b,(12,13,14,15),15)
+sing(song[0:12],'A4:3 E5:3 D5:6 -:4 F5:3 E5:13 -:16 -:16 A4:3 E5:3 D5:6 -:4 F5:3 E5:13 D5:3 A5:3 G5:10 G#4:3 B4:13 A4:3 E5:3 D5:10 F5:3 E5:13 D5:3 A5:3 F5:10 G#5:6 B5:10',13)
+for b,l in zip(song[12:],('A4:3 E5:3 D5:10','F5:3 E5:13','D5:3 F5:3 A5:10','B5:6 G#5:6 E5:4','A5:3 E6:3 D6:10','F6:3 E6:13','D6:6 A5:2 F5:4 A5:4','G#5:3 B5:3 E6:10',
+ 'C6:6 B5:2 A5:4 E5:4','A5:3 C6:3 F6:10','F6:4 E6:4 D6:4 A5:4','B5:3 D6:3 G#5:6 B5:4','A5:3 E6:3 D6:6 C6:4','F6:3 E6:3 C6:6 A5:4','D6:4 F6:4 E6:4 D6:4','E6:16',
+ 'E5:3 B5:3 C#6:10','A5:16','A5:3 F#6:3 E6:10','C#6:16')): lead(b,l,14)
+for i in range(4): b=bar(); under(b,33,10) if i<3 else put(b,0,0,'off'); put(b,1,0,'off'); harp(b,((0,57),(4,61),(8,64),(12,69)),9-i*2) if i<3 else None
+sing(song[32:],'A4:3 E5:3 D5:6 -:4 E4:3 B4:3 C#5:6 -:4 A4:12 -:4 -:16',12)
+rise=done()
+
 # ---- something found, or a lamp lit: the answer, in two bars, then the zone's music again
 for i in 0,1: b=bar(); under(b,33,10); harp(b,((0,57),(3,61),(6,64),(9,69),(12,73)) if i<1 else ((0,69),(4,64),(8,61),(12,57)),10-i)
 sing(song,'E5:3 B5:3 C#6:10 A5:14 -:2',12)
 found=done()
 TUNES=dict(found=(found,1),watch=(watch,0),pendulum=(pendulum,0),falena=(falena,2),escape1=(escape1,0),escape2=(escape2,0),escape3=(escape3,0),
- escape4=(escape4,0),salt=(salt,0),press=(press,0),pitch=(pitch,0),sleeper=(sleeper,0),choir=(choir,2),first=(first,4))
+ escape4=(escape4,0),salt=(salt,0),press=(press,0),pitch=(pitch,0),sleeper=(sleeper,0),choir=(choir,2),first=(first,4),
+ rise=(rise,35))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,

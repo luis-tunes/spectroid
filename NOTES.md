@@ -317,6 +317,7 @@ only B, so a shot never cuts the melody or the bass.
   they sing E B C over every root. Start it with play, and change nothing during it.
 - pitch: no music, the heart of the Sleeper. sleeper: Alva's theme over that heart,
   for when the lamp is out.
+- rise: a voice more for each zone passed. It is answered at the top, and stops.
 - found: the answer, for an item, a lamp lit and the end.
 
 KNOWN
