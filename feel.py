@@ -54,6 +54,11 @@ def sail(w):
     place(w,40,116); [w.f('PQ') for _ in range(19)]; y=Y()
     while g.b('air'): w.f('PQ')
     r['glide']=X()-40; assert r['glide']>110,r
+    for k in range(1,6):                                  # a jump asked k frames before the ground opens no sail
+        place(w,40,116); [w.f('Q') for _ in range(20)]; n=0
+        while g.b('air'): w.f(''); n+=1
+        place(w,40,116); [w.f('Q') for _ in range(20)]; [w.f('') for _ in range(n-k)]; [w.f('Q') for _ in range(k+1)]
+        assert g.b('air')==1 and s16(g.b('hero',8)+256*g.b('hero',9))<-0x400,('the sail eats the jump',k)
     for row in range(2,18):
         for c in range(9,15): g.m[sym['CELL']+row*32+c]=5
     place(w,88,116); n=0

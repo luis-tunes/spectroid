@@ -2216,7 +2216,34 @@ step:   ld a,(ix+X)
         ret
 
 ; HL = how she falls under the sail, from how she would fall. Feet in hot air rise.
-sail:   ex de,hl
+sail:   ld a,(want)             ; a jump asked for just above the ground: stay shut
+        or a
+        jr z,.open
+        bit 7,h
+        jr nz,.open
+        ld b,a                  ; E = how far she falls while it is remembered
+        xor a
+.far:   add a,h
+        djnz .far
+        ld e,a
+        push hl
+        ld d,8                  ; a cell further each time
+.look:  ld a,(ix+Y)
+        add a,28
+        add a,d
+        ld c,a
+        call floor.under
+        jr nz,.shut
+        ld a,d
+        cp e
+        jr nc,.none
+        add a,8
+        ld d,a
+        jr .look
+.shut:  pop hl
+        ret
+.none:  pop hl
+.open:  ex de,hl
         ld a,(ix+X)
         add a,12
         ld b,a

@@ -44,7 +44,10 @@ class Plan:
             vy+=FALL if vy>=0 else GRAV*3 if not hold else GRAV//2 if vy>=-128 else GRAV
             if vy>=0x600: vy=0x5FF
             if s.sail and hold:
-                if s.at(x+12,(yy>>8)+27)==5: vy=max(vy-0xC0,-0x200)
+                y=yy>>8
+                if want and vy>=0 and any(s.floor(x,y+28+d,air,was) for d in range(8,max((vy>>8)*want,1)+8,8)): pass     # she wants the ground
+                elif s.at(x+12,y+27)==5:
+                    vy=max(vy-0xC0,-0x200)
                 elif vy>=0x100: vy=max(vy-0xE0,0x100)
             was=yy>>8; n=yy+vy
             if vy<0:

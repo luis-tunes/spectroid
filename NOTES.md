@@ -40,6 +40,7 @@ DECIDED
 - The sail opens while the jump is held in the air: she falls a pixel a frame,
   and with her feet in hot air climbs two. A held jump then crosses 140 pixels
   of flat ground, not 74. Let go and she falls. It is no second jump.
+  A jump asked just above the ground keeps the sail shut, so that it is not lost.
 - One screen for the map and the pause: windows of a tower by night. The room
   the hero is in follows the signal. A yellow thread is a door nobody tried, a
   flame a lamp to come back to. Below, the powers held and their keys.
