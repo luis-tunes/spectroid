@@ -7,7 +7,7 @@ GRAV,FALL,LEAP=0x40,0x60,-0x500; KICK,FAST,RUN,STEER,STOP,DRIFT=32,64,8,12,16,8
 def s8(v): return v-256 if v&0x80 else v
 def s16(v): return v-65536 if v&0x8000 else v
 class Plan:
-    def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; s.wings=g.b('powers')&1
+    def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; p=g.b('powers'); s.wings=p&1; s.sail=p&16
     def at(s,x,y): return s.c[(y>>3)*32+((x&255)>>3)] if 0<=y<176 else 0
     def hard(s,x,y): c=s.at(x,y); return c in(1,3,4) or c>7
     def floor(s,x,fy,air,was):
@@ -43,6 +43,9 @@ class Plan:
         if air:
             vy+=FALL if vy>=0 else GRAV*3 if not hold else GRAV//2 if vy>=-128 else GRAV
             if vy>=0x600: vy=0x5FF
+            if s.sail and hold:
+                if s.at(x+12,(yy>>8)+27)==5: vy=max(vy-0xC0,-0x200)
+                elif vy>=0x100: vy=max(vy-0xE0,0x100)
             was=yy>>8; n=yy+vy
             if vy<0:
                 n=max(n,0); c=(n>>8)+2; l,r=s.hard(x+8,c),s.hard(x+15,c)

@@ -48,6 +48,24 @@ def wings(w):
         while g.b('air')==1 and s16(g.b('hero',8)+256*g.b('hero',9))>0: w.f('Q')
         w.f('Q'); assert g.b('air')==want,(hold,g.b('air'))
     g.put('powers',0)
+def sail(w):
+    """Held in the air, the jump glides, and climbs in hot air; let go, she falls. The plan agrees."""
+    g=w.g; X=lambda:g.b('hero',3); Y=lambda:g.b('hero',5); g.put('powers',16); r={}
+    place(w,40,116); [w.f('PQ') for _ in range(19)]; y=Y()
+    while g.b('air'): w.f('PQ')
+    r['glide']=X()-40; assert r['glide']>110,r
+    for row in range(2,18):
+        for c in range(9,15): g.m[sym['CELL']+row*32+c]=5
+    place(w,88,116); n=0
+    while Y()>16: w.f('Q'); n+=1; assert n<120,('does not climb',Y())
+    r['frames to climb']=n; w.f('Q'); w.f('Q'); [w.f('') for _ in range(20)]; assert Y()>40,'does not fall'
+    q=random.Random(5); p=Plan(g); old=0
+    for i in range(900):
+        if i%90==0: place(w,q.choice((40,88,130)),116); st=w.state(); old=0
+        if i%9==0: d=q.choice((-1,0,0,1)); j=q.random()<.75
+        if X()+d*8 not in range(12,220): d=-d
+        alone(g); st=p.tick(st,d,j,j and not old); old=j; w.f({1:'P',-1:'O',0:''}[d]+'Q'*j); assert st==w.state(),(i,st,w.state())
+    g.put('powers',0); return r
 def thrown(w):
     """A foe throws the hero away from it, and only so far."""
     g=w.g
@@ -82,7 +100,7 @@ def feel(w):
     w.god=False; r=meter(w); e=windows(w); print('feel',r,'jump early, late',e)
     assert r['first step']==2 and r['frames to full speed']<=6 and r['pixels to stop']<=4 and r['turn']==-2 and r['last key wins']==2
     assert 14<=r['tap'][0]<=22 and 46<=r['held'][0]<=50 and r['held'][1]<=40; assert e==(5,5)
-    wings(w); thrown(w); w.god=True
+    wings(w); print('sail',sail(w)); w.side('E','out of the hot air'); w.side('W','back'); thrown(w); w.god=True
     for n in range(len(world.rooms)): same(w,n)
     print('thrown fairly; model and machine agree')
 if __name__=='__main__': Game(); feel(new())

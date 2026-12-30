@@ -1,6 +1,6 @@
 # The world: rooms of 32x22 cells, joined by near.
 #   # solid   = ledge you can jump through   R rocket door   B barrier (dash)
-#   ^ hot air, not yet in the game: empty
+#   ^ hot air, lifts the sail
 #   L H X rock, hatch or silk that a mark opens
 #   lower case marks things: s start, w wings, r rockets, d dash, t tank
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol

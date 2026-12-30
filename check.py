@@ -41,7 +41,7 @@ def colours(n,bits,at):
             if v>>7: yield f'flash at {x},{y}'
             if any_ and ink==paper: yield f'ink is paper at {x},{y}'
             if paper and back!='idol': yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in'#=RBLHX': yield f'bright scenery at {x},{y}'
+            if any_ and lit and back not in OPEN and c not in'#=RBLHX^': yield f'bright scenery at {x},{y}'
 def stands(n):
     """Cells of floor with room for the hero above."""
     a=world.rooms[n][2]

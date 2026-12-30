@@ -17,11 +17,11 @@ def gains(n):
 ALL=frozenset(g for n in range(len(world.rooms)) for _,g,_,_ in gains(n) if g!='t')
 def there(n,c,p):
     m=world.when.get((n,c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
-KIND={'#':1,'=':2,'R':3,'B':4,'L':1,'H':1,'X':1}
+KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1}
 END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),None)      # no idol, no end yet
 class Room(Plan):
     def __init__(s,n,p):
-        s.wings='wings' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHX' and o.get(c) in p else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
+        s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHX' and o.get(c) in p else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
         if 'rockets' in p: s.c=[0 if c==3 else c for c in s.c]
         big=np.zeros((256,256),'u1'); big[:176]=np.kron(np.reshape(s.c,(22,32)),np.ones((8,8)))    # a byte a pixel: this is asked millions of times
         s.rock=np.isin(big,(1,3,4)).astype('u1').tobytes()

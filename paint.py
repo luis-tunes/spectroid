@@ -67,6 +67,9 @@ def paint(n):
         if k.any():
             pat=(((yy//2+xx//2)%4<2)*.45+.5*(yy%16<2)+.55*(np.abs(xx%16-8)<2)) if ch=='R' else (.5+.5*np.sin(xx*1.6+np.sin(yy*.5)*2))
             img=np.where(k[...,None],pat[...,None]*pal(col,1),img)
+    k=np.kron(a=='^',np.ones((8,8)))>0                                    # hot air: threads that rise and waver, broken off here and there
+    if k.any():
+        c=xx//8; t=(np.round(xx%8-3.5-2.4*np.sin(yy/7+c*2.2))==0)&((yy+c*13)%32<20); img=np.where(k[...,None],t[...,None]*pal(T['s'][0],1),img)
     lamps=np.zeros(a.shape,bool)
     for cy,cx in np.argwhere(np.isin(a,('k','y'))):                      # a lamp not lit yet: k stands, y hangs from the rock
         v,q=WATCH['lamp0']; o=img[cy*8-8:cy*8+8,cx*8-8:cx*8+16]; o[:]=np.where(v[...,None],pal(6,0),np.where(q[...,None],0,o)); lamps[cy-1:cy+1,cx-1:cx+2]=1
@@ -80,6 +83,7 @@ def paint(n):
         if lamps[cy,cx]: return [(6,0,dim)]
         if a[cy,cx] in 'RB': return [(2 if a[cy,cx]=='R' else 3,0,lit)]
         if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
+        if a[cy,cx]=='^': return [(T['s'][0],0,lit)]
         if boss and h>.35: return [(i,q,lit) for i,q in [(7,0),(5,0),(1,0),(5,1),(7,1)]+([(7,5)] if t[...,0].mean()>=.5 else [])]
         if one: return [(T['s'][0],0,dim)]
         if h>.3: return [(i,0,dim) for i in T['s'][:1+(th==0)]]

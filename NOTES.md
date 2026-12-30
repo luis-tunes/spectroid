@@ -35,6 +35,9 @@ DECIDED
   the ground it waits for it rather than spend the wings.
 - A corner clipped by three pixels does not stop a jump.
 - Of two ways held, the last wins.
+- The sail opens while the jump is held in the air: she falls a pixel a frame,
+  and with her feet in hot air climbs two. A held jump then crosses 140 pixels
+  of flat ground, not 74. Let go and she falls. It is no second jump.
 - Being hurt throws the hero off for ten frames. A hit foe turns white, a kill
   holds the world for three frames.
 - With the new jump TANK 1 can be had without wings. Left in as a shortcut.
@@ -83,7 +86,8 @@ and this text, in the same commit.
   1152 bytes. Past its side the stone goes on 4 cells lower, so no floor repeats. The room's own pixels have none: the machine
   lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
   the edges and thins the dim cells. lay in rock.py does the same.
-- Colours: rock and ledges bright, scenery not, paper black.
+- Colours: rock, ledges and hot air bright, scenery not, paper black. Hot air is
+  drawn as thin threads that rise, in the ink of the scenery.
 - Sprites: actors.py, a name and two bitmaps, picture and mask, 24 wide or 8.
   28 rows for the hero, 16 for foes and items, 24 for blasts, 9 for shots.
   In memory each row is keep-mask, pixels, a byte at a time, one column
@@ -109,8 +113,8 @@ and this text, in the same commit.
   128 + mark only if it is not. At most 63 bytes a room. Kind 63 clears all
   cells of the kind in its x. opens and when in world.py write these.
 - Cells: 0 empty, 1 rock, 2 ledge, 3 rocket door, 4 barrier, 8 L, 9 H, 10 X.
-  From 8 up they are rock until a mark opens them. 5 to 7 are kept for hot
-  air, hidden cells and ledges of the dark.
+  From 8 up they are rock until a mark opens them. 5 is hot air. 6 and 7
+  are kept for wicks and for hidden cells and ledges of the dark.
 - Events: there is no script. A lamp sets a mark, and what depends on the mark
   follows: cells open, things come or go, the zone's tune changes, the hero may
   shoot. gives in world.py names the mark: m by a touch, with a tune that
@@ -200,6 +204,7 @@ against rock.py, pixel by pixel.
 
 KNOWN
 
+- Nothing gives the sail yet, powers bit 4, but the lab: the Pendulum will.
 - Difficulty is still a guess.
 - The wings are optional: rockets and haste are enough to reach the idol.
 - Music is checked note by note against the machine, not by ear.

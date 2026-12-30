@@ -19,6 +19,8 @@ B_FOES  EQU 4
 GRAV    EQU $0040               ; rising
 FALL    EQU $0060               ; heavier on the way down
 LEAP    EQU -$0500
+GLIDE   EQU $0100               ; the fall under the sail
+LIFT    EQU -$0200              ; and the climb in hot air
 KICK    EQU 32                  ; walking, in 32nds of a pixel a frame
 FAST    EQU 64
 RUN     EQU 8                   ; gained a frame on the ground
@@ -42,6 +44,7 @@ WHEEL   EQU 17                  ; rolls
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
+HOT     EQU 5                   ; air that lifts the sail
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 
 OPEN    EQU 63                  ; a thing: cells that go
@@ -138,7 +141,7 @@ newgame:
         ld (maxhp),a
         IFDEF LAB
         ld (ammo),a
-        ld a,7
+        ld a,7+16
         ld (powers),a
         ENDIF
         ld a,1
@@ -2175,6 +2178,38 @@ step:   ld a,(ix+X)
 .edge:  xor a
         ret
 
+; HL = how she falls under the sail, from how she would fall. Feet in hot air rise.
+sail:   ex de,hl
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,27
+        ld c,a
+        call cellat
+        ex de,hl
+        cp HOT
+        jr z,.hot
+        ld a,h
+        dec a                   ; under GLIDE already?
+        ret m
+        ld de,-FALL-$80
+        add hl,de
+        ld a,h
+        dec a
+        ret p
+        ld hl,GLIDE
+        ret
+.hot:   ld de,-$C0
+        add hl,de
+        bit 7,h
+        ret z
+        ld a,h
+        cp high LIFT
+        ret nc
+        ld hl,LIFT
+        ret
+
 player: ld ix,hero
         ld b,varsdown-safe      ; what counts down
         ld hl,safe
@@ -2399,7 +2434,13 @@ player: ld ix,hero
         cp 6
         jr nz,$+5
         ld hl,$05FF
-        ld (hero+VY),hl
+        ld a,(powers)           ; jump held in the air: the sail
+        and 16
+        jr z,.fell
+        ld a,(pad)
+        bit 2,a
+        call nz,sail
+.fell:  ld (hero+VY),hl
         ex de,hl
         ld hl,(hero+4)
         ld a,h
@@ -3944,7 +3985,7 @@ ghost1: ds OBJ
 where:  db 0
 marks:  ds 8
 last:   db 0
-powers: db 0                    ; 0 wings, 1 dash, 2 rockets
+powers: db 0                    ; 0 wings, 1 dash, 2 rockets, 4 sail
 ammo:   db 0
 hp:     db 0
 maxhp:  db 0
