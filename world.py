@@ -12,7 +12,7 @@
 #   1 the singer, 2 salt urchin, 3 crab: the floor is two rows down
 #   4 oil drop, under a ceiling, 5 bellows, 6 stove, also with the floor two down
 #   7 eyes, 8 blind moth
-#   k m y lamps to light: see gives
+#   k m y lamps to light: see gives; h one that only Falena minds
 W,H=32,22
 def room(theme,back,art): 
     a=[l.ljust(W)[:W] for l in art.strip('\n').split('\n')]; assert len(a)==H,(back,len(a)); return theme,back,a
@@ -59,7 +59,7 @@ rooms=[
  mk(4,'rope', right=18,top=(22,28),put=[(22,0,air(18)),(6,18,air(4)),(14,15,'====='),(30,13,D.replace('R','L'))]),
  mk(4,'wicks',left=18,right=18,top=(13,19),put=[(0,13,D.replace('R','L')),(30,13,D.replace('R','X')),(5,15,'====='),(12,12,'====='),(20,9,'==='),(12,6,'======='),(7,17,'k'),(11,16,'o'),(15,9,'n'),
   (25,2,'|'.join(['#####']*11)),(18,17,'~~~~~~'),(24,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(27,8,'~|~'),(26,10,'_~_|_y_')]),
- mk(4,'lens', left=18,put=[(0,13,D.replace('R','X')),(3,14,'====='),(24,14,'====='),(25,7,'F')]),
+ mk(4,'lens', left=18,put=[(0,13,D.replace('R','X')),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')]),
  mk(4,'counter',top=(6,12),put=[(6,0,air(18)),(20,18,air(4)),(24,11,'======'),(26,9,'g')]),
  # below it, rooms of before, until their zones are drawn
  mk(1,'tree',right=18,put=[(30,13,D),(6,13,'######|######'),(8,11,'t'),(14,16,'===='),(20,17,'c')]),
@@ -91,7 +91,7 @@ for n,r in enumerate(near):
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
 opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena'},
  13:{'R':'red'},14:{'R':'red'},15:{'R':'blue'},16:{'R':'blue'}}
-when={(0,'g'):'snuff',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena'}
+when={(0,'g'):'snuff',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena',(11,'h'):'falena2'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
 gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick'}
 # ways up that wait for the sail, which Salt will give

@@ -1286,13 +1286,32 @@ falena: ld ix,foe0
         ld bc,9
         ldir
         ld (ix+TIME),b
-.on:    ld (ix+ALIVE),0         ; nobody yet
+        ld a,40
+        ld (deep),a
+        ld a,M_FALENA           ; the second time?
+        call marked
+        ld (again),a
+        call nz,.return
+.on:    ld a,(dark)             ; she knows where she last saw the lamp
+        or a
+        jr nz,.unseen
+        ld a,(hero+X)
+        ld (aimx),a
+        ld a,(hero+Y)
+        ld (aimy),a
+.unseen:
+        ld (ix+ALIVE),0         ; nobody yet
         ld a,(bars)
         ld hl,did
         cp (hl)
         ld (hl),a
         call nz,.bar
-        ld hl,gulp              ; hit: fed, once a pulse
+        ld a,(again)
+        or a
+        jr z,.first
+        call .seek
+        jr .full
+.first: ld hl,gulp              ; hit: fed, once a pulse
         ld a,(hl)
         or a
         jr z,.hungry
@@ -1329,6 +1348,10 @@ falena: ld ix,foe0
         inc a
         cp 2
         jr nc,.here
+        ld a,(again)            ; or there is no light to pass before
+        or a
+        ld a,(bosshp)
+        jr nz,.rings
         ld a,c
         dec a
         cp 3
@@ -1427,6 +1450,7 @@ falena: ld ix,foe0
 
 .new:   db 22,64,0,0,255,255,255,0,0
 .acts:  db 2,0,1,0, 5,2,0,5, 5,3,0,5
+.acts2: db 2,2,2,2, 2,1,5,2, 3,2,5,3   ; a dive takes two bars
 
 ; A bar begins.
 .bar:   ld hl,stage
@@ -1439,6 +1463,9 @@ falena: ld ix,foe0
         ld hl,bosshp
         ld b,(ix+TIME)
         ld c,a
+        ld a,(again)
+        or a
+        jr nz,.hunts
         ld a,(hl)
         or a
         jr z,.ate
@@ -1455,18 +1482,31 @@ falena: ld ix,foe0
         and 3
         or b
         ld hl,.acts
-        ld c,a
+.does:  ld c,a
         ld b,0
         add hl,bc
         ld a,(hl)
         ld (act),a
         ret
+.hunts: ld a,b
+        or a
+        ret nz
+        ld a,(hl)               ; 0, 8, 16: what the lens has back
+        cp 24
+        jr z,.given
+        rrca
+        ld b,a
+        ld a,c
+        and 3
+        or b
+        ld hl,.acts2
+        jr .does
 .open:  ld hl,sfxwake
         call sound
         jr .again
 .ate:   or b                    ; it is all hers
         ret nz
-        ld hl,stage
+.given: ld hl,stage
 .leave: inc (hl)
         ld a,(hl)
         cp 4
@@ -1481,7 +1521,14 @@ falena: ld ix,foe0
         ld (seen),a
         ret
 .gone:  pop hl
+        ld a,(again)
+        or a
         ld a,M_FALENA
+        jr z,.done
+        ld hl,answer            ; and the lamp answers her
+        push hl
+        ld a,M_FALENA2
+.done:
         call mark
         jp enter                ; the room as she left it
 
@@ -1502,9 +1549,19 @@ falena: ld ix,foe0
 ; Do A.
 .strike:
         ld c,a
-        bit 1,c
+        ld a,(burn+1)           ; a lamp, and nobody nearer
+        or a
+        jr z,.dives
+        ld a,(dark)
+        or a
+        jr z,.dives
+        set 1,c
+.dives: bit 1,c
         jr z,.dust
         ld (ix+TIME),DIVE
+        ld a,(again)
+        or a
+        jp nz,.hunt
         ld hl,SINK
         ld (foe0+VY),hl
         ld a,(perch)
@@ -1513,7 +1570,7 @@ falena: ld ix,foe0
         jr z,$+5
         ld hl,-160*256/DIVE
         ld (foe0+VX),hl
-        xor a
+.off:   xor a
         ld (furl),a
         ld hl,sfxdash
         call sound
@@ -1531,7 +1588,7 @@ falena: ld ix,foe0
         ld de,-$0080
 .fall:  ld iy,orb0
         ld b,2                  ; over her, and where she is going
-        ld a,(hero+X)
+        ld a,(aimx)
         add a,8
         ld c,a
 .mote:  ld (iy+ALIVE),1
@@ -1562,10 +1619,15 @@ falena: ld ix,foe0
         ld a,(ix+TIME)
         or a
         jr z,.sit
-        ld (ix+SPR),S_FAL1
+        cp DIVE/2
+        call z,.low
+.moves: ld (ix+SPR),S_FAL1
         call move
         ld hl,(foe0+VY)
-        ld de,-SINK*2/DIVE
+        ld a,(deep)
+        neg
+        ld e,a
+        ld d,-1
         add hl,de
         ld (foe0+VY),hl
         dec (ix+TIME)
@@ -1584,6 +1646,217 @@ falena: ld ix,foe0
         ld (ix+X),a
         ld (ix+Y),40
         jp bite
+
+; Where she turns: at a lamp she stays and drinks, and shows her belly.
+.low:   ld a,(again)
+        or a
+        ret z
+        ld a,(sip)
+        or a
+        jr z,.away
+        cp 2
+        jr z,.sips
+        ld a,2
+        ld (sip),a
+        ld a,(bosshp)           ; less time each time
+        add a,a
+        neg
+        add a,112
+        ld (burnt),a
+.sips:  pop hl
+        ld (ix+SPR),S_FAL0
+        jp bite
+.away:  ld a,(perch)
+        add a,a
+        add a,a
+        add a,a
+        cpl
+        add a,232-20+1
+; A is where to be in half a dive.
+.reach: sub (ix+X)
+        ld l,a
+        sbc a,a
+        ld h,a
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld (foe0+VX),hl
+        ret
+
+; The second meeting. She dives at the last light she saw. In the dark that is a
+; lamp, if one burns.
+.hunt:  ld b,40
+        ld a,(burn+1)
+        or a
+        jr z,.her
+        ld a,(dark)
+        or a
+        jr z,.her
+        ld a,1
+        ld (sip),a
+        ld hl,burnt
+        ld (hl),255
+        ld hl,(burn)
+        ld a,(hl)
+        sub 12
+        inc hl
+        inc hl
+        ld b,(hl)
+        jr .goes
+.her:   ld a,(aimy)
+        cp 100
+        ld a,(aimx)
+        jr nc,.goes
+        ld b,21
+.goes:  push af
+        ld a,b
+        ld (deep),a
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld (foe0+VY),hl
+        pop af
+        call .reach
+        jp .off
+
+; The lens is dark, and three lamps wait for an ember.
+.return:
+        ld hl,burn
+        ld b,4
+        xor a
+.none0: ld (hl),a
+        inc hl
+        djnz .none0
+        ld (bosshp),a
+        ld a,2
+        ld (perch),a            ; far from the door
+        ld de,.lamps
+        ld b,3
+.wick:  push bc
+        push de
+        ld a,$06
+        call .glow
+        pop hl
+        ld de,5
+        add hl,de
+        ex de,hl
+        pop bc
+        djnz .wick
+        ret
+
+; The lamps, and what she does with one.
+.seek:  ld a,(burn+1)
+        or a
+        jr z,.dull
+        ld a,(sip)              ; hit while she drinks: she gives it back
+        cp 2
+        jr nz,.burns
+        ld a,(ix+LIFE)
+        cp 200
+        jr nc,.burns
+        ld hl,bosshp
+        ld a,(hl)
+        add a,8
+        ld (hl),a
+        ld hl,sfxbreak
+        ld a,$01
+        jr .out
+.burns: ld hl,burnt
+        dec (hl)
+        ret nz
+        ld hl,sfxland
+        ld a,$06
+.out:   call sound
+        ld de,(burn)
+        call .glow
+        xor a
+        ld (burn+1),a
+        ld (sip),a
+        ret
+.dull:  ld a,(shot2+ALIVE)      ; an ember, in the air or lying
+        and $FE
+        cp 2
+        ret nz
+        ld hl,(shot2+X-1)
+        ld a,h
+        add a,4
+        ld b,a
+        ld a,(shot2+Y)
+        add a,4
+        ld c,a
+        ld hl,.lamps
+.each:  ld d,(hl)
+        inc d
+        ret z
+        dec d
+        push hl
+        inc hl
+        ld e,(hl)
+        inc hl
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld a,(hl)               ; spent?
+        sub $06
+        jr nz,.no
+        ld hl,14<<8|14
+        call near
+        jr .not
+.no:    or a
+.not:   pop hl
+        jr c,.kindled
+        ld de,5
+        add hl,de
+        jr .each
+.kindled:
+        ld (burn),hl
+        ex de,hl
+        ld a,200
+        ld (burnt),a
+        ld a,1
+        ld (shot2+TIME),a
+        ld hl,sfxhit
+        call sound
+        ld a,$46
+; Colour A for the lamp at DE, here and on the screen.
+.glow:  inc de
+        inc de
+        inc de
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld l,e
+        call .six
+        ld a,d
+        add a,$58-high ABASE
+        ld d,a
+        ld a,c
+.six:   ld c,a
+        ld h,d
+        ld b,3
+.three: ld (hl),c
+        set 5,l
+        ld (hl),c
+        res 5,l
+        inc l
+        djnz .three
+        ld l,e
+        ret
+; its middle, how steep the dive, its cells
+.lamps: db 5*8+4,13*8,21
+        dw ABASE+12*32+4
+        db 26*8+4,13*8,21
+        dw ABASE+12*32+25
+        db 15*8+4,17*8,36
+        dw ABASE+16*32+14
+        db 255
 
 ; The wind of her wings.
 .blow:  ld hl,gale

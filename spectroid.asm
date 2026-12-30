@@ -158,6 +158,10 @@ newgame:
         ld a,31
         ld (powers),a
         ENDIF
+        IFDEF SECOND
+        ld a,M_FALENA
+        call mark
+        ENDIF
         ld a,1
         ld (face),a
         ld (hero+ALIVE),a
@@ -3188,6 +3192,13 @@ level:  db 0                    ; rings of the lens still lit
 gale:   db 0                    ; frames of wind left
 gulp:   db 0                    ; frames until she can eat again
 strip:  ds 16
+again:  db 0                    ; her second time: see .return
+burn:   dw 0                    ; the lamp that is lit, see .lamps
+burnt:  db 0                    ; frames of it left
+sip:    db 0                    ; 1 on her way to it, 2 drinking
+deep:   db 0                    ; how steep she dives
+aimx:   db 0                    ; where she last saw light
+aimy:   db 0
 varsend:
         ASSERT high daze = high (daze+3)
 
