@@ -137,7 +137,7 @@ MEMORY
   4 to 7, so half the sprites would be slower there. Not tried yet.
 - foes.asm runs from bank 4, F700 to FAFF: the creatures. FB00 up is kept for
   the weapons. think goes there once a frame.
-- far.asm runs from the end of bank 7, F800 up: the map and the ending, when
+- far.asm runs from the end of bank 7, EE00 up: the map and the ending, when
   nothing else moves. Go there with afar. It may call anything but what changes
   the bank. New bosses should live in a bank the same way.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages

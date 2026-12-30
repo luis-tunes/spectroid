@@ -12,7 +12,7 @@ CELL    EQU $7900               ; what each cell is made of
 THINGS  EQU CELL+704
 TABLES  EQU $7C00
 BUF     EQU $A000
-FAR     EQU $F800               ; code in a bank: far.asm
+FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
 FOES    EQU $F700               ; and in another, up to FB00: foes.asm
 B_FOES  EQU 4
