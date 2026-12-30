@@ -1,17 +1,27 @@
 # Walks every room with the hero's own physics and proves the game can
 # always be finished: from any place you can get to, there is a way on.
-#   python3 way.py       takes for granted that a rocket opens a rocket door;
-#                        "make test" fires the real ones.
-import sys,time,numpy as np
+#   python3 way.py       takes for granted that a rocket opens a rocket door, and
+#                        that a shot lights a lamp it points at; "make test" fires
+#                        the real ones.
+import sys,time,gc,numpy as np
 from multiprocessing import Pool
 import world,check
 from walk import Plan,LEAP
 POWER={'w':'wings','r':'rockets','d':'haste'}
-KIND={'#':1,'=':2,'R':3,'B':4,'L':1,'H':1,'X':1}         # what a mark opens stays shut: nothing here says who sets it
-END=next(n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2]))
+def gains(n):
+    """What there is to win in room n: letter, power or mark, place."""
+    for y,l in enumerate(world.rooms[n][2]):
+        for x,c in enumerate(l):
+            g=POWER.get(c) or world.gives.get((n,c)) or ('t' if c=='t' else None)
+            if g: yield c,g,x*8+4,y*8+8
+ALL=frozenset(g for n in range(len(world.rooms)) for _,g,_,_ in gains(n) if g!='t')
+def there(n,c,p):
+    m=world.when.get((n,c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
+KIND={'#':1,'=':2,'R':3,'B':4,'L':1,'H':1,'X':1}
+END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),None)      # no idol, no end yet
 class Room(Plan):
     def __init__(s,n,p):
-        s.wings='wings' in p; s.c=[KIND.get(c,0) for l in world.rooms[n][2] for c in l]
+        s.wings='wings' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHX' and o.get(c) in p else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
         if 'rockets' in p: s.c=[0 if c==3 else c for c in s.c]
         big=np.zeros((256,256),'u1'); big[:176]=np.kron(np.reshape(s.c,(22,32)),np.ones((8,8)))    # a byte a pixel: this is asked millions of times
         s.rock=np.isin(big,(1,3,4)).astype('u1').tobytes()
@@ -35,11 +45,11 @@ def into(side,st):
     x,yy,vy,air,was=st[:5]; t=st[5:]
     return {'W':(226,yy,vy,air,was,*t),'E':(4,yy,vy,air,was,*t),'S':(x,2<<8,vy,air,was,*t),'N':(x,146<<8,LEAP,air,was,*t)}[side]
 def key(n,st,held,spent): return n,st[0]>>2,st[1]>>10,st[2]>>8,st[3],held,spent
-def flood(p,seeds,want):
+def flood(p,seeds):
     """Every state within reach of the seeds with powers p.
     Gives the states, who leads to whom, those that touch a wanted thing, and the ways out used."""
     rooms={}; at={}; pred=[]; full=[]; todo=[]; hit={}; used=set()
-    spots={n:[(c,x*8+4,y*8+8) for y,l in enumerate(r[2]) for x,c in enumerate(l) if c in want] for n,r in enumerate(world.rooms)}
+    spots={n:[q for q in gains(n) if q[1] not in p and there(n,q[0],p) and (q[0]!='y' or not world.shot or world.shot in p)] for n in range(len(world.rooms))}
     def add(n,st,held,spent,frm):
         k=key(n,st,held,spent); i=at.get(k)
         if i is None: i=at[k]=len(full); full.append((n,st,held,spent)); pred.append([]); todo.append(i)
@@ -48,9 +58,10 @@ def flood(p,seeds,want):
     for s in seeds: add(*s,None)
     while todo:
         i=todo.pop(); n,s0,held,spent=full[i]
-        if n==END: hit.setdefault('i',set()).add(i)
-        for c,ix,iy in spots[n]:
-            if abs(s0[0]+12-ix)<12 and abs((s0[1]>>8)+15-iy)<18: hit.setdefault(c+str(n),set()).add(i)
+        if n==END: hit.setdefault(('end',n),set()).add(i)
+        for c,g,ix,iy in spots[n]:
+            dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
+            if dx<12 and dy<18 or c=='y' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
         r=rooms.get(n) or rooms.setdefault(n,Room(n,p)); near=check.near(n)
         for d in(1,-1,0):
             for j in(0,1,2):
@@ -81,25 +92,25 @@ def start():
 def one(p):
     """What powers p lead to, and what is wrong with them. The walk begins at the start of the game with them in
     hand: whoever found them on the way is somewhere on that walk too, for a power never closes anything."""
-    want=[c for c in POWER if POWER[c] not in p]+['t']; bad=[]; new=set()
-    full,pred,hit,used=flood(p,[start()],want); label='with '+(' '.join(sorted(p)) or 'nothing'); goals=set(hit.get('i',()))
-    for h,s in hit.items():
-        if h[0] in POWER: goals|=s; new.add(p|{POWER[h[0]]})
-    rooms={f[0] for f in full}; lead=[' '.join(q-p) for q in new]+['the end']*('i' in hit)
-    say=f'{label}: {len(full)} states, {len(rooms)} rooms, leads to {", ".join(sorted(lead)) or "nowhere"}'
+    bad=[]; new=set(); gc.disable()                     # millions of small tuples, no cycles
+    full,pred,hit,used=flood(p,[start()]); label='with '+(' '.join(sorted(p)) or 'nothing'); goals=set(hit.get(('end',END),())) if END is not None or p!=ALL else set(range(len(full)))
+    for (g,_),s in hit.items():
+        if g in ALL: goals|=s; new.add(p|{g})
+    rooms={f[0] for f in full}; lead=[' '.join(q-p) for q in new]+['the end']*(('end',END) in hit)
+    say=f'{label}: {len(full)} states, {len(rooms)} rooms, leads to {", ".join(sorted(lead)) or ("nowhere" if END is not None else "no end yet")}'
     if not goals: bad.append(f'{label} there is nowhere left to go')
     else:
         ok=back(pred,goals); lost={(f[0],f[1][0]>>3,(f[1][1]>>8)+27>>3) for i,f in enumerate(full) if i not in ok and f[1][3]==0}
         for m in sorted({l[0] for l in lost}): bad.append(f'{label} you can be trapped in {name(m)} at cells {sorted(l[1:] for l in lost if l[0]==m)[:6]}')
-    if len(p)==len(POWER):
+    if p==ALL and END is not None:                               # before that a tank may wait for a power still to come
         for m,r in enumerate(world.rooms):
-            if any('t' in l for l in r[2]) and len(back(pred,hit.get(f't{m}',())))<len(full): bad.append(f'the tank in {name(m)} can be lost for good')
+            if any('t' in l for l in r[2]) and len(back(pred,hit.get(('t',m),())))<len(full): bad.append(f'the tank in {name(m)} can be lost for good')
     return used,rooms,new,say,bad
 def prove(say=print):
     """Powers only ever add up, so it is enough that each set of them leads on to a larger one, or to the end."""
     bad=[]; ways={}; been=set(); todo=[frozenset()]; seen=set(todo)
     with Pool() as pool:
-        run={p:pool.apply_async(one,(p,)) for p in(frozenset(POWER.values()),frozenset())}      # the longest first
+        run={p:pool.apply_async(one,(p,)) for p in(ALL,frozenset())}      # the longest first
         while todo:
             p=todo.pop(0); used,rooms,new,line,b=run[p].get(); say(line); bad+=b; been|=rooms
             for u in used: ways.setdefault(u,[]).append(p)
@@ -119,4 +130,4 @@ if __name__=='__main__':
     t=time.time(); bad=prove(); print(f'{time.time()-t:.0f} s')
     for b in bad: print('BAD ',b)
     if bad: sys.exit(1)
-    print('it can always be finished')
+    print('it can always be finished' if END is not None else 'no traps; there is no end yet')
