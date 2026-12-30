@@ -1,38 +1,38 @@
 # The world of spectroid as data, and proof that it can always be finished.
 # room: name, column, row, kind (M landmark, c calm), backdrop
 R={
-'V1':('FALESIA',0,1,'M','moon'),'V2':('PORTAO',1,1,'M','gate'),'V3':('CASA',2,1,'c','new'),
-'V4':('ESPIRAL',3,1,'M','spire'),'V5':('LANTERNA',3,0,'M','new'),'V6':('CASA DO PESO',2,2,'c','new'),
-'P1':('CAIS DO PESO',2,3,'c','new'),'P2':('RODA DENTADA',3,3,'c','new'),'P3':('AMPULHETA',4,3,'M','glass'),
-'P4':('CORDA',2,4,'c','helix'),'P5':('PAVIOS',3,4,'c','new'),'P6':('LENTE',4,4,'M','eye'),'P7':('CONTRAPESO',2,5,'c','new'),
-'S1':('QUEDA',2,6,'c','new'),'S2':('GALERIA',1,6,'c','new'),'S3':('ARVORE DE SAL',0,6,'M','tree'),
-'S4':('AS MAOS',0,5,'M','hands'),'S5':('SINO',1,7,'M','bell'),'S6':('CHAMINE',2,7,'c','new'),'S7':('CAVEIRA',0,7,'c','skull'),
-'L1':('TUBAGENS',3,7,'M','pipes'),'L2':('PRENSA',4,7,'c','new'),'L3':('TURBINA',4,6,'M','turbine'),
-'L4':('VIDRARIA',3,6,'c','new'),'L5':('FORNALHA',5,7,'c','new'),'L6':('COSTELAS',4,5,'M','ribs'),'L7':('CISTERNA',5,6,'c','new'),
-'B1':('BREU',5,3,'c','garden'),'B2':('SEM CHAO',5,4,'c','new'),'B3':('OLHOS',5,5,'c','new'),'B4':('NINHO',6,5,'c','new'),
-'N1':('FUNDO',2,8,'c','new'),'N2':('O PRIMEIRO',3,8,'M','idol'),'N3':('CORACAO',4,8,'M','heart')}
-W='LAMPADA CHAMA FAGULHA FALENA1 VELA CORO FORNALHA CLARAO SOMBRA FALENA2 PRIMEIRO ESCOTILHA ENTULHO'.split()
+'V1':('THE CLIFF',0,1,'M','moon'),'V2':('THE GATE',1,1,'M','gate'),'V3':("KEEPER'S HOUSE",2,1,'c','new'),
+'V4':('THE STAIR',3,1,'M','spire'),'V5':('THE LANTERN',3,0,'M','new'),'V6':('WEIGHT HOUSE',2,2,'c','new'),
+'P1':('WEIGHT LANDING',2,3,'c','new'),'P2':('GREAT COG',3,3,'c','new'),'P3':('HOURGLASS',4,3,'M','glass'),
+'P4':('THE ROPE',2,4,'c','helix'),'P5':('WICKWORKS',3,4,'c','new'),'P6':('THE LENS',4,4,'M','eye'),'P7':('COUNTERWEIGHT',2,5,'c','new'),
+'S1':('THE FALL',2,6,'c','new'),'S2':('THE GALLERY',1,6,'c','new'),'S3':('SALT TREE',0,6,'M','tree'),
+'S4':('TWO HANDS',0,5,'M','hands'),'S5':('THE BELL',1,7,'M','bell'),'S6':('SALT CHIMNEY',2,7,'c','new'),'S7':('THE SKULL',0,7,'c','skull'),
+'L1':('PIPEWORKS',3,7,'M','pipes'),'L2':('SCREW PRESS',4,7,'c','new'),'L3':('THE TURBINE',4,6,'M','turbine'),
+'L4':('GLASSWORKS',3,6,'c','new'),'L5':('THE FURNACE',5,7,'c','new'),'L6':('THE RIBS',4,5,'M','ribs'),'L7':('OIL CISTERN',5,6,'c','new'),
+'B1':('PITCH DARK',5,3,'c','garden'),'B2':('NO FLOOR',5,4,'c','new'),'B3':('MANY EYES',5,5,'c','new'),'B4':('THE NEST',6,5,'c','new'),
+'N1':('THE BOTTOM',2,8,'c','new'),'N2':('NADIR',3,8,'M','idol'),'N3':('THE HEART',4,8,'M','heart')}
+W='LAMP FLAME EMBER FALENA1 SAIL CHOIR FURNACE GLEAM SNUFF FALENA2 FIRST HATCH RUBBLE'.split()
 # from, to, needed one way, needed the other way (None: no way)
 E=[
-('V1','V2','',''),('V2','V3','',''),('V3','V4','',''),('V4','V5','',''),('V3','V6','CHAMA','CHAMA'),('V6','P1','',''),
-('P1','P2','',''),('P2','P3','',''),('P2','P5','FAGULHA','FAGULHA'),('P5','P6','!FALENA1|FALENA2','FALENA2'),
-('P5','P4','ENTULHO','ENTULHO'),('P1','P4','ESCOTILHA','VELA'),('P4','P7','','VELA'),('P7','S1','','VELA'),
-('S1','S2','',''),('S2','S3','FAGULHA','FAGULHA'),('S3','S4','',''),('S2','S5','VELA',None),('S5','S6','CORO','CORO'),
-('S5','S7','CORO CLARAO','CORO CLARAO'),('S1','S6','VELA','VELA'),('S6','L1','',''),
-('L1','L2','',''),('L2','L5','',''),('L2','L3','VELA FORNALHA',''),('L3','L4','',''),('L4','S1','CLARAO','CLARAO'),
-('L3','L6','VELA FORNALHA',''),('L6','P6','FALENA2 VELA','FALENA2'),('L5','L7','CLARAO','CLARAO'),('L7','B3','SOMBRA VELA','SOMBRA'),
-('P3','B1','CLARAO','CLARAO'),('B1','B2','','VELA'),('B2','B3','','VELA'),('B3','B4','',''),('B2','P6','SOMBRA','SOMBRA'),
-('P1','N1','CORO FALENA2','CORO FALENA2'),('N1','N2','',''),('N2','N3','PRIMEIRO','PRIMEIRO')]
+('V1','V2','',''),('V2','V3','',''),('V3','V4','',''),('V4','V5','',''),('V3','V6','FLAME','FLAME'),('V6','P1','',''),
+('P1','P2','',''),('P2','P3','',''),('P2','P5','EMBER','EMBER'),('P5','P6','!FALENA1|FALENA2','FALENA2'),
+('P5','P4','RUBBLE','RUBBLE'),('P1','P4','HATCH','SAIL'),('P4','P7','','SAIL'),('P7','S1','','SAIL'),
+('S1','S2','',''),('S2','S3','EMBER','EMBER'),('S3','S4','',''),('S2','S5','SAIL',None),('S5','S6','CHOIR','CHOIR'),
+('S5','S7','CHOIR GLEAM','CHOIR GLEAM'),('S1','S6','SAIL','SAIL'),('S6','L1','',''),
+('L1','L2','',''),('L2','L5','',''),('L2','L3','SAIL FURNACE',''),('L3','L4','',''),('L4','S1','GLEAM','GLEAM'),
+('L3','L6','SAIL FURNACE',''),('L6','P6','FALENA2 SAIL','FALENA2'),('L5','L7','GLEAM','GLEAM'),('L7','B3','SNUFF SAIL','SNUFF'),
+('P3','B1','GLEAM','GLEAM'),('B1','B2','','SAIL'),('B2','B3','','SAIL'),('B3','B4','',''),('B2','P6','SNUFF','SNUFF'),
+('P1','N1','CHOIR FALENA2','CHOIR FALENA2'),('N1','N2','',''),('N2','N3','FIRST','FIRST')]
 # where, what happens, needed, moved to
 A=[
-('V5','LAMPADA','',None),('V5','CHAMA','LAMPADA',None),('P3','FAGULHA','CHAMA',None),
-('P6','FALENA1','CHAMA FAGULHA','S1'),       # the escape: P6 P5 P4 P7, and the jump
-('S4','VELA','',None),('S5','CORO','FAGULHA VELA',None),('L5','FORNALHA','FAGULHA',None),('L4','CLARAO','',None),
-('B4','SOMBRA','',None),('P6','FALENA2','FALENA1 FAGULHA SOMBRA',None),('N2','PRIMEIRO','VELA CLARAO SOMBRA',None),
-('P4','ESCOTILHA','VELA',None),('P5','ENTULHO','FAGULHA FALENA1',None)]
+('V5','LAMP','',None),('V5','FLAME','LAMP',None),('P3','EMBER','FLAME',None),
+('P6','FALENA1','FLAME EMBER','S1'),       # the escape: P6 P5 P4 P7, and the jump
+('S4','SAIL','',None),('S5','CHOIR','EMBER SAIL',None),('L5','FURNACE','EMBER',None),('L4','GLEAM','',None),
+('B4','SNUFF','',None),('P6','FALENA2','FALENA1 EMBER SNUFF',None),('N2','FIRST','SAIL GLEAM SNUFF',None),
+('P4','HATCH','SAIL',None),('P5','RUBBLE','EMBER FALENA1',None)]
 # optional: vessels of life and salt keepers
-O=[('P2','vaso 1','FAGULHA'),('L6','vaso 2',''),('S7','vaso 3',''),('L7','vaso 4',''),('V2','vaso 5','VELA FORNALHA'),
-('S3','guarda 1','VELA'),('P7','guarda 2','VELA'),('L1','guarda 3','CLARAO'),('B2','guarda 4','SOMBRA'),('V1','guarda 5','SOMBRA')]
+O=[('P2','vial 1','EMBER'),('L6','vial 2',''),('S7','vial 3',''),('L7','vial 4',''),('V2','vial 5','SAIL FURNACE'),
+('S3','keeper 1','SAIL'),('P7','keeper 2','SAIL'),('L1','keeper 3','GLEAM'),('B2','keeper 4','SNUFF'),('V1','keeper 5','SNUFF')]
 SAVE='V3 P1 P5 S1 S6 L2 B1 N1'.split()       # lamps: where you return when you fall
 END='N3'
 def ok(need,f):
@@ -105,7 +105,7 @@ def main():
         new={next(iter(t[1]-s[1])) for s in nx if s[1]==f for t in nx[s] if t[1]!=f}
         k=[g for g in new]
         if not k: order.add(got); return
-        for g in k: walk(f|{g},got+(g,) if g not in('ESCOTILHA','ENTULHO') else got)
+        for g in k: walk(f|{g},got+(g,) if g not in('HATCH','RUBBLE') else got)
     walk(frozenset(),()); print('orders',len(order)); [print('  ',' '.join(o)) for o in sorted(order)]
     # the check itself: each single link lost must be noticed or be a spare
     crit=[f'{a}-{b}' for i,(a,b,_,_) in enumerate(E) if stuck(E[:i]+E[i+1:],A)[1]]; print('links the game cannot lose',len(crit),'spare',sorted({f'{a}-{b}' for a,b,_,_ in E}-set(crit)))
