@@ -115,6 +115,22 @@ PENDULUM
   LANDING opens from below, so the short way back is won, not given.
 - The hatch is drawn as planks between two bars.
 
+SALT
+
+- She falls into THE FALL and cannot climb back: that wants the sail, and the sail is
+  up in TWO HANDS, past a crust in THE GALLERY. So the way out teaches it.
+- THE FALL and THE GALLERY have a siphon: a hanging wall, hot air behind it and a
+  pillar. Without the sail nobody passes, so nobody meets the Choir without it.
+- THE BELL is entered from above, and what falls in does not climb out. The east
+  door is stone and opens when the Choir answers. Its hot air comes with the
+  fight and is not in world.py.
+- THE SKULL lies behind glass: a tank for who comes back with the gleam.
+- SALT CHIMNEY goes up to THE FALL, a round trip. Until the next zone is
+  drawn, its east door leads to the old TURBINE.
+- One creature a room: the singer in THE GALLERY, the crab in SALT TREE, the
+  urchin in SALT CHIMNEY. The statue of SALT TREE wakes in the light.
+- Glass shines on each side by its own cell, for THE BELL has it on one side only.
+
 FORMATS
 
 What everyone builds on. Change one only together with the engine, the test
@@ -478,19 +494,16 @@ only B, so a shot never cuts the melody or the bass.
 
 KNOWN
 
-- Nothing gives the sail yet, powers bit 4, but the lab: SALT will. Its item is v in
-  world.py, kind 61 in memory. Until then nobody goes back up from COUNTERWEIGHT, and
-  later in world.py tells the proof which ways wait for it.
 - Difficulty is still a guess.
-- No room gives the wings any more. The code stays for now.
+- No room gives the wings any more. The code stays until the old rooms leave.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- One frame in thirty-four is late, nearly all with the idol: three shots, its
+- One frame in eighty is late, more than half of them with the idol: three shots, its
   orbs and a blast at once. See make prof.
 - The banks have about 24 KB left, the fixed code 2.7 KB.
 
 NEXT
 
-- Salt, seven rooms, in place of the rooms under COUNTERWEIGHT. The game stays
+- The Press, in place of TURBINE and SHRINE OF GLEAM. The game stays
   whole at every step: old rooms go as the zone that replaces them comes.
 - Then the other zones, one playable step at a time.
