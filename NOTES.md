@@ -130,6 +130,8 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
+- foes.asm runs from bank 4, F700 to FAFF: the creatures. FB00 up is kept for
+  the weapons. think goes there once a frame.
 - far.asm runs from the end of bank 7, F800 up: the map and the ending, when
   nothing else moves. Go there with afar. It may call anything but what changes
   the bank. New bosses should live in a bank the same way.
@@ -141,14 +143,37 @@ THE WATCH
 - Salt statues are moths like Alva, with nobody in the hood. Still on a plinth,
   then two steps. 24 by 28, in cyan. The small moth is 24 by 16, two frames.
 - They are in WATCH in actors.py. The plinth needs one shift and one side, the
-  moth is its own mirror. e and g stand still and are harmless, f walks, bites
-  and takes four shots, n drifts and is harmless. The letter is the upper of
-  two cells above the floor for all of them.
+  moth is its own mirror. e and g stand still and are harmless. The letter is
+  the upper of two cells above the floor for all of them.
 - Scenes chair, lantern and chain are for KEEPER'S HOUSE, THE LANTERN and
   WEIGHT HOUSE: 296, 658 and 314 bytes. The lantern is lit by colours alone.
 - A calm room shows one thing: one shape, one ink, black behind. No clutter.
 - The house has one empty chair, not a table for six. The chain hangs its open
   links between the ledges, so they never cut one in half.
+
+CREATURES
+
+Light moves them, each in its own way, so the lantern is a tool before it is a
+weapon. Dim means asleep and harmless, bright means awake. foes.asm.
+
+- f, the walking statue, stands with its back to you. The lantern, held level at
+  it within 96 pixels, or a shot, wakes it: a creak, a turn, half a second, then
+  it walks to the light. Turn your back and it stops after a second or so. Only
+  awake does it bite, and then it is still again: it had a little of the light
+  it lost. Four shots.
+- a, the clockwork spider, hangs from the ceiling, dim. Over a light it comes
+  down a thread, a tooth of 8 lines at each tick, as far as the lantern or the
+  first floor. A lantern held up to it drives it back. Two shots. It wants black
+  behind it: over scenery its red spreads and the thread is lost.
+- o, the loose wheel, rolls a tooth at each tick, falls off ledges and turns at
+  walls and doors. Nothing breaks it. A shot sends it away from you.
+- n, the small moth, does no harm. It goes to a shot, then to a lamp not yet
+  lit, then to Alva. So it shows where a light is missing, without a word.
+- A tick is 12 frames, an eighth of a bar, so all clockwork keeps the tune.
+- The wheel is one picture: its four shifts are four quarters of a tooth. The
+  spider moves up and down only, so it needs one shift. 768 bytes for both.
+- With three or more in a room and shots flying, one frame in nine is late. Two
+  is a good number.
 
 STONE
 
@@ -168,7 +193,7 @@ KNOWN
 - Music is checked note by note against the machine, not by ear.
 - One frame in thirty-six is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks have about 30 KB left, the fixed code 525 bytes.
+- The banks have about 27 KB left, the fixed code 813 bytes.
 
 NEXT
 
