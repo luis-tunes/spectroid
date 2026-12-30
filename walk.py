@@ -2,13 +2,14 @@
 import sys
 from collections import deque
 from game import *
+import world
 GRAV,FALL,LEAP=0x40,0x60,-0x500; KICK,FAST,RUN,STEER,STOP,DRIFT=32,64,8,12,16,8
 def s8(v): return v-256 if v&0x80 else v
 def s16(v): return v-65536 if v&0x8000 else v
 class Plan:
     def __init__(s,g): s.c=[g.m[sym['CELL']+i] for i in range(704)]; s.wings=g.b('powers')&1
     def at(s,x,y): return s.c[(y>>3)*32+((x&255)>>3)] if 0<=y<176 else 0
-    def hard(s,x,y): return s.at(x,y) in(1,3,4)
+    def hard(s,x,y): c=s.at(x,y); return c in(1,3,4) or c>7
     def floor(s,x,fy,air,was):
         for bx in(x+8,x+15):
             if s.hard(bx,fy): return True
@@ -111,17 +112,29 @@ class Walker:
         for _ in range(3): s.f('')
         assert s.g.m[i]==0,('not taken',s.g.pos)
     def near(s,x,name): s.go(lambda t:t[3]==0 and abs(t[0]-x)<3 and t[1]>>8==116,name)
+def room(name): return world.names.index(name)
 def journey(w,show=lambda:None):
-    g=w.g
-    w.side('E','leave the crash'); w.side('E','gate'); w.side('E','spire'); w.item('WINGS'); w.side('W','back'); w.side('W','back'); w.side('S','down the hole')
-    w.side('W','to the armoury'); w.item('ROCKETS'); w.side('E','back')
+    g=w.g; at=lambda n: g.b('where')==room(n)
+    w.f('_'); assert not g.b('shot0'),'shoots before the lamp'
+    w.side('E','cliff'); w.side('E','gate'); w.near(40,'the lamp to come back to'); assert g.b('camp')==room("KEEPER'S HOUSE")+1
+    w.side('E','house'); w.side('N','stair'); assert at('THE LANTERN')
+    w.go(lambda t:g.b('marks',lamp>>3)>>(lamp&7)&1 or t[3]==0 and 66<=t[0]<=82 and t[1]>>8==100,'THE LAMP') if (lamp:=sym['SHOT']) else 0
+    w.f(''); assert g.mark('lamp'),'the lamp does not light'
+    w.side('S','lantern'); w.side('W','stair down'); w.near(98,'under the small lamp')
+    while g.b('freeze'): w.f('')
+    for i in range(60):
+        w.f('P' if i%20==0 else 'W_' if i%20==9 else 'W')
+        if g.mark('house'): break
+    assert g.mark('house'),'the floor is shut'
+    w.side('S','through the floor'); w.side('S','down the chain'); assert at('RIB SHAFT')
+    w.item('WINGS'); w.side('W','to the armoury'); w.item('ROCKETS'); w.side('E','back')
     w.side('E','bone garden'); w.side('E','skull nest'); w.item('TANK 1'); w.side('W','back'); w.side('W','back'); w.side('S','deeper')
     w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.mark('red'),'door shut'
     w.side('W','silent garden'); w.item('TANK 2'); w.side('E','back'); w.side('E','turbine')
     w.near(186,'face the second door'); [w.f('P') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.mark('blue'),'door shut'
     w.side('E','shrine of haste'); w.item('HASTE'); w.side('W','back'); w.side('W','back'); w.side('S','pipe hall')
-    w.near(36,'face the barrier'); dash(w,'O'); assert g.b('where')==12,g.pos; w.item('TANK 3')
-    w.side('E','back'); dash(w,'P'); w.near(190,'the other barrier'); dash(w,'P'); assert g.b('where')==14,g.pos
+    w.near(36,'face the barrier'); dash(w,'O'); assert at('THE EYE'),g.pos; w.item('TANK 3')
+    w.side('E','back'); dash(w,'P'); w.near(190,'the other barrier'); dash(w,'P'); assert at('ENGINE'),g.pos
     w.side('E','engine'); print('NADIR at',g.pos,'frames',w.n)
 def dash(w,k):
     w.f(k); w.f(''); 
@@ -153,7 +166,7 @@ def fight(w,show=lambda:None):
     print('fight over',f,'over',g.b('over'),'boss',g.b('bosshp'),'late',w.late); return f
 def death(w):
     """Without the safety net: the hero can die, and starts the room again."""
-    g=w.g; w.god=False; g.put('hp',1); g.put('safe',0); g.put('hero',200,3)
+    g=w.g; w.god=False; g.put('hp',1); g.put('safe',0); g.put('hero',150,3)
     for i in range(1500):
         w.f('')
         if g.b('over')==2: break
@@ -174,8 +187,8 @@ def aims(w):
     print('aims eight ways')
 def light(w):
     """The signal lights the scenery, never the rock, and leaves nothing behind."""
-    g=w.g; w.side('E','leave the crash'); lit=dark=rest=0
-    for i in range(420):
+    g=w.g; w.side('E','cliff'); lit=dark=rest=0
+    for i in range(600):
         w.f(''); hot=set()
         for o in range(14):
             h=sym['hero']+o*sym['OBJ']
@@ -188,10 +201,10 @@ def light(w):
     assert lit>40 and dark>250,(lit,dark); print('light falls on',lit,'cells')
 def edges(w):
     """Rock stops a dash that starts inside a barrier; nobody jumps out over the idol."""
-    g=w.g; g.put('powers',7); g.visit(13,226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
+    g=w.g; g.put('powers',7); g.visit(room('PIPE HALL'),226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
     assert g.b('dash')==0,('frozen',g.pos)
-    g.visit(15,30,84); [w.f('') for _ in range(20)]; assert g.pos==(15,30,84),g.pos
-    for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==15,('left the idol',g.pos)
+    g.visit(room('NADIR'),30,84); [w.f('') for _ in range(20)]; assert g.pos==(room('NADIR'),30,84),g.pos
+    for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==room('NADIR'),('left the idol',g.pos)
     print('edges hold')
 def tunes(w):
     """The machine plays every tune as it was written."""
@@ -213,7 +226,7 @@ def pulse(w):
     for wait in(3,40,60):
         g.put('where',0); g.put('playing',0); g.put('fanfare',1); [w.f('') for _ in range(100)]
         while g.b('beat')!=wait: g.to('isr'); g.to('isr.quiet')
-        g.put('where',4); g.put('fanfare',1); w.f(''); n=0
+        g.put('where',room('ARMOURY')); g.put('fanfare',1); w.f(''); n=0
         while g.b('next',1): last=g.b('beat'); g.to('isr'); g.to('isr.quiet'); n+=1; assert n<=48,'it never comes'
         assert last in(47,95) and [g.p.ay[r] for r in order]==[int(first[r]) for r in order],(wait,last)
     g.put('where',0); print('tunes change on the pulse')
@@ -235,7 +248,7 @@ def marks(w):
         for i,v in enumerate((*b,255)): g.m[at+i]=v
         for f in('foe0','foe1'): g.put(f,0)
     lamp=(6,80,40)
-    for m in(20,63):
+    for m in(45,63):
         for want in(0,1):
             things(64|m,*lamp); g.call('things'); assert (g.b('foe0')==6)==(want==1)
             things(128|m,*lamp); g.call('things'); assert (g.b('foe0')==6)==(want==0)
@@ -247,12 +260,12 @@ def marks(w):
     print('marks open and close')
 def lamps(w):
     """A lamp lights by a touch or a shot, opens what waited, and calls the fallen back."""
-    g=w.g; w.side('E','leave the crash'); [w.f('P') for _ in range(20)]; [w.f('') for _ in range(20)]
+    g=w.g; w.side('E','cliff'); [w.f('P') for _ in range(20)]; [w.f('') for _ in range(20)]
     at=sym['THINGS']; cell=sym['CELL']+5*32+9; x,y=g.b('hero',3)&0xF8,g.b('hero',5)+8&0xF8
     lit=lambda a,b:g.m[sym['ABASE']+(b//8)*32+a//8]==0x46
     def put(*b):
         for i,v in enumerate((*b,255)): g.m[at+i]=v
-        g.m[cell]=8; g.call('things')
+        g.m[cell]=8; [g.put(f,0) for f in('foe0','foe1')]; g.call('things')
     put(64|50,63,8,0,64|50,12,x,y,128|50,10,x,y); assert g.b('places')==10 and g.m[cell]==8 and not lit(x,y)
     w.f(''); assert g.b('marks',6)&4 and g.m[cell]==0 and lit(x,y) and g.b('fanfare') and g.b('places')==0,'a touch does not light it'
     g.call('things'); assert g.b('places')==0 and lit(x,y),'it does not stay lit'
@@ -358,10 +371,13 @@ def pictures(w):
     print('every room is as painted')
 IDS={n:int(v) for n,v in re.findall(r'^(S_\S+) EQU (\d+)',open('data.inc').read(),re.M)}
 def sym_of(n): return IDS.get(n)
-def new(): g=Game(False); g.start(); return Walker(g)
+def new(armed=True):
+    g=Game(False); g.start()
+    if armed: n=sym['SHOT']; g.put('marks',g.b('marks',n>>3)|1<<(n&7),n>>3)       # the lamp is lit already
+    return Walker(g)
 def part(k):
-    w=new(); g=w.g
-    if k=='death': w.side('E','leave the crash'); death(w)
+    w=new(k!='play'); g=w.g
+    if k=='death': w.side('E','cliff'); death(w)
     elif k=='aims': aims(w)
     elif k=='tunes': weight(w); pulse(w); tunes(w)
     elif k=='light': light(w)

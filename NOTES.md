@@ -150,6 +150,17 @@ THE WATCH
 - A calm room shows one thing: one shape, one ink, black behind. No clutter.
 - The house has one empty chair, not a table for six. The chain hangs its open
   links between the ledges, so they never cut one in half.
+- The Watch has its six rooms. No shot before the great lamp is lit; the small
+  lamp then takes a shot and opens the floor of KEEPER'S HOUSE. A moth that comes
+  with the great lamp circles the small one, to show where to shoot.
+- Winning the shot wakes nobody. A statue sleeps until Alva's own light is on it,
+  one at a time, and that is so from the first room on.
+- The weight does not ride yet: its shaft is open and leads to the old RIB SHAFT,
+  where the wings now are. The vial of THE GATE can be had with the wings until
+  hot air is in the game. Keeper 5 waits for a mark nobody sets yet.
+- k and y are painted unlit, in dim yellow, for yellow answers to light. y hangs
+  from the rock by a thread.
+- SHOT is an EQU, so the code asks IF and not IFDEF, which only sees DEFINE.
 
 CREATURES
 
@@ -197,5 +208,6 @@ KNOWN
 
 NEXT
 
-- The six rooms of the Watch, on free neighbours and rock drawn by the machine.
+- Pendulum, seven rooms, in place of the rooms under WEIGHT HOUSE. The game stays
+  whole at every step: old rooms go as the zone that replaces them comes.
 - Then the other zones, one playable step at a time.

@@ -34,7 +34,7 @@ def windows(w):
         for i in range(n+2): w.f('Q' if i<n-k-1 or i>=n-k else '')
         early+=g.b('air')
     for k in range(1,12):
-        place(w,186,84)                                   # the ledge in the first room
+        place(w,178,84)                                   # the ledge in the first room
         while not g.b('air'): w.f('P')
         for _ in range(k-1): w.f('P')
         w.f('PQ'); late+=s16(g.b('hero',8)+256*g.b('hero',9))<0
@@ -61,11 +61,12 @@ def thrown(w):
         d=(g.b('hero',3)-60)*way; assert 12<=d<=40 and g.b('air')==0,(side,d)
 def visit(w,n):
     """Into room n from next door, on some ground."""
-    g=w.g; [g.put(v,0) for v in('pace','part','freeze')]; north,_,west,east=world.near[n]
+    g=w.g; [g.put(v,0) for v in('pace','part','freeze')]; north,south,west,east=world.near[n]
     if west is not None: g.put('where',west); g.put('hero',230,3)
     elif east is not None: g.put('where',east); g.put('hero',0,3)
-    else: g.put('where',north); g.put('hero',148,5)
-    w.f(''); assert g.b('where')==n
+    elif north is not None: g.put('where',north); g.put('hero',148,5)
+    else: g.put('where',south); g.put('hero',world.rooms[south][2][0].index(' ')*8+8,3); g.put('hero',0,5); g.put('hero',252,9)
+    w.f(''); assert g.b('where')==n,(n,g.pos,w.state(),g.b('freeze'),g.b('stun'))
     p=Plan(g); place(w,*next((x,y) for x in range(60,200,8) for y in range(4,146) if p.floor(x,y+28,0,0) and not any(p.hard(x+i,y+k) for i in(7,16) for k in(3,15,27))))
 def same(w,n,frames=500):
     """Any keys at all, in room n: the plan's physics and the machine's never part."""

@@ -13,7 +13,7 @@ class Rec(Port):
 class Shooter(Walker):
     def f(s,k=''):
         g=s.g; x,y=g.b('hero',3),g.b('hero',5); face=g.b('face')
-        if g.b('where')!=15 and '_' not in k and s.n%9==0:
+        if g.b('where')!=room('NADIR') and '_' not in k and s.n%9==0:
             for o in('foe0','foe1','foe2'):
                 dx,dy=g.b(o,3)-x,g.b(o,5)+8-y-12; up='W' if dy<0 else 'D'
                 if not g.b(o) or 'S' in k or 'A' in k: continue
