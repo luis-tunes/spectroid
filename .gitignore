@@ -15,5 +15,7 @@ lens.d
 lens.tap
 moth.d
 bell.d
+nadir.d
 moth.tap
 bell.tap
+nadir.tap

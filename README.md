@@ -44,6 +44,7 @@ BUILD
     make lens   lens.tap, the first meeting with Falena, played by itself
     make moth   moth.tap, her second meeting, the same way
     make bell   bell.tap, the Choir, the same way
+    make nadir  nadir.tap, the First, the same way
 
 Needs sjasmplus, zx0 (https://github.com/einar-saukas/ZX0) and
 pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
@@ -75,6 +76,8 @@ FILES
     lens.py falena.py   the rooms of make lens, and the test that plays them
     moth.py falena2.py  the same for her second meeting
     bell.py choir.py    the same for the Choir
+    first.py            the First, drawn
+    nadir.py thefirst.py  its room alone, and a robot that plays it
     check.py        shape, doors, things and colours of the rooms
     way.py          walks every room with the real physics, looking for traps
     mem.py          the memory map

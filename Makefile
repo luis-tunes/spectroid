@@ -1,10 +1,10 @@
-spectroid.tap: spectroid.asm swift.asm sound.asm far.asm moves.asm foes.asm light.asm choir.asm dzx0.asm data.inc rooms.inc map.inc
+spectroid.tap: spectroid.asm swift.asm sound.asm far.asm moves.asm foes.asm light.asm choir.asm first.asm dzx0.asm data.inc rooms.inc map.inc
 	sjasmplus --nologo --msg=war --sym=spectroid.sym spectroid.asm
 
-rooms.npz: world.py scenes.py skies.py rock.py paint.py
+rooms.npz: world.py scenes.py skies.py first.py rock.py paint.py
 	python3 paint.py
 
-data.inc: data.py rooms.npz actors.py music.py world.py
+data.inc: data.py rooms.npz actors.py first.py music.py world.py
 	python3 data.py
 
 rooms.inc map.inc: data.inc
@@ -82,8 +82,20 @@ bell.tap: spectroid.tap bell.py
 	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
 	cp bell.d/spectroid.tap bell.tap
 
-clean:
-	rm -rf lab.d lens.d moth.d bell.d
-	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap spectroid.tap
+# The First, alone: nadir.tap
+nadir: nadir.tap
+	python3 thefirst.py
 
-.PHONY: test fuzz prof film lab lens moth bell clean check mem look people
+nadir.tap: spectroid.tap nadir.py
+	mkdir -p nadir.d
+	cp *.py *.asm rooms.npz nadir.d
+	cat nadir.py >>nadir.d/world.py
+	cd nadir.d && python3 paint.py 0 1 2 && python3 data.py && \
+	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
+	cp nadir.d/spectroid.tap nadir.tap
+
+clean:
+	rm -rf lab.d lens.d moth.d bell.d nadir.d
+	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap nadir.tap spectroid.tap
+
+.PHONY: test fuzz prof film lab lens moth bell nadir clean check mem look people
