@@ -2301,8 +2301,9 @@ puff:   ld a,(foe1)
         call nc,.one
         ld iy,ghost1
         ld a,(ix+X)
+        cp 218                  ; no room for it in the last column
+        ret nc
         add a,30
-        ret c
 .one:   and $F8
         ld (iy+X),a
         ld a,(ix+Y)
