@@ -245,6 +245,25 @@ def marks(w):
     g.call('gate',8); assert g.m[cell]==0 and g.m[cell+1]==9 and g.b('marks',5)&1
     g.m[cell]=8; g.call('things'); assert g.m[cell]==0
     print('marks open and close')
+def lamps(w):
+    """A lamp lights by a touch or a shot, opens what waited, and calls the fallen back."""
+    g=w.g; w.side('E','leave the crash'); [w.f('P') for _ in range(20)]; [w.f('') for _ in range(20)]
+    at=sym['THINGS']; cell=sym['CELL']+5*32+9; x,y=g.b('hero',3)&0xF8,g.b('hero',5)+8&0xF8
+    lit=lambda a,b:g.m[sym['ABASE']+(b//8)*32+a//8]==0x46
+    def put(*b):
+        for i,v in enumerate((*b,255)): g.m[at+i]=v
+        g.m[cell]=8; g.call('things')
+    put(64|50,63,8,0,64|50,12,x,y,128|50,10,x,y); assert g.b('places')==10 and g.m[cell]==8 and not lit(x,y)
+    w.f(''); assert g.b('marks',6)&4 and g.m[cell]==0 and lit(x,y) and g.b('fanfare') and g.b('places')==0,'a touch does not light it'
+    g.call('things'); assert g.b('places')==0 and lit(x,y),'it does not stay lit'
+    put(64|51,63,8,0,128|51,11,x+48,y); w.f('P'); assert g.b('places')==11 and not g.b('marks',6)&8
+    w.f('P_')
+    for _ in range(30): w.f('')
+    assert g.b('marks',6)&8 and g.m[cell]==0 and lit(x+48,y),'a shot does not light it'
+    x=g.b('hero',3)&0xF8; put(9,x,y); w.f(''); assert g.b('camp')==g.b('where')+1 and lit(x,y),'the lamp does not save'
+    here=g.b('where'); w.side('E','away from the lamp'); g.put('over',2); g.put('wait',1)
+    for _ in range(3): w.f('')
+    assert g.b('where')==here and g.b('hero',3)&0xF8==x,'the lamp does not call back'; print('lamps light')
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np
@@ -267,6 +286,7 @@ def part(k):
     elif k=='edges': edges(w)
     elif k=='marks': marks(w)
     elif k=='pictures': pictures(w)
+    elif k=='lamps': lamps(w)
     elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
@@ -276,5 +296,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','pictures'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures'),1)
     print('ok')

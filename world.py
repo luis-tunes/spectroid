@@ -2,7 +2,7 @@
 #   # solid   = ledge you can jump through   R rocket door   B barrier (dash)
 #   L H X rock, hatch or silk that a mark opens
 #   lower case marks things: s start, w wings, r rockets, d dash, t tank
-#   l lamp, c crawler, i idol
+#   l lamp, c crawler, i idol, k m y lamps to light: see gives
 W,H=32,22
 def room(theme,back,art): 
     a=[l.ljust(W)[:W] for l in art.strip('\n').split('\n')]; assert len(a)==H,(back,len(a)); return theme,back,a
@@ -54,7 +54,8 @@ rooms=[
 names=['CRASH SITE','THE GATE','BROKEN SPIRE','SHRINE OF WINGS','ARMOURY','RIB SHAFT','BONE GARDEN','SKULL NEST','SILENT GARDEN','DEEP SHAFT','TURBINE','SHRINE OF HASTE','THE EYE','PIPE HALL','ENGINE','NADIR']
 # where each room stands on the map, across and down
 at=[(n%4,n//4) for n in range(len(rooms))]
-# by theme: stone, tune, colour on the map, whether the lamps spit
+# by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
+# changes, a mark and the theme whose line it follows until then
 zones=[('vigia','surface',0x48,0),('sal','overgrowth',0x60,1),('lagar','foundry',0x50,1),('vigia','surface',0x58,1)]
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,5,0,2),(None,None,1,3),(None,None,2,None),
@@ -66,3 +67,7 @@ for n,r in enumerate(near):
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
 opens={8:{'R':'red'},9:{'R':'red'},10:{'R':'blue'},11:{'R':'blue'}}
 when={}
+# the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
+gives={}
+# the mark that lets the hero shoot, or None if nothing must happen first
+shot=None

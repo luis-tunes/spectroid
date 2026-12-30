@@ -70,7 +70,8 @@ and this text, in the same commit.
   must meet the one next door. at is its place on the map, on a grid of any
   size: the boxes shrink to fit.
 - Zones: world.py, a line for each theme: stone, tune, colour on the map,
-  whether its lamps spit. The engine knows no room by number.
+  whether its lamps spit. A line may end in a mark and another theme: until the
+  mark is there the zone is like that one. The engine knows no room by number.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
 - Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops,
@@ -100,7 +101,12 @@ and this text, in the same commit.
 - Cells: 0 empty, 1 rock, 2 ledge, 3 rocket door, 4 barrier, 8 L, 9 H, 10 X.
   From 8 up they are rock until a mark opens them. 5 to 7 are kept for hot
   air, hidden cells and ledges of the dark.
-- Scripts have no format yet. The engine defines it.
+- Events: there is no script. A lamp sets a mark, and what depends on the mark
+  follows: cells open, things come or go, the zone's tune changes, the hero may
+  shoot. gives in world.py names the mark: m by a touch, with a tune that
+  answers, y by a shot. A lit lamp colours the nine cells round it. k is a lamp
+  to come back to. At most three of these a room. In memory they are kinds 9 k,
+  10 m, 11 y and 12 lit.
 
 MEMORY
 

@@ -25,6 +25,11 @@ DRIFT   EQU 8
 EMPTY   EQU 0                   ; cells
 ROCK    EQU 1
 BARRIER EQU 4
+SAVE    EQU 9                   ; places: a lamp to come back to
+TOUCH   EQU 10                  ; one that a touch lights
+STRIKE  EQU 11                  ; one that a shot lights
+LIT     EQU 12                  ; one that is lit
+PLACES  EQU 3
 PLANK   EQU 2
 RDOOR   EQU 3
 WALL    EQU 4
@@ -337,18 +342,31 @@ copy32: REPT 32
         ret
 
 ; HL = what is known of the zone of room A: stone, colour on the map, whether
-; its lamps spit, bank and place of its tune.
+; its lamps spit, bank and place of its tune. Last come a mark and the zone
+; it is like until then.
 zoneof: ld hl,themes
         ld e,a
         ld d,0
         add hl,de
         ld a,(hl)
-        ld e,a
+.like:  add a,a
         add a,a
-        add a,e
         add a,a
         ld e,a
-        ld hl,zones
+        ld hl,zones+6
+        add hl,de
+        ld a,(hl)
+        or a
+        jr z,.this
+        push hl
+        call marked
+        pop hl
+        jr nz,.this
+        inc hl
+        ld a,(hl)
+        ld d,0
+        jr .like
+.this:  ld de,-6
         add hl,de
         ret
 
@@ -519,16 +537,133 @@ gate:   ld e,a
         jr nz,.find
         cp e
         jr nz,.find
-        push de
         ld a,d
-        and 63
+; Mark A comes true, and whatever waited for it opens.
+fulfil: and 63
+        or 64
+        ld (.mark),a
         call mark
+        ld hl,THINGS
+.find:  ld a,(hl)
+        cp 255
+        jr z,.done
+        inc hl
+        cp 64
+        jr c,.skip
+        ld d,a
+        jr .find
+.skip:  cp OPEN
+        jr nz,.other
+.mark   EQU $+1
+        ld a,0
+        cp d
+        ld a,(hl)
+        push de
+        push hl
+        call z,clear
+        pop hl
         pop de
-        ld a,e
-        call clear
-        call renew
+.other: inc hl
+        inc hl
+        jr .find
+.done:  call renew
         call reveal
         ld hl,sfxdoor
+        jp sound
+
+; The place at IY lights up, and its mark comes true.
+happen: ld b,(iy+1)
+        ld c,(iy+2)
+        ld (iy+0),0
+        call shine
+        ld a,(iy+3)
+        call fulfil
+        jp zone
+
+; Light the nine cells round B, C.
+shine:  ld a,c
+        and $F8
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,b
+        rrca
+        rrca
+        rrca
+        and 31
+        ld e,a
+        ld d,0
+        add hl,de
+        ld de,ABASE-33
+        add hl,de
+        ld de,30
+        ld b,3
+.row:   ld (hl),$46
+        inc hl
+        ld (hl),$46
+        inc hl
+        ld (hl),$46
+        add hl,de
+        djnz .row
+        ret
+
+; Places the hero touches: a lamp to come back to, or one that sets a mark.
+touch:  ld a,(spot)             ; none in most rooms
+        cp low places
+        ret z
+        ld iy,places
+        ld b,PLACES
+.next:  push bc
+        ld a,(iy+0)
+        cp SAVE
+        jr c,.no
+        cp STRIKE
+        jr nc,.no
+        ld a,(iy+1)
+        add a,4
+        ld b,a
+        ld a,(iy+2)
+        add a,4
+        ld c,a
+        call herod
+        ld hl,14<<8|20
+        call near
+        jr c,.yes
+.no:    ld de,4
+        add iy,de
+        pop bc
+        djnz .next
+        ret
+.yes:   pop bc
+        ld a,(iy+0)
+        cp SAVE
+        jr z,.save
+        call happen
+        jp answer
+.save:  ld a,(air)              ; stand there first
+        or a
+        ret nz
+        ld hl,where
+        ld a,(camp)
+        dec a
+        cp (hl)
+        ret z
+        ld a,(hl)
+        inc a
+        ld (camp),a
+        ld a,(hero+X)
+        ld (campx),a
+        ld a,(hero+Y)
+        ld (campy),a
+        ld a,(maxhp)
+        ld (hp),a
+        ld b,(iy+1)
+        ld c,(iy+2)
+        call shine
+        call renew
+        call reveal
+        ld hl,sfxitem
         jp sound
 
 ; Remove every cell of kind A from CELL, ABASE and BG.
@@ -573,6 +708,11 @@ clear:  ld (.kind),a
 ; one that needs a mark, or with 128, that needs it missing.
 things: xor a
         ld (lair),a
+        ld (places),a
+        ld (places+4),a
+        ld (places+8),a
+        ld hl,places
+        ld (spot),hl
         ld hl,THINGS
         ld ix,foe0
 .next:  ld a,(hl)
@@ -606,12 +746,39 @@ things: xor a
         call clear
         pop hl
         jr .next
+.place: push hl
+        cp LIT
+        jr z,.lit
+        ld hl,(spot)
+        ld (hl),a
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (hl),c
+        inc hl
+        ld e,a
+        ld a,(last)
+        ld (hl),a
+        inc hl
+        ld (spot),hl
+        ld a,e
+        cp SAVE
+        jr nz,.placed
+        ld a,(camp)
+        dec a
+        ld hl,where
+        cp (hl)
+        jr nz,.placed
+.lit:   call shine
+.placed: pop hl
+        jp .next
 .lair:  ld (lair),a
         jr .next
 .live:  cp 1                    ; start
         jr z,.next
         cp 8                    ; idol
         jr z,.lair
+        jr nc,.place
         cp 6
         jr nc,.foe
         ld iy,item
@@ -625,7 +792,7 @@ things: xor a
         ld (iy+INK),$46
         ld a,(last)             ; to mark when taken
         ld (iy+LIFE),a
-        jr .next
+        jp .next
 .foe:   ld (ix+ALIVE),a
         ld (ix+X),b
         cp 7
@@ -1441,6 +1608,7 @@ think:  ld hl,clock
         call shots
         call orbs
         call pickup
+        call touch
         ld a,(lair)
         or a
         push af
@@ -2373,6 +2541,13 @@ aimed:  ld a,(aim)
 
 ; A = 0 beam, 1 rocket.
 fire:   ld e,a
+        IFDEF SHOT              ; not before that has happened
+        push de
+        ld a,SHOT
+        call marked
+        pop de
+        ret z
+        ENDIF
         ld iy,shot0
         ld b,3
 .find:  ld a,(iy+ALIVE)
@@ -2626,7 +2801,35 @@ boom:   dec (ix+TIME)
         ret
 
 ; Has the shot IX at BC hit anyone? Carry if so, and it hurts them.
-target: ld iy,foe0
+target: ld a,(spot)
+        cp low places
+        jr z,.foes
+        ld iy,places
+        ld a,PLACES
+.place: ld (count),a
+        ld a,(iy+0)
+        cp STRIKE
+        jr nz,.miss
+        ld a,(iy+1)
+        add a,4
+        ld d,a
+        ld a,(iy+2)
+        add a,4
+        ld e,a
+        ld hl,10<<8|12
+        call near
+        jr nc,.miss
+        push bc
+        call happen
+        pop bc
+        scf
+        ret
+.miss:  ld de,4
+        add iy,de
+        ld a,(count)
+        dec a
+        jr nz,.place
+.foes:  ld iy,foe0
         ld a,4
 .next:  ld (count),a
         ld a,(iy+ALIVE)
@@ -2986,6 +3189,13 @@ orb:    ld a,(ix+ALIVE)
         ret
 
 ; Items: 2 wings, 3 rockets, 4 dash, 5 tank.
+answer: ld a,B_FOUND            ; the tune that answers
+        ld hl,T_FOUND
+        call play
+        ld a,180                ; two bars, less than a pulse early
+        ld (fanfare),a
+        ret
+
 pickup: ld ix,item
         ld a,(ix+ALIVE)
         or a
@@ -3002,11 +3212,7 @@ pickup: ld ix,item
         ret nc
         ld a,(ix+LIFE)
         call mark
-        ld a,B_FOUND
-        ld hl,T_FOUND
-        call play
-        ld a,180                ; two bars, less than a pulse early
-        ld (fanfare),a
+        call answer
         ld a,(ix+ALIVE)
         ld (ix+ALIVE),0
         ld hl,powers
@@ -3423,7 +3629,14 @@ ending: ld ix,hero
         ld (hp),a
         ld a,60
         ld (safe),a
-        ld a,(backx)
+        ld a,(camp)             ; the last lamp, or where the room began
+        or a
+        jr z,.here
+        dec a
+        ld (where),a
+        ld hl,(campx)
+        ld (backx),hl
+.here:  ld a,(backx)
         ld (hero+X),a
         ld a,(backy)
         ld (hero+Y),a
@@ -3919,6 +4132,11 @@ face:   db 0
 air:    db 0
 stride: db 0
 wasy:   db 0
+camp:   db 0                    ; room of the last lamp and one, 0 none
+campx:  db 0
+campy:  db 0
+places: ds PLACES*4             ; kind, x, y, mark
+spot:   dw 0
 backx:  db 0
 backy:  db 0
 tint:   db 0                    ; the halo's colour and how far down it is

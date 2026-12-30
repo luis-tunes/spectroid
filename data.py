@@ -32,7 +32,7 @@ for k,(v,m) in A.items():
         spr(k,v,m,3)
         if k not in('boom0','boom1','boom2','wing','pod','haste','tank'): spr(k+'_l',v[:,::-1],m[:,::-1],3)
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w},0,0,0\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlci')}; OPEN=63
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
@@ -50,8 +50,10 @@ for n in range(len(world.rooms)):
             if c in kinds:
                 if c in 'wrdt': th+=need(f'!{c}{n}')                    # an item, until it is taken
                 elif (n,c) in world.when: th+=need(world.when[n,c])
+                if c in 'my': m=world.gives[n,c]; th+=need(m)+bytes((LIT,x*8,y*8))+need('!'+m)
                 th+=bytes((kinds[c],x*8 & 0xFE,y*8))
     for c,m in world.opens.get(n,{}).items(): assert any(c in r for r in art); th+=need(m)+bytes((OPEN,cells[c],0))
+    assert sum(c in 'kmy' for r in art for c in r)<4,('too many places',n)
     assert len(th)<64,('too many things',n)
     bits=bits&~(np.kron(np.array([[c in rock.ROCK for c in r] for r in art]),np.ones((8,8)))>0)   # the game lays the rock
     pix=np.packbits(bits,axis=1).T.tobytes(); rest=at.astype('uint8').tobytes()+bytes(cell)+bytes(th)+b'\xff'
@@ -63,7 +65,8 @@ byte=lambda v:255 if v is None else v
 low.write('rooms:\n'); [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p,r in rec]
 low.write('names:\n'); [low.write(f' db "{s.center(16)}"\n') for s in world.names]
 low.write('themes: db '+','.join(str(r[0]) for r in world.rooms)+'\n')
-low.write('zones:\n'); [low.write(f' db {used.index(s)},{c},{h},B_{t.upper()}\n dw T_{t.upper()}\n') for s,t,c,h in world.zones]
+low.write('zones:\n'); [low.write(f' db {used.index(s)},{c},{h},B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n') for s,t,c,h,*u in world.zones]
+if world.shot: low.write(f'SHOT EQU {mark(world.shot)}\n')
 # the map: boxes as large as fit
 mw,mh=(max(p[i] for p in world.at)+1 for i in(0,1)); gap=2 if mw<6 else 1; bw=min(5,30//mw-gap); bh=min(3,18//mh-1)
 ox,oy=16-(mw*(bw+gap)-gap)//2,4+(17-mh*(bh+1))//2
