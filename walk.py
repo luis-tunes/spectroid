@@ -134,9 +134,14 @@ def journey(w,show=lambda:None):
         if g.mark('house'): break
     assert g.mark('house'),'the floor is shut'
     while at("KEEPER'S HOUSE"): w.f('')                  # the lamp takes its time, then the floor goes
-    w.side('S','down the chain'); assert at('RIB SHAFT')
-    w.item('WINGS'); w.side('W','to the armoury'); w.item('EMBER'); w.side('E','back')
-    w.side('E','bone garden'); w.side('E','skull nest'); w.item('TANK 1'); w.side('W','back'); w.side('W','back'); w.side('S','deeper')
+    ride(w,'D'); w.side('E','landing'); w.side('E','great cog'); w.item('EMBER'); w.side('W','back')
+    w.near(56,'before the crust'); [w.f('P') for _ in range(3)]; throw(w); [w.f('') for _ in range(60)]
+    if g.b('where')==room('GREAT COG'): w.side('S','through the crust')
+    assert g.mark('crust') and at('WICKWORKS'),'the crust holds'
+    if 'wick' in world.gives.values(): burn(w)
+    w.side('E','wickworks'); n=0
+    while not g.mark('falena'): w.f(''); n+=1; assert n<4000,'Falena never goes'
+    print('Falena goes after',n); w.side('W','the lens'); w.side('W','wickworks'); w.side('S','the rope'); w.side('S','counterweight'); assert at('DEEP SHAFT')
     w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(40)]; assert g.mark('red'),'door shut'
     w.side('W','silent garden'); w.item('TANK 2'); w.side('E','back'); w.side('E','turbine')
     w.near(186,'face the second door'); [w.f('P') for _ in range(3)]; throw(w); [w.f('') for _ in range(40)]; assert g.mark('blue'),'door shut'
@@ -148,6 +153,13 @@ def throw(w,k=''):
     """Hold until the ember is ready, and let go."""
     for _ in range(22): w.f(k+'A')
     w.f(k)
+def ride(w,k):
+    g=w.g; r=g.b('where'); w.go(lambda t:t[3]==0 and t[1]>>8==100 and 100<=t[0]<=130,'the counterweight'); n=0
+    while g.b('where')==r or g.b('ride'): w.f(k if g.b('where')==r else ''); n+=1; assert n<200,'it does not move'
+def burn(w):
+    g=w.g; w.near(104,'the end of the wick'); w.f('P'); throw(w); n=0
+    while not g.mark('wick'): w.f(''); n+=1; assert n<400,'the wick does not burn'
+    [w.f('') for _ in range(90)]                              # what opens takes its time
 def dash(w,k):
     w.f(k); w.f(''); 
     for _ in range(30): w.f('')
@@ -244,7 +256,7 @@ def pulse(w):
     for wait in(3,40,60):
         g.put('where',0); g.put('playing',0); g.put('fanfare',1); [w.f('') for _ in range(100)]
         while g.b('beat')!=wait: g.to('isr'); g.to('isr.quiet')
-        g.put('where',room('ARMOURY')); g.put('fanfare',1); w.f(''); n=0
+        g.put('where',room('SILENT GARDEN')); g.put('fanfare',1); w.f(''); n=0
         while g.b('next',1): last=g.b('beat'); g.to('isr'); g.to('isr.quiet'); n+=1; assert n<=48,'it never comes'
         assert last in(47,95) and heard(g.p.ay)==heard(first),(wait,last,heard(g.p.ay),heard(first))
     g.put('where',0); print('tunes change on the pulse')

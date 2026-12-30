@@ -13,7 +13,7 @@ def gains(n):
     a=world.rooms[n][2]
     for y,l in enumerate(a):
         for x,c in enumerate(l):
-            g=POWER.get(c) or world.gives.get((n,c)) or ('t' if c=='t' else None)
+            g=POWER.get(c) or world.gives.get((n,c)) or (world.when.get((n,c),'')[1:] if c=='F' else None) or ('t' if c=='t' else None)
             if c=='H' and world.rooms[n][2][(y+1)%22][x]==' ': g=world.opens.get(n,{}).get(c)        # by a head from below
             if c=='y' and (w:=cord(a,x,y)):                     # at the end of a wick: any cell of it will do
                 for i,j in w: yield '~',g,i*8+4,j*8+4
@@ -28,7 +28,7 @@ def cord(a,x,y):
 ALL=frozenset(g for n in range(len(world.rooms)) for _,g,_,_ in gains(n) if g!='t')
 def there(n,c,p):
     m=world.when.get((n,'y' if c=='~' else c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
-KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1}
+KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1,'p':1}
 END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),None)      # no idol, no end yet
 class Room(Plan):
     def __init__(s,n,p):
@@ -72,7 +72,8 @@ def flood(p,seeds):
         if n==END: hit.setdefault(('end',n),set()).add(i)
         for c,g,ix,iy in spots[n]:
             dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
-            if c=='H':
+            if c=='F': hit.setdefault((g,n),set()).add(i)
+            elif c=='H':
                 if dx<5 and 0<=(s0[1]>>8)+2-iy<6: hit.setdefault((g,n),set()).add(i)
             elif dx<12 and dy<18 or c in'y~' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
         r=rooms.get(n) or rooms.setdefault(n,Room(n,p)); near=check.near(n)
@@ -138,7 +139,7 @@ def prove(say=print):
         for side,o in check.near(m).items():
             if o is None or not check.gaps(m)[side]: continue
             ps=ways.get((m,side))
-            if not ps: bad.append(f'{name(m)}: the way {side} is never used'); continue
+            if not ps: (m,side) in world.later or bad.append(f'{name(m)}: the way {side} is never used'); continue
             least=[q for q in ps if not any(r<q for r in ps)]; line.append(f'{side} {name(o)}'+(f' ({" or ".join(" ".join(sorted(q)) for q in least)})' if frozenset() not in least else ''))
         say(f'{name(m):16} {", ".join(line)}')
     return bad

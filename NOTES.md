@@ -97,6 +97,18 @@ reached from anywhere, falls included. Run it after any change to a door.
 - Milestones: the Watch, Pendulum and the escape, Salt,
   the Press, Pitch, Nadir, polish.
 
+PENDULUM
+
+- The counterweight brings her down to WEIGHT LANDING. EMBER lies in HOURGLASS and
+  opens the crust of GREAT COG, the way she came. WICKWORKS teaches the wick: it
+  runs along the floor, so an ember lands on it from anywhere, and into a case
+  where no flame gets in. The moth there flies to the lamp that waits.
+- THE LENS: she comes in inside the silk and can only go on. Its mark, falena,
+  opens the silk and the stone between WICKWORKS and THE ROPE.
+- Down is always open, up is hot air and wants the sail. The hatch under WEIGHT
+  LANDING opens from below, so the short way back is won, not given.
+- The hatch is drawn as planks between two bars.
+
 FORMATS
 
 What everyone builds on. Change one only together with the engine, the test
@@ -376,9 +388,11 @@ only B, so a shot never cuts the melody or the bass.
 
 KNOWN
 
-- Nothing gives the sail yet, powers bit 4, but the lab: the Pendulum will.
+- Nothing gives the sail yet, powers bit 4, but the lab: SALT will. Until then
+  nobody goes back up from COUNTERWEIGHT, and later in world.py tells the proof
+  which ways wait for it.
 - Difficulty is still a guess.
-- The wings are optional: ember and gleam are enough to reach the idol.
+- No room gives the wings any more. The code stays until the sail has its item.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
 - One frame in thirty-two is late, nearly all with the idol: three shots, its
@@ -387,6 +401,6 @@ KNOWN
 
 NEXT
 
-- Pendulum, seven rooms, in place of the rooms under WEIGHT HOUSE. The game stays
+- Salt, seven rooms, in place of the rooms under COUNTERWEIGHT. The game stays
   whole at every step: old rooms go as the zone that replaces them comes.
 - Then the other zones, one playable step at a time.
