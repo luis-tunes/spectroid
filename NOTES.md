@@ -87,8 +87,13 @@ and this text, in the same commit.
 - Sprites: actors.py, a name and two bitmaps, picture and mask, 24 wide or 8.
   28 rows for the hero, 16 for foes and items, 24 for blasts, 9 for shots.
   In memory each row is keep-mask, pixels, a byte at a time, one column
-  wider than drawn, four shifts of 2 pixels. Items have one shift.
-  NAME becomes S_NAME, and S_NAME_L is its mirror.
+  wider than drawn, four shifts of 2 pixels. Items have one shift. A shift
+  whose outer column is empty is kept, and drawn, without it.
+  NAME becomes S_NAME, and S_NAME_L looks left. Left is right drawn backwards,
+  through a table, a little slower. The names in TWICE in data.py keep both
+  sides: the ones on screen when a frame is short.
+- A sprite's entry is five bytes: bank, height, address, and flags. Bits 0 to 3
+  a full four columns at that shift, 4 a small one, 7 drawn backwards.
 - Hero: pace is speed, 64 is two pixels a frame, part what is left of a step.
   Set pace to push. While stun counts down the keys do nothing. The numbers are
   at the top of spectroid.asm and again in walk.py, which must move alike.
@@ -123,6 +128,8 @@ MEMORY
 - Banks 0 4 sprites, then some in 6. 6 the zones' tunes. 7 the idol's and the
   item's. Rooms fill what is left of all, 1 and 3 first.
 - 2 and 5 are always there: code and screen.
+- Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
+  4 to 7, so half the sprites would be slower there. Not tried yet.
 - far.asm runs from the end of bank 7, F800 up: the map and the ending, when
   nothing else moves. Go there with afar. It may call anything but what changes
   the bank. New bosses should live in a bank the same way.
@@ -161,7 +168,7 @@ KNOWN
 - Music is checked note by note against the machine, not by ear.
 - One frame in thirty-four is late, nearly all with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks have about 13 KB left, the fixed code 749 bytes.
+- The banks have about 30 KB left, the fixed code 525 bytes.
 
 NEXT
 

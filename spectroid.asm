@@ -1399,14 +1399,16 @@ erase:  ld b,a
         ret
 
 ; Draw object IX into BUF. Sprites hold keep-mask, pixels; four shifts.
-draw:   ld a,(ix+SPR)
+draw:   ld a,(ix+SPR)           ; five bytes a picture
         cp 255
         ret z
         ld l,a
         ld h,0
+        ld d,h
+        ld e,l
         add hl,hl
         add hl,hl
-        add hl,hl
+        add hl,de
         ld de,sprites
         add hl,de
         ld a,(hl)
@@ -1418,69 +1420,121 @@ draw:   ld a,(ix+SPR)
         inc hl
         ld d,(hl)
         inc hl
-        ld c,(hl)               ; width
+        ld c,(hl)               ; see FORMATS
         ld (ix+CUR+2),b
-        ld (ix+CUR+3),c
         ld a,(ix+INK)
         ld (ix+CUR+4),a
-        ld (ix+CUR+6),c
-        ld a,(ix+X)             ; DE += shift * height * width * 2
-        rrca
-        and 3
-        jr z,.at
-        push bc
-        ld h,0
-        ld l,b
-        add hl,hl
-        add hl,hl
-        bit 2,c
-        jr z,.w
-        add hl,hl
-.w:     ex de,hl
-        ld b,a
-.sh:    add hl,de
-        djnz .sh
-        ex de,hl
-        pop bc
-.at:    ld a,(ix+X)
-        rrca
-        rrca
-        rrca
-        and 31
-        ld (ix+CUR),a
-        ld (ix+CUR+5),a
+        ld a,(ix+X)             ; the column, and the picture with its shift
         ld l,a
-        ld a,(ix+X)
         rrca
         rrca
         rrca
+        ld h,a
         and $C0
         xor (ix+SPR)
         ld (ix+CUR+7),a
-        ld a,l
-        bit 2,c
-        jr z,.tint
+        ld a,h
+        and 31
+        ld (ix+CUR),a
+        ld (ix+CUR+5),a
+        ld (ix+CUR+3),2
+        ld (ix+CUR+6),2
+        bit 4,c
+        jr nz,.data
+        ld (ix+CUR+3),4
         ld (ix+CUR+6),3
-        bit 2,(ix+X)
-        jr z,.tint
+        ld a,l
+        and 6
+        add a,4
+        bit 7,c
+        jr z,$+4
+        sub 2
+        and 8
+        jr z,.data
         inc (ix+CUR+5)
-.tint:
-        ld a,(ix+Y)
+.data:  ld a,l                  ; past the shifts before this one
+        rrca
+        bit 7,c
+        jr z,$+4
+        neg                     ; the mirror of 2 is 6
+        and 3
+        jr z,.at
+        push bc
+        ex de,hl
+        ld e,b
+        sla e
+        ld d,0
+        ld b,a
+        bit 4,c
+        jr nz,.thin
+.sh:    add hl,de
+        add hl,de
+        add hl,de
+        rrc c
+        jr nc,$+3
+        add hl,de
+        djnz .sh
+        ld a,c
+        ex de,hl
+        pop bc
+        res 0,c                 ; bit 0 is now that of this shift
+        and 1
+        or c
+        ld c,a
+        jr .at
+.thin:  add hl,de
+        add hl,de
+        djnz .thin
+        ex de,hl
+        pop bc
+.at:    ld a,(ix+Y)
         ld (ix+CUR+1),a
         rrca
         rrca
         rrca
         ld h,a
         and $E0
-        or l
+        or (ix+CUR)
         ld l,a
         ld a,h
         and $1F
         or high BUF
         ld h,a
-        bit 2,c
-        jr z,.two
-        ex de,hl                ; sprites start on an even address
+        ld a,(ix+X)
+        and 6
+        bit 7,c
+        jr nz,.mirror
+        bit 4,c
+        jp nz,.two
+        bit 0,c
+        jr nz,.four
+        cp 4                    ; three: the first or the last
+        jr c,$+3
+        inc l
+        ex de,hl
+.r3:    REPT 2
+        ld a,(de)
+        and (hl)
+        inc l
+        or (hl)
+        inc hl
+        ld (de),a
+        inc e
+        ENDR
+        ld a,(de)
+        and (hl)
+        inc l
+        or (hl)
+        inc hl
+        ld (de),a
+        ld a,e
+        add a,30
+        ld e,a
+        jr nc,$+3
+        inc d
+        djnz .r3
+        ret
+.four:  ex de,hl                ; sprites start on an even address
 .r4:    REPT 3
         ld a,(de)
         and (hl)
@@ -1523,6 +1577,70 @@ draw:   ld a,(ix+SPR)
         jr nc,$+3
         inc d
         djnz .r2
+        ret
+
+; The other way round: columns from the right, every byte through rev.
+.mirror:
+        push ix
+        ld ixl,b
+        ld b,a
+        bit 4,c
+        jr z,.big
+        add a,$FF               ; a column more unless the shift is 0
+        ld a,l
+        adc a,0
+        ld l,a
+        ld a,34
+        ld bc,.m2
+        jr .turn
+.big:   inc l
+        inc l
+        bit 0,c
+        jr z,.three
+        inc l
+        ld a,36
+        ld bc,.m4
+        jr .turn
+.three: ld a,b
+        cp 6
+        jr nz,$+3
+        inc l
+        ld a,35
+        ld bc,.m3
+.turn:  ld (.step),a
+        ld (.again),bc
+        push bc
+        ld b,high rev
+        ret
+        MACRO TURNED
+        ld a,(de)
+        ld c,a
+        inc e
+        ld a,(bc)
+        and (hl)
+        ld (hl),a
+        ld a,(de)
+        ld c,a
+        inc de
+        ld a,(bc)
+        or (hl)
+        ld (hl),a
+        dec hl
+        ENDM
+.m4:    TURNED
+.m3:    TURNED
+.m2:    TURNED
+        TURNED
+.step   EQU $+1
+        ld a,0
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        dec ixl
+.again  EQU $+1
+        jp nz,0
+        pop ix
         ret
 
 ; Go on at HL, in the bank of far.asm.
@@ -3911,6 +4029,12 @@ codeend:
         ASSERT codeend <= BUF
 
         ORG BUF+5632
+rev:                            ; every byte the other way round
+v=0
+        REPT 256
+        db (v&1)<<7|(v&2)<<5|(v&4)<<3|(v&8)<<1|(v>>1)&8|(v>>3)&4|(v>>5)&2|v>>7
+v=v+1
+        ENDR
         INCLUDE "data.inc"
 
 vars:

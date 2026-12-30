@@ -287,6 +287,26 @@ def chart(w):
     g=w.g; w.f(''); old=g.scr()[:5632]; g.keys('E'); g.to('map'); g.keys('')
     for _ in range(3): g.to('map.draw')
     assert g.scr()[:5632]!=old; g.keys('P'); g.to('map.close'); g.keys(''); g.to('main'); w.f(''); w.f(''); assert sum(a!=b for a,b in zip(old,g.scr()))<200; print('the map folds away')
+def shapes(w):
+    """Every sprite, at each shift and both ways, is drawn as actors.py has it."""
+    import numpy as np; from actors import A,WATCH
+    g=w.g; w.f(''); h=sym['hero']; buf=sym['BUF']; n=0
+    for k,(v,m) in (A|WATCH).items():
+        for left in(0,1):
+            s=sym_of('S_'+k.upper()+'_L'*left)
+            if s is None: continue
+            H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
+            for x in(0,98,100,102,104):
+                if x&7 and k in('wing','pod','haste','tank','salt'): continue
+                got=[]
+                for back in(0,255):
+                    for i in range(32*(H+2)): g.m[buf+32*39+i]=back
+                    g.m[h+1]=s; g.m[h+3]=x; g.m[h+5]=40; g.r[8]=h>>8; g.r[9]=h&255; g.call('draw')
+                    got.append(np.unpackbits(np.array([g.m[buf+32*39+i] for i in range(32*(H+2))],'u1')).reshape(H+2,256)>0)
+                a,b=got; small=k in('shot0','orb0') or k[:4]=='rock'; o,W=(8,8) if small else(0,24); q=slice(x,x+W)
+                want=np.zeros((H+2,256),bool); want[1:-1,q]=V[:,o:o+W]; assert (a==want).all(),(k,left,x,'pixels')
+                assert not (b&~want)[1:-1,q][M[:,o:o+W]].any() and b[0].all() and b[-1].all() and b[:,:max(0,x-8)].all() and b[:,x+W+8:].all(),(k,left,x,'mask'); n+=1
+    print(n,'shapes drawn as they are')
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np
@@ -298,6 +318,8 @@ def pictures(w):
         px=np.unpackbits(np.array([m[sym['BG']+i] for i in range(5632)],'u1')).reshape(176,256)
         assert (px==z[f'b{n}']).all() and (at==z[f'a{n}']).all(),('not as painted',n,int((px!=z[f'b{n}']).sum()))
     print('every room is as painted')
+IDS={n:int(v) for n,v in re.findall(r'^(S_\S+) EQU (\d+)',open('data.inc').read(),re.M)}
+def sym_of(n): return IDS.get(n)
 def new(): g=Game(False); g.start(); return Walker(g)
 def part(k):
     w=new(); g=w.g
@@ -312,6 +334,7 @@ def part(k):
     elif k=='lamps': lamps(w)
     elif k=='beings': beings(w)
     elif k=='chart': chart(w)
+    elif k=='shapes': shapes(w)
     elif k=='tunes': weight(w); tunes(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
@@ -321,5 +344,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes'),1)
     print('ok')

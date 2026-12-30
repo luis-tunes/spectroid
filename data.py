@@ -14,14 +14,22 @@ def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
 STILL=('wing','pod','haste','tank','salt'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1')      # no shifts; no mirror
-def spr(name,v,m,w):
-    h=v.shape[0]; out=b''
-    for s in range(1 if name in STILL else 4):
+TWICE=('idle','idle2','shot','jump','fall','aimx')                                        # drawn often: both sides kept, to save time
+def name(n):
+    if len(tab)%64==62: f.write(f'S_SPARE{len(tab)} EQU {len(tab)}\n'); tab.append(tab[-1])               # a number the game keeps for itself: see renew
+    f.write(f'S_{n.upper()} EQU {len(tab)}\n'); assert len(tab)<191
+def spr(k,v,m,w):
+    h=v.shape[0]; out=b''; f3=16*(w==1)
+    for s in range(1 if k in STILL else 4):
         V=np.zeros((h,(w+1)*8),bool); M=V.copy(); V[:,s*2:s*2+w*8]=v; M[:,s*2:s*2+w*8]=m|v
         if h==28: c=np.zeros_like(M); c[:,(s>1)*8:(s>1)*8+24]=1; M|=c&(edt(~M,sampling=(1,.45))<8)   # the hero stands in the dark
-        out+=np.stack([np.packbits(~M,axis=1),np.packbits(V,axis=1)],-1).tobytes()
-    if len(tab)%64==62: f.write(f'S_SPARE{len(tab)} EQU {len(tab)}\n'); tab.append(tab[-1])               # a number the game keeps for itself: see renew
-    f.write(f'S_{name.upper()} EQU {len(tab)}\n'); tab.append((*put(out,(0,4,6,3)),h,w+1)); assert tab[-1][1]%2==0 and len(tab)<192
+        t=np.stack([np.packbits(~M,axis=1),np.packbits(V,axis=1)],-1)
+        if w==3:                                # the empty column stays at home, if there is one
+            e=3 if s<2 else 0
+            if M[:,e*8:e*8+8].any(): f3|=1<<s; assert s
+            else: t=np.delete(t,e,1)
+        out+=t.tobytes()
+    name(k); tab.append((*put(out,(0,4,6,3)),h,f3)); assert tab[-1][1]%2==0
 for n,a in music.FX.items(): f.write(f'sfx{n} EQU {0xC000+a}\n')      # the effects open every bank with a tune
 for b,ns in((7,('idol','found')),(6,('surface','overgrowth','foundry'))):
     t,at=music.build(ns,0xC000+len(music.fxs)); t=music.fxs+t; banks[b]+=t+bytes(len(t)&1); print('tunes',b,len(t))
@@ -31,8 +39,9 @@ for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0
     if k in SMALL: spr(k,v[:,8:16],m[:,8:16],1)
     else:
         spr(k,v,m,3)
-        if k not in ONE: spr(k+'_l',v[:,::-1],m[:,::-1],3)
-f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w},0,0,0\n') for b,a,h,w in tab]
+        if k in TWICE: spr(k+'_l',v[:,::-1],m[:,::-1],3)
+        elif k not in ONE: name(k+'_l'); b,a,h,w=tab[-1]; tab.append((b,a,h,w|128))
+f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b,a,h,w in tab]
 cells={' ':0,'#':1,'=':2,'R':3,'B':4,'L':8,'H':9,'X':10}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(e=13,g=13,n=14,f=15)
 low=open('rooms.inc','w'); marks={}
 def mark(name):
