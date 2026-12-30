@@ -17,6 +17,6 @@ top=lambda b: {sym['B_FAR']:sym['FAR'],sym['B_FOES']:sym['FOES']}.get(b,65536)
 print('bank   sprites  tunes  rooms  stone   free')
 for b in end: print(f'{b:4}',*(f'{kind.get((b,k),0):8}' for k in('sprites','tunes','rooms','stone')),f'{top(b)-end[b]:6}')
 print('free in banks',sum(top(b)-e for b,e in end.items()))
-print('free code',sym['BUF']-sym['codeend'],'  free far code',65536-sym['farend'],'  free creature code',0xFB00-sym['foesend'],'  free tables and variables',0xBDBD-sym['varsend'])
+print('free code',sym['BUF']-sym['codeend'],'  free far code',65536-sym['farend'],'  free creature code',sym['LIGHT']-sym['foesend'],'  free light code',65536-sym['lightend'],'  free tables and variables',0xBDBD-sym['varsend'])
 for k in('rooms','sprites'):              # tunes share their bars, so only their total means anything
     q=sorted(((d,n) for (j,n),d in size.items() if j==k),reverse=True); print(f'\n{k}, largest first'); print('\n'.join(f'  {n:16}{d:6}' for d,n in q[:16]))

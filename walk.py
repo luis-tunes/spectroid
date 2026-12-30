@@ -130,15 +130,19 @@ def journey(w,show=lambda:None):
         if g.mark('house'): break
     assert g.mark('house'),'the floor is shut'
     w.side('S','through the floor'); w.side('S','down the chain'); assert at('RIB SHAFT')
-    w.item('WINGS'); w.side('W','to the armoury'); w.item('ROCKETS'); w.side('E','back')
+    w.item('WINGS'); w.side('W','to the armoury'); w.item('EMBER'); w.side('E','back')
     w.side('E','bone garden'); w.side('E','skull nest'); w.item('TANK 1'); w.side('W','back'); w.side('W','back'); w.side('S','deeper')
-    w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.mark('red'),'door shut'
+    w.near(60,'face the red door'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(40)]; assert g.mark('red'),'door shut'
     w.side('W','silent garden'); w.item('TANK 2'); w.side('E','back'); w.side('E','turbine')
-    w.near(186,'face the second door'); [w.f('P') for _ in range(3)]; w.f('A'); [w.f('') for _ in range(40)]; assert g.mark('blue'),'door shut'
-    w.side('E','shrine of haste'); w.item('HASTE'); w.side('W','back'); w.side('W','back'); w.side('S','pipe hall')
+    w.near(186,'face the second door'); [w.f('P') for _ in range(3)]; throw(w); [w.f('') for _ in range(40)]; assert g.mark('blue'),'door shut'
+    w.side('E','shrine of gleam'); w.item('GLEAM'); w.side('W','back'); w.side('W','back'); w.side('S','pipe hall')
     w.near(36,'face the barrier'); dash(w,'O'); assert at('THE EYE'),g.pos; w.item('TANK 3')
     w.side('E','back'); dash(w,'P'); w.near(190,'the other barrier'); dash(w,'P'); assert at('ENGINE'),g.pos
     w.side('E','engine'); print('NADIR at',g.pos,'frames',w.n)
+def throw(w,k=''):
+    """Hold until the ember is ready, and let go."""
+    for _ in range(22): w.f(k+'A')
+    w.f(k)
 def dash(w,k):
     w.f(k); w.f(''); 
     for _ in range(30): w.f('')
@@ -156,7 +160,7 @@ def fight(w,show=lambda:None):
             if air==0 and y>100 and abs(x-want)>4: k='P' if x<want else 'O'
             elif air==0 and y>100: k='Q'+('O' if want>100 else 'P')
             elif air==0: k='Q' if f%3==0 else ('O' if x>120 else 'P')
-            else: k=('Q' if f%4 else '')+('_' if f%7==0 else '')+('A' if f%19==0 else '')
+            else: k=('Q' if f%4 else '')+('_' if f%7==0 else '')+('A' if f%30 else '')
         else:
             orb=[(abs(g.b(o,3)-x),g.b(o,3)) for o in('orb0','orb1','orb2') if g.b(o)==1]
             foe=[(abs(g.b(o,3)-x),g.b(o,3),g.b(o,5)) for o in('foe0','foe1') if g.b(o)==6]
@@ -177,15 +181,19 @@ def death(w):
     for _ in range(130): w.f('')
     assert g.b('over')==0 and g.b('hp')==g.b('maxhp'); print('died and came back')
 def aims(w):
-    """A shot goes where the lamp points, beam and rocket, both ways."""
-    g=w.g; sg=lambda v:(v>0)-(v<0); word=lambda n,o:s16(g.b(n,o)+256*g.b(n,o+1))
+    """A shot goes where the lamp points, flame and ember, both ways."""
+    g=w.g; g.put('powers',4); sg=lambda v:(v>0)-(v<0); word=lambda n,o:s16(g.b(n,o)+256*g.b(n,o+1))
     for keys,air,way in(('P',0,(1,0)),('W',0,(0,-1)),('PW',0,(1,-1)),('OW',0,(-1,-1)),('O',0,(-1,0)),('D',1,(0,1)),('PD',1,(1,1)),('OD',1,(-1,1))):
         for shoot in'_A':
             for _ in range(70): w.f('')
-            g.put('hero',120,3); g.put('ammo',5); w.f(''); assert g.b('air')==0
+            g.put('hero',152,3); g.put('shot2',0); w.f(''); assert g.b('air')==0
             if keys in('W','D'): w.f('P')
             if air: [w.f('Q') for _ in range(12)]
-            w.f(keys); w.f(keys+shoot); got=sg(word('shot0',6)),sg(word('shot0',8))
+            w.f(keys)
+            if shoot=='_': w.f(keys+shoot); got=sg(word('shot0',6)),sg(word('shot0',8))
+            else:
+                w.f(keys+shoot); assert g.b('shot2')==4; g.put('charge',40); w.f(keys); assert g.b('shot2')==2,(keys,'not thrown')
+                got=sg(word('shot2',6)),sg(word('shot2',8)+0x180-0x28)
             assert got==way,(keys,shoot,got,way)
     print('aims eight ways')
 def light(w):
@@ -373,14 +381,14 @@ def shapes(w):
             if s is None: continue
             H=v.shape[0]; V,M=(v[:,::-1],m[:,::-1]) if left else(v,m)
             for x in(0,98,100,102,104):
-                if x&7 and k in('wing','pod','haste','tank','salt','spin0','spin1','dust0','dust1','dust2'): continue
+                if x&7 and k in('wing','ember','haste','tank','salt','spin0','spin1','dust0','dust1','dust2'): continue
                 if k=='wheel': V,M=cog(x>>1&3)
                 got=[]
                 for back in(0,255):
                     for i in range(32*(H+2)): g.m[buf+32*39+i]=back
                     g.m[h+1]=s; g.m[h+3]=x; g.m[h+5]=40; g.r[8]=h>>8; g.r[9]=h&255; g.call('draw')
                     got.append(np.unpackbits(np.array([g.m[buf+32*39+i] for i in range(32*(H+2))],'u1')).reshape(H+2,256)>0)
-                a,b=got; small=k in('shot0','orb0','flash','spark') or k[:4] in('rock','embe','dust'); o,W=(8,8) if small else(0,24); q=slice(x,x+W)
+                a,b=got; small=H==9; o,W=(8,8) if small else(0,24); q=slice(x,x+W)
                 want=np.zeros((H+2,256),bool); want[1:-1,q]=V[:,o:o+W]; assert (a==want).all(),(k,left,x,'pixels')
                 assert not (b&~want)[1:-1,q][M[:,o:o+W]].any() and b[0].all() and b[-1].all() and b[:,:max(0,x-8)].all() and b[:,x+W+8:].all(),(k,left,x,'mask'); n+=1
     print(n,'shapes drawn as they are')
@@ -413,9 +421,9 @@ def stick(w):
     rest(); top=[]
     for i in range(40): w.f('u*' if 5<i<20 else 'u'); top.append(Y())
     assert 46<=116-min(top)<=50,('a shot cuts the jump',116-min(top))
-    rest(); g.put('ammo',5); g.put('powers',0); w.f('d'); w.f('d*'); assert g.b('ammo')==4 and g.b('pad')&16
+    rest(); g.put('powers',4); w.f('d'); w.f('d*'); assert g.b('shot2')==4 and g.b('pad')&16
     for _ in range(20): w.f('*')
-    assert g.b('ammo')==4 and g.b('pad')&16; w.f(''); assert not g.b('pad'); print('one button is enough')
+    assert g.b('charge')==40 and g.b('pad')&16; w.f(''); assert not g.b('pad') and g.b('shot2')==2; print('one button is enough')
 def code(w):
     """What the pause shows, typed on another day, is the same game."""
     import random,world

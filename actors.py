@@ -102,13 +102,6 @@ def crawl(k):
     f.limb([(6,9.4),(17,9.4)],.35,.35,0,0); f.ell((17.6,7.8),(1.2,1.1),0,0); f.limb([(18.5,10.5),(21.5,12)],.7,.3)
     return tuple(q[:16] for q in f.out())
 A['craw0']=crawl(0); A['craw1']=crawl(1)
-def rocket(a):
-    """One for each way it can fly, 0 right, turning left."""
-    f=Fig(); t=np.radians(a); c,z=np.cos(t),-np.sin(t); r=lambda x,y:(12+x*c+y*z,4.5+x*z-y*c)
-    f.limb([r(-2.4,0),r(2.6,0)],1.2,1.2,1,.6)
-    for y in(-1,1): f.limb([r(-2.2,0),r(-3,y*2.5)],.5,.4,1,.4)
-    return tuple(q[:9] for q in f.out())
-for i in range(8): A[f'rock{i}']=rocket(i*45)
 def burst(k):
     f=Fig(); r=np.random.default_rng(3)
     if k==0: f.ell((12,12),(5.5,5.5)); 
@@ -122,12 +115,12 @@ def item(kind):
     if kind=='wing':
         for s in(-1,1):
             for j in range(3): f.limb([(12+s*.6,10.5),(12+s*(4.6-j*1.1),4.2+j*2.2)],.8,.6,1,.1)
-    if kind=='pod': f.limb([(12,11.5),(12,5.2)],1.7,1.3); f.limb([(9.4,12),(14.6,12)],.7,.7)
+    if kind=='ember': f.ell((12,9.6),(3.1,2.7)); f.limb([(11.4,8.4),(12.8,5.8),(11.9,3.9)],1.9,.4); f.ell((12,10),(1.2,1.1),0,0)
     if kind=='haste':
         for x in(8.4,12): f.limb([(x,4.6),(x+3.2,8),(x,11.4)],.75,.75)
     if kind=='tank': f.ell((12,8.2),(3.9,3.9)); f.ell((10.7,7),(1,1),0,0)
     return tuple(q[:16] for q in f.out())
-for k in('wing','pod','haste','tank'): A[k]=item(k)
+for k in('wing','ember','haste','tank'): A[k]=item(k)
 def salt(step,bow=0):
     """One of the moths, turned to salt: Alva's shape with nobody in the hood. step -1 stands on its plinth."""
     f=Fig(); w=step>=0; x=12+w*(.6-1.2*step); hy=8.4+w*.6+bow

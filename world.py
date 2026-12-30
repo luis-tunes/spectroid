@@ -1,10 +1,10 @@
 # The world: rooms of 32x22 cells, joined by near.
-#   # solid   = ledge you can jump through   R rocket door   B barrier (dash)
+#   # solid   = ledge you can jump through   R crust an ember breaks   B glass (gleam)
 #   ^ hot air, lifts the sail
 #   p the counterweight, 6 by 2 at column 13, row 16, over a hole: see ride
 #   L H X rock, hatch or silk that a mark opens. A head from below opens H, and
 #     sets its mark
-#   lower case marks things: s start, w wings, r rockets, d dash, t tank
+#   lower case marks things: s start, w wings, r ember, d gleam, t tank
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
 #   a spider, at the ceiling, in a cell of its own; o loose wheel
 #   k m y lamps to light: see gives
@@ -61,7 +61,7 @@ rooms=[
  mk(3,'idol',  left=18,floor=18,ceil=0,put=[(24,14,'======'),(2,14,'======'),(15,8,'i')]),
 ]
 names=['THE CLIFF','THE GATE',"KEEPER'S HOUSE",'THE STAIR','THE LANTERN','WEIGHT HOUSE',
- 'ARMOURY','RIB SHAFT','BONE GARDEN','SKULL NEST','SILENT GARDEN','DEEP SHAFT','TURBINE','SHRINE OF HASTE','THE EYE','PIPE HALL','ENGINE','NADIR']
+ 'ARMOURY','RIB SHAFT','BONE GARDEN','SKULL NEST','SILENT GARDEN','DEEP SHAFT','TURBINE','SHRINE OF GLEAM','THE EYE','PIPE HALL','ENGINE','NADIR']
 # where each room stands on the map, across and down
 at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(1,3),(2,3),(3,3),(4,3),(1,4),(2,4),(3,4),(4,4),(1,5),(2,5),(3,5),(4,5)]
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it

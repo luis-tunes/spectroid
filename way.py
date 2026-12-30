@@ -1,16 +1,17 @@
 # Walks every room with the hero's own physics and proves the game can
 # always be finished: from any place you can get to, there is a way on.
-#   python3 way.py       takes for granted that a rocket opens a rocket door, and
-#                        that a shot lights a lamp it points at; "make test" fires
+#   python3 way.py       takes for granted that an ember breaks a crust, that a shot
+#                        lights a lamp it points at; "make test" fires
 #                        the real ones.
 import sys,time,gc,numpy as np
 from multiprocessing import Pool
 import world,check
 from walk import Plan,LEAP
-POWER={'w':'wings','r':'rockets','d':'haste'}
+POWER={'w':'wings','r':'ember','d':'gleam'}
 def gains(n):
     """What there is to win in room n: letter, power or mark, place."""
-    for y,l in enumerate(world.rooms[n][2]):
+    a=world.rooms[n][2]
+    for y,l in enumerate(a):
         for x,c in enumerate(l):
             g=POWER.get(c) or world.gives.get((n,c)) or ('t' if c=='t' else None)
             if c=='H' and world.rooms[n][2][(y+1)%22][x]==' ': g=world.opens.get(n,{}).get(c)        # by a head from below
@@ -23,7 +24,7 @@ END=next((n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])),No
 class Room(Plan):
     def __init__(s,n,p):
         s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHX' and o.get(c) in p else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
-        if 'rockets' in p: s.c=[0 if c==3 else c for c in s.c]
+        if 'ember' in p: s.c=[0 if c==3 else c for c in s.c]
         big=np.zeros((256,256),'u1'); big[:176]=np.kron(np.reshape(s.c,(22,32)),np.ones((8,8)))    # a byte a pixel: this is asked millions of times
         s.rock=np.isin(big,(1,3,4)).astype('u1').tobytes()
     def hard(s,x,y): return s.rock[(y&255)<<8|x&255]
@@ -71,7 +72,7 @@ def flood(p,seeds):
                 if world.ride(n)&way: used.add((n,side)); add(near[side],(s0[0],100<<8,0,0,100,0,0,0,0),False,False,i)
         for d in(1,-1,0):
             for j in(0,1,2):
-                if j==2 and (not d or spent or 'haste' not in p): continue
+                if j==2 and (not d or spent or 'gleam' not in p): continue
                 st=s0; side=None
                 if j==2: st=r.dash(st,d); side=out(st)
                 else:

@@ -14,10 +14,12 @@ TABLES  EQU $7C00
 BUF     EQU $A000
 FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
-FOES    EQU $F700               ; and in another, up to FB00: foes.asm
+FOES    EQU $F700               ; and in another: foes.asm
 B_FOES  EQU 4
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
+LIGHT   EQU $FB00               ; and after them: light.asm
+B_LIGHT EQU 4
 GRAV    EQU $0040               ; rising
 FALL    EQU $0060               ; heavier on the way down
 LEAP    EQU -$0500
@@ -138,7 +140,6 @@ newgame:
         ld (hp),a
         ld (maxhp),a
         IFDEF LAB
-        ld (ammo),a
         ld a,7+16
         ld (powers),a
         ENDIF
@@ -772,6 +773,7 @@ clear:  ld (.kind),a
 ; Put the room's things in place: kind, x, y. A byte of 64 or more comes before
 ; one that needs a mark, or with 128, that needs it missing.
 things: xor a
+        ld (charge),a
         ld (lair),a
         ld (weight),a
         ld (places),a
@@ -1974,7 +1976,7 @@ leave:  ld ix,hero
         ld (hero+VY),hl
         jp enter
 
-; pad: 0 left 1 right 2 jump 3 shoot 4 rocket 5 dash 6 map
+; pad: 0 left 1 right 2 jump 3 flame 4 ember 5 gleam 6 map
 input:  ld e,0
         ld bc,$DFFE
         in a,(c)
@@ -2556,16 +2558,18 @@ player: ld ix,hero
         ld l,a
         ld (hero+VY),hl
 .pose:  ld a,(press)
-        bit 3,a
-        ld a,0
-        call nz,fire
-        ld a,(press)
-        bit 4,a
-        jr z,.anim
-        ld a,(ammo)
+        and 8
+        ld hl,pad
+        bit 4,(hl)              ; the ember gathers
+        jr z,$+3
+        inc a
+        ld hl,shot2+ALIVE       ; or waits to be let go
+        bit 2,(hl)
+        jr z,$+3
+        inc a
         or a
-        ld a,1
-        call nz,fire
+        ld hl,trigger
+        call nz,light
 .anim:  ld a,(safe)
         cp 48
         ld a,S_HURT
@@ -2786,121 +2790,6 @@ aimed:  ld a,(aim)
         ld a,3
         ret
 
-; A = 0 beam, 1 rocket.
-fire:   ld e,a
-        IF SHOT                 ; not before that has happened
-        push de
-        ld a,SHOT
-        call marked
-        pop de
-        ret z
-        ENDIF
-        ld iy,shot0
-        ld b,3
-.find:  ld a,(iy+ALIVE)
-        or a
-        jr z,.free
-        push de
-        ld de,OBJ
-        add iy,de
-        pop de
-        djnz .find
-        ret
-.free:  ld a,e
-        inc a
-        ld (iy+ALIVE),a
-        ld (iy+TIME),60
-        ld a,12
-        ld (gun),a
-        call aimed
-        ld c,a                  ; five bytes a direction
-        add a,a
-        add a,a
-        add a,c
-        ld c,a
-        ld b,0
-        ld hl,ways
-        add hl,bc
-        ld a,(hl)
-        inc hl
-        add a,(ix+Y)
-        ld (iy+Y),a
-        ld a,(face)             ; carry: to the left, all mirrored
-        rla
-        ld a,(hl)
-        jr nc,.right
-        ld a,16
-        sub (hl)
-.right: inc hl
-        add a,(ix+X)
-        cp 247
-        jr c,.in
-        cp 250
-        ld a,246
-        jr c,.in
-        xor a
-.in:    ld (iy+X),a
-        ld b,(hl)               ; picture of a rocket
-        inc hl
-        push hl
-        ld a,e
-        or a
-        jr nz,.rocket
-        ld (iy+SPR),S_SHOT0
-        ld (iy+INK),$46
-        ld hl,sfxfire
-        jr .bang
-.rocket:
-        ld a,(face)
-        rla
-        ld a,b
-        jr nc,.pic
-        ld a,4
-        sub b
-        and 7
-.pic:   add a,S_ROCK0
-        ld (iy+SPR),a
-        ld (iy+INK),$43
-        ld hl,ammo
-        dec (hl)
-        ld hl,sfxrock
-.bang:  call sound
-        pop hl
-        ld a,(face)
-        rla
-        ld a,(hl)
-        inc hl
-        jr nc,$+4
-        neg
-        push hl
-        call .speed
-        ld (iy+VX),l
-        ld (iy+VX+1),h
-        pop hl
-        ld a,(hl)
-        call .speed
-        ld (iy+VY),l
-        ld (iy+VY+1),h
-        ret
-.speed: ld l,a                  ; sixteenths of a pixel; a rocket starts at half
-        rla
-        sbc a,a
-        ld h,a
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        ld a,e
-        or a
-        ret nz
-        add hl,hl
-        ret
-; down, along, rocket, speed along, speed down
-ways:   db 13,18,0,80,0
-        db 2,17,1,56,-56
-        db -4,14,2,0,-80
-        db 15,17,7,56,56
-        db 20,8,6,0,80
-
 ; Move IX. No carry if it left the room.
 move:   ld c,231
 .until: ld l,(ix+2)
@@ -2925,12 +2814,15 @@ move:   ld c,231
         ld (ix+Y),h
         ret
 
-shots:  ld ix,shot0
-        call shot
-        ld ix,shot1
-        call shot
-        ld ix,shot2
-        call shot
+shots:  ld a,(dash)
+        ld hl,shot0+ALIVE
+        or (hl)
+        ld hl,shot1+ALIVE
+        or (hl)
+        ld hl,shot2+ALIVE
+        or (hl)
+        ld hl,volley
+        call nz,light
         ld ix,ghost0
         call fade
         ld ix,ghost1
@@ -2942,63 +2834,18 @@ fade:   ld a,(ix+ALIVE)
         ld (ix+ALIVE),0
         ret
 
-shot:   ld a,(ix+ALIVE)
-        or a
-        ret z
-        cp 3
-        jp nc,boom
-        dec (ix+TIME)
-        jr z,.gone
-        cp 2
-        jr nz,.fly
-        ld l,(ix+VX)            ; rockets gather speed
-        ld h,(ix+VX+1)
-        call .push
-        ld (ix+VX),l
-        ld (ix+VX+1),h
-        ld l,(ix+VY)
-        ld h,(ix+VY+1)
-        call .push
-        ld (ix+VY),l
-        ld (ix+VY+1),h
-.fly:   ld c,247                ; small, so it can reach the door
-        call move.until
-        jr nc,.gone
-        ld a,(ix+X)
-        add a,4
-        ld b,a
-        ld a,(ix+Y)
-        add a,4
-        ld c,a
-        call cellat
-        cp ROCK
-        jr z,burst
-        cp WALL
-        jr z,burst
-        cp RDOOR
-        jr z,.door
-        cp LOCK
-        jr nc,burst
-        call target
-        ret nc
-        jr burst
-.gone:  ld (ix+ALIVE),0
-        ret
-.push:  ld a,h
-        or l
-        ret z
-        ld de,$0028
-        bit 7,h
-        jr z,$+5
-        ld de,-$0028
-        add hl,de
-        ret
-.door:  bit 1,(ix+ALIVE)
-        jr z,burst
-        push bc
-        ld a,RDOOR
-        call gate
-        pop bc
+; Go to HL, in the bank of light.asm, and come back to this one.
+light:  ld c,a
+        ld a,(bank)
+        push af
+        ld a,B_LIGHT
+        call setbank
+        ld a,c
+        call .there
+        pop af
+        jp setbank
+.there: jp (hl)
+
 ; Turn IX, centred on BC, into an explosion; a spent beam only sparks.
 burst:  ld a,(ix+ALIVE)
         dec a
@@ -3045,146 +2892,6 @@ boom:   dec (ix+TIME)
         ld c,S_BOOM2
 .set:   ld (ix+INK),b
         ld (ix+SPR),c
-        ret
-
-; Has the shot IX at BC hit anyone? Carry if so, and it hurts them.
-target: ld a,(spot)
-        cp low places
-        jr z,.foes
-        ld iy,places
-        ld a,PLACES
-.place: ld (count),a
-        ld a,(iy+0)
-        cp STRIKE
-        jr nz,.miss
-        ld a,(iy+1)
-        add a,4
-        ld d,a
-        ld a,(iy+2)
-        add a,4
-        ld e,a
-        ld hl,10<<8|12
-        call near
-        jr nc,.miss
-        push bc
-        call happen
-        pop bc
-        scf
-        ret
-.miss:  ld de,4
-        add iy,de
-        ld a,(count)
-        dec a
-        jr nz,.place
-.foes:  ld iy,foe0
-        ld a,4
-.next:  ld (count),a
-        ld a,(iy+ALIVE)
-        cp 6
-        jr z,.try
-        cp 7
-        jr z,.try
-        cp BOSS
-        jr nc,.high
-        cp WALKER
-        jr c,.skip
-        jr nz,.try
-.high:  ld a,(iy+Y)
-        add a,14
-        ld hl,12<<8|17
-        jr .tall
-.try:   ld a,(iy+Y)
-        add a,8
-        ld hl,12<<8|11
-.tall:  ld e,a
-        ld a,(iy+X)
-        add a,12
-        ld d,a
-        call near
-        jr c,.hit
-.skip:  ld de,OBJ
-        add iy,de
-        ld a,(count)
-        dec a
-        jr nz,.next
-        ld a,(open)             ; the idol's eyes
-        or a
-        ret z
-        ld d,109
-        ld e,69
-        ld hl,13<<8|10
-        call near
-        jr c,.idol
-        ld d,149
-        call near
-        ret nc
-.idol:  ld a,10
-        ld (hurt),a
-        ld hl,sfxhit
-        call sound
-        call harm
-        ld e,a
-        ld a,(bosshp)
-        sub e
-        jr nc,$+3
-        xor a
-        ld (bosshp),a
-        scf
-        ret nz
-        ld a,1
-        ld (dead),a
-        ld (over),a
-        ld a,250
-        ld (wait),a
-        scf
-        ret
-.hit:   call harm
-        ld e,a
-        ld a,(iy+LIFE)
-        sub e
-        jr c,.kill
-        jr z,.kill
-        ld (iy+LIFE),a
-        ld (iy+INK),$47
-        ld a,4
-        ld (struck),a
-        ld hl,sfxhit
-        call sound
-        scf
-        ret
-.kill:  ld (iy+ALIVE),0
-        ld a,3
-        ld (freeze),a
-        ld (ix+ALIVE),2         ; worth a real explosion
-        ld b,d                  ; blow up where it was
-        ld a,(iy+Y)
-        add a,8
-        ld c,a
-        ld a,(powers)           ; and it leaves a rocket
-        and 4
-        jr z,.none
-        ld a,(ammo)
-        cp 5
-        jr nc,.none
-        inc a
-        ld (ammo),a
-.none:  ld hl,mercy             ; every other one mends you
-        inc (hl)
-        bit 0,(hl)
-        jr nz,.whole
-        ld a,(maxhp)
-        ld hl,hp
-        cp (hl)
-        jr z,.whole
-        inc (hl)
-.whole: ld hl,sfxbreak
-        call sound
-        scf
-        ret
-harm:   ld a,1
-        bit 1,(ix+ALIVE)
-        ret z
-        ld a,3
         ret
 
 ; Carry if points BC and DE are closer than H by L.
@@ -3334,7 +3041,7 @@ orb:    ld a,(ix+ALIVE)
 .gone:  ld (ix+ALIVE),0
         ret
 
-; Items: 2 wings, 3 rockets, 4 dash, 5 tank.
+; Items: 2 wings, 3 ember, 4 gleam, 5 tank.
 answer: ld a,B_FOUND            ; the tune that answers
         ld hl,T_FOUND
         call play
@@ -3367,12 +3074,10 @@ pickup: ld ix,item
         jr nz,.pod
         set 0,(hl)
         jr .tell
-.pod:   ld de,trocket
+.pod:   ld de,tember
         cp 3
         jr nz,.haste
         set 2,(hl)
-        ld a,5
-        ld (ammo),a
         jr .tell
 .haste: ld de,tdash
         cp 4
@@ -3622,7 +3327,7 @@ halo:   ld a,(beat)
         djnz .some
         ret
 
-; Life, rockets and the idol's life are only colours. The last flame of life
+; Life, the ember that gathers and the idol's life are only colours. The last flame of life
 ; beats with the signal.
 status: ld a,(hp)
         ld d,a
@@ -3645,9 +3350,12 @@ status: ld a,(hp)
         ld a,(powers)
         and 4
         jr z,.boss
-        ld a,(ammo)
+        ld a,(charge)
+        rrca
+        rrca
+        rrca
         ld d,a
-        ld bc,5<<8|$43
+        ld bc,5<<8|$46
         ld hl,$5800+23*32+26
         call .bar
 .boss:  ld a,(lair)
@@ -3877,8 +3585,8 @@ ghost1: ds OBJ
 where:  db 0
 marks:  ds 8
 last:   db 0
-powers: db 0                    ; 0 wings, 1 dash, 2 rockets, 4 sail
-ammo:   db 0
+powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 4 sail
+charge: db 0                    ; of the ember, 40 is enough
 hp:     db 0
 maxhp:  db 0
 safe:   db 0                    ; these count down
@@ -3957,7 +3665,13 @@ farend:
         ORG FOES
         INCLUDE "foes.asm"
 foesend:
-        ASSERT foesend <= $FB00
+        ASSERT foesend <= LIGHT
+
+        PAGE B_LIGHT
+        ORG LIGHT
+        INCLUDE "light.asm"
+lightend:
+        ASSERT lightend <= $FFFF
 
         ORG $5D00
 basic:  db 0,10

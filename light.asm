@@ -1,0 +1,458 @@
+; What Alva's lamp does. It lives at the end of a bank; light brings it in.
+; A shot is 1 a flame, 2 an ember in the air, 3 one that lies burning, 4 one that
+; gathers in the lamp, 9 what is left of any.
+
+; The keys: SPACE a flame, A held and let go an ember.
+trigger:
+        ld a,(press)
+        bit 3,a
+        call nz,fire
+        ld a,(powers)
+        and 4
+        ret z
+        ld iy,shot2             ; one ember at a time, in place of a flame
+        ld a,(pad)
+        and 16
+        jp z,throw
+        ld a,(iy+ALIVE)
+        cp 4
+        jr z,.more
+        or a
+        ret nz
+        ld (charge),a
+        ld (iy+ALIVE),4
+        ld (iy+INK),$46
+.more:  ld e,S_SHOT0
+        ld hl,charge
+        ld a,(hl)
+        cp 40
+        jr z,.full
+        add a,2
+        ld (hl),a
+        cp 40
+        ld hl,sfxspit
+        call z,sound
+        jr .hold
+.full:  ld a,(clock)            ; it trembles when it is ready
+        and 4
+        jr z,.hold
+        ld e,S_ORB0
+.hold:  ld (iy+SPR),e
+        call place
+        ld a,11                 ; the arm stays out, with no kick
+        ld (gun),a
+        ret
+
+; Let go: the ember flies if it has gathered enough.
+throw:  ld a,(iy+ALIVE)
+        cp 4
+        ret nz
+        ld hl,charge
+        ld a,(hl)
+        ld (hl),0
+        cp 40
+        jr c,drop
+        ld (iy+ALIVE),2
+        ld (iy+TIME),150
+        call place
+        ld e,1
+        call aims
+        ld de,-$0180            ; and up, for it is thrown
+        add hl,de
+        ld (iy+VY),l
+        ld (iy+VY+1),h
+        ld hl,sfxrock
+        jp sound
+drop:   ld (iy+ALIVE),0
+        ret
+
+; A flame, if one is free.
+fire:   IF SHOT                 ; not before that has happened
+        ld a,SHOT
+        call marked
+        ret z
+        ENDIF
+        ld iy,shot0
+        ld de,OBJ
+        ld b,3
+.find:  ld a,(iy+ALIVE)
+        or a
+        jr z,.free
+        add iy,de
+        djnz .find
+        ret
+.free:  ld (iy+ALIVE),1
+        ld (iy+TIME),60
+        ld (iy+SPR),S_SHOT0
+        ld (iy+INK),$46
+        call place
+        ld e,0
+        call aims
+        ld hl,sfxfire
+        jp sound
+
+; Put shot IY where the lamp is; HL = its speeds.
+place:  ld a,12
+        ld (gun),a
+        call aimed
+        add a,a                 ; four bytes a direction
+        add a,a
+        ld c,a
+        ld b,0
+        ld hl,ways
+        add hl,bc
+        ld a,(hl)
+        inc hl
+        add a,(ix+Y)
+        cp 160
+        jr c,.high
+        cp 224
+        ld a,160
+        jr c,.high
+        xor a
+.high:  ld (iy+Y),a
+        ld a,(face)             ; carry: to the left, all mirrored
+        rla
+        ld a,(hl)
+        jr nc,.right
+        ld a,16
+        sub (hl)
+.right: inc hl
+        add a,(ix+X)
+        cp 247
+        jr c,.in
+        cp 250
+        ld a,246
+        jr c,.in
+        xor a
+.in:    ld (iy+X),a
+        ret
+
+; Speeds of IY from HL, half of them if E is 1. HL = the speed down.
+aims:   ld a,(face)
+        rla
+        ld a,(hl)
+        inc hl
+        jr nc,$+4
+        neg
+        push hl
+        call .speed
+        ld (iy+VX),l
+        ld (iy+VX+1),h
+        pop hl
+        ld a,(hl)
+        call .speed
+        ld (iy+VY),l
+        ld (iy+VY+1),h
+        ret
+.speed: ld l,a                  ; sixteenths of a pixel
+        rla
+        sbc a,a
+        ld h,a
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld a,e
+        or a
+        ret nz
+        add hl,hl
+        ret
+; down, along, speed along, speed down
+ways:   db 13,18,80,0
+        db 2,17,56,-56
+        db -4,14,0,-80
+        db 15,17,56,56
+        db 20,8,0,80
+
+; All that flies, a frame.
+volley: ld ix,shot0
+        call fly
+        ld ix,shot1
+        call fly
+        ld ix,shot2
+fly:    ld a,(ix+ALIVE)
+        or a
+        ret z
+        cp 9
+        jp z,boom
+        dec a
+        jr z,.flame
+        dec a
+        jp z,ember
+        dec a
+        jp z,lie
+        ld a,(dash)             ; gathering: a gleam loses it
+        or a
+        ret z
+        xor a
+        ld (charge),a
+        jr .gone
+.flame: dec (ix+TIME)
+        jr z,.gone
+        call .move
+        call stops
+        jp nz,burst
+.free:  call target
+        ret nc
+        jp burst
+; Move, and see what is there: A and BC. Or leave the room, and the caller.
+.move:  ld c,247                ; small, so it can reach the door
+        call move.until
+        jr c,.at
+        pop hl
+.gone:  ld (ix+ALIVE),0
+        ret
+.at:    ld a,(ix+X)
+        add a,4
+        ld b,a
+        ld a,(ix+Y)
+        add a,4
+        ld c,a
+        jp cellat
+
+; Zero flag clear if a cell of A stops a shot.
+stops:  cp PLANK
+        ret z
+        cp LOCK
+        jr nc,.yes
+        cp WALL+1
+        jr c,.low
+        cp a
+        ret
+.low:
+.yes:   or a
+        ret
+
+; An ember falls, slides down walls, and lies where it lands.
+ember:  dec (ix+TIME)
+        jr z,fly.gone
+        ld l,(ix+VY)
+        ld h,(ix+VY+1)
+        ld de,$0028
+        add hl,de
+        ld (ix+VY),l
+        ld (ix+VY+1),h
+        ld h,(ix+X)
+        ld l,(ix+Y)
+        ld (was),hl
+        call fly.move
+        cp RDOOR
+        jr z,.crust
+        cp PLANK
+        jr z,.ledge
+        call stops
+        jr z,.free
+        bit 7,(ix+VY+1)
+        jr nz,.wall
+.ground:
+        ld a,c                  ; ground, if there is none over it
+        sub 8
+        ld c,a
+        call cellat
+        call stops
+        jr z,.lands
+.wall:  ld hl,(was)
+        ld (ix+X),h
+        ld (ix+Y),l
+        xor a
+        ld (ix+VX),a
+        ld (ix+VX+1),a
+        bit 7,(ix+VY+1)
+        jr z,.still
+        ld (ix+VY),a
+        ld (ix+VY+1),a
+.still: call fly.at
+        call stops              ; thrown from too close
+        ret z
+        jp burst
+.lands: ld a,c
+        and $F8
+        ld (ix+Y),a
+        ld (ix+ALIVE),3
+        ld (ix+TIME),96
+        ret
+.ledge: bit 7,(ix+VY+1)         ; they stop it from above
+        jr z,.ground
+.free:  call target
+        ret nc
+        jp burst
+.crust: push bc
+        call gate
+        pop bc
+        jp burst
+
+; It burns where it lies until someone comes.
+lie:    dec (ix+TIME)
+        jp z,fly.gone
+        ld a,(clock)
+        and 4
+        ld a,S_SHOT0
+        jr z,$+4
+        ld a,S_ORB0
+        ld (ix+SPR),a
+        call fly.at
+        call target
+        ret nc
+        jp burst
+
+was:    dw 0
+
+; Has the shot IX at BC hit anyone? Carry if so, and it hurts them.
+target: ld a,(spot)
+        cp low places
+        jr z,.foes
+        ld iy,places
+        ld a,PLACES
+.place: ld (count),a
+        ld a,(iy+0)
+        cp STRIKE
+        jr nz,.miss
+        ld a,(iy+1)
+        add a,4
+        ld d,a
+        ld a,(iy+2)
+        add a,4
+        ld e,a
+        ld hl,10<<8|12
+        call near
+        jr nc,.miss
+        push bc
+        call happen
+        pop bc
+        scf
+        ret
+.miss:  ld de,4
+        add iy,de
+        ld a,(count)
+        dec a
+        jr nz,.place
+.foes:  ld iy,foe0
+        ld a,4
+.next:  ld (count),a
+        ld a,(iy+ALIVE)
+        or a
+        call nz,harm
+        jr z,.skip              ; shots go through
+        ld a,(iy+ALIVE)
+        cp BOSS
+        jr nc,.high
+        cp WALKER
+        jr nz,.try
+.high:  ld a,(iy+Y)
+        add a,14
+        ld hl,12<<8|17
+        jr .tall
+.try:   ld a,(iy+Y)
+        add a,8
+        ld hl,12<<8|11
+.tall:  ld e,a
+        ld a,(iy+X)
+        add a,12
+        ld d,a
+        call near
+        jr c,.hit
+.skip:  ld de,OBJ
+        add iy,de
+        ld a,(count)
+        dec a
+        jr nz,.next
+        ld a,(open)             ; the idol's eyes
+        or a
+        ret z
+        ld d,109
+        ld e,69
+        ld hl,13<<8|10
+        call near
+        jr c,.idol
+        ld d,149
+        call near
+        ret nc
+.idol:  ld a,10
+        ld (hurt),a
+        ld hl,sfxhit
+        call sound
+        ld e,1                  ; an ember counts for three
+        ld a,(ix+ALIVE)
+        dec a
+        jr z,$+4
+        ld e,3
+        ld a,(bosshp)
+        sub e
+        jr nc,$+3
+        xor a
+        ld (bosshp),a
+        scf
+        ret nz
+        ld a,1
+        ld (dead),a
+        ld (over),a
+        ld a,250
+        ld (wait),a
+        scf
+        ret
+.hit:   ld a,(iy+ALIVE)
+        call harm
+        ld e,a
+        ld a,(iy+LIFE)
+        sub e
+        jr c,.kill
+        jr z,.kill
+        ld (iy+LIFE),a
+        ld (iy+INK),$47
+        ld a,4
+        ld (struck),a
+        ld hl,sfxhit
+        call sound
+        scf
+        ret
+.kill:  ld (iy+ALIVE),0
+        ld a,3
+        ld (freeze),a
+        ld (ix+ALIVE),2         ; worth a real explosion
+        ld b,d                  ; blow up where it was
+        ld a,(iy+Y)
+        add a,8
+        ld c,a
+        ld hl,mercy             ; every other one mends you
+        inc (hl)
+        bit 0,(hl)
+        jr nz,.whole
+        ld a,(maxhp)
+        ld hl,hp
+        cp (hl)
+        jr z,.whole
+        inc (hl)
+.whole: ld hl,sfxbreak
+        call sound
+        scf
+        ret
+; A = what the shot IX takes from a foe of kind A, 0 if it goes through it.
+harm:   cp BOSS
+        ld e,$31
+        jr nc,.of
+        cp 6
+        jr c,.none
+        cp 18
+        jr nc,.none
+        ld hl,weak-6
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld e,(hl)
+.of:    ld a,(ix+ALIVE)
+        dec a
+        ld a,e
+        jr nz,.ember
+        and 15
+        ret
+.ember: rrca
+        rrca
+        rrca
+        rrca
+        and 15
+        ret
+.none:  xor a
+        ret
+; by kind, from 6: what an ember takes, and a flame
+weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11

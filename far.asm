@@ -90,12 +90,8 @@ ending: ld ix,hero
         ld (press),a
         call player
         call halo
-        ld ix,shot0
-        call shot
-        ld ix,shot1
-        call shot
-        ld ix,shot2
-        call shot
+        ld hl,volley
+        call light
         ld a,(wait)
         cp 60
         jp z,.dark
@@ -252,8 +248,6 @@ opening:
         inc hl
         ld a,(hl)
         ld (camp),a
-        ld a,5
-        ld (ammo),a
         ld a,(hl)
         dec a
         ret m
@@ -782,14 +776,14 @@ vert:   db $18,$18,$18,$18,$18,$18,$18,$18
 flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
-skills: db 1,8,"QQ WINGS",12,7,"S HASTE",22,9,"A ROCKETS",255
+skills: db 0,8,"QQ WINGS",9,7,"S GLEAM",17,7,"A EMBER",25,7,"F SNUFF",1,7,"Q SAIL ",255
 
 tend:   db " THE NADIR IS QUIET "
 tfail:  db "YOUR LIGHT FAILS"
 tlamp:  db "LIT: RETURN HERE"
 twings: db " WINGS: Q TWICE "
-trocket: db " ROCKETS: KEY A "
-tdash:  db "  HASTE: KEY S  "
+tember: db " EMBER: HOLD A  "
+tdash:  db "  GLEAM: KEY S  "
 ttank:  db "   MORE LIFE    "
 
 ; ---------------------------------------------------------------- counterweight
