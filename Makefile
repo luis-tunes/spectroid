@@ -11,6 +11,7 @@ sfx.inc: music.py
 	python3 music.py
 
 test: spectroid.tap
+	python3 graph.py
 	python3 walk.py
 
 prof: spectroid.tap
