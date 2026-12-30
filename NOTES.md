@@ -18,6 +18,9 @@ DECIDED
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
   bright. Alva is white in a pocket of dark, so nothing behind is lit.
 - Each zone has its own tune: surface, overgrowth, foundry. The idol has one.
+- One signal runs through the game: short, short, long, dark, on frames 0, 18
+  and 36 of a bar. Every fourth bar it falls through the scenery as light,
+  from the top down. It never touches the rock or the hero.
 - Taking an item plays a short tune of its own, then the zone's starts again.
 - Tunes are packed by channel and quarter bar. That paid for the new sprites.
 - Plain files, no frameworks, small commits.

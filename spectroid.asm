@@ -261,8 +261,8 @@ play:   di
         ld (playing),hl
         xor a
         ld (left),a
-        ld a,95
-        ld (beat),a
+        ld hl,255<<8|95         ; bar 0 begins on the next interrupt
+        ld (beat),hl
         ei
         ret
 
@@ -1180,9 +1180,107 @@ think:  ld hl,clock
         call pickup
         ld a,(where)
         cp 15
+        push af
         call z,boss
+        pop af
+        call nz,signal          ; the idol has its halo
         call status
         jp leave
+
+; Short, short, long, dark: every fourth bar light falls through the scenery,
+; a row a frame, down to the ground. Only the screen changes: ABASE says what to
+; go back to.
+signal: ld a,(bars)
+        ld hl,bar
+        cp (hl)
+        jr z,.fall
+        ld (hl),a
+        and 3
+        jr nz,.fall
+        ld (fall),a
+.fall:  ld a,(dash)             ; it waits for a dash
+        or a
+        ret nz
+        ld a,(fall)
+        cp 72
+        ret nc
+        ld c,a
+        inc a
+        ld (fall),a
+        ld hl,.edges
+        ld b,6
+.edge:  ld a,c
+        sub (hl)
+        inc hl
+        cp 18                   ; so no two of a kind fall at once
+        call c,.row
+        djnz .edge
+        ret
+.edges: db 0,6,18,24,36,54      ; on, off
+.row:   push bc
+        push hl
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,ABASE
+        add hl,de
+        inc l                   ; the walls stay dark
+        inc l
+        ld e,l
+        ld a,h
+        sub high ABASE-$58
+        ld d,a
+        ld ixl,7
+        bit 0,b
+        jr nz,.off
+        ld a,h
+        add a,high CELL-high ABASE
+        ld b,a
+        ld c,l
+.on:    REPT 4
+        ld a,(hl)
+        dec a                   ; only blue and red, and never bright
+        cp 2
+        jr nc,1F
+        ld a,(bc)
+        or a                    ; rock keeps its colour
+        jr nz,1F
+        ld a,(de)
+        cp (hl)                 ; someone stands there
+        jr nz,1F
+        rra                     ; blue to cyan, red to magenta
+        ld a,5
+        jr c,$+4
+        ld a,3
+        ld (de),a
+1       inc c
+        inc l
+        inc e
+        ENDR
+        dec ixl
+        jr nz,.on
+        jr .end
+.off:   REPT 4
+        ld a,(de)
+        cp (hl)
+        jr z,1F
+        xor (hl)
+        and $FA                 ; bright: someone stands there
+        jr nz,1F
+        ld a,(hl)
+        ld (de),a
+1       inc l
+        inc e
+        ENDR
+        dec ixl
+        jr nz,.off
+.end:   pop hl
+        pop bc
+        ret
 
 ; Barriers and items flicker.
 shimmer:
@@ -3068,8 +3166,11 @@ isr:    push af
         inc (hl)
         ld a,(hl)
         cp 96
-        jr c,$+4
+        jr c,.bar
         ld (hl),0
+        inc hl
+        inc (hl)
+.bar:
         ld bc,$7FFD
         ld a,(tunebank)
         out (c),a
@@ -3250,7 +3351,10 @@ playing: dw 0
 left:   db 0
 bank:   db 0
 ticks:  db 0
-beat:   db 0
+beat:   db 0                    ; these two together
+bars:   db 0
+bar:    db 0
+fall:   db 72
 sfx:    dw 0
 sfxnow: dw 0
 kempston: db 0

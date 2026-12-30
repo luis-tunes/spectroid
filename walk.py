@@ -142,6 +142,20 @@ def aims(w):
             w.f(keys); w.f(keys+shoot); got=sg(word('shot0',6)),sg(word('shot0',8))
             assert got==way,(keys,shoot,got,way)
     print('aims eight ways')
+def light(w):
+    """The signal lights the scenery, never the rock, and leaves nothing behind."""
+    g=w.g; w.side('E','leave the crash'); lit=dark=rest=0
+    for i in range(420):
+        w.f(''); hot=set()
+        for o in range(14):
+            h=sym['hero']+o*sym['OBJ']
+            for c in(12,20):
+                x,y,n=g.m[h+c],g.m[h+c+1],g.m[h+c+2]
+                if n: hot|={r*32+k for r in range(y//8,(y+n+7)//8) for k in range(x,x+5)}
+        d=[c for c in range(704) if c not in hot and g.m[0x5800+c]!=g.m[0x7600+c]]
+        assert all(g.m[0x5800+c]=={1:5,2:3}[g.m[0x7600+c]] and g.m[sym['CELL']+c]==0 for c in d),i
+        lit=max(lit,len(d)); rest=0 if d else rest+1; dark=max(dark,rest)
+    assert lit>40 and dark>250,(lit,dark); print('light falls on',lit,'cells')
 def tunes(w):
     """The machine plays every tune as it was written."""
     import music
@@ -171,6 +185,7 @@ def part(k):
     if k=='death': w.side('E','leave the crash'); death(w)
     elif k=='aims': aims(w)
     elif k=='tunes': weight(w); tunes(w)
+    elif k=='light': light(w)
     else:
         journey(w); fight(w); assert g.b('over')==1
         for _ in range(300): w.f('')
@@ -179,5 +194,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light'),1)
     print('ok')
