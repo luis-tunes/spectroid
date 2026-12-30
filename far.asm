@@ -209,6 +209,8 @@ ending: ld ix,hero
         ld (hero+Y),a
         xor a
         ld (dash),a
+        ld (stun),a             ; nor thrown on by what struck her
+        ld (pace),a
         ld (open),a
         ld (hurt),a
         ld a,1
