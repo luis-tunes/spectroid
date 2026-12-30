@@ -50,8 +50,20 @@ lens.tap: spectroid.tap lens.py
 	sjasmplus --nologo --msg=war --sym=spectroid.sym spectroid.asm
 	cp lens.d/spectroid.tap lens.tap
 
-clean:
-	rm -rf lab.d lens.d
-	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap spectroid.tap
+# The Choir, alone: bell.tap
+bell: bell.tap
+	python3 choir.py
 
-.PHONY: test prof film lab lens clean check mem look
+bell.tap: spectroid.tap bell.py
+	mkdir -p bell.d
+	cp *.py *.asm rooms.npz bell.d
+	cat bell.py >>bell.d/world.py
+	cd bell.d && python3 paint.py 0 1 2 && python3 data.py && \
+	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
+	cp bell.d/spectroid.tap bell.tap
+
+clean:
+	rm -rf lab.d lens.d bell.d
+	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap bell.tap spectroid.tap
+
+.PHONY: test prof film lab lens bell clean check mem look
