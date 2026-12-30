@@ -9,7 +9,7 @@ z=np.load('rooms.npz')
 def zx0(d):
     open('q.bin','wb').write(d); subprocess.run([os.environ.get('ZX0','zx0'),'-f','q.bin'],capture_output=True,check=True)
     d=open('q.bin.zx0','rb').read(); os.remove('q.bin'); os.remove('q.bin.zx0'); return d
-banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x3600}.get(b,16384)      # far.asm ends bank 7, foes.asm and light.asm bank 4
+banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2E00,4:0x3600,3:0x3C00}.get(b,16384)      # far.asm ends bank 7, foes.asm and light.asm bank 4, moves.asm bank 3
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
@@ -38,7 +38,9 @@ t,at,notes,table=music.build(music.TUNES,0xC000+a+PLAYER); banks[7]+=music.fxs+b
 f.write(f'PLAYER EQU {0xC000+a}\nNOTES EQU {notes}\nTABLE EQU {table}\n')
 for n in music.TUNES: f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU 7\n')
 SMALL=('shot0','orb0','flash','spark','ember0','ember1','dust0','dust1','dust2')
-for k,(v,m) in (*A.items(),*((k,WATCH[k]) for k in('salt','salt0','salt1','moth0','moth1','spin0','spin1','wheel')),*FALENA.items()):
+RARE=('sail','flash','spark','ember0','ember1','dust0','dust1','dust2')                    # last, for the last bank is a slow one
+for k in(*(k for k in A if k not in RARE),'salt','salt0','salt1','moth0','moth1','spin0','spin1','wheel',*FALENA,*RARE):
+    v,m=(A|WATCH|FALENA)[k]
     if k in SMALL: spr(k,v[:,8:16],m[:,8:16],1)
     else:
         spr(k,v,m,3,cog if k=='wheel' else None)               # a wheel turns as it goes
