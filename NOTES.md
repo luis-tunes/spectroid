@@ -945,7 +945,10 @@ KNOWN
 - No room gives the wings any more. Their code may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 4.5 KB left, the fixed code 2.3 KB.
+- The banks have about 1.7 KB left, the fixed code 1 KB.
+- Falena's picture takes three frames to move in the air: where she was can be seen cut for
+  a moment, over the lens above all.
+- Going into THE HEART, one cell of the wall may keep the wrong colour for a second.
 
 NEXT
 
