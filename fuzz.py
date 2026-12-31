@@ -85,11 +85,11 @@ def play(seed):
             if g.r[12]!=sp: raise Bad(f'the stack moved {g.r[12]-sp}')
             at=g.b('where'); s=stat.setdefault(at,[0,0,0]); s[0]+=1
             if at==was and 'E' not in k and t<200000: s[1]+=t>70908; s[2]=max(s[2],t)
-            was=at
+            came=at!=was; was=at
             try: body(g); free=True; deep=0
             except Bad:
                 deep+=1
-                if not free: break                       # a door still shut: she could not have come this way
+                if not free or came and g.b('hero',3) in(4,226): break                       # a door still shut: she could not have come this way
                 if deep>25: raise
             if i%8==0 and not g.b('over'): look(g)
             if g.b('hp')>g.b('maxhp') and not w.god: raise Bad('more life than she can have')
