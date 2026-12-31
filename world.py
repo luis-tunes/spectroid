@@ -141,9 +141,15 @@ falls={
  10:heap(9,2,8)+heap(8,1,5)+heap(22,2,2)+pile(left(29),26,3,1,12,28)+pile(left(24),19,3,2)+pile(left(12),4,3,1)+[(ON,24,5,15,5)],
  9:heap(20,2,3)+heap(19,1,1)+heap(13,1,8)+heap(12,1,9)+pile(left(27),16,3,1)+pile(left(17),8,3,1)+[(ON,40,14,15,5)],
  12:heap(12,2,3)+heap(16,2,8)+heap(18,1,4)+pile(right(6),9+12,3,2)+pile(right(14),22,3,1)}
+# a counterweight whose way down is not next door: from, to
+shaft={}
+def lift(n,way):
+    """The room the counterweight of n goes to, up (1) or down (2), or None."""
+    m=near[n][0] if way==1 else near[n][1]; far=shaft.get(n) if way==2 else next((a for a,b in shaft.items() if b==n),None)
+    if far is not None: m=far
+    return m if m is not None and any('p' in l for l in rooms[m][2]) else None
 def ride(n):
-    """Where the counterweight of room n goes, to a neighbour that has one: 1 up, 2 down."""
-    has=lambda m:m is not None and any('p' in l for l in rooms[m][2])
-    if not has(n): return 0
+    """Where the counterweight of room n goes, to a room that has one: 1 up, 2 down."""
+    if not any('p' in l for l in rooms[n][2]): return 0
     assert [(x,y) for y in range(H) for x in range(W) if rooms[n][2][y][x]=='p']==[(x,y) for y in(16,17) for x in range(13,19)],('the counterweight is out of place',n)
-    return has(near[n][0])+2*has(near[n][1])
+    return (lift(n,1) is not None)+2*(lift(n,2) is not None)

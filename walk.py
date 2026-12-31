@@ -426,7 +426,8 @@ def rides(w):
         assert g.pos==(to,112,100),g.pos; assert g.b('squat') and g.b('ghost0')==11,'it stops without weight'
     for n in range(len(world.rooms)):
         if world.ride(n)&2:
-            m=world.near[n][1]; g.visit(m,112,100); w.f(''); low=room(); g.visit(n,112,100); w.f(''); top=room()
+            for h in world.holds.get(n,()): i=sym['M_'+h.upper()]; g.m[sym['marks']+(i>>3)]|=1<<(i&7)
+            m=world.lift(n,2); g.visit(m,112,100); w.f(''); low=room(); g.visit(n,112,100); w.f(''); top=room()
             ride('D',m); assert room()==low; ride('W',n); assert room()==top; print('the counterweight goes down and up',n)
 def lamps(w):
     """A lamp lights by a touch or a shot, opens what waited, and calls the fallen back."""

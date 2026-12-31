@@ -87,7 +87,7 @@ def flood(p,seeds):
         r=rooms.get((n,dark)) or rooms.setdefault((n,dark),Room(n,p,dark)); near=check.near(n)
         if world.ride(n) and s0[3]==0 and s0[1]>>8==100 and 96<=s0[0]<=136:                       # the counterweight takes her
             for way,side in((1,'N'),(2,'S')):
-                if world.ride(n)&way and (way==1 or set(world.holds.get(n,()))<=p): used.add((n,side)); add(near[side],(s0[0],100<<8,0,0,100,0,0,0,0),False,False,i)
+                if world.ride(n)&way and (way==1 or set(world.holds.get(n,()))<=p): world.lift(n,way)==near[side] and used.add((n,side)); add(world.lift(n,way),(s0[0],100<<8,0,0,100,0,0,0,0),False,False,i)
         if n in murk and not(dark and r.within(s0)): add(n,s0,held^2,spent,i)                    # the lamp, out or lit again
         for d in(1,-1,0):
             for j in(0,1,2):

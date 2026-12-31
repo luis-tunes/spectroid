@@ -75,7 +75,8 @@ for n in range(len(world.rooms)):
                 if c in 'my': m=world.gives[n,c]; th+=need(m)+bytes((LIT,px,y*8))+need('!'+m)
                 th+=bytes((kinds[c],px,y*8))
     ways=world.ride(n)
-    if ways: th+=bytes((18,ways,0))
+    up,down=world.lift(n,1),world.lift(n,2); far=128|down if n in world.shaft else up if up is not None and up!=world.near[n][0] else 0      # 128: down there
+    if ways: th+=bytes((18,ways,far))
     if ways&2:
         for m in world.holds.get(n,()): th+=need('!'+m)+bytes((18,ways&1,0))               # the last that holds wins
     if any(c in r for r in art for c in 'Nz') or (at==0x40).any(): th+=bytes((60,int((at==0).any()),0))                    # shade, dusk and drawings follow the lamp

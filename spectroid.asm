@@ -965,6 +965,8 @@ things: ld hl,0                 ; nobody is dazed here
         jp nz,.foe
         ld a,b
         ld (weight),a
+        ld a,c
+        ld (pit),a
         jp .next
 .lamp:
         push hl
@@ -2028,7 +2030,20 @@ leave:  ld ix,hero
         ret nc
         bit 7,(ix+VY+1)
         ret z                   ; north
-.out:   ld a,(where)            ; four neighbours a room
+; The counterweight may go to a room that is not next door.
+.out:   ld a,(ride)
+        or a
+        jr z,.door
+        ld a,(pit)
+        ld b,a
+        rlca
+        and 1                   ; 1 down, as C
+        cp c
+        jr nz,.door
+        ld a,b
+        and 127
+        jr nz,.go
+.door:  ld a,(where)            ; four neighbours a room
         ld l,a
         ld h,0
         add hl,hl
@@ -2040,7 +2055,7 @@ leave:  ld ix,hero
         ld a,(hl)
         cp 255
         ret z
-        ld (where),a
+.go:    ld (where),a
         dec c
         jp m,.north
         jr z,.south
@@ -3262,6 +3277,7 @@ hurt:   db 0
 bosshp: db 0
 lair:   db 0                    ; the idol lives in this room
 weight: db 0                    ; which ways it goes from here: 1 up, 2 down, 128 still coming in
+pit:    db 0                    ; the far room it goes to, and 128 if that is down
 cold:   db 0                    ; the hot air of this room does not blow yet
 ride:   db 0                    ; pixels a frame while it moves, 0 at rest
 deck:   db 0                    ; its top

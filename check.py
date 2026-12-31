@@ -10,7 +10,7 @@ def near(n):
 def gaps(n):
     """The cells of each side one can go through."""
     a=world.rooms[n][2]; f=lambda s:{i for i,c in enumerate(s) if c not in'#='}
-    return dict(N=f(a[0]),S=f(a[H-1]),W=f(l[0] for l in a),E=f(l[W-1] for l in a))
+    return dict(N=f(a[0]),S=f(a[H-1])-(set(range(13,19)) if n in world.shaft else set()),W=f(l[0] for l in a),E=f(l[W-1] for l in a))
 def shape(n):
     a=world.rooms[n][2]
     if len(a)!=H or any(len(l)!=W for l in a): yield f'is not {W} by {H}'; return
