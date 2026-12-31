@@ -319,7 +319,9 @@ def climb(s,dark):
     for o in('orb0','orb1'):
         if st<4 and g.b(o) and g.b(o,5)<120 and abs(g.b(o,3)+4-x-12)<20: return 'P' if g.b(o,3)+4<x+12 and x<150 or x<76 else 'O'
     if st==2:
-        if does&1 and 48<=t<92: return go(s,56 if x<116 else 176) if t<60 else ''         # out of the light
+        if does&1 and 48<=t<92:                                                          # out of the light
+            c=g.b('strip',7)*8-12; out=c-22 if x<c+16 and c>=32 or c>170 else c+54
+            return go(s,out) if g.b('strip',6) and c-14<x<c+46 else ''
         return go(s,ex,3) or (fire if 37<t<48 else '')
     if st==3:
         inside=62<x<178; left=x<120
@@ -327,7 +329,7 @@ def climb(s,dark):
         if inside:
             if t>=47 or t<3:
                 if t>66: return 'Q' if s.n%2 else ''
-                return ('S' if s.n%4==0 and (x<80 or x>158) else '')+('O' if ex==92 else 'P')
+                return ('S' if s.n%4==0 and (x<80 or x>158) else '')+('O' if left else 'P')
             return go(s,ex,3) or (fire if 37<t<47 else '')
     if st==4:
         left=x<120

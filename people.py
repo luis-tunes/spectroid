@@ -11,14 +11,17 @@ import walk
 from walk import Plan,s16,sym
 from game import Game
 # frames late, slips a hundred choices, how far ahead, detours a room, pulses between shots
-KIND=dict(new=(20,22,24,2,16),fair=(14,10,36,1,12),good=(9,3,48,0,8))
-HARM={7,15,16,17,20,21,22,24}; SHOOT={7,15,17,19,21,24}; room=world.names.index
+KIND=dict(new=(20,22,24,2,16),fair=(14,10,36,1,12),good=(9,3,48,0,8),best=(1,0,48,0,8))      # best is a machine: what hurts it nobody can avoid
+HARM={7,15,16,17,20,21,22,24,25,26}; SHOOT={7,15,17,19,21,24,25}; room=world.names.index
 GOALS=[('lamp','THE LANTERN'),('house',"KEEPER'S HOUSE"),('ember','HOURGLASS'),('crust','GREAT COG'),('wick','WICKWORKS'),('falena','THE LENS'),('fled','THE FALL'),
- ('salt','THE GALLERY'),('sail','TWO HANDS'),('choir','THE BELL'),('furnace','THE FURNACE'),('gleam','GLASSWORKS')]
+ ('salt','THE GALLERY'),('sail','TWO HANDS'),('choir','THE BELL'),('furnace','THE FURNACE'),('gleam','GLASSWORKS'),
+ ('hatch','THE ROPE'),('snuff','THE NEST'),('falena2','THE LENS'),('first','NADIR')]
 # a stretch: its goals, the lamp to come back to, where it begins, the powers held
-ZONES=dict(watch=(0,6,None,None,0),flee=(6,7,('WICKWORKS',206),('THE LENS',200,116),4),salt=(7,10,('WICKWORKS',206),('THE FALL',170,8),4),press=(10,12,('SALT CHIMNEY',188),('SALT CHIMNEY',188,100),20))
-GIFT=dict(ember=4,sail=16,gleam=2)
+ZONES=dict(watch=(0,6,None,None,0),flee=(6,7,('WICKWORKS',206),('THE LENS',200,116),4),salt=(7,10,('WICKWORKS',206),('THE FALL',170,8),4),press=(10,12,('SALT CHIMNEY',188),('SALT CHIMNEY',188,100),20),
+ pitch=(12,14,('SALT CHIMNEY',188),('THE FALL',200,100),22),moth=(14,15,('NO FLOOR',156),('THE NEST',176,90),30),nadir=(15,16,('NO FLOOR',156),('THE LENS',40,116),30))
+GIFT=dict(ember=4,sail=16,gleam=2,snuff=8)
 LIMIT=30000
+GLASS={('THE FALL','E'),('GLASSWORKS','W'),('HOURGLASS','E'),('PITCH DARK','W')}
 class Stop(Exception): pass
 class Player:
     def __init__(s,seed,kind,zone='watch'):
@@ -34,7 +37,7 @@ class Player:
     def f(s,k=''):
         """A frame. What is seen, who is hurt, and where."""
         g=s.g; r=g.b('where'); h=g.b('hp'); g.frame(k); s.n+=1; s.time[r]+=1
-        if g.b('hp')<h and g.b('where')==r: s.hurt[r]+=1; s.cause[r,'dive' if r==room('THE LENS') and g.b('foe0',10) else 'dust' if r==room('THE LENS') else 'stone' if g.b('flee')==1 else g.b('foe0')]+=1
+        if g.b('hp')<h and g.b('where')==r: s.hurt[r]+=1; s.cause[r,'dive' if r==room('THE LENS') and g.b('foe0',10) else 'dust' if r==room('THE LENS') else 'stone' if g.b('flee')==1 else s.near()]+=1
         s.low[r]=min(s.low.get(r,99),g.b('hp'))
         if g.b('where')!=r: s.seen.clear()
         s.first.setdefault(g.b('where'),(s.n,g.b('hp'))); s.seen.append(s.look())
@@ -43,6 +46,9 @@ class Player:
             while g.b('over'): g.frame(''); s.n+=1
             s.seen.clear()
         if s.n>LIMIT: raise Stop
+    def near(s):
+        """The kind of what stands closest."""
+        g=s.g; return min((abs(g.b(o,3)-g.b('hero',3))+abs(g.b(o,5)-g.b('hero',5)-7),g.b(o)) for o in('foe0','foe1','foe2','foe3') if g.b(o))[1] if g.b('foe0') else 'orb'
     def look(s):
         m=s.g.m; L=[]
         for i in range(4):
@@ -69,13 +75,16 @@ class Player:
         old=s.seen[-s.late-1]; was={o[0]:o for o in s.seen[max(0,len(s.seen)-s.late-9)]}; L=[]
         for i,k,x,y,w,h in old:
             if k>=40: L.append((x,y,0,3,w,h,k-40)); continue
+            if k==25: L.append((x,y,0,0,w+2,h+2,-1)); continue                          # it comes to her
             p=was.get(i); n=8 if p else 1; L.append((x,y,(x-p[2])/n if p else 0,(y-p[3])/n if p else 0,w+2,h+2,0))
         return L
     def safe(s,p,st,keys,foes):
         """Frames until these keys lead into a foe."""
-        old=0
+        old=0; x,y=st[0]+12,(st[1]>>8)+15; to=lambda v,w,n: v+max(-n,min(n,w-v)); hunt=[(to(f[0],x,s.late),to(f[1],y,s.late),*f[4:6]) for f in foes if f[6]<0]; foes=[f for f in foes if f[6]>=0]
         for t,(d,j) in enumerate(keys):
             st=p.tick(st,d,j,j and not old); old=j; x,y=st[0]+12,(st[1]>>8)+15; a=t+s.late
+            hunt=[(to(fx,x,1),to(fy,y,1),w,h) for fx,fy,w,h in hunt]
+            if any(abs(x-fx)<w and abs(y-fy)<h for fx,fy,w,h in hunt): return t
             for fx,fy,vx,vy,w,h,rest in foes:
                 if abs(x-fx-vx*a)<w and abs(y-fy-vy*max(a-rest,0))<h: return t
             if st[0]==0 or st[0]>=230 or st[1]>>8>=148: break
@@ -120,13 +129,15 @@ class Player:
         """At what is level, near enough, and can be broken or turned."""
         g=s.g; x,y=g.b('hero',3)+12,g.b('hero',5)+15
         if not g.mark('lamp') or len(s.seen)<=s.late or g.b('air'): return False
-        L=[(abs(o[2]-x),o[2],o[1]) for o in s.seen[-s.late-1] if o[1] in SHOOT and abs(o[3]-y)<14 and abs(o[2]-x)<110]
-        if not L: return False
-        dist,fx,k=min(L)
+        L=[(abs(o[2]-x),o[2],o[1],up) for o in s.seen[-s.late-1] for up in(0,1) if o[1] in SHOOT and abs(o[3]-y+up*abs(o[2]-x))<14 and abs(o[2]-x)<110 and (not up or o[1]==25)]
+        if not L:
+            if any(o[1]==25 and 34<abs(o[2]-x)+abs(o[3]-y)<130 for o in s.seen[-s.late-1]): [s.f('') for _ in range(4)]; return True     # it comes: wait for it
+            return False
+        dist,fx,k,up=min(L)
         if dist<34 or k==17 and s.rnd.random()<.6: return False
         d='P' if fx>x else 'O'
         if (g.b('face')==1)!=(d=='P'): s.f(d)
-        s.f('_'); [s.f('') for _ in range(s.pulse)]; return True
+        s.f('_'+up*(d+'W')); [s.f('') for _ in range(s.pulse)]; return True
     def stay(s,n,until=lambda:False):
         """Wait with open eyes, and get out of the way."""
         g=s.g; r=g.b('where'); D=sum(s.died.values())
@@ -145,14 +156,15 @@ class Player:
     def way(s,to):
         """The next door to a room, by the shortest way on the map that is open."""
         a=s.g.b('where'); up=s.g.mark('furnace')
-        shut={('WEIGHT LANDING','S'),('WICKWORKS','N'),('THE ROPE','N'),('COUNTERWEIGHT','N'),('THE BELL','N'),('THE BELL','W'),('THE FALL','N'),('THE FALL','E')}
+        shut={('WEIGHT LANDING','S'),('THE BELL','N'),('THE BELL','W')}
         shut|={d for d,m in((('GREAT COG','S'),'crust'),(('WICKWORKS','W'),'falena'),(("KEEPER'S HOUSE",'S'),'house'),(('THE GALLERY','W'),'salt'),(('THE GALLERY','S'),'sail'),(('THE FALL','S'),'sail'),
-            (('THE BELL','E'),'choir'),(('SALT CHIMNEY','W'),'choir'),(('SCREW PRESS','N'),'furnace'),(('THE TURBINE','N'),'furnace'),(('THE FURNACE','E'),'gleam')) if not s.done(m)}
+            (('THE BELL','E'),'choir'),(('SALT CHIMNEY','W'),'choir'),(('SCREW PRESS','N'),'furnace'),(('THE TURBINE','N'),'furnace'),(('THE FALL','E'),'gleam'),(('HOURGLASS','E'),'gleam'),(('GLASSWORKS','W'),'gleam'),(('PITCH DARK','W'),'gleam'),(('WICKWORKS','N'),'sail'),(('THE ROPE','N'),'hatch'),(('COUNTERWEIGHT','N'),'sail'),(('THE FALL','N'),'sail'),
+            (('WEIGHT LANDING','D'),'falena2'),(('NO FLOOR','W'),'snuff'),(('THE LENS','E'),'falena2'),(('THE LENS','S'),'falena2'),(('MANY EYES','S'),'snuff')) if not s.done(m)}
         q=deque([(a,'')]); seen={a}
         while q:
             n,w=q.popleft()
             if n==to: return w[0]
-            for d,m in zip('NSWE',world.near[n]):
+            for d,m in [*zip('NSWE',world.near[n]),('D',world.shaft.get(n))]:
                 if m is not None and m not in seen and (world.names[n],d) not in shut: seen.add(m); q.append((m,w+d))
         raise Stop
     def play(s):
@@ -166,12 +178,14 @@ class Player:
             if g.b('where')!=r: continue
             if r!=room(n):
                 w=s.way(room(n))
-                if world.ride(r)&2 and w=='S':
+                if world.ride(r)&2 and w in'SD':
                     if s.go(lambda t:t[3]==0 and t[1]>>8==100 and 100<=t[0]<=130):
                         for _ in range(40):
                             s.f('D')
                             if g.b('where')!=r: break
                         while g.b('ride'): s.f('')
+                elif (world.names[r],w) in GLASS: s.dash('OP'[w=='E'])
+                elif (world.names[r],w)==('NO FLOOR','W'): s.shade()
                 else: s.side(w)
             else: getattr(s,'do_'+m)()
     def do_lamp(s): s.go(lambda t:s.g.mark('lamp') or t[3]==0 and 66<=t[0]<=82 and t[1]>>8==100); s.f('')
@@ -188,7 +202,24 @@ class Player:
             if s.g.b('stun'): return                                          # thrown off: again
             if s.g.b('where')==r: s.f(k if i<2 else 'A' if i>3 else '')
         s.f(''); s.stay(60)
-    do_ember=do_sail=do_gleam=item
+    do_ember=do_sail=do_gleam=do_snuff=item
+    def level(s,x): return s.go(lambda t:t[3]==0 and abs(t[0]-x)<4 and t[1]>>8==116)
+    def dash(s,k):
+        r=s.g.b('where')
+        if s.level(190 if k=='P' else 26) and s.g.b('where')==r:
+            for i in range(60):
+                if s.g.b('where')==r and not s.g.b('stun'): s.f(k+'S'*(i==2))
+    def shade(s):
+        r=s.g.b('where'); n=0
+        if not s.level(40): return
+        if not s.g.b('dark'): s.f('F'); s.f('')
+        while s.g.b('where')==r and s.g.b('dark') and n<120: s.f('O'); n+=1
+        s.f('F' if s.g.b('dark') else '')
+    def do_hatch(s):
+        s.go(lambda t:t[3]==0 and t[1]>>8==116 and 182<=t[0]<=194)
+        for _ in range(60):
+            if not s.g.mark('hatch'): s.f('Q')
+        s.stay(90)
     def do_salt(s): s.throw(72,28,'O')
     def do_furnace(s): s.throw(32); s.stay(400,lambda:s.g.mark('furnace'))
     def do_crust(s): s.throw(56)
@@ -210,23 +241,30 @@ class Player:
                     dx=(36 if v['perch']==2 else 196)-x; d=('W_' if n%(s.pulse*3)==0 else 'W') if abs(dx)<12 else 'P' if dx>0 else 'O'
                 if d in('P','O') and any(v[o,0] and 0<(v[o,3]+4-x-12)*(1 if d=='P' else -1)<40 and abs(v[o,3]+4-x-12)>=18 for o in('orb0','orb1','orb2')): d=''       # not back under it
             s.f(d)
-    def do_choir(s):
-        """The careful player of walk.py, who sees her late but hears the tune."""
-        g=s.g; r=g.b('where'); D=sum(s.died.values()); past=deque(maxlen=s.late+1); lo,hi=sym['foe0'],sym['varsend']; n=0; hold=''
+    def careful(s,keys,m,now):
+        """A careful player of walk.py, who sees late, but knows what is in now as it is."""
+        g=s.g; r=g.b('where'); D=sum(s.died.values()); past=deque(maxlen=s.late+1); lo,hi=sym['foe0'],sym['varsend']; n=0
         class Late:
+            m=g.m
             def b(o,name,at=0):
-                if name in('hero','air','face','beat'): return g.b(name,at)
+                if name in now or not lo<=sym[name]<hi: return g.b(name,at)
                 v=past[0][sym[name]+at-lo]
                 if name in('orb0','orb1') and at==3: v=max(0,min(255,v+s16(o.b(name,6)+256*o.b(name,7))*len(past)//256))     # it flies straight, and one counts on that
+                if name=='foe0' and at==3 and m=='falena2' and o.b('foe0',10): v+=(5 if o.b('foe0',7)<128 else -5)*len(past)//2   # so does she
                 return v
         class Eyes: pass
         w=Eyes(); w.g=Late(); w.up=0; w.high=w.under=False
-        while g.b('where')==r and not g.mark('choir') and D==sum(s.died.values()):
+        while g.b('where')==r and not g.mark(m) and D==sum(s.died.values()):
             past.append([g.m[i] for i in range(lo,hi)]); n+=1; w.n=s.n
-            if n%8==0 and s.rnd.randrange(100)<s.slip: hold=s.rnd.choice(('','O','P')); [s.f(hold) for _ in range(s.rnd.randrange(4,16))]; continue
-            s.f(walk.choir(w,'_'))
+            k=keys(w)
+            if k and n%8==0 and s.rnd.randrange(100)<s.slip: k=s.rnd.choice(('','O','P')); [s.f(k) for _ in range(s.rnd.randrange(4,16))]; continue     # who stands still does not slip
+            s.f(k)
         for _ in range(200):
-            if g.b('where')==r and g.mark('choir'): s.f('')
+            if g.b('where')==r and g.mark(m): s.f('')
+    HERS=('hero','air','face','beat','dark','charge')                                # her own, and the tune one hears
+    def do_choir(s): s.careful(lambda w:walk.choir(w,'_'),'choir',s.HERS)
+    def do_falena2(s): s.careful(lambda w:walk.lure(w,True),'falena2',s.HERS)
+    def do_first(s): s.careful(lambda w:walk.climb(w,True),'first',s.HERS)
 def one(a):
     s=Player(*a); end=True
     try: s.play()
@@ -244,4 +282,4 @@ def main(n,kinds,zones):
             F=[r[6][m][1] for r in L if m in r[6]]; O=[r[8][m] for r in L if m in r[8]]
             if F and O: print(f'  {name:16}{mean(3,m):6.1f}{mean(4,m):6.1f}{mean(5,m)/50:6.0f}{sum(F)/len(F):15.1f}{sum(O)/len(O):8.1f}')
 if __name__=='__main__':
-    a=sys.argv[1:]; n=int(a.pop(0)) if a and a[0].isdigit() else 4; main(n,[k for k in KIND if k in a] or list(KIND),[z for z in ZONES if z in a] or list(ZONES))
+    a=sys.argv[1:]; n=int(a.pop(0)) if a and a[0].isdigit() else 4; main(n,[k for k in KIND if k in a] or list(KIND)[:3],[z for z in ZONES if z in a] or list(ZONES))
