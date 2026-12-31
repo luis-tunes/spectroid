@@ -143,6 +143,8 @@ THE PRESS
 - Cold when she comes: no hot air anywhere, so nothing goes up. THE FURNACE has the
   case and wick of WICKWORKS once more, and its mark, furnace, brings the air to
   the whole zone and to THE GATE, where a tank has been out of reach from the start.
+  The lamp lights the oven too, up and down from it, and it burns ever after: whole
+  in world.py.
 - The gleam lies in GLASSWORKS, whose glass is the way back to THE FALL. It opens the
   flue of THE FURNACE too, and the keeper of PIPEWORKS.
 - THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is stone until

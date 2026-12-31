@@ -228,7 +228,7 @@ def journey(w,show=lambda:None):
     w.side('W','the fall'); w.go(lambda t:t[3]==0 and abs(t[0]-72)<3 and t[1]>>8==28,'before the crust'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(90)]; assert g.mark('salt'),'the crust holds'
     w.side('W','the gallery'); w.side('N','up the tree'); w.item('SAIL'); w.side('S','two hands'); w.side('E','down the tree'); w.side('S','over the pillar'); assert at('THE BELL')
     sing(w); w.side('E','the bell'); w.side('E','the chimney')
-    w.side('E','pipeworks'); w.side('E','under the screw'); assert at('THE FURNACE'); burn(w,32,'furnace'); w.side('W','the furnace'); w.side('N','up the screw'); w.side('W','the turbine')
+    w.side('E','pipeworks'); w.side('E','under the screw'); assert at('THE FURNACE'); burn(w,32,'furnace'); assert g.m[sym['ABASE']+10*32+16]==0x46,'the oven stays cold'; w.side('W','the furnace'); w.side('N','up the screw'); w.side('W','the turbine')
     w.item('GLEAM'); w.near(26,'the glass'); dash(w,'O'); assert at('THE FALL'),g.pos
     w.side('N','the fall'); w.side('N','counterweight'); w.go(lambda t:t[3]==0 and t[1]>>8==116 and 182<=t[0]<=194,'under the hatch')
     while not g.mark('hatch'): w.f('Q'); assert w.n<20000,'the hatch holds'

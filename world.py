@@ -134,6 +134,8 @@ blows={n:'furnace' for n in(1,21,22,24,25,26)}
 glows={4:{'dim':(0x46,1)},6:{'choir':(5,0x46),'falena2':(1,0x46)}}
 # the marks, all of them, without which the counterweight of a room does not go down
 holds={6:('choir','falena2')}
+# the rooms where a lamp lights all the scenery, as the great lamp does: the furnace
+whole={24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
 great=4
 # the way out after Falena: where it begins, and the last room, whose south is safe
