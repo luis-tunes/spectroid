@@ -113,13 +113,18 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
             tab.append((b, a, h, w | 128 | (w & 32) * 2))
 wb, a = put(np.packbits(np.vstack(WINGS), axis=1).tobytes(), (6, ))
 f.write(f'WING EQU {a}\nB_WING EQU {wb}\n')
-# in the air she is 6 cells by 5: for each row which are not empty, and those
+# in the air she is 6 cells by 5: for each row which are not empty, which are hers by less
+# than two thirds, so that what is behind stays, and those
 at = []
 for v in FLIES:
     d = b''
     for y in range(0, 40, 8):
         c = [np.packbits(v[y:y + 8, x:x + 8], axis=1).tobytes() for x in range(0, 48, 8)]
-        d += bytes((sum(any(q) << 7 - i for i, q in enumerate(c)), )) + b''.join(
+        s = np.maximum.accumulate(v[y:y + 8], 1) & np.maximum.accumulate(
+            v[y:y + 8, ::-1], 1)[:, ::-1]
+        edge = [s[:, x:x + 8].mean() < .6 for x in range(0, 48, 8)]
+        d += bytes((sum(any(q) << 7 - i for i, q in enumerate(c)),
+                    sum(e << 7 - i for i, e in enumerate(edge)))) + b''.join(
             q for q in c if any(q))
     at.append(put(d, (wb, ))[1])
 f.write(f'HIDDEN EQU {put(bytes(270),(7,))[1]}\n')  # and what she hides

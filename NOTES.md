@@ -534,6 +534,9 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
 
 The second meeting, in the same room. She is not beaten either: she gives it back.
 
+- The lamps that wait beckon until one burns. She is gold and white while she drinks.
+- In the air she covers what is behind her body, and the lens stays behind her edges: a byte
+  a row in FLIES says which cells are more lens than moth.
 - The mark falena makes it the second time. The lens is dark, she is yellow with its
   light, and the lens and her colour go the other way: bosshp climbs from 0 by 8.
 - She dives at the last light she saw, not at Alva: aimx, aimy. With the lamp out
@@ -561,15 +564,17 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
 - They ask the question of the signal, E B C, one note each, before anything else.
   There is no tune under them but a breath: what they sing is the melody. The
   notes are made as they go, on channel B, two at once taking turns.
-- Short, short, long, then dark. In the long note the mouth is open and takes
-  light. In the dark the note leaves it, at its own height: the low one is to be
-  jumped, the high one to be stood under. Heard and seen before it moves.
+- Two rules, seen before they are needed. A gold mouth takes light, in every note it sings, and
+  shuts once hit. In the dark the note leaves it and runs along the floor to where she is,
+  to be jumped: the high one's comes down by its plinth first, so there is no hiding there.
+- The third opens its mouth only to who is as high as it, in the hot air. Its two notes fall
+  straight down, over the bell, and run to both sides; if she is up there they go sideways.
+  From below it could be shot without moving, and the air was for nothing.
 - They do not stand still: in the dark the one who did not sing moves, a cell every four
   frames, .roam in choir.asm. The low one glides to where she is and stops five cells off,
   the high one goes up and down over its plinth. Quiet, each goes home before the bell falls.
   A step goes on whatever the beat, for a late frame skips one.
-- The mouth is dark in the short notes and blinks gold and white in the long one. The
-  first time the game says LIGHT ITS MOUTH. Before the bell falls the floor under it is red.
+- No text tells what to do. Before the bell falls the floor under it is red.
 - Three flames quiet a voice, one a bar, or one ember. Each light takes
   two rows of the robe, from the feet up. That is all the count there is.
 - With one left the bell sings along, and shakes a shard loose over Alva, if her lamp is lit.
@@ -724,7 +729,9 @@ Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws 
 - An open eye looks where she was last seen: left, right or down the middle. It cannot see
   her in the dark, so putting the lamp out is something one can read in its face.
 - Light runs up the rays that are left, one every four frames, to the one on top.
-- Each change says once what is wanted: NOW SHOOT, CROSS GLASS, PUT OUT YOURS, with the key.
+- An open eye is gold and white, as all that takes light from her is: the mouths of the Choir,
+  Falena when she drinks. The face is white for a moment when light gets in.
+- Only the end is said, PUT OUT YOURS, with the key.
 - One eye is drawn a frame, and the steps come a frame before the light: together they
   are too much for one.
 - Then one eye shuts, the other, and it is stone. No explosion. The mark first.

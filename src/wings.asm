@@ -134,8 +134,16 @@ wings:
         ld a,(de)               ; which cells have anything
         inc de
         ld c,a
+        ld a,(de)               ; and in which there is more behind than her
+        inc de
+        ld iyh,a
         ld b,6
-.ccell: sla c
+.ccell: ld a,iyh
+        add a,a
+        ld iyh,a
+        sbc a,a
+        ld iyl,a
+        sla c
         jr nc,.none
         exx
         ld (hl),c
@@ -144,7 +152,11 @@ wings:
         push bc
         ld bc,32
         REPT 8
-        ld a,(de)
+        ld a,(hl)
+        and iyl
+        ex de,hl
+        or (hl)
+        ex de,hl
         ld (hl),a
         inc de
         add hl,bc

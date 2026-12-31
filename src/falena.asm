@@ -552,7 +552,8 @@ falena: ld ix,foe0
         ld de,(wisp)
         ld a,$06
         call z,.glow
-.shots: ld iy,shot0
+.shots: call .invite
+        ld iy,shot0
         call .shot
         ld iy,shot1
         call .shot
@@ -640,6 +641,42 @@ falena: ld ix,foe0
         ld hl,sfxlight
         call sound
         ld a,$47
+; The lamps that wait beckon, on the screen alone, until one burns.
+.invite:
+        ld a,(clock)
+        ld b,a
+        and 7
+        ret nz
+        ld c,$06
+        ld a,(burn+1)
+        or a
+        jr nz,.calm
+        bit 4,b
+        jr z,.calm
+        ld c,$46
+.calm:  ld hl,.lamps
+.waits: ld a,(hl)
+        inc a
+        ret z
+        inc hl
+        inc hl
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(de)
+        cp $06
+        jr nz,.waits
+        push hl
+        ld a,d
+        add a,$58-high ABASE
+        ld d,a
+        ld l,e
+        ld a,c
+        call .six
+        pop hl
+        jr .waits
 ; Colour A for the lamp at DE, here and on the screen.
 .glow:  inc de
         inc de
@@ -891,7 +928,14 @@ falena: ld ix,foe0
         ld d,(hl)
         push de
         call .colour
-        ld a,(struck)
+        ld a,(sip)              ; gold and white: she drinks, and takes light
+        cp 2
+        jr nz,.hers
+        ld a,(flap)
+        and 1
+        add a,$46
+        ld d,a
+.hers:  ld a,(struck)
         or a
         ld a,d
         pop de
