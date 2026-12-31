@@ -50,7 +50,7 @@ def there(n, c, p):
     m = world.when.get((n, 'y' if c == '~' else c))
     return not m or (m.lstrip('!') in p) != (m[0] == '!')
 
-KIND = {'#': 1, '=': 2, 'R': 3, 'B': 4, '^': 5, 'L': 1, 'H': 1, 'X': 1, 'Z': 1, 'p': 1}
+KIND = {'#': 1, '=': 2, 'R': 3, 'B': 4, '^': 5, 'L': 1, 'H': 1, 'X': 1, 'Z': 1, 'S': 1, 'p': 1}
 # the last light; without it, no end yet
 END = next((n for n, r in enumerate(world.rooms) if any('q' in l for l in r[2])), None)
 SHAM = {'%': 0, '&': 4}  # false rock: true until she is out of Pendulum

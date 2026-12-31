@@ -1964,6 +1964,51 @@ def faults(w):
         assert not g.m[o] or g.m[o + 5] < 176, ('an ember outside', g.m[o + 3], g.m[o + 5])
     print('old faults stay away')
 
+def lairs(w):
+    """A boss lets nobody out, but who cannot win may go; and there is a sign on the way in."""
+    g = w.g
+
+    def go(name, x, y, powers, *marks):
+        for i in range(8):
+            g.put('marks', 0, i)
+        for m in marks:
+            n = sym['M_' + m]
+            g.put('marks', g.b('marks', n >> 3) | 1 << (n & 7), n >> 3)
+        g.put('powers', powers)
+        g.visit(room(name), x, y)
+        g.put('flee', 0)
+        for _ in range(12):
+            w.f('')
+
+    def out(key):
+        r = g.b('where')
+        for _ in range(130):
+            g.put('hp', 5)
+            w.f(key)
+        return g.b('where') != r
+
+    for name, x, key, powers, marks in (('THE LENS', 40, 'O', 12, ('FALENA', 'FLED')),
+                                        ('NADIR', 40, 'O', 10, ('FALENA', 'FLED', 'CHOIR'))):
+        go(name, x, 116, powers, *marks)
+        assert g.b('lair') and not out(key), (name, 'lets her out')
+        go(name, x, 116, 0, *marks)
+        assert out(key), (name, 'keeps who cannot win')
+    go('THE BELL', 40, 116, 18)
+    assert [g.m[sym['CELL'] + i] for i in (2, 7, 32 * 13)] == [14] * 3, 'the bell is open'
+    go('THE BELL', 40, 116, 18, 'CHOIR')
+    assert g.m[sym['CELL'] + 2] == 0, 'shut for nothing'
+    for name, x, col, mark in (('WICKWORKS', 40, 30, 'FALENA2'), ('NO FLOOR', 200, 0, 'FALENA2'),
+                               ('THE GALLERY', 200, 8, 'CHOIR'), ('THE BOTTOM', 40, 30, 'FIRST')):
+        row = 18 if col == 8 else 11
+        for done in 0, 1:
+            go(name, x, 116, 0, 'FALENA', 'FLED', *[mark] * done)
+            seen = set()
+            for _ in range(96):
+                w.f('')
+                seen.add(g.m[0x5800 + row * 32 + col])
+            assert seen == ({6} if done else {2, 0x42}), (name, done, seen)
+    print('no way out of a boss, and a sign on the way in')
+
 def sym_of(n):
     return IDS.get(n)
 
@@ -1998,5 +2043,5 @@ if __name__ == '__main__':
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
                      'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints', 'life',
-                     'story', 'pages', 'wardens', 'leave'), 1)
+                     'story', 'pages', 'wardens', 'leave', 'lairs'), 1)
     print('ok')

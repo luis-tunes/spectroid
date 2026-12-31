@@ -104,6 +104,15 @@ def ramp(l, cols):
 
 # the flame of the map and of life
 FLAME = np.array([0x08, 0x18, 0x1C, 0x3C, 0x3E, 0x36, 0x1C, 0], 'u1')
+def sign():
+    """The sign of a boss, 16 by 16."""
+    half = ('.....#..', '......#.', '.#####.#', '########', '##...###', '#.....##', '#..#..##',
+            '#.....##', '##...###', '.######.', '..####.#', '.#####.#', '.##.##.#', '.#####.#',
+            '..###..#', '........')
+    v = np.array([[c == '#' for c in l] for l in half])
+    return np.hstack([v, v[:, ::-1]])
+
+SIGN = sign()
 
 def wick(a, xx, yy):
     """A twisted cord from cell to cell."""
@@ -183,6 +192,9 @@ def paint(n):
                     (xx % 16 < 14) & (yy % 16 > 3) & (yy % 16 < 11) &
                     ((xx + yy) % 2 > 0))[..., None] * pal(T['g'][1], 1), img)
     lamps = np.zeros(a.shape, int)
+    for cy, cx in np.argwhere(a == 'S')[:1]:  # a moth with rings in its wings, cut in the stone
+        img[cy * 8:cy * 8 + 16, cx * 8:cx * 8 + 16] = SIGN[..., None] * pal(6, 0)
+        lamps[cy:cy + 2, cx:cx + 2] = 6
     # a lamp not lit yet: k and h stand, y hangs from the rock. q burns
     for cy, cx in np.argwhere(np.isin(a, ('k', 'y', 'h', 'q'))):
         c = a[cy, cx]

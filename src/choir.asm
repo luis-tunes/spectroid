@@ -292,6 +292,8 @@ choir:  ld a,(lair)
         call .paint
         ld a,M_CHOIR
         call fulfil
+        ld a,SEAL
+        call loosen
         jp answer
 
 ; The bell comes down, 72 lines, a third of it a frame, and the ground breathes.

@@ -91,6 +91,7 @@ enter:  ld a,(where)            ; the first time, a page of the story
         call things
         ld hl,settled
         call afar
+        call shut
         call fresh
         call plinth
         call paintall
@@ -500,6 +501,100 @@ fulfil: and 63
 .done:  ld hl,sfxdoor
         jp sound
 
+; A boss is here: is she ready for it? Then nobody leaves before the end.
+; Silk comes over every way out. When it is over loosen takes it away.
+shut:   ld a,(lair)
+        sub BOSS
+        ret c
+        ld hl,.asks
+        ld c,a
+        ld b,0
+        add hl,bc
+        ld b,(hl)
+        or a
+        ld a,M_FALENA
+        jr z,.met
+        dec c
+        ld a,M_CHOIR
+        jr z,.met
+        ld a,M_FIRST
+.met:   push bc
+        call marked
+        pop bc
+        jr z,.new
+        ld a,(lair)             ; she is met twice, but only by who can end it
+        cp BOSS
+        ret nz
+        ld b,12
+        call .able
+        jr z,.silk
+        xor a
+        ld (lair),a
+        ld (foe0),a
+        ret
+.new:   call .able
+        ret nz                  ; who cannot win may go
+.silk:  ld hl,CELL
+        ld bc,0                 ; B row, C column
+.cell:  ld a,c
+        dec a
+        cp 29
+        jr nc,.edge
+        ld a,b                  ; no room of theirs has a way down
+        cp 2
+        jr nc,.next
+.edge:  ld a,(hl)
+        cp HOT+1
+        jr nc,.next
+        cp WALL                 ; glass is a way out for a gleam
+        jr nz,.open
+        ld a,(powers)
+        and 2
+        jr z,.next
+        xor a
+.open:  or a
+        jr z,.spin
+        cp HOT
+        jr nz,.next
+.spin:  ld (hl),SEAL
+        push hl
+        ld de,ABASE-CELL
+        add hl,de
+        ld (hl),$43
+        ld a,b
+        add a,high BG
+        ld h,a
+        ld l,c
+        push bc
+        ld de,.web
+        ld b,8
+.line:  ld a,(de)
+        inc de
+        ld (hl),a
+        ld a,l
+        add a,32
+        ld l,a
+        djnz .line
+        pop bc
+        pop hl
+.next:  inc hl
+        inc c
+        bit 5,c
+        jr z,.cell
+        ld c,0
+        inc b
+        ld a,b
+        cp 22
+        jr nz,.cell
+        ret
+; Zero if she has the powers in B.
+.able:  ld a,(powers)
+        and b
+        cp b
+        ret
+.asks:  db 0,16,10
+.web:   db $81,$42,$24,$18,$18,$24,$42,$81
+
 ; Every cell of kind A is on its way out: still rock, but melt will have it.
 loosen: push hl
         ld hl,going
@@ -706,6 +801,7 @@ things: ld hl,0                 ; nobody is dazed here
         ld (places),a
         ld (places+4),a
         ld (places+8),a
+        ld (sigil+1),a
         ld hl,places
         ld (spot),hl
         ld hl,THINGS
@@ -737,6 +833,8 @@ things: ld hl,0                 ; nobody is dazed here
         inc hl
         ld c,(hl)
         inc hl
+        cp SIGIL
+        jr z,.sign
         cp SHAM
         jr z,.sham
         cp GLOW
@@ -748,12 +846,14 @@ things: ld hl,0                 ; nobody is dazed here
         cp BLOW
         jr z,.cold
         cp OPEN
-        jr nz,.live
+        jp nz,.live
         push hl
         ld a,b
         call clear
         pop hl
         jr .next
+.sign:  ld (sigil),bc
+        jp .next
 .heart: ld (heart),a
         jp .next
 .gloom: add a,b
@@ -776,7 +876,7 @@ things: ld hl,0                 ; nobody is dazed here
         xor a                   ; black on black
         call airs
         pop hl
-        jr .next
+        jp .next
 .other: cp STATUE
         jr c,.lamp
         cp WEIGHT

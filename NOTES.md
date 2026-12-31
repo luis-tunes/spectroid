@@ -221,7 +221,7 @@ PITCH
   FALENA HOLDS IT, the lift down. THE LENS says how she is fought. Before, nothing did.
 - That wall is the east door of THE LENS, so with the new power in hand the first one
   she meets is Falena.
-- Falena stays away from THE LENS after the first meeting until who comes has SNUFF.
+- Falena stays away from THE LENS after the first meeting until who comes has EMBER and SNUFF.
   Without it nobody could win, and the room would be a trap.
 - falena2 takes the floor of THE LENS away: a short way down to THE PRESS.
 - The lamp to come back to is on the far side of NO FLOOR, where the eyes of PITCH DARK
@@ -487,6 +487,17 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
 - With three or more in a room and shots flying, one frame in nine is late. Two
   is a good number. Two singers or two stoves together cost one frame in four: one a
   room.
+
+THE ROOM OF A BOSS
+
+- It shuts behind her: silk, cell 14, over every way out in shut, room.asm. When it is over
+  loosen takes it away. Who left by accident found the fight begun again.
+- But nobody is kept who cannot win: asks says which powers each needs. Falena waits, the
+  second time, until who comes has EMBER and SNUFF; the others let her go.
+- Falling to a boss ends at the last lamp, as ever.
+- The sign, S in world.py: a moth with rings in its wings, cut in the stone by the door. It
+  says short, short, long in red, turns white and looks when she is in the same half of
+  the room, and is a quiet yellow once that boss is done. Four rooms: signs in world.py.
 
 FALENA
 

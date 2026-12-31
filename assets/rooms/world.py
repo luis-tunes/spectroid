@@ -227,6 +227,8 @@ THE SLEEPER IS SAFE.
 AND FOR THE FIRST TIME
 VESPER SEES THE DAWN."""
 }
+# the rooms with the sign of a boss over the door, letter S, and the mark that quiets it
+signs = {10: 'falena2', 14: 'choir', 28: 'falena2', 31: 'first'}
 # the rooms where a lamp lights all the scenery, as the great lamp does: the furnace
 whole = {24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens

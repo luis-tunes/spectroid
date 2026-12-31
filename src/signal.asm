@@ -8,7 +8,8 @@ each:   call shimmer
 ; Short, short, long, dark: every fourth bar light falls through the scenery,
 ; a row a frame, down to the ground. Only the screen changes: ABASE says what to
 ; go back to.
-signal: ld a,(bars)
+signal: call omen
+        ld a,(bars)
         ld hl,bar
         cp (hl)
         jr z,.fall
@@ -140,6 +141,44 @@ signal: ld a,(bars)
         ret nz
         ld a,(hl)
         ld (de),a
+        ret
+
+; The sign over the door of one who is still there. It says what they all say,
+; short, short, long, and once she is near it does not look away.
+omen:   ld hl,(sigil)
+        ld a,h
+        or a
+        ret z
+        ld a,(hero+X)
+        rrca
+        rrca
+        rrca
+        and 31
+        xor l
+        and 16                  ; the same half of the room
+        ld c,$47
+        jr z,.hue
+        ld a,(beat)
+        ld c,$42
+        cp 9
+        jr c,.hue
+        cp 60
+        jr nc,.rest
+        cp 36
+        jr nc,.hue
+        sub 18
+        cp 9
+        jr c,.hue
+.rest:  ld c,$02
+.hue:   ld a,c
+        ld (hl),a
+        inc l
+        ld (hl),a
+        ld de,31
+        add hl,de
+        ld (hl),a
+        inc l
+        ld (hl),a
         ret
 
 ; Barriers and items flicker.

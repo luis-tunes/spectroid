@@ -143,7 +143,7 @@ f.write('sprites:\n')
 [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b, a, h, w in tab]
 cells = {
     ' ': 0, '#': 1, '=': 2, 'R': 3, 'B': 4, '^': 5, '~': 6, 'p': 1, 'L': 8, 'H': 9, 'X': 10,
-    'Z': 11, 'N': 12, 'z': 7, '%': 13, '&': 13
+    'Z': 11, 'N': 12, 'z': 7, '%': 13, '&': 13, 'S': 15
 }
 kinds = {c: i + 1
          for i, c in enumerate('swrdt__ikmy') if c != '_'}
@@ -234,6 +234,9 @@ for n in range(len(world.rooms)):
     if s := [(x, c) for r in art for x, c in enumerate(r) if c in '%&']:
         x, c = s[0]
         th += need('fled') + bytes((56, 31 if x else 1, 4 if c == '&' else 0))
+    if n in world.signs:
+        y, x = next((y, x) for y, r in enumerate(art) for x, c in enumerate(r) if c == 'S')
+        th += need('!' + world.signs[n]) + bytes((55, 0x58 + y // 8, y * 32 + x & 255))
     if n in world.blows:
         ink = {int(at[y, x])
                for y, r in enumerate(art)

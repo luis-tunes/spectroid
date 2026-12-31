@@ -680,7 +680,9 @@ first:  ld hl,sight
         xor a
         ld (lair),a
         ld a,M_FIRST
-        jp fulfil
+        call fulfil
+        ld a,SEAL
+        jp loosen
 
 ; The whole of it in A, but for the rays, which keep what they have.
 .face:  ld (hue),a

@@ -22,6 +22,7 @@ powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 3 snuff, 4 sail
 charge: db 0                    ; of the ember, 40 is enough
 heart:  db 0                    ; not 0 where hers is the light to put out in the end
 shade:  db 0                    ; this room has shade or dusk
+sigil:  dw 0                    ; where the sign of a boss is on the screen
 sham:   db 0                    ; false rock in this room: 1 west, 31 east
 dark:   db 0                    ; the lamp is out
 daze:   ds 4                    ; foes that see nothing: frames left, foe3 first
