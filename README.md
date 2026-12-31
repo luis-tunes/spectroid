@@ -20,6 +20,7 @@ stick, with the model set to 128K.
     E       aim up ahead    H       gleam
     ENTER   map, pause      P       put out the lamp
     C       on the title, go on from a code
+    T       on the map, quit to the title: it asks, Y goes and N stays
 
 Hold W or S while moving to aim at a slant, standing still to aim straight.
 S aims straight down only in the air. E aims up at a slant always.

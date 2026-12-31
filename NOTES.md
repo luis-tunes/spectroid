@@ -135,6 +135,8 @@ slant and not up, and was stuck on the counterweight. All three were our doing.
 - A star on the map, white while the beacon of her own room is dark, says where she is
   awaited. It shows the place, never the way. story in world.py has the order, and the
   journey in walk.py fails if it is not the order things are done in.
+- T on the map quits to the title, and only after a question: Y goes, N or any key of the
+  game stays. The title's picture is packed once more in a bank for that, 1277 bytes.
 - In SALT TREE the night comes in by the hole in the roof, so the way on is seen.
 
 THE WORLD
@@ -857,7 +859,7 @@ KNOWN
   of before. Their code may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 5.9 KB left, the fixed code 2.9 KB.
+- The banks have about 4.5 KB left, the fixed code 2.3 KB.
 
 NEXT
 

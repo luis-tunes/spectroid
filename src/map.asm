@@ -48,6 +48,7 @@ map:    ld hl,sfxitem
         ld hl,there
         ld de,3<<8|20
         call .found
+        call remain
         ld ix,skills            ; what the hero can do, and its key
         ld a,(powers)
 .skill: rra
@@ -156,7 +157,25 @@ map:    ld hl,sfxitem
         call input
         ld a,(press)
         or a
-        jr z,.draw
+        jr nz,.close
+        ld a,$FB                ; T: the title, but only if she says so twice
+        in a,($FE)
+        and 16
+        ld hl,tsure
+        call z,doubt
+        ld a,$7F                ; N: no
+        in a,($FE)
+        and 8
+        call z,remain
+        ld a,(tsure+11)         ; Y: yes, if it was asked
+        ld b,a
+        ld a,$DF
+        in a,($FE)
+        cpl
+        and b
+        jp z,.draw
+        call cls
+        jp quit
 .close: call paintall
         ld ix,hero              ; colours of what stands there
         xor a
@@ -183,6 +202,16 @@ map:    ld hl,sfxitem
         add hl,de
         ld bc,11<<8|$45
         jp tone.l
+
+; The last line of the map: the way out, or the question. (tsure+11) = the bit of Y
+; if it is the question.
+remain: ld hl,tleave
+        xor a
+        jr doubt.set
+doubt:  ld a,16
+.set:   ld (tsure+11),a
+        ld de,19<<8
+        jp map.found
 
 ; Count in the text DE how many of the B marks at HL are there. HL = the text.
 tally:  ld c,"0"
@@ -275,6 +304,8 @@ skills: db 0,8,"KK WINGS",9,7,"H GLEAM",17,7,"U EMBER",25,7,"P SNUFF",0,8," K SA
 there:  db "* GO HERE  "
 tvials: db "VIALS   0/",VIALS+"0"
 tkeeps: db "KEEPERS 0/",KEEPERS+"0"
+tleave: db " T QUIT    "
+tsure:  db " QUIT? Y/N ",0
 tcode:  db "SAVE CODE: TYPE IT ON THE TITLE"
 TCODE   EQU $-tcode
 basics: db "AD MOVE K JUMP J SHOOT WSE AIM"

@@ -258,6 +258,9 @@ jobs = sorted(((len(d), n, i) for n, r in enumerate(rec) for i, d in enumerate(r
               reverse=True)
 for _, n, i in jobs:
     rec[n][i] = put(rec[n][i], (1, 3, 7, 6, 4, 0))
+# the picture of the title once more, for who comes back to it
+bank, at = put(zx0(title.scr), (1, 3, 7, 6, 4, 0))
+f.write(f'PICTURE EQU {at}\nB_PICTURE EQU {bank}\n')
 byte = lambda v: 255 if v is None else v
 low.write('rooms:\n')
 [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p, r in rec]

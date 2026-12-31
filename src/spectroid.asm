@@ -121,7 +121,7 @@ begin:  di
         ld i,a
         im 2
         call stick
-        ld a,B_WATCH
+hush:   ld a,B_WATCH
         ld hl,T_WATCH
         call play
         ei
@@ -227,6 +227,17 @@ main:   ld hl,ticks             ; one game frame per interrupt, or late
         ld hl,second
         call afar
         jr main
+
+; Leave the game for the title, as it was when the tape stopped.
+quit:   ld sp,$C000
+        ld a,B_PICTURE
+        call setbank
+        ld hl,PICTURE
+        ld de,$4000
+        call dzx0_standard
+        xor a
+        ld (told),a
+        jp hush
 
 ; Carry while the signal is lit: short, short, long, dark.
 beacon: ld a,(beat)

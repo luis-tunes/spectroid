@@ -1425,6 +1425,58 @@ def stick(w):
     assert not g.b('pad') and g.b('shot2') == 2
     print('one button is enough')
 
+def leave(w):
+    """T on the map asks, N and the game's keys stay, Y goes to the title as it was loaded."""
+    import title
+    g = w.g
+    say = lambda: text(g, 19, 0, 11).strip()
+
+    def type_(c):
+        g.p.typed = c
+        [g.to('map.draw') for _ in range(3)]
+        g.p.typed = None
+        g.to('map.draw')
+
+    def pause():
+        g.keys('E')
+        g.to('map.draw')
+        g.keys('')
+        [g.to('map.draw') for _ in range(3)]
+        assert say() == 'T QUIT'
+
+    g.put('hp', 3)
+    sp = g.r[12]
+    was = g.pos
+    pause()
+    type_('Y')
+    assert say() == 'T QUIT', 'gone without a question'
+    type_('T')
+    assert say() == 'QUIT? Y/N'
+    type_('N')
+    assert say() == 'T QUIT'
+    type_('Y')
+    type_('T')
+    g.keys('_')
+    g.to('main')
+    g.keys('')
+    [w.f('') for _ in range(9)]
+    assert g.pos[:2] == was[:2] and g.b('hp') == 3, 'the game was lost'
+    pause()
+    type_('T')
+    g.p.typed = 'Y'
+    g.to('title')
+    want = title.scr
+    got = g.scr()
+    assert got == want, sum(a != b for a, b in zip(got, want))
+    [g.to('blink') for _ in range(50)]
+    assert text(g, 22, 6, 20) == 'SPACE START   C CODE', text(g, 22, 6, 20)
+    g.p.typed = None
+    g.keys('_')
+    g.to('main')
+    g.keys('')
+    [w.f('') for _ in range(5)]
+    assert g.pos[0] == 0 and g.b('hp') == 5 and g.r[12] == sp
+
 def code(w):
     """What the pause shows, typed on another day, is the same game."""
     import random, world
@@ -1499,7 +1551,7 @@ def code(w):
             g.mark(n) for n in ('falena', 'choir', 'snuff')) and not g.mark('falena2')
         g.keys('')
         [w.f('') for _ in range(4)]
-        assert show(g, 23, 4, 5).strip() == f'{top}/{top}'
+        assert show(g, 23, 4, 5).strip() == f'{top}/{top}', show(g, 23, 4, 5)
         g.keys('E')
         g.to('map.draw')
         g.keys('')
@@ -1864,5 +1916,5 @@ if __name__ == '__main__':
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
                      'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints', 'life',
-                     'story', 'wardens'), 1)
+                     'story', 'wardens', 'leave'), 1)
     print('ok')
