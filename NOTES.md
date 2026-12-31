@@ -94,7 +94,7 @@ reached from anywhere, falls included. Run it after any change to a door.
   and Falena are names of their own and stay.
 - Vesper is a lighthouse dug down into a cliff. Its lamp burns the oil of a
   living thing at the bottom, the Sleeper. The last act is to put it out.
-- 34 rooms, 14 of them landmarks. Zones: THE WATCH, PENDULUM, SALT, THE PRESS,
+- 34 rooms, 14 of them landmarks, and a secret one. Zones: THE WATCH, PENDULUM, SALT, THE PRESS,
   PITCH, NADIR. graph.py has the name of each room.
 - Powers in order: FLAME the shot, EMBER lights wicks, SAIL glides and rises
   in hot air, GLEAM goes through glass, SNUFF puts out one's own light. No
@@ -276,7 +276,7 @@ and this text, in the same commit.
 MEMORY
 
     4000 screen      6000 clean room    7600 colours    7900 cells, things
-    7C00 tables of rooms
+    7C00 tables of rooms; their neighbours are with the code
     8000 code        A000 room with sprites              B600 tables, variables
     5B00 the code, on the title and in the pause
     BD00 interrupt   C000 paged bank, stack below it
@@ -601,6 +601,10 @@ SECRETS
 - THE RIBS and MANY EYES share a wall, false on both sides with glass in it. Who has GLEAM
   and the hot air of THE PRESS goes from GLASSWORKS to THE NEST by four doors, not ten:
   Pendulum, HOURGLASS and PITCH DARK are left out. It is the fast way, and it may be missed.
+- THE SUNDIAL, the 35th room, lies between TWO HANDS and COUNTERWEIGHT, behind false rock
+  on both sides. A sundial where there was never a sun: nothing to take, nothing that
+  bites, nothing to need it for. It also saves two rooms on the way up with the sail.
+  On the map it is a window with no thread. dial in skies.py, flat, one ink.
 
 THE WALLS
 

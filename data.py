@@ -118,7 +118,7 @@ for n,(x,y) in enumerate(world.at):
     chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
 chart.write(f'climb: db {",".join(map(str,world.climb[1:]))}\nCLIMB EQU {len(world.climb)-2}\n')                 # the last has a counterweight
 chart.close()
-low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
+f.write('around:\n'); [f.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
 mark('falena'); mark('falena2'); mark('choir'); mark('first'); mark('fled'); mark('dim')
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
 n,x,y=next(((n,r.index('q'),y) for n,(_,_,a) in enumerate(world.rooms) for y,r in enumerate(a) if 'q' in r),(255,1,1)); low.write(f'ASKS EQU {n}\nASKX EQU {x}\nASKY EQU {y}\n')

@@ -47,7 +47,7 @@ def mk(theme,back,floor=18,left=None,right=None,top=None,bottom=None,ceil=2,put=
             for j,c in enumerate(l):
                 if c!='.': g[y+i][x+j]=' ' if c=='_' else c
     return theme,back,[''.join(r) for r in g]
-D='RR|RR|RR|RR|RR'; B='BB|BB|BB|BB|BB'; G='&&|&&|&&|&&|&&'; S='####|####'; HOLE='______|______|______|______'; P='pppppp|pppppp'
+D='RR|RR|RR|RR|RR'; B='BB|BB|BB|BB|BB'; G='&&|&&|&&|&&|&&'; V='%%|%%|%%|%%|%%'; S='####|####'; HOLE='______|______|______|______'; P='pppppp|pppppp'
 air=lambda h,w=6:'|'.join(['^'*w]*h)
 def siphon(x):
     """A deck, and under it a hanging wall: only hot air and the sail lift her over the pillar behind, and so to the shaft."""
@@ -68,12 +68,12 @@ rooms=[
  mk(4,'wicks',left=18,right=18,top=(13,19),put=[(0,13,D.replace('R','L')),(30,13,D.replace('R','X')),(5,15,'====='),(12,12,'====='),(20,9,'==='),(12,6,'======='),(27,17,'k'),(5,16,'o'),(15,9,'n'),
   (25,2,'|'.join(['#####']*11)),(18,17,'~~~~~~'),(24,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(27,8,'~|~'),(26,10,'_~_|_y_')]),
  mk(4,'lens', left=18,right=18,put=[(0,13,D.replace('R','X')),(30,13,D.replace('R','L')),(8,18,HOLE),(8,18,'LLLLLL|LLLLLL'),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')]),
- mk(4,'counter',top=(6,12),put=[(6,0,air(18)),(20,18,air(4)),(24,11,'======'),(26,9,'g')]),
+ mk(4,'counter',top=(6,12),put=[(6,0,air(18)),(20,18,air(4)),(24,11,'======'),(26,9,'g'),(0,13,V)]),
  # Salt
  mk(5,'void', left=7,right=18,top=(20,26),put=[(30,13,B),(3,18,HOLE),(20,0,air(18)),(3,8,air(14)),*siphon(3),(24,15,'====='),(18,11,'====='),(9,6,'k')]),
  mk(5,'shell',left=7,right=7,put=[(2,18,HOLE),(2,8,'______'),(24,7,'########'),*siphon(2),(0,2,D),(19,15,'====='),(17,11,'===='),(25,16,'1')]),
  mk(5,'coral',right=7,top=(19,25),put=[(25,7,'#######'),(17,15,'====='),(21,11,'===='),(19,6,'====='),(2,9,'======'),(4,7,'g'),(13,16,'3')]),
- mk(5,'palms',put=[(19,18,HOLE),(19,18,'==='),(13,16,S),(14,14,'v')]),
+ mk(5,'palms',put=[(19,18,HOLE),(19,18,'==='),(13,16,S),(14,14,'v'),(30,13,V)]),
  mk(5,'choir',left=18,right=18,top=(2,8),put=[(0,13,B),(30,13,D.replace('R','L')),(15,5,'C')]),
  mk(5,'prism',left=18,right=18,top=(3,9),put=[(0,13,D.replace('R','L')),(3,0,air(18)),(24,17,'k'),(17,15,'2')]),
  mk(5,'husk', right=18,put=[(9,14,'===='),(3,11,'====='),(4,9,'t')]),
@@ -95,17 +95,19 @@ rooms=[
  mk(8,'tail', right=18,top=(13,19),put=[(13,16,P),(24,17,'k')]),
  mk(8,'face', left=18,right=18,put=[(30,13,D.replace('R','L')),(2,14,'======'),(24,14,'======'),(15,8,'I')]),
  mk(8,'sleeper',left=18,put=[(16,16,S),(17,14,'q')]),
+ # Pendulum again, behind false rock: the room nobody has to find
+ mk(4,'dial',left=18,right=18),
 ]
 names=['THE CLIFF','THE GATE',"KEEPER'S HOUSE",'THE STAIR','THE LANTERN','WEIGHT HOUSE',
  'WEIGHT LANDING','GREAT COG','HOURGLASS','THE ROPE','WICKWORKS','THE LENS','COUNTERWEIGHT',
  'THE FALL','THE GALLERY','SALT TREE','TWO HANDS','THE BELL','SALT CHIMNEY','THE SKULL',
  'PIPEWORKS','SCREW PRESS','THE TURBINE','GLASSWORKS','THE FURNACE','THE RIBS','OIL CISTERN',
- 'PITCH DARK','NO FLOOR','MANY EYES','THE NEST','THE BOTTOM','NADIR','THE HEART']
+ 'PITCH DARK','NO FLOOR','MANY EYES','THE NEST','THE BOTTOM','NADIR','THE HEART','THE SUNDIAL']
 # where each room stands on the map, across and down
 at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(2,3),(3,3),(4,3),(2,4),(3,4),(4,4),(2,5),
  (2,6),(1,6),(0,6),(0,5),(1,7),(2,7),(0,7),
  (3,7),(4,7),(4,6),(3,6),(5,7),(4,5),(5,6),
- (5,3),(5,4),(5,5),(6,5),(2,8),(3,8),(4,8)]
+ (5,3),(5,4),(5,5),(6,5),(2,8),(3,8),(4,8),(1,5)]
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
 # changes, a mark and the theme whose line it follows until then
 zones=[('watch','watch',0x48,0,'lamp',9),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('salt','salt',0x68,0),('press','press',0x50,0),('pitch','pitch',0x60,0),('nadir','sleeper',0x08,0),
@@ -114,10 +116,10 @@ zones=[('watch','watch',0x48,0,'lamp',9),('salt','salt',0x60,1),('press','press'
 regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','THE PRESS','PITCH','NADIR','THE WATCH']
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,None,None),(2,6,None,None),
- (5,9,None,7),(None,10,6,8),(None,None,7,27),(6,12,None,10),(7,None,9,11),(None,25,10,28),(9,13,None,None),
- (12,18,14,23),(None,17,15,13),(16,None,None,14),(None,15,None,None),(14,None,19,18),(13,None,17,20),(None,None,None,17),
+ (5,9,None,7),(None,10,6,8),(None,None,7,27),(6,12,None,10),(7,None,9,11),(None,25,10,28),(9,13,34,None),
+ (12,18,14,23),(None,17,15,13),(16,None,None,14),(None,15,None,34),(14,None,19,18),(13,None,17,20),(None,None,None,17),
  (None,None,18,21),(22,None,20,24),(25,21,23,None),(None,None,13,22),(26,None,21,None),(11,22,None,29),(29,24,None,None),
- (None,28,8,None),(27,29,11,None),(28,26,25,30),(None,None,29,None),(None,None,None,32),(None,None,31,33),(None,None,32,None)]
+ (None,28,8,None),(27,29,11,None),(28,26,25,30),(None,None,29,None),(None,None,None,32),(None,None,31,33),(None,None,32,None),(None,None,16,12)]
 for n,r in enumerate(near):
     for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
 def secret(n,side):
