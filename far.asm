@@ -1885,8 +1885,23 @@ falena: ld ix,foe0
         cp 2                    ; the hero may stand before the large ones
         push af
         call z,renew
-        ld a,254
-        ld (foe0+CUR+7),a
+        ld a,(perch)            ; and anyone before the small ones
+        ld c,a
+        ld hl,hero+CUR
+        ld b,NOBJ
+.next:  ld a,(hl)
+        sub c
+        add a,4
+        cp 12
+        ld de,7
+        jr nc,.clear
+        add hl,de
+        ld (hl),254
+        ld de,0
+.clear: add hl,de
+        ld de,OBJ-7
+        add hl,de
+        djnz .next
         call .row
         pop af
         ccf
