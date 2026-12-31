@@ -424,6 +424,8 @@ def lamps(w):
     for _ in range(70): w.f('')
     assert g.b('marks',6)&8 and g.m[cell]==0 and lit(x+48,y),'a shot does not light it'
     x=g.b('hero',3)&0xF8; put(9,x,y); [w.f('') for _ in range(40)]; assert g.b('camp')==g.b('where')+1 and lit(x,y),'the lamp does not save'
+    old,w.god=w.god,False; g.put('hp',1); [w.f('') for _ in range(9)]; assert g.b('hp')==1,'a lamp mends more than once a visit'
+    g.call('things'); [w.f('') for _ in range(9)]; assert g.b('hp')==g.b('maxhp'),'a lamp does not mend who comes back'; w.god=old
     here=g.b('where'); w.side('E','away from the lamp'); g.put('over',2); g.put('wait',1)
     for _ in range(3): w.f('')
     assert g.b('where')==here and g.b('hero',3)&0xF8==x,'the lamp does not call back'

@@ -794,6 +794,13 @@ touch:  ld a,(spot)             ; none in most rooms
 .save:  ld a,(air)              ; stand there first
         or a
         ret nz
+        ld (iy+0),a             ; once each time she comes in
+        ld a,(maxhp)
+        ld hl,hp
+        cp (hl)
+        ld (hl),a
+        ld hl,sfxitem
+        call nz,sound
         ld hl,where
         ld a,(camp)
         dec a
@@ -806,8 +813,6 @@ touch:  ld a,(spot)             ; none in most rooms
         ld (campx),a
         ld a,(hero+Y)
         ld (campy),a
-        ld a,(maxhp)
-        ld (hp),a
         ld b,(iy+1)
         ld c,(iy+2)
         call blaze
