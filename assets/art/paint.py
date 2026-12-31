@@ -128,7 +128,7 @@ def paint(n):
     img = skies.sky(back, th, xx, yy, R, an, img)
     lum = np.clip(key * 1.25 + .10 * rim + .05, 0, 1.4)
     lum = np.clip(lum + 1.1 * (lum - gaussian_filter(lum, 2.5)), 0, 1.5)
-    if one: body = ramp(lum * 1.5, T['s'][:1])
+    if one: body = ramp(lum * (3 if back == 'portrait' else 1.5), T['s'][:1])
     else: body = ramp(lum * .62, T['s']) * np.clip((150 - yy) / 70, .25, 1)[..., None]
     img = np.where((binary_dilation(hit, iterations=2) & ~hit)[..., None], 0, img)
     img = np.where(hit[..., None], body, img)
@@ -136,7 +136,7 @@ def paint(n):
     m = np.kron(s, np.ones((8, 8))) > 0
     led = np.kron(a == '=', np.ones((8, 8))) > 0
     if back not in ('lens', 'choir', 'face'):
-        img *= 1 - (.2 if back in ('dial', 'chain', 'shell', 'coral', 'egg', 'tail',
+        img *= 1 - (.2 if back in ('dial', 'chain', 'portrait', 'coral', 'egg', 'tail',
                                    'sleeper') else .55) * calm(a)[..., None]
     img = np.where((binary_dilation(m | led, iterations=3) & ~m)[..., None], 0, img)
     img[m] = 0

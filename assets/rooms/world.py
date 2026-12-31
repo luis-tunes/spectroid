@@ -32,7 +32,7 @@ ROOMS = [
     (0, 'moon', 'THE CLIFF'),
     (0, 'gate', 'THE GATE'),
     (0, 'chair', "KEEPER'S HOUSE"),
-    (0, 'spire', 'THE STAIR'),
+    (0, 'vesper', 'THE STAIR'),
     (0, 'lantern', 'THE LANTERN'),
     (0, 'chain', 'WEIGHT HOUSE'),
     # Pendulum
@@ -45,7 +45,7 @@ ROOMS = [
     (4, 'counter', 'COUNTERWEIGHT'),
     # Salt
     (5, 'void', 'THE FALL'),
-    (5, 'shell', 'THE GALLERY'),
+    (5, 'portrait', 'THE GALLERY'),
     (5, 'coral', 'SALT TREE'),
     (5, 'palms', 'TWO HANDS'),
     (5, 'choir', 'THE BELL'),
@@ -60,7 +60,7 @@ ROOMS = [
     (6, 'cage', 'THE RIBS'),
     (6, 'drop', 'OIL CISTERN'),
     # Pitch
-    (7, 'bloom', 'PITCH DARK'),
+    (7, 'broken', 'PITCH DARK'),
     (7, 'stair', 'NO FLOOR'),
     (7, 'gaze', 'MANY EYES'),
     (7, 'egg', 'THE NEST'),

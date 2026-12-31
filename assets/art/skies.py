@@ -5,9 +5,9 @@ import first
 from scipy.ndimage import gaussian_filter
 
 INK = {1: (0, 0, 1), 2: (1, 0, 0), 3: (1, 0, 1), 5: (0, 1, 1)}
-ONE = ('chair', 'lantern', 'chain', 'landing', 'cog', 'wicks', 'counter', 'sand', 'rope',
-       'lens', 'dial', 'void', 'shell', 'coral', 'palms', 'prism', 'husk', 'elbow', 'screw',
-       'fan', 'flask', 'oven', 'cage', 'drop', 'bloom', 'stair', 'gaze', 'egg', 'tail',
+ONE = ('chair', 'lantern', 'chain', 'vesper', 'landing', 'cog', 'wicks', 'counter', 'sand', 'rope',
+       'lens', 'dial', 'void', 'portrait', 'coral', 'palms', 'prism', 'husk', 'elbow', 'screw',
+       'fan', 'flask', 'oven', 'cage', 'drop', 'broken', 'stair', 'gaze', 'egg', 'tail',
        'sleeper', 'choir', 'face')  # scenes of one shape
 
 def sky(back, th, xx, yy, R, an, img):
@@ -29,10 +29,6 @@ def sky(back, th, xx, yy, R, an, img):
     if back == 'gate':
         return f(fade**1.1 * (.12 + .88 * (np.cos(an * 24) > .1)) * .55 + .5 * ring(74, 1.6) +
                  .4 * ring(80, 1))
-    if back == 'spire':  # aurora
-        c = np.sin(xx * .075 + 1.3 * np.sin(yy * .035) + .6)
-        return f((np.clip(c, 0, 1)**2 * .75 + .25 * np.clip(-c, 0, 1)**6) *
-                 np.clip(1 - np.abs(yy - 52) / 62, 0, 1))
     if back == 'lens':  # cut in rings, finer and finer, with a bead in the middle
         q = np.hypot(xx - 127.5, yy - 63.5)
         v = q < 9.5

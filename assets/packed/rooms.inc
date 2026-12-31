@@ -4,143 +4,143 @@ rooms:
  db 1
  dw 57476
  db 3
- dw 60973
+ dw 61080
  db 1
  dw 56064
  db 7
  dw 58323
  db 3
- dw 59513
+ dw 59582
  db 6
- dw 57273
- db 1
- dw 58424
- db 7
- dw 58523
- db 1
- dw 64377
- db 6
- dw 57537
+ dw 57121
  db 3
- dw 60265
+ dw 58368
  db 6
- dw 57000
+ dw 57515
+ db 1
+ dw 63828
+ db 6
+ dw 57385
+ db 3
+ dw 60715
+ db 6
+ dw 56848
  db 3
  dw 54306
  db 7
- dw 59427
+ dw 59061
  db 3
  dw 49664
  db 7
- dw 59602
+ dw 59236
  db 3
  dw 52611
  db 6
- dw 56587
+ dw 56572
  db 3
  dw 53745
  db 6
- dw 57137
+ dw 56985
  db 3
- dw 59900
+ dw 60350
  db 7
  dw 57914
  db 1
- dw 59361
+ dw 60192
  db 6
- dw 56153
- db 1
- dw 65027
+ dw 56138
+ db 3
+ dw 56426
  db 7
- dw 59252
+ dw 58886
  db 3
- dw 59125
+ dw 59194
  db 3
- dw 61191
+ dw 61298
  db 3
- dw 58334
+ dw 59969
  db 6
- dw 55508
+ dw 55982
  db 1
- dw 63711
+ dw 60985
  db 6
- dw 55835
+ dw 55663
  db 3
  dw 53181
  db 6
- dw 57667
+ dw 57771
  db 3
- dw 57417
+ dw 57894
  db 6
- dw 58021
+ dw 58136
  db 1
- dw 60154
+ dw 58424
  db 6
- dw 55672
+ dw 55500
+ db 1
+ dw 64478
+ db 6
+ dw 57897
+ db 3
+ dw 58799
+ db 6
+ dw 56711
+ db 1
+ dw 61754
+ db 6
+ dw 56429
+ db 1
+ dw 59321
+ db 7
+ dw 59582
+ db 3
+ dw 55925
+ db 6
+ dw 58020
  db 3
  dw 55406
- db 6
- dw 57918
- db 3
- dw 58730
- db 6
- dw 56863
- db 1
- dw 60934
- db 6
- dw 56444
- db 1
- dw 63033
  db 7
- dw 59076
- db 3
- dw 60630
- db 6
- dw 57793
- db 3
- dw 55926
- db 7
- dw 58713
+ dw 58523
  db 3
  dw 52032
- db 6
- dw 55336
+ db 7
+ dw 59410
  db 3
  dw 50266
  db 7
- dw 58900
+ dw 58710
  db 1
- dw 62355
- db 6
- dw 56726
- db 3
- dw 57891
+ dw 63175
+ db 7
+ dw 59747
+ db 1
+ dw 65087
  db 7
  dw 58121
  db 3
- dw 56445
- db 3
- dw 61398
- db 1
- dw 61654
+ dw 56922
  db 6
- dw 55995
+ dw 55336
+ db 1
+ dw 62474
+ db 6
+ dw 55824
  db 3
  dw 50859
  db 6
- dw 56299
+ dw 56284
  db 3
  dw 51447
  db 6
- dw 57406
+ dw 57254
  db 3
- dw 56936
- db 7
- dw 59776
+ dw 57413
+ db 6
+ dw 57644
  db 3
  dw 54863
  db 6
- dw 58122
+ dw 58237
 names:
  db "   THE CLIFF    "
  db "    THE GATE    "

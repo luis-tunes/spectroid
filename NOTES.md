@@ -384,12 +384,12 @@ THE WATCH
 - The candle of WICKWORKS stands on the ledge at (5,15).
 - Salt: cyan stone and crust, blue scenery, theme 5. Cyan is left to the
   statues, so what may wake never looks like scenery. In their rooms, bytes with
-  hot air: void 446, shell 443, coral 460, palms 595, prism 594, husk
-  533. THE FALL has nothing behind: three columns of hot air are enough.
+  hot air: void 446, palms 595. The rest: make mem.
+  THE FALL has nothing behind: three columns of hot air are enough.
 - The Press: red brick, magenta tops, dull red scenery, theme 6. Bright red is
   what hurts. Seven scenes, bytes in their rooms: elbow 390, screw 614,
-  fan 762, flask 401, oven 560, cage 834, drop 672. The gleam lies in the flask.
-- Pitch: black stone with blue rims, dull green scenery, theme 7: bloom 786,
+  oven 560, cage 834, drop 672. The gleam lies in the flask.
+- Pitch: black stone with blue rims, dull green scenery, theme 7:
   stair 496, gaze 563, egg 329. Nadir: magenta rings, cyan tops, blue scenery,
   theme 8: tail 488, sleeper 494. The room of the First has void: black is his.
 - The tail in THE BOTTOM is the Sleeper's, seen before the Sleeper is.
@@ -699,6 +699,20 @@ SECRETS
   one is told no hour, sooner than a false one. jiffy and digits, and hour in words.asm.
 - make race walks the hidden ways and the open ones with a robot: from the gleam to the
   snuff 8 seconds and not 18, from the sail to THE ROPE 4 and not 7.
+
+THE SCENERY
+
+Every scene says something of Vesper, or goes. One strong shape, one ink. These took
+the place of shapes that were only shapes:
+
+- THE STAIR: the whole lighthouse, the lamp, the ground, and six floors under it, one a zone.
+- There were six keepers and one has light, Alva. The other five lanterns are out: four
+  hang from the SALT TREE, the fifth lies broken in PITCH DARK, where a flower was.
+- THE GALLERY: the portrait of who built Vesper, a face with rays, seen again at the end.
+- SALT CHIMNEY: a small moth shut in the crystal, beside the drawing of Falena giving light.
+- THE SKULL: a keeper's hood, all salt, and nobody in it. No bones: they are not dead.
+- THE TURBINE: the wheel has its ring of iron. Without it, it was one more flower.
+- GLASSWORKS: a bottle of oil with one eye shut in it. THE NEST says whose.
 
 THE WALLS
 
