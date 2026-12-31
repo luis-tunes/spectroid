@@ -271,6 +271,8 @@ MEMORY
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
 - choir.asm runs from the end of bank 3, F080 up, in the same way, and first.asm after it.
+- events.asm runs from the end of bank 6, F900 up, its variables too. Go there with
+  afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
@@ -394,7 +396,6 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
 - make lens builds lens.tap, that room alone, and plays it three ways.
 - Her tune is cut in as the room opens, so its bars are the bars of the fight. Nothing
   may change it before she is gone.
-- The escape that follows is not made yet.
 
 The second meeting, in the same room. She is not beaten either: she gives it back.
 
@@ -440,6 +441,35 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
 - It uses columns 3 to 6 and 25 to 28, 8 to 10, 21 to 23 and 11 to 20, on a
   flat floor at row 18, and black behind.
 - make bell builds bell.tap, that room alone, and plays it five ways.
+
+THE WAY OUT
+
+After the first meeting: THE LENS, WICKWORKS, THE ROPE, COUNTERWEIGHT, and a jump
+into the dark. events.asm does it while flee is not 0; flight and falls in world.py say where.
+
+- The clock is twelve lamps along the top of the room. They go short, short, long: at
+  bars 1, 2 and 4 of each tune, escape1 to escape4, so each plays once, whole. 16 bars,
+  31 seconds. The plan said 36, three a lamp; this way the lamps keep the music.
+- Each lamp has its note, A F D, an octave lower every three. The next one gutters.
+- With each lamp the night comes down a row or two over the scenery. Rock, ledges and
+  Alva stay as bright as ever.
+- The last lamp takes her as any fall does, and she tries again from THE LENS with
+  twelve lamps. No lamp of Vesper answers on the way, so there is no other place.
+- In the pause the clock waits, but for a bar.
+- It ends in the room under COUNTERWEIGHT, with the mark fled. The music is cut in the
+  middle of the fall, there is wind, and the zone's tune comes when her feet touch.
+- falls: a line a thing. 1 is a heap that lies there when she comes. The others warn in
+  red, then fall, faster and faster. She sets them off by where she is: left of a
+  column, right of one, or by standing on the ledge itself.
+- The wheel of WICKWORKS is gone once she is: behind the heap nobody could pass it.
+- A stone takes one life and breaks. It breaks on ledges too: rock one cell thick in
+  the air is missed by her steps. No heap in THE LENS: she may stand anywhere there.
+- Heaps need rock in rows 1 and 19 of their columns: that is what they are made of.
+- Whatever has fallen, there is a way on from every place. make flee proves it.
+- One stone moves a frame, for four cells cost a fifth of it.
+- A robot that knows the way takes 9 seconds, and 11 stopping to look. Nobody has
+  played it by hand. If it is too easy, let the lamps go every half bar.
+- make flee builds flee.tap, which begins as she goes.
 
 THE LAMP
 
