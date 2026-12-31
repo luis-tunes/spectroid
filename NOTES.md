@@ -681,10 +681,18 @@ once and never slips. What hurts it nobody can avoid, and nothing does in PITCH 
   step away. If people do not, slow the orb before anything else.
 - The first statue wakes 96 pixels away and bites 40 frames later, just as one who runs
   gets to it. That is on purpose: a lamp is in the next room.
+- Her sides are felt at five heights, six lines apart: rock may be a cell thick, and at
+  three heights a lip of it slipped between them. Plan.step and Room.dash say the same.
+- Nothing thrown may leave by the top: y wraps to 248, and a picture drawn there falls on
+  the interrupt table and the stack.
+- Lighting or putting out the lamp in a room with shade or drawings takes two frames, not
+  three. It is still seen as one change.
+- Known and left: when a spider climbs behind her, a dot of its thread may stay on the
+  screen until she moves.
 
 KNOWN
 
-- One frame in a hundred and sixty is late, from start to end. See make prof.
+- One frame in a hundred and fifty is late, from start to end. See make prof.
 - Difficulty is measured with made-up players, not yet with people. See BALANCE.
 - No room gives the wings any more, and none has the crawler or the hanging lamp
   of before. Their code may go.

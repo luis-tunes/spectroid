@@ -817,7 +817,7 @@ def pictures(w):
     print('every room is as painted')
 def faults(w):
     """What fuzz.py once found, so that it does not come back."""
-    from fuzz import look,screen
+    from fuzz import look,screen,body
     g=w.g; g.visit(room('THE LANTERN'),222,60)                  # dust in the last column scarred the wall
     for i in range(120): w.f('Q' if 30<i<50 else ''); look(g)
     g.visit(room('THE LANTERN'),60,116); [w.f('P') for _ in range(20)]      # a shot on the run left her a frame behind
@@ -830,7 +830,14 @@ def faults(w):
     [w.f('') for _ in range(20)]; assert g.pos==(room('THE GATE'),60,116),('she wakes and slides',g.pos)
     g.visit(room('THE LENS'),224,116); w.god=False; g.put('maxhp',15); g.put('hp',15); n=0        # one corner was safe
     while not g.mark('falena'): w.f('' if g.b('hero',3)>221 or g.b('air') else 'P'); n+=1; assert n<4000
-    assert g.b('hp')<12,('she can sleep in the corner',g.b('hp')); w.god=True; print('old faults stay away')
+    assert g.b('hp')<12,('she can sleep in the corner',g.b('hp')); w.god=True
+    g.visit(room('THE CLIFF'),48,116); g.to('main.go'); g.to('think'); screen(g); g.to('main')         # a green stain for a frame at every door
+    g.visit(room('SALT TREE'),184,37)                             # a lip of rock thinner than her steps let her in
+    for i in range(20): w.f('P'); body(g)
+    g.visit(room('WICKWORKS'),60,116); o=sym['shot2']                                         # an ember over the top of the room fell on the stack
+    for a,v in((0,2),(3,146),(4,0),(5,1),(6,0),(7,3),(8,0),(9,1),(10,60)): g.m[o+a]=v
+    for i in range(20): w.f(''); assert not g.m[o] or g.m[o+5]<176,('an ember outside',g.m[o+3],g.m[o+5])
+    print('old faults stay away')
 IDS={n:int(v) for n,v in re.findall(r'^(S_\S+) EQU (\d+)',open('data.inc').read(),re.M)}
 def sym_of(n): return IDS.get(n)
 def new(armed=True):

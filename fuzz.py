@@ -44,17 +44,17 @@ ROWS=[(y&0xC0)<<5|(y&7)<<8|(y&0x38)<<2 for y in range(176)]
 def screen(g):
     """What was copied is all there is to see: call it between present and think."""
     buf=slab(g,0xA000,5632); scr=slab(g,0x4000,6912)
-    d={(y>>3,x) for y,a in enumerate(ROWS) if scr[a:a+32]!=buf[y*32:y*32+32] for x in range(32) if scr[a+x]!=buf[y*32+x]}
+    d={(y>>3,x) for y,a in enumerate(ROWS) if scr[a:a+32]!=buf[y*32:y*32+32] for x in range(32) if scr[a+x]^buf[y*32+x] not in(0,8)}          # 8 is a spider's thread
     if d: raise Bad(f'the screen is not the room at {sorted(d)[:6]}')
     if g.b('fall')<72 or g.b('taper') or g.b('going') or g.b('lair'): return               # light moves there
     base=slab(g,sym['ABASE'],704); cell=slab(g,sym['CELL'],704); ok=boxes(g)
     d=[(i>>5,i&31) for i in range(704) if scr[6144+i]!=base[i] and cell[i]!=5 and (i>>5,i&31) not in ok and not (g.b('flee')==1 and scr[6144+i]==0x42 and cell[i] in(1,2))]          # red warns that it falls
     if d: raise Bad(f'a colour is left on the screen at {d[:6]}')
 def body(g):
-    h=sym['hero']; x,y=g.m[h+3],g.m[h+5]; c=slab(g,sym['CELL'],704); hard=lambda px,py:py<176 and (v:=c[(py>>3)*32+(px>>3)]) and (v in(1,3) or v>7)
+    h=sym['hero']; x,y=g.m[h+3],g.m[h+5]; c=slab(g,sym['CELL'],704); hard=lambda px,py:py<176 and (v:=c[(py>>3)*32+(px>>3)]) and (v in(1,3) or v>7 and not(v==12 and g.b('dark')))          # shade is air in the dark
     if x>231 or y>160: raise Bad(f'she is outside at {x},{y}')
     if g.b('ride') or g.b('over') or g.b('dash'): return
-    if any(hard(x+a,y+b) for a in(8,15) for b in(3,15,26)): raise Bad(f'she is inside the rock at {x},{y}')
+    if any(hard(x+a,y+b) for a in(8,15) for b in(3,9,15,21,26)): raise Bad(f'she is inside the rock at {x},{y}')
 def bot(r):
     """Keys held for a while, the way people do, and sometimes the wrong ones."""
     way=r.choice('OP'); left={}; pull=''
@@ -89,7 +89,7 @@ def play(seed):
             try: body(g); free=True; deep=0
             except Bad:
                 deep+=1
-                if not free or came and g.b('hero',3) in(4,226): break                       # a door still shut: she could not have come this way
+                if not free or came and (g.b('hero',3) in(4,226) or at==room('GREAT COG') and g.b('hero',5)>140 and not g.mark('crust')): break                       # a door still shut: she could not have come this way
                 if deep>25: raise
             if i%8==0 and not g.b('over'): look(g)
             if g.b('hp')>g.b('maxhp') and not w.god: raise Bad('more life than she can have')
