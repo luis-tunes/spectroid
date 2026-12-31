@@ -304,6 +304,8 @@ and this text, in the same commit.
 - Map: pack.py writes map.inc, the end of the far code: regions, 16 letters each,
   and plan, 3 bytes a room: its colour cell on the map, then bits 0 to 3 for the
   doors north, south, west and east and 16 for a lamp to come back to.
+- marks in world.py is the order of the marks in the codes people have written down. Only
+  add at the end: another order gives back another game.
 - Code: marks, powers, maxhp, camp and a sum that starts at ROOMS, 12 bytes, five
   bits a letter, no I, O, 0 or 1. Changing what a mark means, or how many rooms
   there are, makes old codes useless. What must outlive the plug goes in there.
@@ -632,8 +634,9 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 - SNUFF, P: her light goes out. Nothing aims at her, and she cannot shoot. P or
   J light it again, and J shoots in the same frame. A lamp that rested
   for a second flares and dazes who is near.
-- The dazed stand still, dim, take twice the harm, and always mend her when
-  they fall. Others mend her every other time.
+- The dazed stand still, dim, take twice the harm, and always leave a flame when they
+  fall. Others leave one by chance: as many times in eight as the lives she lacks, never
+  when she lacks none. It sinks to the floor, burns for six seconds and mends one life.
 - SAIL is no weapon. No weapon moves her, so none can open a way by accident.
 - weak in foes.asm: a byte for each kind of foe, from 6. High half what an
   ember takes, low half a flame, 0 lets shots through. Salt is weak to embers.
@@ -811,15 +814,29 @@ way, so only danger is measured, not getting lost. The numbers are for comparing
 versions, no more. A fourth kind, best, is asked for by name: a machine that sees all at
 once and never slips. What hurts it nobody can avoid, and nothing does in PITCH and NADIR.
 
-- What is wanted: nobody falls in a room without a boss. A boss beats a new player once
+- The first people to play it, on the real machine, had far more life
+  than danger. So a vial gives one life, not two: 5 to 10. An old code keeps what it had.
+- The world wakes behind her. Where rooms were empty something lives now, and more comes
+  once a thing is done: when in world.py. The way back from Falena is not the way in.
+- Once the bell has rung each wound takes two lives, but those of a boss, and everything
+  is wilder. It is the same for all, so nothing needs more health to be a danger.
+- What was wanted before that: nobody falls in a room without a boss. A boss beats a new player once
   or twice. A fair one gets through with half a life, a good one nearly whole.
-- What came out, eight games each. Hurts on the way, hurts with the boss, falls:
+  Now a new player may fall once in PRESS, PITCH or NADIR, a fair one seldom, a good one never.
+- What came out, four to eight games each, with no vial taken. Lives lost on the way, lives
+  lost to the boss, falls. The first line is from before, for little changed there:
     watch   new 4.2 11.5 1.6   fair 1.3 2.0 0   good 0.2 0.6 0
-    salt    new 0.4  4.4 0.4   fair 0.1 1.1 0   good 0   1.0 0
-    press   new 1.9      0     fair 0.5     0   good 0.2     0
-    pitch   new 2.6      0     fair 0.4     0   good 0.2     0
-    moth    new 0.9 11.0 1.9   fair 0.2 0.2 0   good 0   0   0
-    nadir   new 1.5 10.1 1.4   fair 0.2 2.8 0.2 good 0   0.2 0
+    salt    new 0.5  6.5 0.8   fair 0   1.2 0   good 0   1.2 0
+    press   new 9.0      1.2   fair 4       0   good 2       0
+    pitch   new 4.2      0.2   fair 4       0   good 1.5     0
+    moth    new 4.3  5.8 1.2   fair 1.5 3.0 0.5 good 0   0   0
+    nadir   new 2.4 10.2 1.5   fair 1   1.8 0   good 0   0   0
+    vials   new 10       0.5   fair 8       0.2 good 3       0
+  vials is the way round THE SKULL, THE RIBS and OIL CISTERN: what is not needed costs most.
+- The flea stands in the open, with a way past it. Beside a block, or under the hole one
+  leaves by, it caught even the machine that sees all.
+- The echo is in THE NEST only once SNUFF is taken: who has just learned to put the lamp
+  out has a reason to.
 - The way out: new 14 seconds at most, fair 14, good 9, of 31. Nobody fails. They know
   the way and do not stop to wonder, so people will be slower. If they too have time to
   spare, nine lamps, 23 seconds, is the next thing to try.
