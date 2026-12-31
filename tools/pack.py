@@ -1,7 +1,7 @@
 # Packs rooms, sprites and music into banks, in build.
 import numpy as np, subprocess, os
 from scipy.ndimage import distance_transform_edt as edt
-from actors import A, WATCH, FALENA, CHOIR, TURN, wing, singer
+from actors import A, WATCH, CHOIR, TURN, WINGS, FLIES, singer
 import world, first, music, rock, title
 
 os.chdir(world.DIR)
@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2A00, 4: 0x2900, 3: 0x3080, 6: 0x3040}.get(b, 16384)
+full = lambda b: {7: 0x2900, 4: 0x2900, 3: 0x3080, 6: 0x3040}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -33,7 +33,7 @@ tab = []
 STILL = ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt', 'spin0', 'spin1', 'dust0',
          'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1')
 # no mirror
-ONE = (*STILL, 'boom0', 'boom1', 'boom2', 'moth0', 'moth1', 'wheel', *FALENA, *CHOIR, 'crab',
+ONE = (*STILL, 'boom0', 'boom1', 'boom2', 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
        'drop', 'life', 'eyes', 'blind', 'flea0', 'flea1')
 # drawn often: both sides kept, to save time
 TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'shot', 'jump', 'fall', 'aimx')
@@ -70,7 +70,6 @@ def spr(k, v, m, w, turn=None):
             if slim: c[:, 0 if left and s == 0 else 8:][:, :16] = 1
             else: c[:, (s > 1) * 8:(s > 1) * 8 + 24] = 1
             M |= c & (edt(~M, sampling=(1, .45)) < 8) | slim & (edt(~M) < 2.5)
-        if k == 'fal0' and s == 2: M |= edt(~M) < 9  # so does she, where she hangs
         t = np.stack([np.packbits(~M, axis=1), np.packbits(V, axis=1)], -1)
         if w == 3:  # the empty column stays at home, if there is one
             e = 3 if s < 2 else 0
@@ -102,8 +101,8 @@ SMALL = ('shot0', 'wave', 'orb0', 'flash', 'spark', 'ember0', 'ember1', 'dust0',
 RARE = ('flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
 for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', 'moth1', 'spin0',
           'spin1', 'wheel', 'sing', 'urch0', 'urch1', 'crab', 'drop', 'bell0', 'bell1', 'stove',
-          'eyes', 'blind', 'flea0', 'flea1', *FALENA, *CHOIR, *RARE):
-    v, m = (A | WATCH | FALENA | CHOIR)[k]
+          'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE):
+    v, m = (A | WATCH | CHOIR)[k]
     if k in SMALL: spr(k, v[:, 8:16], m[:, 8:16], 1)
     else:
         spr(k, v, m, 3, TURN.get(k))  # some turn or step as they go
@@ -112,7 +111,18 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
             name(k + '_l')
             b, a, h, w = tab[-1]
             tab.append((b, a, h, w | 128 | (w & 32) * 2))
-f.write(f'WING EQU {put(np.packbits(wing(),axis=1).tobytes(),(7,))[1]}\n')
+f.write(f'WING EQU {put(np.packbits(np.vstack(WINGS),axis=1).tobytes(),(7,))[1]}\n')
+# in the air she is 6 cells by 5: for each row which are not empty, and those
+at = []
+for v in FLIES:
+    d = b''
+    for y in range(0, 40, 8):
+        c = [np.packbits(v[y:y + 8, x:x + 8], axis=1).tobytes() for x in range(0, 48, 8)]
+        d += bytes((sum(any(q) << 7 - i for i, q in enumerate(c)), )) + b''.join(
+            q for q in c if any(q))
+    at.append(put(d, (7, ))[1])
+f.write(f'HIDDEN EQU {put(bytes(270),(7,))[1]}\n')  # and what she hides
+f.write('FLIES: dw ' + ','.join(str(at[i]) for i in (0, 1, 0, 2)) + '\n')
 # hot air, three cells wide
 t = np.arange(32)
 th = [[

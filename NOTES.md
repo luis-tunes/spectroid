@@ -359,7 +359,7 @@ MEMORY
 - light.asm comes right after that: what the lamp does. light goes there and back.
 - moves.asm runs from bank 3, right after first.asm: lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
-- The far code runs from the end of bank 7, EA00 up: end.asm, words.asm, map.asm,
+- The far code runs from the end of bank 7, E900 up: end.asm, words.asm, map.asm,
   weight.asm and falena.asm. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
@@ -510,8 +510,13 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
   dark. Lit from the middle out it is dust, from the tips in it is a dive.
 - Dust falls over the hero and one step ahead. In the second and third part it comes with wind.
   A dive passes over whoever stands near a wall; in the middle one must jump.
-- Her wings are drawn in the room in black and only coloured, so they cost
-  nothing while they do not change. Alva's light shows them in the dark.
+- She is no sprite: a mask cut a black box round her. Wings and body are one picture on
+  whole cells, falena in actors.py, drawn by wings.asm, which is in the fixed code because
+  her bank is slow. In the dark her wings are dull, never gone; her body never goes dark.
+- Perched, 8 cells by 8, she beats: open while she warns, half shut between, 8 rows a frame.
+- In the air she is 6 by 5 and beats up, open, down, a step every three frames: moved in
+  the room, then in BUF, then on the screen, for all at once is too much for one. A cell
+  where she has nothing keeps the room, and what she hides is kept in HIDDEN.
 - At the end she drinks the last ring, opens twice as large where the lens was,
   and is gone. It sets the mark falena, which opens the silk on the door.
 - She needs columns 2 to 9 and 22 to 29 black in rows 2 to 9, the lens in 10 to 21,

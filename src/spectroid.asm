@@ -15,7 +15,7 @@ CELL    EQU $7900               ; what each cell is made of
 THINGS  EQU CELL+704
 TABLES  EQU $7C00
 BUF     EQU $A000
-FAR     EQU $EA00               ; code in a bank, what is rare: it may call anything but
+FAR     EQU $E900               ; code in a bank, what is rare: it may call anything but
                                 ; what changes the bank, and may jump to that
 B_FAR   EQU 7
 SWIFT   EQU $E900               ; code in a fast bank, what runs every frame
@@ -269,6 +269,7 @@ blink:  call beacon
         INCLUDE "room.asm"
         INCLUDE "screen.asm"
         INCLUDE "game.asm"
+        INCLUDE "wings.asm"
         INCLUDE "interrupt.asm"
         INCLUDE "dzx0.asm"
 

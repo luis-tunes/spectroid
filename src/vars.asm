@@ -91,6 +91,11 @@ level:  db 0                    ; rings of the lens still lit
 gale:   db 0                    ; frames of wind left
 gulp:   db 0                    ; frames until she can eat again
 strip:  ds 16
+pose:   db 0                    ; 0 half shut, 1 open, 255 none
+flap:   db 0                    ; the same in the air: which of four
+beats:  db 0                    ; frames to the next
+fcol:   db 0                    ; where she flies, in cells; 0 nowhere
+frow:   db 0
 again:  db 0                    ; her second time: see .return
 burn:   dw 0                    ; the lamp that is lit, see .lamps
 burnt:  db 0                    ; frames of it left, once she drinks

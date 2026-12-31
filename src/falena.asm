@@ -17,6 +17,11 @@ falena: ld ix,foe0
         ld bc,9
         ldir
         ld (ix+TIME),b
+        ld (ix+SPR),255         ; she is no sprite: see .picture
+        ld a,b
+        ld (fcol),a
+        dec a
+        ld (pose),a
         ld a,40
         ld (deep),a
         ld a,M_FALENA           ; the second time?
@@ -90,7 +95,7 @@ falena: ld ix,foe0
         cpl
         and 24
         jr .rings
-.here:  call .furl
+.here:  call .picture
         ld a,(stage)
         dec a
         jp p,.leaving
@@ -99,11 +104,11 @@ falena: ld ix,foe0
         call .fly
         call .blow
         pop bc
-        ld a,(struck)
+        ld a,(struck)           ; white for a moment when hit
         or a
-        jr nz,$+8
-        call .colour
-        ld (ix+INK),d
+        jr z,$+7
+        ld a,255
+        ld (seen),a
         ld hl,act
         ld a,(ix+TIME)
         or a
@@ -150,7 +155,7 @@ falena: ld ix,foe0
         jp rings
 .wings: ld (hl),a
         call .colour
-        ld e,1
+        ld e,$41
         and 7
         jr z,.dark
         cp 4
@@ -163,7 +168,7 @@ falena: ld ix,foe0
         cpl
         add a,7
         jr .wide
-.dark:  ld e,a
+.dark:  ld e,$01
 .dim:   ld d,e
 .wide:  ld c,a
         ld hl,NEST+8
@@ -175,7 +180,19 @@ falena: ld ix,foe0
         add a,low NEST
         ld l,a
         ld b,8
-        jp rings
+        call rings
+        ld a,(perch)            ; her body never goes dark
+        add a,low NEST+32+3
+        ld l,a
+        ld h,high (NEST+32)
+        call .colour
+        ld a,(struck)
+        or a
+        jr z,$+4
+        ld d,$47
+        ld bc,6<<8|2
+        ld a,d
+        jp dye
 .twice: sla c
         jp rings
 
@@ -358,8 +375,7 @@ falena: ld ix,foe0
         jr z,.sit
         cp DIVE/2
         call z,.low
-.moves: ld (ix+SPR),S_FAL1
-        call move
+.moves: call move
         ld hl,(foe0+VY)
         ld a,(deep)
         neg
@@ -372,9 +388,7 @@ falena: ld ix,foe0
         ld a,(perch)
         xor 2^22
         ld (perch),a
-        xor a
-        ld (furl),a
-.sit:   ld (ix+SPR),S_FAL0
+.sit:
         ld a,(perch)
         add a,a
         add a,a
@@ -405,7 +419,6 @@ falena: ld ix,foe0
         add a,160
         ld (burnt),a
 .sips:  pop hl
-        ld (ix+SPR),S_FAL0
         jp bite
 .away:  ld a,(perch)
         add a,a
@@ -519,7 +532,12 @@ falena: ld ix,foe0
         jr nz,.dull
         ld hl,sfxsnuff
         ld a,$06
-.out:   call sound
+.out:   push af
+        call sound
+        ld a,(fcol)             ; off it, for its colour is under her
+        or a
+        call nz,.off1
+        pop af
         ld de,(burn)
         call .glow
         xor a
@@ -677,92 +695,90 @@ falena: ld ix,foe0
         ld ix,foe0
         ret
 
-; A row of wing a frame or two, down from the top, or as many of nothing. The last
-; time they are twice as large.
-.furl:  ld a,(furl)
-        cp 64
-        ret nc
-        ld a,(stage)
-        cp 3
-        ret z
-        push bc
-        cp 2                    ; the hero may stand before the large ones
-        push af
-        call z,renew
-        ld a,(perch)            ; and anyone before the small ones
-        ld c,a
-        ld hl,hero+CUR
-        ld b,NOBJ
-.next:  ld a,(hl)
-        sub c
-        add a,4
-        cp 12
-        ld de,7
-        jr nc,.clear
-        add hl,de
-        ld (hl),254
-        ld de,0
-.clear: add hl,de
-        ld de,OBJ-7
-        add hl,de
-        djnz .next
-        call .row
-        pop af
-        ccf
-        sbc a,a                 ; one a frame if large or in the air
-        or (ix+TIME)
-        call z,.row
-        pop bc
-        ret
-.row:   ld hl,furl
-        ld a,(hl)
-        inc (hl)
-        ld (.y),a
-        ld a,(stage)
-        cp 1
-        jr z,.none
-        jr nc,.make
-        ld a,(ix+TIME)
-        or a
-        jr z,.make
-.none:  ld hl,strip
-        ld b,8
-        ld (hl),0
-        inc hl
-        djnz $-3
-        jr .small
-.make:  ld a,(.y)
-        ld l,a
-        ld h,0
-        add hl,hl
-        add hl,hl
-        ld de,WING
-        add hl,de
-        ld de,strip
-        ld bc,4
-        ldir
-        ld h,d
-        ld l,e
-        ld b,4
-.flip:  dec hl
-        ld c,(hl)
-        ld a,1
-.bit:   rr c
-        rla
-        jr nc,.bit
-        ld (de),a
-        inc de
-        djnz .flip
+; Her picture, wings and body in one, on whole cells: so nothing cuts a box round
+; her. Perched it is drawn into the room, open while she warns and half shut between.
+.picture:
         ld a,(stage)
         cp 2
-        jr z,.big
-.small: ld a,(perch)
-        ld bc,8
-        call .where
-        ld a,(.y)
-        add a,16
-        jr .lay
-.big:   ld hl,strip+7           ; every dot twice
+        jp z,.large
+        ret nc
+        dec a
+        jr z,.away1
+        ld a,(ix+TIME)
+        or a
+        jr nz,.away1
+        ld a,(fcol)             ; she lands
+        or a
+        jr nz,.lands
+        ld hl,beats
+        ld a,(hl)
+        or a
+        jp nz,.shows
+        ld a,(pose)
+        inc a
+        jr z,.turns
+        ld a,(furl)
+        cp 64
+        jr c,.beats
+.turns: ld a,c                  ; lit?
+        dec a
+        cp 3
+        sbc a,a
+        and 1
+        ld hl,pose
+        cp (hl)
+        ret z
+        ld (hl),a
+        xor a
+        ld (furl),a
+.beats: ld b,8
+        jp wings.rows
+.lands: ld a,255
+        ld (seen),a
+; Out of the room, to be shown in the next two frames.
+.off1:  call wings.lift
+        ld hl,(wings.oldc)
+        ld (wings.newc),hl
+        xor a
+        ld (fcol),a
+        ld a,2
+        ld (.shown),a
+        ld (beats),a
+        ret
+.away1: ld a,(pose)             ; off the wall, or out of the room
+        inc a
+        jr z,.gone1
+        ld b,16
+        call wings.rows
+        ld a,(furl)
+        cp 64
+        ret c
+        ld a,255
+        ld (pose),a
+        ret
+.gone1: ld a,(stage)
+        or a
+        jp z,.flies
+        ld a,(fcol)
+        or a
+        jr nz,.lands
+        ld hl,beats
+        ld a,(hl)
+        or a
+        ret z
+        jp .shows
+
+; The last time they are twice as large, a row a frame.
+.large: ld hl,furl
+        ld a,(hl)
+        cp 64
+        ret nc
+        inc (hl)
+        ld (wings.y),a
+        call renew
+        ld a,1
+        call wings.half0
+        ld hl,strip+7           ; every dot twice
         ld de,strip+15
         ld b,8
 .byte:  ld c,(hl)
@@ -772,52 +788,16 @@ falena: ld ix,foe0
         djnz .byte
         ld a,8
         ld c,16
-        call .where
-        ld a,(.y)
+        call wings.where
+        ld a,(wings.y)
         add a,8
         add a,a
-        call .lay
-        ld a,(.y)
+        call wings.lay
+        ld a,(wings.y)
         add a,8
         add a,a
         inc a
-.lay:   push af
-        rrca
-        rrca
-        rrca
-        ld h,a
-        and $E0
-.col    EQU $+1
-        or 0
-        ld l,a
-        ld e,a
-        ld a,h
-        and $1F
-        ld h,a
-        or high BG
-        ld d,a
-        call .put
-        ld a,h
-        or high BUF
-        ld d,a
-        ld e,l
-        call .put
-        pop af
-        call scraddr
-        ld a,(.col)
-        or l
-        ld e,a
-        ld d,h
-.put:   push hl
-        ld hl,strip
-.size   EQU $+1
-        ld bc,8
-        ldir
-        pop hl
-        ret
-.where: ld (.col),a
-        ld (.size),bc
-        ret
+        jp wings.lay
 .half:  REPT 4
         rr c
         rra
@@ -826,7 +806,118 @@ falena: ld ix,foe0
         ld (de),a
         dec de
         ret
-.y:     db 0
+; In the air she is 6 cells by 5. One frame she moves in the room, the next in BUF, and
+; then on the screen: all at once is too much.
+.flies: ld hl,beats
+        ld a,(hl)
+        or a
+        jr z,.step
+.shows: dec (hl)
+        ld c,a
+.shown  EQU $+1
+        ld a,2
+        sub c
+        ld hl,BUF-BG
+        jp z,wings.show
+        dec a
+        jp z,wings.show2
+        ret
+.step:
+        ld a,(sip)              ; slowly while she drinks
+        cp 2
+        ld a,2
+        jr nz,$+4
+        ld a,7
+        ld (hl),a
+        ld (.shown),a
+        ld a,(fcol)
+        or a
+        ld (.old),a
+        call nz,wings.lift
+        ld a,(ix+X)
+        add a,12
+        rrca
+        rrca
+        rrca
+        and 31
+        sub 3
+        cp 2
+        jr nc,$+4
+        ld a,2
+        cp 24
+        jr c,$+4
+        ld a,24
+        ld (fcol),a
+        ld e,a
+        ld a,(ix+Y)
+        add a,14
+        rrca
+        rrca
+        rrca
+        and 31
+        sub 2
+        cp 13
+        jr c,$+4
+        ld a,13
+        ld (frow),a
+.old    EQU $+1
+        ld a,0                  ; from nowhere?
+        or a
+        call z,wings.stays
+        ld hl,(fcol)
+        ld (wings.newc),hl
+        call wings.block             ; what was there
+        push hl
+        ld de,HIDDEN
+        ld a,40
+        call wings.keep
+        pop hl
+        call wings.inks
+        ld a,5
+        call wings.keep
+        ld hl,flap
+        inc (hl)
+        ld a,(hl)
+        and 3
+        add a,a
+        ld l,a
+        ld h,0
+        ld de,FLIES
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        push de
+        call .colour
+        ld a,(struck)
+        or a
+        ld a,d
+        pop de
+        jr z,$+4
+        ld a,$47
+        jp wings.moth
+
+; Colour A for B rows of C cells at HL, in the room and on the screen.
+dye:    push bc
+        push hl
+        ld b,c
+.cell:  ld (hl),a
+        ld c,h
+        ld d,a
+        ld a,h
+        sub high ABASE-$58
+        ld h,a
+        ld (hl),d
+        ld h,c
+        ld a,d
+        inc l
+        djnz .cell
+        pop hl
+        ld bc,32
+        add hl,bc
+        pop bc
+        djnz dye
+        ret
 
 ; Colour B by B cells from HL: D nearer the middle than C cells, E beyond.
 ; Both halves of a row at once, in the room and on the screen.

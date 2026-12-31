@@ -346,66 +346,56 @@ def cog(s):
     f.ell(c, (2.6, 2.6), 0, 0)
     return tuple(q[:16] for q in f.out())
 
-# Falena, who eats light. She perches as a face between two wings, and dives with them folded.
-def falena(k):
-    f = Fig()
-    c = 12
-    if k:  # head first, wings folded back
-        for s in (-1, 1):
-            f.limb([(c + s * 2.4, 15), (c + s * 6.6, 8.5), (c + s * 10, 1.6)], 3.4, .7)
-            f.limb([(c + s * 5.2, 13), (c + s * 8.4, 5.5)], .35, .35, 0, 0)
-        f.limb([(c, 2.5), (c, 14)], 1.0, 2.4)
-    else:
-        # combs
-        for s in (-1, 1):
-            f.limb([(c + s * 2, 6.5), (c + s * 5, 2.6), (c + s * 10.4, 1.2)], .7, .6, 1, .7)
-            [
-                f.limb([(c + s * (5 + i * 1.8), 2.6 - i * .45),
-                        (c + s * (6 + i * 1.8), 5.4 - i * .5)], .35, .3, 1, .4)
-                for i in range(3)
-            ]
-        f.limb([(c, 15), (c, 21)], 4.4, 1.6)
-        [f.limb([(c - 5, y), (c + 5, y)], .3, .3, 0, 0) for y in (17.5, 20)]
-    y = 17 if k else 10
-    f.ell((c, y), (6.6, 5.4))
-    for s in (-1, 1):
-        f.ell((c + s * 3.3, y + .2), (2.7, 3.4), 0, 0, s * -.35)
-        f.ell((c + s * 3.0, y + 1.0), (1.1, 1.5), 1, 0)
-    return tuple(q[:24] for q in f.out())
-
-FALENA = {'fal0': falena(0), 'fal1': falena(1)}
-
-def wing():
-    """Her left wing, 32 by 64; the right one is its mirror. A ring in a ring on each, like the lens."""
+def falena(w, h, scale=1, fold=1, lift=0, down=0):
+    """Falena, who eats light: her left half, w by h, and the axis is on its right. A ring in
+    a ring on each wing, like the lens. fold: how wide the wings are; lift: how far up."""
     k = 6
-    yy, xx = np.mgrid[0:64 * k, 0:32 * k]
-    x = (xx + .5) / k
-    y = (yy + .5) / k
+    yy, xx = np.mgrid[0:h * k, 0:w * k]
     I = lambda q, *p: np.interp(q, *zip(*p))
-    # the upper wing
+    a = (w - (xx + .5) / k) / scale  # from the axis
+    b = ((yy + .5) / k - down) / scale
+    x = 32 - a / fold
+    y = b + lift * a / fold / 32
     lead = I(x, (0, 5), (3, 1.5), (10, 3.5), (20, 13), (32, 27))
     hem = I(x, (0, 6), (3, 17), (7, 28), (12, 33), (32, 37))
-    up = (y > lead) & (y < hem + .9 * np.sin(x * 1.5))
+    up = (y > lead) & (y < hem + .9 * np.sin(x * 1.5)) & (x > 0)
     top = I(x, (0, 42), (4, 37), (12, 35), (32, 36))
     low = I(x, (0, 44), (3, 53), (7, 62), (10, 62.5), (13, 55), (20, 53), (32, 42))
     dn = (y > top) & (y < low) & (x > .6)
     v = up | dn
     r = np.hypot((x - 13) / 1.05, y - 18)
     q = np.hypot(x - 13, (y - 44) * 1.1)
-    for a, b in ((6.6, 7.9), (2.6, 4.6)):
-        v &= ~((r > a) & (r < b))
+    for i, o in ((6.6, 7.9), (2.6, 4.6)):
+        v &= ~((r > i) & (r < o))
     v &= ~((q > 3.6) & (q < 5))
     v &= ~(q < 1.5)
-    band = np.abs(y - (lead + 3.0))
-    v &= ~(up & (band < .55) & (r > 8))  # a rim
-    for a in (0, .42, .84):  # veins, from the root
-        d = np.abs((x - 32) * np.sin(a) + (y - 31) * np.cos(a) * (1 if a else 1))
+    v &= ~(up & (np.abs(y - (lead + 3.0)) < .55) & (r > 8))  # a rim
+    for t in (0, .42, .84):  # veins, from the root
+        d = np.abs((x - 32) * np.sin(t) + (y - 31) * np.cos(t))
         v &= ~(up & (d < .5) & (r > 9) & (x < 27))
     for m in (38, 46):
-        t = (32 - x) / 32
-        v &= ~(dn & (np.abs(y - (34 + (m - 34) * t * 1.5)) < .5) & (q > 6))
-    v &= ~((np.abs(y - hem - 1.5) < 1.1) & (x < 30))
-    return v.reshape(64, k, 32, k).mean((1, 3)) > .5
+        d = np.abs(y - (34 + (m - 34) * (32 - x) / 32 * 1.5))
+        v &= ~(dn & (d < .5) & (q > 6))
+
+    def put(v, d, gap=1.3):  # a shape, and the dark round it
+        return v & ~(d < gap) | (d < 0)
+
+    ell = lambda cy, p, q: (np.hypot(a / p, (b - cy) / q) - 1) * min(p, q)
+    tail = a - I(b, (34, 5.2), (44, 4.4), (54, .6))
+    v = put(v, np.where((b > 33) & (b < 54), tail, 9))
+    for t in (39, 42.5, 46, 49.5):
+        v &= ~((np.abs(b - t) < .65) & (a < 4.8))
+    v = put(v, ell(31, 6.4, 5.6))
+    comb = lambda q: I(q, (4, 13), (8, 9.5), (13, 5.5), (20, 2.5))
+    v = put(v, np.where((b > 4) & (b < 20), np.abs(a - comb(b)), 9) - 1, 1.2)
+    v = put(v, ell(23.5, 7.2, 6.2))
+    eye = np.hypot(a - 3.7, (b - 23.8) * .95)
+    return (v & (eye >= 3) | (eye < 1.35)).reshape(h, k, w, k).mean((1, 3)) > .5
+
+# perched, half shut and open; in the air, as she beats: up twice in four
+WINGS = falena(32, 64, 1, .62, 9), falena(32, 64)
+FLIES = [np.hstack([v, v[:, ::-1]]) for v in (falena(24, 40, .68), falena(24, 40, .68, .68, 14, 4),
+                                              falena(24, 40, .68, .9, -12, -2))]
 
 def sing():
     """The statue on its plinth, head back, its whole face one open mouth."""
