@@ -565,8 +565,10 @@ tint:   push hl
         ld h,a
         ld a,(hl)
         cp d
+        jr z,.ours
+        cp 5                    ; blue, with the signal on it
         jr nz,$+3               ; someone stands there
-        ld (hl),e
+.ours:  ld (hl),e
         pop de
         pop hl
         ret
@@ -1551,8 +1553,10 @@ decay:  ld a,(kind)
         ld a,(de)
         cp (hl)
         ld (hl),c
+        jr z,.burn
+        cp 5                    ; blue, with the signal on it
         ret nz                  ; someone stands there
-        ld a,c
+.burn:  ld a,c
         ld (de),a
         ret
 ; Glass: a piece shines, and is no more.
