@@ -636,18 +636,24 @@ FAULTS
 
 BALANCE
 
-make people plays four stretches with three kinds of player, new, fair and good: watch,
-to the end of Falena; flee, the way out after her, begun with three lives; salt, to the end of the Choir; press, to the gleam. They see the
-foes 20, 14 or 9 frames late, slip in 22, 10 or 3 choices of a hundred, and a fall makes
-them a little quicker. They know the way, so only danger is measured, not getting lost.
-The numbers are for comparing two versions, no more.
+make people plays seven stretches with three kinds of player, new, fair and good: watch,
+to the end of Falena; flee, the way out after her, begun with three lives; salt, to the
+end of the Choir; press, to the gleam; pitch, to the snuff; moth, back to Falena and
+through; nadir, to the end of the First. They see the foes 20, 14 or 9 frames late, slip
+in 22, 10 or 3 choices of a hundred, and a fall makes them a little quicker. They know the
+way, so only danger is measured, not getting lost. The numbers are for comparing two
+versions, no more. A fourth kind, best, is asked for by name: a machine that sees all at
+once and never slips. What hurts it nobody can avoid, and nothing does in PITCH and NADIR.
 
 - What is wanted: nobody falls in a room without a boss. A boss beats a new player once
   or twice. A fair one gets through with half a life, a good one nearly whole.
 - What came out, eight games each. Hurts on the way, hurts with the boss, falls:
     watch   new 4.2 11.5 1.6   fair 1.3 2.0 0   good 0.2 0.6 0
-    salt    new 0.5  8.0 1.0   fair 0.1 2.1 0   good 0   1.1 0
+    salt    new 0.4  4.4 0.4   fair 0.1 1.1 0   good 0   1.0 0
     press   new 1.9      0     fair 0.5     0   good 0.2     0
+    pitch   new 2.6      0     fair 0.4     0   good 0.2     0
+    moth    new 0.9 11.0 1.9   fair 0.2 0.2 0   good 0   0   0
+    nadir   new 1.5 10.1 1.4   fair 0.2 2.8 0.2 good 0   0.2 0
 - The way out: new 14 seconds at most, fair 14, good 9, of 31. Nobody fails. They know
   the way and do not stop to wonder, so people will be slower. If they too have time to
   spare, nine lamps, 23 seconds, is the next thing to try.
@@ -663,6 +669,16 @@ The numbers are for comparing two versions, no more.
   several rooms.
 - One or two hurts are the price of a new creature. None waits where one lands without
   having seen it.
+- The blind moth of MANY EYES hangs over the door of THE NEST. On the floor below the hole
+  even a good player fell on it, and a fair one lost four lives on the way back. Up there
+  one passes before it comes down, or hears it come.
+- The eyes come straight and are shut with one shot by who waits until they are level. Who
+  runs at them meets them.
+- Vials help and are not needed. With 5, 9 and 15 lives a new player falls 1.3, 0.5 and 0.2
+  times with the First.
+- The orb of the First takes 19 frames from the eye to who stands under it, and is what
+  hits a new player most. It leaves at beat 60 of every bar, so one learns to shoot and
+  step away. If people do not, slow the orb before anything else.
 - The first statue wakes 96 pixels away and bites 40 frames later, just as one who runs
   gets to it. That is on purpose: a lamp is in the next room.
 
