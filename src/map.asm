@@ -33,6 +33,18 @@ map:    ld hl,sfxitem
         ld hl,$5800+20*32+1
         ld bc,BASICS<<8|$45
         call tone.l
+        ld hl,vials             ; what there is to find, and how much of it she has
+        ld bc,VIALS<<8
+        ld de,tvials
+        call tally
+        ld de,5<<8|20
+        call .found
+        ld hl,keepers
+        ld bc,KEEPERS<<8
+        ld de,tkeeps
+        call tally
+        ld de,7<<8|20
+        call .found
         ld ix,skills            ; what the hero can do, and its key
         ld a,(powers)
 .skill: rra
@@ -137,6 +149,48 @@ map:    ld hl,sfxitem
         ld (ticks),a
         ret
 
+; Print the 11 letters at HL on row D, for good.
+.found: push de
+        ld b,11
+        call print
+        pop de
+        ld l,d                  ; row D
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld a,h
+        or $58
+        ld h,a
+        ld d,0
+        add hl,de
+        ld bc,11<<8|$45
+        jp tone.l
+
+; Count in the text DE how many of the B marks at HL are there. HL = the text.
+tally:  ld c,"0"
+        inc b
+        jr .in
+.l:     push bc
+        push de
+        push hl
+        ld a,(hl)
+        call marked
+        pop hl
+        pop de
+        pop bc
+        jr z,$+3
+        inc c
+        inc hl
+.in:    djnz .l
+        ld hl,8
+        add hl,de
+        ld (hl),c
+        ex de,hl
+        ret
+
 ; C = the ink of the zone of room (count).
 ink:    ld a,(count)
         call zoneof
@@ -203,6 +257,8 @@ flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
 skills: db 0,8,"KK WINGS",9,7,"H GLEAM",17,7,"U EMBER",25,7,"P SNUFF",0,8," K SAIL ",255 ; over the wings
+tvials: db "VIALS   0/",VIALS+"0"
+tkeeps: db "KEEPERS 0/",KEEPERS+"0"
 tcode:  db "CODE TO GO ON ANOTHER DAY"
 TCODE   EQU $-tcode
 basics: db "AD MOVE K JUMP J SHOOT WSE AIM"

@@ -122,7 +122,9 @@ slant and not up, and was stuck on the counterweight. All three were our doing.
   counterweight for as long as she stands on it, and in some rooms the thing to do, after
   the name and only until it is done. Where to go is not said. On the way out after
   Falena nothing is.
-- The pause says what the 20 letters are for, and the keys.
+- The pause says what the 20 letters are for, and the keys. At its top right, where Vesper
+  has no room, it counts the vials and the keepers found, of five each. The marks are
+  listed by pack.py, in map.inc, so a code brings the count back too.
 - In SALT TREE the night comes in by the hole in the roof, so the way on is seen.
 
 THE WORLD

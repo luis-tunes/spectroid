@@ -282,6 +282,11 @@ for n, (x, y) in enumerate(world.at):
                 for i, d in enumerate(((0, -1), (0, 1), (-1, 0), (1, 0))))
     lamp = any('k' in l for l in world.rooms[n][2])
     chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
+# the marks of what there is to find: the vials, then the keepers
+for label, c in (('vials', 't'), ('keepers', 'g')):
+    found = [mark((c if c == 't' else 'k') + str(n)) for n, r in enumerate(world.rooms)
+             if any(c in l for l in r[2])]
+    chart.write(f'{label}: db ' + ','.join(map(str, found or [0])) + f'\n{label.upper()} EQU {len(found)}\n')
 # the last has a counterweight
 chart.write(f'climb: db {",".join(map(str,world.climb[1:]))}\nCLIMB EQU {len(world.climb)-2}\n')
 chart.close()

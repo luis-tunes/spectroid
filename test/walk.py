@@ -217,7 +217,8 @@ def hollow(w):
             assert any(a for a, _ in lit) and not any(b for _, b in lit), ('no light', n)
             assert push('') == (n if glass else o) and push('S') == o, (
                 'she does not go through', n)
-            assert not g.m[sym['plan'] + 3 * n + 2] >> side & 1, 'the map tells'
+            plan = g.z.memory.banks[sym['B_FAR']][sym['plan'] - 0xC000 + 3 * n + 2]
+            assert plan and not plan >> side & 1, 'the map tells'
             found += 1
     print(found, 'false walls')
 
@@ -1116,6 +1117,8 @@ def chart(w):
                 assert ink(o + k) == (7 if g.b('marks', q >> 3) >>
                                       (q & 7) & 1 else 0x46), ('door', n, side)
     row = [ink(21 * 32 + x) for x in range(32)]
+    for y, word in ((5, 'VIALS   0/5'), (7, 'KEEPERS 0/5')):
+        assert text(g, y, 20, 11) == word, text(g, y, 20, 11)
     assert row[12] == 0x46 and not row[1] and not row[22], 'the powers'
     o = g.m[sym['plan']] + 256 * g.m[sym['plan'] + 1] - 0x5800
     assert len({(g.to('map.draw'), ink(o))[1]
@@ -1353,6 +1356,28 @@ def code(w):
         n = g.b('where')
         was[n >> 3] |= 1 << (n & 7)
         assert now == was and g.b('hp') == was[9] and n == max(was[10] - 1, 0), (s, was, now)
+    # one a player wrote down on v1.0.0, near the end: it must go on working
+    w.g = g = Game(False)
+    g.to('title')
+    g.to('title')
+    g.p.typed = 'C'
+    g.to('recall')
+    g.p.typed = None
+    g.to('recall.down')
+    type_(g, 'WPHUARSE9P4T8878999B')
+    assert g.b('powers') == 30 and g.b('maxhp') == 9 and all(
+        g.mark(n) for n in ('falena', 'choir', 'snuff')) and not g.mark('falena2')
+    g.keys('')
+    [w.f('') for _ in range(3)]
+    g.keys('E')
+    g.to('map.draw')
+    g.keys('')
+    assert globals()['text'](g, 5, 20, 11) == 'VIALS   2/5', 'the vials'
+    print('an old code still works, with', globals()['text'](g, 7, 20, 11).lower())
+    w.shown = g.scr()
+    g.keys('P')
+    g.to('main')
+    g.keys('')
     at = sym['THINGS']
     g.put('where', 0)
     g.put('camp', 1)
@@ -1423,14 +1448,18 @@ def ghosts(w):
                 n += 1
     print(n, 'handfuls of keys press no other')
 
-def said(g):
-    """What is on the row under the room, or nothing."""
+def text(g, row, col, n):
+    """The letters on the screen."""
     s = ''
-    for c in range(8, 24):
-        b = [g.m[0x50C0 + 256 * k + c] for k in range(8)]
+    for c in range(col, col + n):
+        b = [g.m[0x4000 + (row & 24) * 256 + (row & 7) * 32 + 256 * k + c] for k in range(8)]
         s += next((chr(i) for i in range(32, 128)
                    if [(v := g.m[0x3C00 + i * 8 + k]) | v >> 1 for k in range(8)] == b), '?')
-    return s.strip() if g.m[0x5800 + 22 * 32 + 8] & 7 else ''
+    return s
+
+def said(g):
+    """What is on the row under the room, or nothing."""
+    return text(g, 22, 8, 16).strip() if g.m[0x5800 + 22 * 32 + 8] & 7 else ''
 
 def hints(w):
     """Each room tells its key while there is something to do there, and only then."""

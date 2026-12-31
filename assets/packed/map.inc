@@ -80,5 +80,9 @@ plan:
  db 4
  dw 22951
  db 0
+vials: db 37,46,56,59,60
+VIALS EQU 5
+keepers: db 36,51,54,57,61
+KEEPERS EQU 5
 climb: db 30,28,20,24,17,15,12,8,6
 CLIMB EQU 8
