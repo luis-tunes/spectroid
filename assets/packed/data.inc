@@ -73,63 +73,67 @@ S_AIMU EQU 24
 S_AIMU_L EQU 25
 S_AIMX EQU 26
 S_AIMX_L EQU 27
-S_AIMD EQU 28
-S_AIMD_L EQU 29
-S_HURT EQU 30
-S_HURT_L EQU 31
-S_DRON0 EQU 32
-S_DRON0_L EQU 33
-S_DRON1 EQU 34
-S_DRON1_L EQU 35
-S_SHOT0 EQU 36
-S_ORB0 EQU 37
-S_CRAW0 EQU 38
-S_CRAW0_L EQU 39
-S_CRAW1 EQU 40
-S_CRAW1_L EQU 41
-S_BOOM0 EQU 42
-S_BOOM1 EQU 43
-S_BOOM2 EQU 44
-S_WING EQU 45
-S_EMBER EQU 46
-S_HASTE EQU 47
-S_TANK EQU 48
-S_CAPE EQU 49
-S_SNUFF EQU 50
-S_SALT EQU 51
-S_SALT0 EQU 52
-S_SALT0_L EQU 53
-S_SALT1 EQU 54
-S_SALT1_L EQU 55
-S_MOTH0 EQU 56
-S_MOTH1 EQU 57
-S_SPIN0 EQU 58
-S_SPIN1 EQU 59
-S_WHEEL EQU 60
-S_SING EQU 61
+S_AIMR0 EQU 28
+S_AIMR0_L EQU 29
+S_AIMR1 EQU 30
+S_AIMR1_L EQU 31
+S_AIMD EQU 32
+S_AIMD_L EQU 33
+S_HURT EQU 34
+S_HURT_L EQU 35
+S_SAIL EQU 36
+S_SAIL_L EQU 37
+S_DRON0 EQU 38
+S_DRON0_L EQU 39
+S_DRON1 EQU 40
+S_DRON1_L EQU 41
+S_SHOT0 EQU 42
+S_ORB0 EQU 43
+S_CRAW0 EQU 44
+S_CRAW0_L EQU 45
+S_CRAW1 EQU 46
+S_CRAW1_L EQU 47
+S_BOOM0 EQU 48
+S_BOOM1 EQU 49
+S_BOOM2 EQU 50
+S_WING EQU 51
+S_EMBER EQU 52
+S_HASTE EQU 53
+S_TANK EQU 54
+S_CAPE EQU 55
+S_SNUFF EQU 56
+S_SALT EQU 57
+S_SALT0 EQU 58
+S_SALT0_L EQU 59
+S_SALT1 EQU 60
+S_SALT1_L EQU 61
 S_SPARE62 EQU 62
-S_URCH0 EQU 63
-S_URCH1 EQU 64
-S_CRAB EQU 65
-S_DROP EQU 66
-S_BELL0 EQU 67
-S_BELL1 EQU 68
-S_STOVE EQU 69
-S_STOVE_L EQU 70
-S_EYES EQU 71
-S_BLIND EQU 72
-S_FAL0 EQU 73
-S_FAL1 EQU 74
-S_WAVE EQU 75
-S_SAIL EQU 76
-S_SAIL_L EQU 77
-S_FLASH EQU 78
-S_SPARK EQU 79
-S_EMBER0 EQU 80
-S_EMBER1 EQU 81
-S_DUST0 EQU 82
-S_DUST1 EQU 83
-S_DUST2 EQU 84
+S_MOTH0 EQU 63
+S_MOTH1 EQU 64
+S_SPIN0 EQU 65
+S_SPIN1 EQU 66
+S_WHEEL EQU 67
+S_SING EQU 68
+S_URCH0 EQU 69
+S_URCH1 EQU 70
+S_CRAB EQU 71
+S_DROP EQU 72
+S_BELL0 EQU 73
+S_BELL1 EQU 74
+S_STOVE EQU 75
+S_STOVE_L EQU 76
+S_EYES EQU 77
+S_BLIND EQU 78
+S_FAL0 EQU 79
+S_FAL1 EQU 80
+S_WAVE EQU 81
+S_FLASH EQU 82
+S_SPARK EQU 83
+S_EMBER0 EQU 84
+S_EMBER1 EQU 85
+S_DUST0 EQU 86
+S_DUST1 EQU 87
+S_DUST2 EQU 88
 WING EQU 57204
 THIRD EQU 49152
 EYES EQU 49472
@@ -220,174 +224,186 @@ sprites:
  db 6
  db 0,28
  dw 64272
- db 4
+ db 12
  db 0,28
  dw 64272
+ db 140
+ db 4,28
+ dw 49152
+ db 4
+ db 4,28
+ dw 49152
  db 132
  db 4,28
- dw 49152
+ dw 49880
+ db 4
+ db 4,28
+ dw 49880
+ db 132
+ db 4,28
+ dw 50608
  db 12
  db 4,28
- dw 49152
+ dw 50608
  db 140
+ db 6,28
+ dw 49152
+ db 4
+ db 6,28
+ dw 49152
+ db 132
  db 0,16
- dw 65000
+ dw 65056
  db 2
  db 0,16
- dw 65000
+ dw 65056
  db 130
  db 4,16
- dw 49936
+ dw 51392
  db 0
  db 4,16
- dw 49936
+ dw 51392
  db 128
  db 4,9
- dw 50320
+ dw 51776
  db 16
  db 4,9
- dw 50464
+ dw 51920
  db 16
  db 4,16
- dw 50608
+ dw 52064
  db 6
  db 4,16
- dw 50608
+ dw 52064
  db 134
  db 4,16
- dw 51056
+ dw 52512
  db 6
  db 4,16
- dw 51056
+ dw 52512
  db 134
  db 4,24
- dw 51504
+ dw 52960
  db 0
  db 4,24
- dw 52080
+ dw 53536
  db 4
  db 4,24
- dw 52704
+ dw 54160
  db 14
- db 0,16
- dw 65416
+ db 4,16
+ dw 54880
  db 0
  db 4,16
- dw 53424
+ dw 54976
  db 0
  db 4,16
- dw 53520
+ dw 55072
  db 0
  db 4,16
- dw 53616
+ dw 55168
  db 0
  db 4,16
- dw 53712
+ dw 55264
  db 0
  db 4,16
- dw 53808
+ dw 55360
  db 0
  db 4,28
- dw 53904
+ dw 55456
  db 0
  db 4,28
- dw 54072
+ dw 55624
  db 2
  db 4,28
- dw 54800
+ dw 56352
  db 12
  db 4,28
- dw 55584
+ dw 57136
  db 0
  db 4,28
- dw 56256
- db 4
- db 4,16
- dw 56984
- db 14
- db 4,16
- dw 57464
- db 14
- db 4,16
- dw 57944
- db 0
- db 4,16
- dw 58040
- db 0
- db 4,16
- dw 58136
+ dw 57808
  db 4
  db 4,28
- dw 58552
- db 0
- db 4,28
- dw 58552
- db 0
+ dw 57808
+ db 4
  db 4,16
- dw 58720
- db 0
- db 4,16
- dw 58816
- db 0
- db 4,16
- dw 58912
+ dw 58536
  db 14
- db 4,9
- dw 59392
+ db 4,16
+ dw 59016
+ db 14
+ db 4,16
+ dw 59496
+ db 0
+ db 6,16
+ dw 49880
+ db 0
+ db 6,16
+ dw 49976
+ db 4
+ db 6,28
+ dw 50392
+ db 0
+ db 6,16
+ dw 50560
+ db 0
+ db 6,16
+ dw 50656
+ db 0
+ db 6,16
+ dw 50752
+ db 14
+ db 6,9
+ dw 51232
  db 16
- db 4,16
- dw 59536
+ db 6,16
+ dw 51376
  db 0
  db 6,16
- dw 49152
+ dw 51472
  db 0
  db 6,16
- dw 49248
+ dw 51568
  db 4
  db 6,16
- dw 49248
+ dw 51568
  db 132
  db 6,8
- dw 49664
+ dw 51984
  db 14
  db 6,16
- dw 49904
+ dw 52224
  db 14
  db 6,24
- dw 50384
+ dw 52704
  db 14
  db 6,24
- dw 51104
+ dw 53424
  db 14
  db 6,16
- dw 51824
- db 16
- db 6,28
- dw 52080
- db 4
- db 6,28
- dw 52080
- db 132
- db 6,9
- dw 52808
+ dw 54144
  db 16
  db 6,9
- dw 52952
+ dw 54400
  db 16
  db 6,9
- dw 53096
+ dw 54544
  db 16
  db 6,9
- dw 53240
+ dw 54688
  db 16
  db 6,9
- dw 53384
+ dw 54832
+ db 16
+ db 0,9
+ dw 65472
+ db 16
+ db 4,9
+ dw 59592
  db 16
  db 6,9
- dw 53420
- db 16
- db 6,9
- dw 53456
+ dw 54976
  db 16
 around:
  db 255,255,255,1
@@ -426,9 +442,9 @@ around:
  db 255,255,32,255
  db 255,255,16,12
 sine: db 16,18,19,21,22,24,25,26,27,28,29,30,31,31,32,32,32,32,32,31,31,30,29,28,27,26,25,24,22,21,19,18,16,14,13,11,10,8,7,6,5,4,3,2,1,1,0,0,0,0,0,1,1,2,3,4,5,6,7,8,10,11,13,14
-; bank 0 16360
-; bank 4 10480
-; bank 6 11252
-; bank 1 16384
-; bank 3 10133
+; bank 0 16356
+; bank 4 10476
+; bank 6 12772
+; bank 1 16383
+; bank 3 10355
 ; bank 7 8308

@@ -75,5 +75,9 @@ def sky(back, th, xx, yy, R, an, img):
         v |= (yy >= 112) & (yy < 144) & ((r < 13) & (yy < 115) | (r < 9) & (yy > 117) &
                                          (r % 6 > 2) & (yy < 139) | (r < 13) & (yy > 140))
         return v[..., None] * np.array(INK[1], float)
+    if back == 'coral':  # the night comes in by the hole over the tree: that is the way on
+        l, r = xx - 153 + yy * .22, 199 - yy * .06 - xx
+        v = np.clip(np.minimum(l, r) / 5, 0, 1) * np.clip(.62 - yy / 230, 0, 1)
+        return v[..., None] * np.array(INK[1], float)
     if back in ONE: return img  # one shape, and the dark
     return img
