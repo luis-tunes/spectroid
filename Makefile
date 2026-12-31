@@ -12,23 +12,35 @@ PY  = python3
 ASM = sjasmplus --nologo --msg=war --sym=spectroid.sym -i. -i../../src $(DEF) ../../src/spectroid.asm
 SRC = $(wildcard src/*.asm)
 ART = $(wildcard assets/rooms/* assets/art/*.py)
+PACKED = $(wildcard assets/packed/*)
 B   = build/spectroid
 
 spectroid.tap: $B/spectroid.tap
 	cp $< $@
 
-$B/spectroid.tap: $(SRC) $B/data.inc
+$B/spectroid.tap: $(SRC) $(PACKED)
+	mkdir -p $B
+	cp assets/packed/* $B
 	cd $B && $(ASM)
 
-$B/data.inc: tools/pack.py $B/rooms.npz assets/music/music.py
+assets: $B/packed
+
+$B/packed: $B/rooms.npz tools/pack.py $(wildcard assets/music/*.py)
 	$(PY) tools/pack.py
+	mkdir -p assets/packed
+	cp $B/*.bin $B/*.inc $B/title.scr assets/packed
+	touch $@
 
 $B/rooms.npz: $(ART)
 	mkdir -p $B
 	$(PY) assets/art/paint.py
 
+# What tests and tools look at: the assets as they are now, and the tape made of them
+ready: $B/packed
+	@$(MAKE) --no-print-directory spectroid.tap
+
 # A few rooms alone
-build/%/spectroid.tap: test/alone/%.py test/alone/mk.py $(SRC) $B/data.inc
+build/%/spectroid.tap: test/alone/%.py test/alone/mk.py $(SRC) $B/packed
 	mkdir -p build/$*
 	cp $B/rooms.npz build/$*
 	GAME=$* $(PY) assets/art/paint.py
@@ -40,33 +52,33 @@ build/moth/spectroid.tap: DEF = -DLAB -DSECOND
 
 # The way out after Falena, alone: the whole game, begun there
 build/flee/spectroid.tap: DEF = -DFLEE
-build/flee/spectroid.tap: $B/spectroid.tap
+build/flee/spectroid.tap: $(SRC) $(PACKED)
 	mkdir -p build/flee
-	cp $B/*.inc $B/*.bin $B/title.scr build/flee
+	cp assets/packed/* build/flee
 	cd build/flee && $(ASM)
 
 lab lens moth bell nadir flee: %: build/%/spectroid.tap
 
-test: $B/spectroid.tap
+test: ready
 	$(PY) test/graph.py
 	$(PY) test/walk.py
 
-check: $B/spectroid.tap
+check: ready
 	$(PY) test/check.py
 	$(PY) test/way.py
 
-fuzz people race: $B/spectroid.tap
+fuzz people race: ready
 	$(PY) test/$@.py $A
 
 falena:   build/lens/spectroid.tap
 falena2:  build/moth/spectroid.tap
 choir:    build/bell/spectroid.tap
 thefirst: build/nadir/spectroid.tap
-wayout:   $B/spectroid.tap
+wayout:   ready
 falena falena2 choir thefirst wayout:
 	$(PY) test/$@.py $A
 
-mem look prof film: $B/spectroid.tap
+mem look prof film: ready
 	$(PY) tools/$@.py $A
 
 # The tunes named in A, or all of them, as build/NAME.wav
@@ -77,4 +89,4 @@ hear:
 clean:
 	rm -rf build
 
-.PHONY: lab lens moth bell nadir flee test check fuzz people race falena falena2 choir thefirst wayout mem look prof film hear clean
+.PHONY: assets ready lab lens moth bell nadir flee test check fuzz people race falena falena2 choir thefirst wayout mem look prof film hear clean

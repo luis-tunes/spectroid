@@ -5,7 +5,7 @@
 import sys,os,numpy as np
 from glob import glob
 from PIL import Image,ImageDraw
-import world,check
+import world,check,title
 from actors import A
 TINT={'#':(70,90,110),'=':(210,210,210),'R':(220,40,40),'B':(220,60,220),'~':(200,200,0)}
 def plain(n):
@@ -53,4 +53,4 @@ if __name__=='__main__':
     else:
         w=4; o=Image.new('RGB',(w*264,-(-len(pics)//w)*196),(40,40,40)); d=ImageDraw.Draw(o)
         for i,p in enumerate(pics): x,y=i%w*264+4,i//w*196+2; o.paste(p,(x,y)); d.text((x,y+178),f'{i} {world.names[i]}',(230,230,230))
-        o.resize((o.width*2,o.height*2),0).save('rooms.png'); sprites(); moves()
+        o.resize((o.width*2,o.height*2),0).save('rooms.png'); sprites(); moves(); import game; Image.fromarray(game.rgb(title.scr)).resize((768,576),0).save('title.png')
