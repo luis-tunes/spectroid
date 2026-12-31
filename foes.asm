@@ -746,9 +746,9 @@ stove:  ld (ix+VY),0
         call tick
         cp 6
         jr nc,.open
-        ld a,(ix+TIME)          ; it has just been open
-        or a
-        jr z,.walk
+        ld a,(ix+TIME)          ; 1: it has just been open
+        dec a
+        jr nz,.walk
         ld a,(ix+X)
         add a,8
         ld b,a
@@ -764,7 +764,10 @@ stove:  ld (ix+VY),0
         call nz,move
         ld c,$42
         jr .hot
-.open:  ld (ix+TIME),1
+.open:  ld a,(ix+TIME)
+        cp 2                    ; it was open when she came in: not this time
+        jr nc,$+6
+        ld (ix+TIME),1
         call toward
         ld (ix+VX+1),a
         ld c,$46
