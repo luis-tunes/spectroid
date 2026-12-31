@@ -300,7 +300,7 @@ vert:   db $18,$18,$18,$18,$18,$18,$18,$18
 flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
-skills: db 0,8,"KK WINGS",9,7,"H GLEAM",17,7,"U EMBER",25,7,"P SNUFF",0,8," K SAIL ",255 ; over the wings
+skills: db 0,8,"MM WINGS",9,7,"S GLEAM",17,7,"G EMBER",25,7,"F SNUFF",0,8," M SAIL ",255 ; over the wings
 there:  db "* GO HERE  "
 tvials: db "VIALS   0/",VIALS+"0"
 tkeeps: db "KEEPERS 0/",KEEPERS+"0"
@@ -308,34 +308,34 @@ tleave: db " T QUIT    "
 tsure:  db " QUIT? Y/N ",0
 tcode:  db "SAVE CODE: TYPE IT ON THE TITLE"
 TCODE   EQU $-tcode
-basics: db "AD MOVE K JUMP J SHOOT WSE AIM"
+basics: db "OP MOVE QAW AIM M JUMP SPC FIRE"
 BASICS  EQU $-basics
 
 tend:   db "  IT IS MORNING "
 ; What tell says: 16 letters, and 1 if the next line comes after.
 tfail:  db "YOUR LIGHT FAILS",0
 tlamp:  db "LIT: RETURN HERE",0
-tshoot: db "  SHOOT: KEY J  ",1
-        db "AIM: W UP S DOWN",1
-        db "E: AIM UP AHEAD ",1
+tshoot: db "  SHOOT: SPACE  ",1
+        db "AIM: Q UP A DOWN",1
+        db "W: AIM UP AHEAD ",1
         db "OR ARROWS, Z, X ",0
-twings: db " WINGS: K TWICE ",0
-tember: db " EMBER: HOLD U  ",1
+twings: db " WINGS: M TWICE ",0
+tember: db " EMBER: HOLD G  ",1
         db "LET GO: IT FLIES",0
-tdash:  db "  GLEAM: KEY H  ",1
+tdash:  db "  GLEAM: KEY S  ",1
         db "PASSES THE GLASS",0
-tsail:  db "  SAIL: HOLD K  ",1
+tsail:  db "  SAIL: HOLD M  ",1
         db "RISES IN HOT AIR",0
-tsnuff: db " LAMP OUT: KEY P",1
-        db "  P LIGHTS IT   ",1
+tsnuff: db " LAMP OUT: KEY F",1
+        db "  F LIGHTS IT   ",1
         db " FALENA IS BACK ",0
 tmouth: db "LIGHT ITS MOUTH ",0
-twisp:  db " NEEDS EMBER: U ",0
-tlure:  db "PUT OUT YOURS: P",0
-tglass: db " CROSS GLASS: H ",0
-tsips:  db "  NOW SHOOT: J  ",0
+twisp:  db " NEEDS EMBER: G ",0
+tlure:  db "PUT OUT YOURS: F",0
+tglass: db " CROSS GLASS: S ",0
+tsips:  db "NOW SHOOT: SPACE",0
 ttank:  db "   MORE LIFE    ",0
-tlift:  db "HOLD W: GO UP   ",0     ; by weight
-        db "HOLD S: GO DOWN ",0
-        db "HOLD W UP S DOWN",0
+tlift:  db "HOLD Q: GO UP   ",0     ; by weight
+        db "HOLD A: GO DOWN ",0
+        db "HOLD Q UP A DOWN",0
 

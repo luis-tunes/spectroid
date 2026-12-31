@@ -14,28 +14,28 @@ The tape is in [Releases](https://github.com/luis-tunes/spectroid/releases/lates
 Load `spectroid.tap` in an emulator, or on The Spectrum from a FAT32 USB
 stick, with the model set to 128K.
 
-    A D     move            K       jump
-    W       aim up          J       shoot, and so does SPACE
-    S       aim down        U       ember
-    E       aim up ahead    H       gleam
-    ENTER   map, pause      P       put out the lamp
+    O P     move            M       jump
+    Q       aim up          SPACE   shoot
+    A       aim down        G       ember
+    W       aim up ahead    S       gleam
+    ENTER   map, pause      F       put out the lamp
     C       on the title, go on from a code
     T       on the map, quit to the title: it asks, Y goes and N stays
 
 The arrows move and aim as well, and then the left hand has Z to jump and X to shoot.
 On The Spectrum itself they are CAPS SHIFT with 5, 6, 7 and 8.
 
-Hold W or S while moving to aim at a slant, standing still to aim straight.
-S aims straight down only in the air. E aims up at a slant always.
-Hold U until five lights are lit, and let go: the ember flies in an arc, lies
+Hold Q or A while moving to aim at a slant, standing still to aim straight.
+A aims straight down only in the air. W aims up at a slant always.
+Hold G until five lights are lit, and let go: the ember flies in an arc, lies
 burning where it lands, breaks crusts and lights wicks.
 On The Spectrum a USB pad can press the keys. Pick the game on the stick, SPACE for its
 settings, Map controls, and give each button a key:
 
-    pad     A D W S         left button     J shoot
-    bottom  K jump          top button      U ember
-    right   H gleam         L               P lamp
-    R       E up ahead      Back            ENTER map
+    pad     O P Q A         left button     SPACE shoot
+    bottom  M jump          top button      G ember
+    right   S gleam         L               F lamp
+    R       W up ahead      Back            ENTER map
 
 Joystick, with nothing set: up jumps, fire shoots, down gleams, down and fire is the ember.
 Hold fire a moment first, and up and down aim instead: each push is a shot.

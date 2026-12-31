@@ -14,8 +14,8 @@ DECIDED
 - Shooting only, no sword.
 - The hero is Alva, a moth: round hood, two feelers, two eyes in the dark, a short cape
   wide at the hem, and a lantern hung from its handle, never a gun on an arm.
-- The left hand goes and looks, the right one acts: A D move, W up, S down, E up ahead;
-  K jump, J flame, U ember, H gleam, P lamp, ENTER map. SPACE is a flame too. Moving
+- The keys of most Spectrum games: O P move, Q up, A down, SPACE flame, M jump. W aims up
+  ahead, S gleam, F lamp, G ember, ENTER map. Moving
   slants the shot. Flame and ember alike. See KEYS.
 - One still, painted screen a room. No scrolling.
 - No two rooms share a backdrop or a sky.
@@ -114,13 +114,16 @@ The first person to play, on The Spectrum, found the keyboard hard, could aim do
 slant and not up, and was stuck on the counterweight. All three were our doing.
 
 - Standing, down slanted the lamp and up did not: it pointed straight, and only walking
-  slanted it, with no picture of it. Now E always aims up ahead, and she runs with the
+  slanted it, with no picture of it. Now W always aims up ahead, and she runs with the
   lantern held up: aimr0 and aimr1, legs apart and together.
-- O P Q with W was a square of keys: on a keyboard of bare wires, right, jump and up
-  press left as well. ghosts in walk.py proves that no handful of the new keys
-  presses another one that means something. Run it before a key is moved.
-- Move and act are in two hands, and each hand rests: no finger has two things to do at
-  once but the one of J and U.
+- Two hands on A D W S and J K were tried, and nobody knew them: O P Q A and SPACE are
+  what a Spectrum player's fingers look for.
+- On a keyboard of bare wires three keys at the corners of a square press the fourth.
+  1.0.0 jumped with Q, and right, jump and up pressed left. ghosts in walk.py proves
+  that no handful presses another key that means something. Run it before a key is moved.
+  D would do for the ember, but A, SPACE and M press it: so it is G. S is pressed by O P
+  and A together, so with both ways held there is no gleam, and on bare wires none
+  walking with A held.
 - The arrows move and aim too, for who looks for them first. They are CAPS SHIFT with 5 6 7 8,
   and while it is held the row of 6 to 0 is not a Sinclair stick. Z jumps and X shoots,
   beside CAPS SHIFT: C would have pressed 8 with X and up on bare wires, and so walked.
@@ -541,7 +544,7 @@ The second meeting, in the same room. She is not beaten either: she gives it bac
   hits her then sends a third back to the lens, and that lamp is spent. If nobody
   does, it goes out and can be lit again. She has less patience each time: 160, 144
   and 128 frames. While she sees Alva's lamp she never goes to another.
-- The first time each of the three keys it takes is said when it is wanted: U, P, J.
+- The first time each of the three keys it takes is said when it is wanted: G, F, SPACE.
 - What a lamp is lives in its colour: $06 waits, $47 flares, $46 burns, $01 is spent.
 - Then she opens her wings where the lens was, magenta again, and is gone. The mark
   falena2 brings all the light back, opens the stone, and the lamp answers.
@@ -670,14 +673,14 @@ THE LAMP
 All weapons are one lamp, and none runs out. light.asm holds them, in
 bank 4; light goes there and back, whatever bank is in. It must not draw.
 
-- FLAME, J: straight, eight ways, three in the air. Lights lamps.
-- EMBER, U: gathers for 20 frames, held or not, and flies when let go: a touch is enough. It is thrown
+- FLAME, SPACE: straight, eight ways, three in the air. Lights lamps.
+- EMBER, G: gathers for 20 frames, held or not, and flies when let go: a touch is enough. It is thrown
   in an arc, slides down walls and lies burning for 96 frames until someone
   steps on it. One at a time, and it takes the place of a flame. She may walk,
   jump and shoot flames while it gathers. Breaks crusts, lights wicks.
-- GLEAM, H: whoever she goes through is dazed for a second.
-- SNUFF, P: her light goes out. Nothing aims at her, and she cannot shoot. P or
-  J light it again, and J shoots in the same frame. A lamp that rested
+- GLEAM, S: whoever she goes through is dazed for a second.
+- SNUFF, F: her light goes out. Nothing aims at her, and she cannot shoot. F or
+  SPACE light it again, and SPACE shoots in the same frame. A lamp that rested
   for a second flares and dazes who is near.
 - The dazed stand still, dim, take twice the harm, and always leave a flame when they
   fall. Others leave one by chance: as many times in eight as the lives she lacks, never

@@ -1683,11 +1683,11 @@ SEATS = [int(v) - 0x5800 for v in re.findall(r'^ dw (\d+)', open('map.inc').read
 
 def ghosts(w):
     """On a keyboard of bare wires three keys at the corners of a square press the fourth. What is held together in play presses nothing else that means something."""
-    cell = {k: (r, b) for k, (r, b) in KEY.items()} | {' ': (0x7F, 1)}
+    cell = {k: (r, b) for k, (r, b) in KEY.items()}
     n = 0
     letters = product(('', 'O', 'P'), ('', 'W', 'D', '/'),
-                      ('', 'Q', '_', 'A', 'S', 'F', 'Q_', 'QA', '_A', 'Q_A', ' ', 'Q ', 'QA '))
-    arrows = product(('^', '^5', '^8'), ('', '7', '6'), ('', 'z', 'x', 'zx', 'A', 'F', ' '))
+                      ('', 'Q', '_', 'A', 'S', 'F', 'Q_', 'QA', '_A', 'Q_A'))
+    arrows = product(('^', '^5', '^8'), ('', '7', '6'), ('', 'z', 'x', 'zx', '_'))
     for hand in map(''.join, chain(letters, arrows)):
         down = {cell[k] for k in hand}
         was = set()
@@ -1695,6 +1695,9 @@ def ghosts(w):
             was = set(down)
             down |= {(r, b) for r, q in was for p, b in was if (r, b) not in was and (p, q) in was}
         more = [k for k in cell if cell[k] in down and k not in hand]
+        if {'D', 'S'} < set(hand):  # then there is no gleam: see KEYS
+            assert more in ([], ['P'], ['O']), (hand, 'presses', more)
+            continue
         assert not more, (hand, 'presses', more)
         n += 1
     print(n, 'handfuls of keys press no other')
@@ -1708,6 +1711,7 @@ def ghosts(w):
     for a, b in (('^', ''), ('^5', 'O'), ('^8', 'P'), ('^7', 'W'), ('^6', 'D'), ('z', 'Q'),
                  ('x', '_'), ('^87zx', 'PWQ_'), ('6', 'O')):
         assert does(a) == does(b), (a, 'is not', b)
+    assert does('OPD')[0] | 3 == does('OPDS')[0] | 3 == 3, 'both ways and down gleam'
     print('the arrows do what the letters do')
 
 def text(g, row, col, n):
@@ -1845,19 +1849,19 @@ def hints(w):
         return said(g)
 
     L, C, F = 'SHOT', 'M_CHOIR', 'M_FALENA2'
-    for want, *a in (('MOVE A D  JUMP K', 'THE CLIFF', 0), ('', 'THE CLIFF', 0, L),
-                     ('MAP: ENTER', 'THE GATE', 0), ('HOLD W, SHOOT: J', "KEEPER'S HOUSE", 0, L),
+    for want, *a in (('MOVE O P  JUMP M', 'THE CLIFF', 0), ('', 'THE CLIFF', 0, L),
+                     ('MAP: ENTER', 'THE GATE', 0), ('HOLD Q AND SPACE', "KEEPER'S HOUSE", 0, L),
                      ('', "KEEPER'S HOUSE", 0), ('', "KEEPER'S HOUSE", 0, L, 'M_HOUSE'),
                      ('STEP ON THE LIFT', 'WEIGHT HOUSE', 0, L),
                      ('', 'WEIGHT HOUSE', 0, L, 'WEIGHT LANDING'), ('', 'GREAT COG', 0, L),
-                     ('BREAK IT: HOLD U', 'GREAT COG', 4, L), ('BURN THE WICK: U', 'WICKWORKS', 4),
-                     ('', 'WICKWORKS', 4, 'M_WICK'), ('BREAK IT: HOLD U', 'THE GALLERY', 4),
-                     ('HOT AIR: HOLD K', 'THE GALLERY', 20, 'M_SALT'), ('', 'SALT TREE', 4),
-                     ('LAMP OUT: KEY P', 'NO FLOOR', 8), ('LAMP OUT: KEY P', 'OIL CISTERN', 8),
+                     ('BREAK IT: HOLD G', 'GREAT COG', 4, L), ('BURN THE WICK: G', 'WICKWORKS', 4),
+                     ('', 'WICKWORKS', 4, 'M_WICK'), ('BREAK IT: HOLD G', 'THE GALLERY', 4),
+                     ('HOT AIR: HOLD M', 'THE GALLERY', 20, 'M_SALT'), ('', 'SALT TREE', 4),
+                     ('LAMP OUT: KEY F', 'NO FLOOR', 8), ('LAMP OUT: KEY F', 'OIL CISTERN', 8),
                      ('', 'OIL CISTERN', 0), ('', 'OIL CISTERN', 8, F),
                      ('FALENA HOLDS IT', 'WEIGHT LANDING', 8, L, C, 'M_SNUFF'),
                      ('STEP ON THE LIFT', 'WEIGHT LANDING', 8, L, C, F, 'M_SNUFF'),
-                     ('BURN A LAMP: U', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF'),
+                     ('BURN A LAMP: G', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF'),
                      ('', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF', F),
                      ('DARK SHOWS STEPS', 'NADIR', 14),
                      ('IT ASKS: ANSWER', 'THE HEART', 8),
@@ -1866,10 +1870,10 @@ def hints(w):
                      ('ONLY YOURS BURNS', 'THE LANTERN', 8, 'THE CLIFF', 'M_RISE')):
         got = at(*a)
         assert got == want, (a, got, want)
-    for want, name, *marks in (('HOLD S: GO DOWN', 'WEIGHT HOUSE', L, 'WEIGHT LANDING'),
-                               ('HOLD W: GO UP', 'WEIGHT LANDING', L),
-                               ('HOLD W UP S DOWN', 'WEIGHT LANDING', L, C, F, 'THE BOTTOM'),
-                               ('HOLD W: GO UP', 'THE BOTTOM', L, C, F)):
+    for want, name, *marks in (('HOLD A: GO DOWN', 'WEIGHT HOUSE', L, 'WEIGHT LANDING'),
+                               ('HOLD Q: GO UP', 'WEIGHT LANDING', L),
+                               ('HOLD Q UP A DOWN', 'WEIGHT LANDING', L, C, F, 'THE BOTTOM'),
+                               ('HOLD Q: GO UP', 'THE BOTTOM', L, C, F)):
         got = at(name, 8, *marks, x=124, y=100)
         assert got == want, (name, got, want)
     g.put('flee', 1)  # no time for it

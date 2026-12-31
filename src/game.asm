@@ -136,52 +136,53 @@ input:  ld e,0
         in a,(c)
         rra
         jr c,$+4
-        set 7,e                 ; P
-        bit 2,a
-        jr nz,$+4
-        set 4,e                 ; U
+        set 1,e                 ; P
+        rra
+        jr c,$+4
+        set 0,e                 ; O
         ld hl,aim
         ld (hl),0
         ld b,$FB
         in a,(c)
-        bit 1,a
-        jr nz,$+4
-        ld (hl),1               ; W
-        bit 2,a
-        jr nz,$+4
-        ld (hl),4               ; E
-        ld b,$FD
-        in a,(c)
         rra
         jr c,$+4
-        set 0,e                 ; A
+        ld (hl),1               ; Q
         rra
         jr c,$+4
-        ld (hl),2               ; S
-        rra
-        jr c,$+4
-        set 1,e                 ; D
+        ld (hl),4               ; W
         ld b,$7F
         in a,(c)
         rra
         jr c,$+4
         set 3,e                 ; SPACE
+        rra
+        rra
+        jr c,$+4
+        set 2,e                 ; M
         ld b,$BF
         in a,(c)
         rra
         jr c,$+4
         set 6,e                 ; ENTER
-        rra
+        ld b,$FD
+        in a,(c)
+        bit 3,a
+        jr nz,$+4
+        set 7,e                 ; F
+        bit 4,a
+        jr nz,$+4
+        set 4,e                 ; G
         rra
         jr c,$+4
-        set 2,e                 ; K
+        ld (hl),2               ; A
         rra
-        jr c,$+4
-        set 3,e                 ; J
-        rra
-        jr c,$+4
-        set 5,e                 ; H
-        ld d,0
+        jr c,.arrow
+        ld a,e                  ; S, but O P and A press it on bare wires
+        and 3
+        cp 3
+        jr z,.arrow
+        set 5,e
+.arrow: ld d,0
         ld b,$FE
         in a,(c)
         bit 1,a

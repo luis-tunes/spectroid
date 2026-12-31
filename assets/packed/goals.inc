@@ -65,38 +65,38 @@ hints:
  dw say14
  db 255
 say0:
- db "MOVE A D  JUMP K",0
+ db "MOVE O P  JUMP M",0
 say1:
  db "   MAP: ENTER   ",0
 say2:
- db "HOLD W, SHOOT: J",0
+ db "HOLD Q AND SPACE",0
 say3:
  db "STEP ON THE LIFT",0
 say4:
  db "FALENA HOLDS IT ",0
 say5:
- db "BREAK IT: HOLD U",0
+ db "BREAK IT: HOLD G",0
 say6:
- db "BURN THE WICK: U",0
+ db "BURN THE WICK: G",0
 say7:
- db "HOT AIR: HOLD K ",0
+ db "HOT AIR: HOLD M ",0
 say8:
- db "LAMP OUT: KEY P ",0
+ db "LAMP OUT: KEY F ",0
 say9:
- db " BURN A LAMP: U ",1
- db "THEN YOURS OUT:P",0
+ db " BURN A LAMP: G ",1
+ db "THEN YOURS OUT:F",0
 say10:
  db "BACK TO THE LIFT",0
 say11:
  db "DARK SHOWS STEPS",0
 say12:
  db "IT ASKS: ANSWER ",1
- db "YOUR LAMP: KEY P",0
+ db "YOUR LAMP: KEY F",0
 say13:
  db " TO THE LANTERN ",0
 say14:
  db "ONLY YOURS BURNS",1
- db "LAMP OUT: KEY P ",0
+ db "LAMP OUT: KEY F ",0
 kept:
  db 36,0,35
  db 51,12,12
