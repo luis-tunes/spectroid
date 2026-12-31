@@ -21,6 +21,10 @@ DECIDED
 - No two rooms share a backdrop or a sky.
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
   bright. Alva is white in a pocket of dark, so nothing behind is lit.
+- She is 16 wide and lights two columns, not three: at 24 the black block about
+  her showed more than she did. What is left out of the two, four dots at her
+  back or two in front, takes the scenery's ink, with a dark edge. Her box, her
+  walk and what she touches are as before. The dive and the sail stay wide.
 - Each zone has its own tune, and each boss. See MUSIC.
 - One signal runs through the game: short, short, long, dark, on frames 0, 18
   and 36 of a bar. Every fourth bar it falls through the scenery as light,
@@ -257,7 +261,8 @@ and this text, in the same commit.
   through a table, a little slower. The names in TWICE in pack.py keep both
   sides: the ones on screen when a frame is short.
 - A sprite's entry is five bytes: bank, height, address, and flags. Bits 0 to 3
-  a full four columns at that shift, 4 a small one, 7 drawn backwards.
+  a full four columns at that shift, 4 a small one,
+  5 the hero 16 wide, columns 4 to 19 of 24, 6 with 5 looks left, 7 drawn backwards.
 - Two pictures that one object may wear, one after the other, must not have numbers 64
   apart: renew takes them for the same. pack.py stops if they do.
 - Hero: pace is speed, 64 is two pixels a frame, part what is left of a step.

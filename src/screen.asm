@@ -506,7 +506,16 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
         ld (ix+CUR+6),3
         ld a,l
         and 6
-        add a,4
+        bit 5,c                 ; the hero: two columns, and of the three she
+        jr z,.wide              ; can be in, those she faces
+        dec (ix+CUR+6)
+        or a
+        jr nz,.in
+        bit 6,c
+        jr nz,.data
+.in:    inc (ix+CUR+5)
+        jr .data
+.wide:  add a,4
         bit 7,c
         jr z,$+4
         sub 2

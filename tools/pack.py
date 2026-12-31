@@ -49,10 +49,15 @@ def name(n):
     num[n] = len(tab)
     assert len(tab) < 191
 
+# the hero, but where she dives or flies: 16 wide, and her light two columns
+SLIM = [k for k in A if A[k][0].shape == (28, 24) and k not in ('dash', 'sail')]
+
 def spr(k, v, m, w, turn=None):
     h = v.shape[0]
+    slim = k.removesuffix('_l') in SLIM
+    left = k.endswith('_l')
     out = b''
-    f3 = 16 * (w == 1)
+    f3 = 16 * (w == 1) + 32 * slim + 64 * (slim and left)
     for s in range(1 if k in STILL else 4):
         if turn: v, m = turn(s)
         V = np.zeros((h, (w + 1) * 8), bool)
@@ -62,8 +67,9 @@ def spr(k, v, m, w, turn=None):
         # the hero stands in the dark
         if h == 28:
             c = np.zeros_like(M)
-            c[:, (s > 1) * 8:(s > 1) * 8 + 24] = 1
-            M |= c & (edt(~M, sampling=(1, .45)) < 8)
+            if slim: c[:, 0 if left and s == 0 else 8:][:, :16] = 1
+            else: c[:, (s > 1) * 8:(s > 1) * 8 + 24] = 1
+            M |= c & (edt(~M, sampling=(1, .45)) < 8) | slim & (edt(~M) < 2.5)
         if k == 'fal0' and s == 2: M |= edt(~M) < 9  # so does she, where she hangs
         t = np.stack([np.packbits(~M, axis=1), np.packbits(V, axis=1)], -1)
         if w == 3:  # the empty column stays at home, if there is one
@@ -105,7 +111,7 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
         elif k not in ONE:
             name(k + '_l')
             b, a, h, w = tab[-1]
-            tab.append((b, a, h, w | 128))
+            tab.append((b, a, h, w | 128 | (w & 32) * 2))
 f.write(f'WING EQU {put(np.packbits(wing(),axis=1).tobytes(),(7,))[1]}\n')
 # hot air, three cells wide
 t = np.arange(32)
