@@ -14,7 +14,7 @@ def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
 STILL=('wing','ember','haste','tank','cape','snuff','salt','spin0','spin1','dust0','dust1','dust2','sing','urch0','urch1','bell0','bell1'); ONE=(*STILL,'boom0','boom1','boom2','moth0','moth1','wheel',*FALENA,*CHOIR,'crab','drop','eyes','blind')      # no shifts; no mirror
-TWICE=('idle','idle2','shot','jump','fall','aimx')                                        # drawn often: both sides kept, to save time
+TWICE=('idle','idle2','salt0','salt1','shot','jump','fall','aimx')                                        # drawn often: both sides kept, to save time
 def name(n):
     if len(tab)%64==62: f.write(f'S_SPARE{len(tab)} EQU {len(tab)}\n'); tab.append(tab[-1])               # a number the game keeps for itself: see renew
     f.write(f'S_{n.upper()} EQU {len(tab)}\n'); assert len(tab)<191
