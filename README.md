@@ -69,7 +69,7 @@ This is all there is to the first one, `assets/rooms/00-the-cliff.txt`:
     ################################
     ################################
 
-![All the rooms](assets/pictures/rooms.png)
+![The rooms](assets/pictures/rooms.png)
 
 ![The hero, frame by frame](assets/pictures/sprites.png)
 

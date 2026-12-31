@@ -89,7 +89,10 @@ def stale():
         for f in glob(world.TOP + '/assets/rooms/*')) > os.path.getmtime(tape)
 
 if __name__ == '__main__':
-    todo = [int(a) for a in sys.argv[1:]] or range(len(world.rooms))
+    # the secret room is shown only to who asks for it
+    todo = [int(a) for a in sys.argv[1:]] or [
+        n for n in range(len(world.rooms)) if n != world.dial
+    ]
     text = stale()
     os.chdir(world.DIR)
     if text:
