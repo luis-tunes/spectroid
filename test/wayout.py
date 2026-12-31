@@ -1,7 +1,7 @@
 # Plays the way out after Falena on the real tape: by a robot that knows the way, by one
 # that stops to look, and by one that stands still. Then what may go wrong.
-#   make wayout            all at once
-#   make wayout A=film       flee.mp4, picture and sound
+#   make flee            all at once
+#   make flee A=film       flee.mp4, picture and sound
 import sys
 from journey import *
 

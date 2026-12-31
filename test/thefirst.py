@@ -1,6 +1,6 @@
 # Plays the First on nadir.tap: with care, without ever putting out her lamp, and lost.
-#   make thefirst          all three at once
-#   make thefirst A=film     first.mp4, a try at it, picture and sound
+#   make nadir          all three at once
+#   make nadir A=film     first.mp4, a try at it, picture and sound
 import os, sys
 
 os.environ['GAME'] = 'nadir'

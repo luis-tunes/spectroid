@@ -1,6 +1,6 @@
 # Plays the second meeting with Falena on moth.tap: with care, in the light, and lost.
-#   make falena2           all three at once
-#   make falena2 A=film      falena2.mp4, a try at it, picture and sound
+#   make moth           all three at once
+#   make moth A=film      falena2.mp4, a try at it, picture and sound
 import os, sys
 
 os.environ['GAME'] = 'moth'

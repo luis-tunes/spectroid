@@ -1,6 +1,6 @@
 # Plays the first meeting with Falena on lens.tap: starved of shots, fed with them, and lost.
-#   make falena            all three at once
-#   make falena A=film       falena.mp4, a try at it, picture and sound
+#   make lens            all three at once
+#   make lens A=film       falena.mp4, a try at it, picture and sound
 import os, sys
 
 os.environ['GAME'] = 'lens'

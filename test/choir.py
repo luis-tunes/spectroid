@@ -1,7 +1,7 @@
 # Plays the Choir on bell.tap: with flames, the low one first or the high one; with one
 # ember each; standing under the bell; and lost.
-#   make choir             all five at once
-#   make choir A=film        choir.mp4, a try at it, picture and sound
+#   make bell             all five at once
+#   make bell A=film        choir.mp4, a try at it, picture and sound
 import os, sys
 
 os.environ['GAME'] = 'bell'

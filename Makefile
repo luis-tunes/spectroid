@@ -4,7 +4,7 @@
 #
 # Everything made is in build. A few rooms alone are a game too: test/alone has
 # them, GAME is its name, and build/GAME is where it is made.
-# A is for whoever takes words: make look A=9, make choir A=film
+# A is for whoever takes words: make look A=9, make bell A=film
 
 export PYTHONPATH = $(CURDIR)/assets/rooms:$(CURDIR)/assets/art:$(CURDIR)/assets/music:$(CURDIR)/tools:$(CURDIR)/test:$(CURDIR)/test/alone
 export PYTHONDONTWRITEBYTECODE = 1
@@ -57,7 +57,19 @@ build/flee/spectroid.tap: $(SRC) $(PACKED)
 	cp assets/packed/* build/flee
 	cd build/flee && $(ASM)
 
-lab lens moth bell nadir flee: %: build/%/spectroid.tap
+lab: build/lab/spectroid.tap
+
+# These are played as well
+lens:  build/lens/spectroid.tap
+	$(PY) test/falena.py $A
+moth:  build/moth/spectroid.tap
+	$(PY) test/falena2.py $A
+bell:  build/bell/spectroid.tap
+	$(PY) test/choir.py $A
+nadir: build/nadir/spectroid.tap
+	$(PY) test/thefirst.py $A
+flee:  build/flee/spectroid.tap ready
+	$(PY) test/wayout.py $A
 
 test: ready
 	$(PY) test/graph.py
@@ -68,14 +80,6 @@ check: ready
 	$(PY) test/way.py
 
 fuzz people race: ready
-	$(PY) test/$@.py $A
-
-falena:   build/lens/spectroid.tap
-falena2:  build/moth/spectroid.tap
-choir:    build/bell/spectroid.tap
-thefirst: build/nadir/spectroid.tap
-wayout:   ready
-falena falena2 choir thefirst wayout:
 	$(PY) test/$@.py $A
 
 mem look prof film: ready
@@ -89,4 +93,4 @@ hear:
 clean:
 	rm -rf build
 
-.PHONY: assets ready lab lens moth bell nadir flee test check fuzz people race falena falena2 choir thefirst wayout mem look prof film hear clean
+.PHONY: assets ready lab lens moth bell nadir flee test check fuzz people race mem look prof film hear clean
