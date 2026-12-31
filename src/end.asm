@@ -99,7 +99,7 @@ ending: ld ix,hero
         ld a,B_FOUND
         ld hl,T_FOUND
         call play
-        ld a,180
+        ld a,228
         ld (fanfare),a
         ld a,(wait)
         dec a

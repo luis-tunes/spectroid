@@ -856,12 +856,15 @@ out and lit, the sail, a flame won back and the last one lost have sounds of the
   for when the lamp is out.
 - rise: a voice more for each zone passed. It is answered at the top, and stops.
 - wind: wind and water only. The Watch has nothing else until its lamp is lit.
+- story: for the pages. Four bars alone, then eight that go round. The letters, sfxkey,
+  take voice B, so only an accompaniment is there.
 - hush, ask1 to ask3, say1 to say3, wrong, right: THE HEART, where nothing else is heard.
   The light asks E B C in glass, her lantern says them an octave lower. Each is held until
   the next is played. right goes on to C# A, wrong is no note. The lamp makes no sound of
   its own there.
 - sea: swell and ebb over a slow bass, for the rooms that are full.
-- found: the answer, for an item, a lamp lit and the end.
+- found: the question, answered on frame 48 with a blow, for an item, a lamp lit and the
+  end. 240 frames.
 
 FAULTS
 

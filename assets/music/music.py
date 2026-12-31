@@ -640,15 +640,51 @@ for i, (r, m) in enumerate(((33, 69), (33, 73), (38, 74), (38, 69), (30, 66), (3
     harp(b, ((0, m), (10, m + 7 if m in (69, 71, 74) else m + 3)), 10, 2)
 sea = done()
 
-# ---- something found, or a lamp lit: the answer, in two bars, then the zone's music again
-for i in 0, 1:
-    b = bar()
-    under(b, 33, 10)
-    harp(b, ((0, 57), (3, 61), (6, 64), (9, 69), (12, 73)) if i < 1 else
-         ((0, 69), (4, 64), (8, 61), (12, 57)), 10 - i)
-sing(song, 'E5:3 B5:3 C#6:10 A5:14 -:2', 12)
+# ---- something found, or a lamp lit. The question, and on frame 48 the blow that answers it, in
+# the major. Then two steps up, F and G, and home. 240 frames, and the dark after them.
+b = bar()
+bass(b, 33, 'x..x..xxx..x..xx')
+thump(b, (0, 3, 8, 11))
+crack(b, (4, 5, 6, 7))
+blow(b, (8, ))
+harp(b, ((10, 69), (12, 76), (14, 81)), 13)
+lead(b, 'E5:3 B5:3 C6:2 C#6:8', 15)
+b = bar()
+bass(b, 29, 'x.xxx.xx')
+for s in range(8, 16):
+    put(b, 0, s, 'buzz', 31)
+pick(b, (60, 65, 69), ROLL, 13)
+crack(b, (4, 12, 14, 15))
+lead(b, 'A5:3 C6:3 F6:2 B5:3 D6:3 G6:2', 15)
+b = bar()
+bass(b, 33, 'x..x..x.')
+thump(b, (0, 3))
+blow(b, (0, ))
+harp(b, ((2, 73), (4, 76), (6, 81), (8, 85), (10, 88)), 14)
+lead(b, 'A6:10 -:6', 15)
+put(b, 0, 10, 'off')
+still()
 found = done()
-TUNES = dict(found=(found, 1),
+
+# ---- the story, slow: a voice far off, then a march under it, then all of it, four bars each.
+# Letters are struck on B meanwhile, so nothing that matters is there.
+tale = ((33, (57, 60, 64)), (29, (57, 60, 65)), (38, (57, 62, 65)), (28, (56, 59, 64)))
+for i in range(12):
+    b = bar()
+    r, c = tale[i % 4]
+    if i < 4: under(b, r, 11)
+    else: bass(b, r, 'x.....x.x.....xx')
+    if 3 < i < 8: harp(b, ((2, c[0]), (6, c[1]), (10, c[2])), 11)
+    if i > 7:
+        blow(b, (0, ), 15)
+        crack(b, (8, 14, 15), 14)
+sing(song[:4], 'A3:6 E4:10 F4:6 C4:10 D4:6 F4:10 E4:16', 13)
+for b, l in zip(song[4:], ('A4:6 E5:10', 'F5:6 C5:10', 'D5:6 A5:10', 'G#5:6 B5:10',
+                           'A5:6 E6:10', 'F6:6 C6:10', 'D6:6 A6:10', 'G#6:6 E6:10')):
+    lead(b, l, 14)
+story = done()
+TUNES = dict(found=(found, 3),
+             story=(story, 4),
              wind=(wind, 0),
              watch=(watch, 0),
              pendulum=(pendulum, 0),
@@ -854,6 +890,7 @@ def slide(a, b, n):
     """n periods from a to b, by even steps to the ear."""
     return [a * (b / a) ** (i / max(n - 1, 1)) for i in range(n)]
 
+fx('key', [(48, 13, 1), (420, 9, 7)])  # a letter struck
 fx('land', [(2600 + i * 495, 11 - i * 3, 30) for i in range(4)])
 fx('step', [(330, 12, 9), (520, 10, 14), (760, 7, 20), (1000, 4, 26)])  # someone else's foot
 fx('drip', [(p, 12 - i, 255) for i, p in enumerate(slide(260, 90, 9))])
@@ -868,9 +905,10 @@ fx('snuff', [(p, 13 - i * .8, 8 + i * 1.5) for i, p in enumerate(slide(180, 1700
 fx('light', [(p, 14 - i * .9, 14 - i if i < 5 else 255) for i, p in enumerate(slide(900, 140, 14))])
 fx('rock', [(900 - i * 30, 15 - i * .5, 24 - i) for i in range(20)])
 fx('dash', [(60 + i * 22, 15 - i * .9, 1 + i) for i in range(14)])
-fx('item', [(int(1773400 / 16 / f), 14 - (i % 8) * .8, 255)
-            for i, f in enumerate(q for n in (440, 554, 659, 880, 1109) for q in [n] * 8)])
-fx('door', [(1200 + i * 50, 15 - i * .4, 28 - i // 2) for i in range(34)])
+fx('fill', [(126, 14, 255), (63, 12, 255), (63, 9, 255), (63, 6, 255)])  # a flame comes back
+fx('item', [(p, 15 - i % 3 * 2 - i // 6, 255)
+            for i, p in enumerate(n for n in (126, 100, 84, 63, 50, 42, 31, 31) for _ in range(3))])
+fx('door', [(1200 + i * 70, 15 - i * .56, 28 - i // 2) for i in range(21)])
 # From here on the music bows for as long as they last: see effect in sound.asm.
 fx('hit', [(70, 15, 1), (95, 15, 4)] +
    [(p, 15 - i * 1.4, 255) for i, p in enumerate(slide(105, 260, 9))])  # glass struck
@@ -880,14 +918,13 @@ fx('break', [(120, 15, 2), (300, 15, 8), (160, 15, 14)] +
    [(p, 15 - i * .75, 5 + i * 1.5 if i % 3 else 255) for i, p in enumerate(slide(200, 1500, 17))])
 fx('mend', [(120, 15, 2), (300, 15, 8), (160, 15, 14)] +
    [(p, 14 - i % 4 * 2, 255) for i, p in enumerate(q for n in (212, 168, 141, 106) for q in [n] * 4)] +
-   [(106, 7 - i, 255) for i in range(6)])  # it breaks, and a flame comes back
-fx('wake', [(3000 - i * 45 +
-             (i % 4) * 60, min(6 + i * .3, 15) if i < 40 else max(1, 15 - (i - 40) * .7),
-             31 - i // 3 if i < 60 else 255) for i in range(58)])
+   [(106, 6 - i * 3, 255) for i in range(2)])  # it breaks, and a flame comes back
+fx('wake', [(3000 - i * 64 + i % 4 * 60, min(6 + i * .42, 15) if i < 28 else 15 - (i - 28), 31 - i // 2)
+            for i in range(40)])
 fx('hurt', [(230, 15, 2), (110, 15, 5), (320, 15, 9)] +
    [(p * (1, 1.19)[i // 2 % 2], 15 - i * .7, 255) for i, p in enumerate(slide(150, 420, 19))])  # a cry
 fx('fail', [(230, 15, 2), (110, 15, 5), (320, 15, 9)] +
-   [(p * (1, 1.19)[i // 3 % 2], 15 - i * .24, 255) for i, p in enumerate(slide(130, 2600, 58))])
+   [(p * (1, 1.19)[i // 3 % 2], 15 - i * .38, 255) for i, p in enumerate(slide(130, 2600, 36))])
 if __name__ == '__main__':
     import sys
     from ay import render, save

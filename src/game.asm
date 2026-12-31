@@ -765,7 +765,7 @@ orb:    ld a,(ix+ALIVE)
 answer: ld a,B_FOUND            ; the tune that answers
         ld hl,T_FOUND
         call play
-        ld a,180                ; two bars, less than a pulse early
+        ld a,228                ; five pulses, a little early
         ld (fanfare),a
         ret
 
