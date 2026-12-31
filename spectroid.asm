@@ -1877,22 +1877,23 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
 .turn:  ld (.step),a
         ld (.again),bc
         push bc
-        ld b,high rev
+        ld b,h
+        ld c,l
+        ld h,high rev
         ret
-        MACRO TURNED
+        MACRO TURNED            ; DE the picture, BC where to, H the table
         ld a,(de)
-        ld c,a
+        ld l,a
         inc e
         ld a,(bc)
         and (hl)
-        ld (hl),a
-        ld a,(de)
-        ld c,a
-        inc de
-        ld a,(bc)
+        ex de,hl
+        ld e,(hl)
+        inc hl
+        ex de,hl
         or (hl)
-        ld (hl),a
-        dec hl
+        ld (bc),a
+        dec bc
         ENDM
 .m4:    TURNED
 .m3:    TURNED
@@ -1900,10 +1901,10 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
         TURNED
 .step   EQU $+1
         ld a,0
-        add a,l
-        ld l,a
+        add a,c
+        ld c,a
         jr nc,$+3
-        inc h
+        inc b
         dec ixl
 .again  EQU $+1
         jp nz,0
