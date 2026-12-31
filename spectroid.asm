@@ -159,6 +159,8 @@ newgame:
         ld bc,varsend-vars-1
         ld (hl),0
         ldir
+        xor a
+        ld (ticks),a
         ld a,5
         ld (hp),a
         ld (maxhp),a
@@ -205,10 +207,21 @@ main:   ld hl,ticks             ; one game frame per interrupt, or late
         jr nz,.go
         halt
         jr .sync
-.go:    ld (hl),0
+.go:    ld a,(hl)
+        ld (hl),0
+        ld hl,jiffy             ; what the night has lasted
+        add a,(hl)
+        ld (hl),a
         call present
         call think
         call render
+        ld hl,jiffy
+        ld a,(hl)
+        sub 50
+        jr c,main
+        ld (hl),a
+        ld hl,second
+        call afar
         jr main
 
 ; Carry while the signal is lit: short, short, long, dark.
@@ -3066,6 +3079,9 @@ sip:    db 0                    ; 1 on her way to it, 2 drinking
 deep:   db 0                    ; how steep she dives
 aimx:   db 0                    ; where she last saw light
 aimy:   db 0
+jiffy:  db 0                    ; the night: fiftieths of a second, then six digits, seconds first
+digits: ds 6
+coded:  db 0                    ; it began before: a code brought her
 varsend:
         ASSERT high daze = high (daze+3)
 

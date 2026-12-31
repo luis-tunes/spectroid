@@ -147,6 +147,8 @@ holds={6:('choir','falena2')}
 whole={24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
 great=4
+# the room that tells how long the night has been, once a second
+dial=names.index('THE SUNDIAL')
 # the rooms the sea lifts her through, from where the counterweight waits to where it is at home
 climb=(31,30,28,20,24,17,15,12,8,6)
 # the way out after Falena: where it begins, and the last room, whose south is safe

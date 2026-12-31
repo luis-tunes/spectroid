@@ -203,6 +203,10 @@ morning:
         ld de,1<<8|8
         ld b,16
         call print
+        call hour
+        ld de,3<<8|8
+        ld b,16
+        call c,print
 .key:   halt
         call input
         ld a,(press)
@@ -278,6 +282,8 @@ opening:
         inc hl
         ld a,(hl)
         ld (camp),a
+        ld a,h
+        ld (coded),a            ; anything but 0
         ld a,(hl)
         dec a
         ret m
@@ -609,6 +615,57 @@ caption:
         or a
         jr z,tone
         jr arrive.room
+
+; A second has gone by. The sundial tells the hour.
+second: ld hl,digits
+        ld de,.most
+        ld b,6
+.l:     inc (hl)
+        ld a,(de)
+        cp (hl)
+        jr nz,.dial
+        ld (hl),0
+        inc hl
+        inc de
+        djnz .l
+.dial:  ld a,(where)
+        cp DIAL
+        ret nz
+        ld a,(soon)             ; after the names
+        or a
+        ret nz
+        ld a,(named)
+        cp 60
+        ret nc
+        call hour
+        ret nc
+        ld c,$47
+        ld a,95                 ; until the next
+        jp say
+.most:  db 10,6,10,6,10,10
+
+; HL = how long the night has been, 16 letters. No carry if nobody knows, for a
+; code does not say.
+hour:   ld a,(coded)
+        cp 1
+        ret nc
+        ld de,digits+5
+        ld hl,.text+4
+        ld b,3
+.two:   call .digit
+        call .digit
+        inc hl
+        djnz .two
+        ld hl,.text
+        scf
+        ret
+.digit: ld a,(de)
+        dec de
+        add a,"0"
+        ld (hl),a
+        inc hl
+        ret
+.text:  db "    00:00:00    "
 
 ; HL = the name of this zone, A its number.
 region: ld a,(where)

@@ -122,7 +122,7 @@ f.write('around:\n'); [f.write(f' db {",".join(str(byte(v)) for v in r)}\n') for
 mark('falena'); mark('falena2'); mark('choir'); mark('first'); mark('fled'); mark('dim')
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
 n,x,y=next(((n,r.index('q'),y) for n,(_,_,a) in enumerate(world.rooms) for y,r in enumerate(a) if 'q' in r),(255,1,1)); low.write(f'ASKS EQU {n}\nASKX EQU {x}\nASKY EQU {y}\n')
-low.write(f'GREAT EQU {world.great}\nDEEP EQU {world.climb[0]}\nFIRSTUP EQU {world.climb[1]}\nFLIGHT EQU {world.flight[0]}\nHAVEN EQU {world.near[world.flight[1]][1]}\n'); low.close()
+low.write(f'DIAL EQU {world.dial}\n'); low.write(f'GREAT EQU {world.great}\nDEEP EQU {world.climb[0]}\nFIRSTUP EQU {world.climb[1]}\nFLIGHT EQU {world.flight[0]}\nHAVEN EQU {world.near[world.flight[1]][1]}\n'); low.close()
 # what falls: a room, how many, and for each where she must be, the frames of warning, its place and its width
 cue=open('events.inc','w'); cue.write('cues:\n')
 for n,l in world.falls.items():

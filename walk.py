@@ -275,6 +275,16 @@ def hollow(w):
             assert any(a for a,_ in lit) and not any(b for _,b in lit),('no light',n)
             assert push('')==(n if glass else o) and push('S')==o,('she does not go through',n); assert not g.m[sym['plan']+3*n+2]>>side&1,'the map tells'; found+=1
     print(found,'false walls')
+def night(w):
+    """The hours run with the interrupt, stop in the pause, and are told by the sundial; not to who came by a code."""
+    g=w.g; time=lambda:sum(g.b('digits',i)*k for i,k in enumerate((1,10,60,600,3600,36000)))*50+g.b('jiffy'); at=sym['hour.text']-0xC000
+    told=lambda:bytes(g.z.memory.banks[sym['B_FAR']][at:at+16]).decode(); w.f(''); a=time(); t=w.late; [w.f('') for _ in range(500)]; assert 500<=time()-a<=500+2*(w.late-t)+1,(time()-a,w.late-t)
+    a=time(); g.keys('E'); g.to('map.draw'); g.keys(''); [g.to('map.draw') for _ in range(200)]; g.keys('P'); g.to('main'); g.keys(''); w.f(''); assert time()-a<20,'it runs in the pause'
+    for i,v in enumerate((8,5,9,5,9,0)): g.put('digits',v,i)
+    g.visit(world.dial,40,116); assert told()=='    00:00:00    '; [w.f('') for _ in range(260)]; line=lambda:any(g.m[0x4000+0x1000+6*32+256*k+12] for k in range(8))
+    assert told()[4:9]=='10:00' and g.b('named')>=40 and line(),(told(),g.b('named'))
+    was=told(); g.visit(0,60,116); [w.f('') for _ in range(120)]; assert told()==was
+    g.put('coded',1); g.visit(world.dial,40,116); [w.f('') for _ in range(300)]; assert told()==was and not g.b('named'),'it tells what it does not know'; print('the night is told:',was.strip())
 def answer(w):
     """The last light says short, short, long. Said back wrong it does nothing; said back right the sea comes in."""
     g=w.g; f=lambda n,k='':[w.f(k) for _ in range(n)]; f(60); assert g.b('flee')==8
@@ -916,6 +926,7 @@ def part(k):
     elif k=='keepers': keepers(w)
     elif k=='walls': walls(w)
     elif k=='hollow': hollow(w)
+    elif k=='night': night(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
     elif k=='code': code(w)
@@ -929,5 +940,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','keepers','walls','hollow','faults'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','keepers','walls','hollow','night','faults'),1)
     print('ok')

@@ -605,6 +605,10 @@ SECRETS
   on both sides. A sundial where there was never a sun: nothing to take, nothing that
   bites, nothing to need it for. It also saves two rooms on the way up with the sail.
   On the map it is a window with no thread. dial in skies.py, flat, one ink.
+- How long the night has been is counted from the first frame to the last light, falls and
+  loading of rooms included, the pause not. THE SUNDIAL tells it, once a second, and so
+  does the morning. A code does not keep it, for it has no letter to spare: who comes by
+  one is told no hour, sooner than a false one. jiffy and digits, and hour in far.asm.
 
 THE WALLS
 
