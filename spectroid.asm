@@ -335,9 +335,6 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ld a,(lair)
         or a
         jr z,.calm
-        ld a,(dead)
-        or a
-        jr nz,.calm
         ld a,24
         ld (bosshp),a
         ld hl,150
@@ -348,10 +345,7 @@ enter:  ld hl,hero+X            ; where to return after a fall
         cp FIRST                ; it sleeps, in silence
         jr z,.calm
         cp BOSS
-        ld a,B_FIRST             ; theirs are all in one bank
-        ASSERT B_FALENA = B_FIRST
-        ld hl,T_FIRST
-        jr c,play
+        ld a,B_FALENA
         ld hl,T_FALENA
         jr z,play
         ASSERT B_CHOIR = B_FALENA
@@ -995,8 +989,6 @@ things: ld hl,0                 ; nobody is dazed here
 .lit:   call shine
 .placed: pop hl
         jp .next
-.lair:  ld (lair),a
-        jp .next
 .live:  cp SAIL
         ld e,S_CAPE
         jr z,.item
@@ -1005,8 +997,7 @@ things: ld hl,0                 ; nobody is dazed here
         jr z,.item
         cp 1                    ; start
         jp z,.next
-        cp 8                    ; idol
-        jr z,.lair
+        cp 8
         jr nc,.other
         cp 6
         jr nc,.foe
@@ -1902,52 +1893,6 @@ setbank:
         pop bc
         ret
 
-; Put the eye pixels at HL on BG, BUF and the screen.
-eyes:   push hl
-        call renew
-        pop hl
-        ld b,24
-        ld c,56
-        ld de,BG+56*32+11
-.row:   push bc
-        push de
-        push hl
-        ld bc,10
-        ldir
-        pop hl
-        pop de
-        push de
-        push hl
-        ld a,d
-        add a,high BUF-high BG
-        ld d,a
-        ld bc,10
-        ldir
-        pop hl
-        pop de
-        pop bc
-        push bc
-        push de
-        push hl
-        ld a,c
-        call scraddr
-        ld a,l
-        add a,11
-        ld e,a
-        ld d,h
-        pop hl
-        ld bc,10
-        ldir
-        pop de
-        ex de,hl
-        ld bc,32
-        add hl,bc
-        ex de,hl
-        pop bc
-        inc c
-        djnz .row
-        ret
-
 ; ---------------------------------------------------------------- game
 
 think:  ld hl,clock
@@ -2003,7 +1948,7 @@ think:  ld hl,clock
         call nz,boss
         pop af
         ld hl,signal
-        call z,swift            ; the idol has its halo
+        call z,swift
         call status
         ld a,(flee)
         or a
@@ -2721,245 +2666,15 @@ pickup: ld ix,item
 .tell:  ld hl,tell
         jp afar
 
-; The idol sleeps, wakes, stares.
+; Each boss lives in a bank.
 boss:   cp BOSS
         ld hl,falena
         jp z,afar
         ld hl,choir
         ld a,B_HYMN
-        jp nc,afar.to
-        call halo
-        call flash
-        ld a,(dead)
-        or a
-        ret nz
-        ld hl,(sight)
-        dec hl
-        ld (sight),hl
-        ld a,(open)
-        or a
-        jr nz,.awake
-        ld a,h
-        or l
-        jr z,.wake
-        ld a,l
-        cp 100
-        ret nz
-        ld ix,foe0              ; its lamp comes first, from afar
-        ld b,40
-        ld a,(hero+X)
-        cp 120
-        jr nc,$+4
-        ld b,190
-        ld a,(ix+ALIVE)
-        or a
-        ret nz
-        ld (ix+ALIVE),6
-        ld (ix+X),b
-        ld (ix+VY),84
-        ld (ix+VX),$80
-        ld (ix+VX+1),1
-        ld (ix+LIFE),2
-        ld (ix+INK),$42
-        ld (ix+TIME),b
-        ret
-.wake:  ld a,1
-        ld (open),a
-        ld hl,400
-        ld (sight),hl
-        ld hl,eyeopen
-        call eyes
-        ld a,1
-        call glow
-        ld hl,sfxwake
-        jp sound
-.awake: ld a,h
-        or l
-        jr z,.sleep
-        ld a,l
-        and 7
-        jr nz,.eye
-        ld a,l
-        rrca
-        rrca
-        rrca
-        and 1
-        call glow
-.eye:   ld a,(sight)
-        and 63
-        ret nz
-        ld b,105
-        ld a,(sight)
-        and 64
-        jr z,$+4
-        ld b,145
-        ld c,68
-        jp spit
-.sleep: xor a
-        ld (open),a
-        ld hl,200
-        ld (sight),hl
-        ld hl,eyeshut
-        call eyes
-        call eyeink
-        ld c,0
-        jp paint
+        jp afar.to
 
-; The eyes' own colours, back from the room.
-eyeink: ld hl,keep
-        ld de,ABASE+7*32+11
-        ld a,3
-.row:   ld bc,10
-        ldir
-        push hl
-        ld hl,22
-        add hl,de
-        ex de,hl
-        pop hl
-        dec a
-        jr nz,.row
-        ret
-
-; Colour the open eyes, brighter if A is 1.
-glow:   ld c,$42
-        or a
-        ld b,$46
-        jr nz,$+4
-        ld b,$42
-        push bc
-        ld hl,ABASE+7*32+11
-        ld a,3
-.row:   ld b,5
-        ld (hl),c
-        inc hl
-        djnz $-2
-        inc hl
-        ld b,4
-        ld (hl),c
-        inc hl
-        djnz $-2
-        ld de,22
-        add hl,de
-        dec a
-        jr nz,.row
-        pop bc
-        ld a,b
-        ld hl,ABASE+8*32+12
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        inc hl
-        inc hl
-        inc hl
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        ld a,(hurt)
-        or a
-        ret nz
-        ld c,0
-        ld a,3
-        ld hl,ABASE+7*32+10
-        jr paint.rows
-; Colour the face with C, or with ABASE if 0.
-paint:  ld hl,ABASE+2*32+10
-        ld a,12
-.rows:  ld d,h
-        ld e,l
-        ex af,af'
-        ld a,d
-        add a,$58-high ABASE
-        ld d,a
-        ld a,c
-        or a
-        jr nz,.flat
-        ex af,af'
-.row:   ld bc,12
-        ldir
-        ld c,20
-        add hl,bc
-        ex de,hl
-        add hl,bc
-        ex de,hl
-        dec a
-        jr nz,.row
-        ret
-.flat:  ex af,af'
-        ex de,hl
-.line:  ld b,12
-.x:     ld (hl),c
-        inc hl
-        djnz .x
-        ld de,20
-        add hl,de
-        dec a
-        jr nz,.line
-        ret
-
-; Whiten the face while hurt counts down.
-flash:  ld a,(hurt)
-        or a
-        ret z
-        dec a
-        ld (hurt),a
-        cp 5
-        ld c,$47
-        jr z,paint
-        or a
-        ret nz
-        ld c,a
-        jr paint
-
-; The halo beats with the music, sweeping down two rows of cells a frame.
-halo:   ld a,(beat)
-        ld c,$43
-        cp 48
-        jr c,$+4
-        sub 48
-        cp 12
-        jr c,$+4
-        ld c,$03
-        ld hl,tint              ; tint, sweep
-        ld a,(hl)
-        cp c
-        ld (hl),c
-        inc hl
-        jr z,$+4
-        ld (hl),0
-        ld a,(hl)
-        cp 11
-        ret nc
-        inc (hl)
-        rrca
-        rrca
-        ld e,a
-        and $C0
-        ld l,a
-        ld a,e
-        and 3
-        add a,high ABASE
-        ld h,a
-        add a,$58-high ABASE
-        ld d,a
-        ld e,l
-        ld b,64
-.some:  ld a,(hl)
-        and $3F
-        cp 3
-        jr nz,.no
-        ld a,c
-        ld (hl),a
-        ld (de),a
-.no:    inc l
-        inc e
-        djnz .some
-        ret
-
-; Life, the ember that gathers and the idol's life are only colours. The last flame of life
+; Life and the ember that gathers are only colours. The last flame of life
 ; beats with the signal.
 status: ld a,(hp)
         ld d,a
@@ -2981,7 +2696,7 @@ status: ld a,(hp)
         call .bar
         ld a,(powers)
         and 4
-        jr z,.boss
+        ret z
         ld a,(dark)             ; a lamp put out has none to show
         or a
         ld a,(charge)
@@ -2993,17 +2708,6 @@ status: ld a,(hp)
         ld d,a
         ld bc,5<<8|$46
         ld hl,$5800+23*32+26
-        call .bar
-.boss:  ld a,(lair)
-        cp 8                    ; the others show it in the room
-        ret nz
-        ld a,(bosshp)
-        add a,3
-        srl a
-        srl a
-        ld d,a
-        ld bc,6<<8|$46
-        ld hl,$5800+23*32+17
 .bar:   ld a,d
         or a
         ld a,$01
@@ -3262,8 +2966,6 @@ warm:   db 0                    ; hot air here: 0 not looked, 1 none, 2 some
 candle: dw 0
 backx:  db 0
 backy:  db 0
-tint:   db 0                    ; the halo's colour and how far down it is
-sweep:  db 0
 fanfare: db 0
 grip:   db 0                    ; how the stick's fire is held: see input
 aim:    db 0                    ; 0 ahead, 1 up, 2 down
@@ -3271,11 +2973,9 @@ named:  db 0
 known:  db 0                    ; the zone last named, and one
 soon:   db 0                    ; the room's name comes after the zone's
 count:  db 0
-open:   db 0
 sight:  dw 0
-hurt:   db 0
 bosshp: db 0
-lair:   db 0                    ; the idol lives in this room
+lair:   db 0                    ; the boss that lives in this room
 weight: db 0                    ; which ways it goes from here: 1 up, 2 down, 128 still coming in
 pit:    db 0                    ; the far room it goes to, and 128 if that is down
 cold:   db 0                    ; the hot air of this room does not blow yet
@@ -3284,7 +2984,6 @@ deck:   db 0                    ; its top
 lean:   db 0                    ; how long she has asked for it
 spits:  db 0                    ; the lamps of this zone spit
 mercy:  db 0
-dead:   db 0
 over:   db 0
 flee:   db 0                    ; 1 the lamps go out, 128 she falls: see events.asm
 wait:   db 0

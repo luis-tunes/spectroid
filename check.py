@@ -44,7 +44,7 @@ def colours(n,bits,at):
             if v in(0,0x40): continue                                    # drawn on the wall, black on black until the lamp is out
             if any_ and ink==paper: yield f'ink is paper at {x},{y}'
             if paper and back!='idol': yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in'#=RBLHXZ^~pNz': yield f'bright scenery at {x},{y}'
+            if any_ and lit and back not in OPEN and c not in'#=RBLHXZ^~pNz' and not any('q' in r[max(x-1,0):x+2] for r in a[y:y+2]): yield f'bright scenery at {x},{y}'
 def stands(n):
     """Cells of floor with room for the hero above."""
     a=world.rooms[n][2]

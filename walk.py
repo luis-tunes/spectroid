@@ -230,8 +230,17 @@ def journey(w,show=lambda:None):
     sing(w); w.side('E','the bell'); w.side('E','the chimney')
     w.side('E','pipeworks'); w.side('E','under the screw'); assert at('THE FURNACE'); burn(w,32,'furnace'); w.side('W','the furnace'); w.side('N','up the screw'); w.side('W','the turbine')
     w.item('GLEAM'); w.near(26,'the glass'); dash(w,'O'); assert at('THE FALL'),g.pos
-    dash(w,'P'); w.side('E','glassworks'); w.side('S','down the turbine'); w.side('E','under the screw'); w.near(134,'the flue'); dash(w,'P'); at('ENGINE') or w.side('E','the flue'); assert at('ENGINE'),g.pos
-    w.side('E','engine'); print('NADIR at',g.pos,'frames',w.n)
+    w.side('N','the fall'); w.side('N','counterweight'); w.go(lambda t:t[3]==0 and t[1]>>8==116 and 182<=t[0]<=194,'under the hatch')
+    while not g.mark('hatch'): w.f('Q'); assert w.n<20000,'the hatch holds'
+    [w.f('') for _ in range(90)]; w.side('N','the hatch'); w.side('E','landing'); w.side('E','great cog'); w.near(190,'the glass'); dash(w,'P'); assert at('PITCH DARK'),g.pos
+    w.side('S','pitch dark'); w.side('S','no floor'); w.side('E','many eyes'); w.item('SNUFF'); w.side('W','the nest'); w.side('N','up the shaft'); assert at('NO FLOOR')
+    w.near(40,'the wall of light'); w.f('F'); w.f(''); assert g.b('dark')
+    while at('NO FLOOR'): w.f('O'); assert w.n<30000,'the shade holds'
+    w.f('F'); duel(w,lure,'falena2','Falena stays after'); w.side('W','the lens'); w.side('W','wickworks'); w.side('N','up the rope'); assert at('WEIGHT LANDING')
+    ride(w,'D'); assert at('THE BOTTOM'),g.pos; w.side('E','the bottom'); duel(w,climb,'first','the First looks away after'); w.side('E','nadir')
+    w.near(100,'the last light'); w.f('F'); w.f(''); assert g.b('over')==3,'it still burns'; n=0
+    while g.b('over')==3: w.f(''); n+=1; assert n<400
+    print('the light is out',w.n)
 def throw(w,k=''):
     """Hold until the ember is ready, and let go."""
     for _ in range(22): w.f(k+'A')
@@ -275,6 +284,68 @@ def sing(w):
     print('the Choir answers after',w.n-n)
     while g.b('lair'): w.f('')
     [w.f('') for _ in range(90)]
+LAMPS=((44,104),(212,104),(124,136))
+def go(s,x,near=4): h=s.g.b('hero',3); return '' if abs(h-x)<near else 'P' if h<x else 'O'
+def lure(s,dark):
+    """What a careful player does: light a lamp, put out her own, walk away, and shoot her while she drinks."""
+    g=s.g; x,y,air,out,beat=g.b('hero',3),g.b('hero',5),g.b('air'),g.b('dark'),g.b('beat'); sip,burn=g.b('sip'),g.b('burn',1); home=g.b('perch'); st=g.b('stage')
+    if st or g.b('did')==255: return ''
+    fx,fy,time=g.b('foe0',3),g.b('foe0',5),g.b('foe0',10); right=g.b('foe0',7)<128
+    for o in('orb0','orb1'):
+        if g.b(o) and abs(g.b(o,3)+4-x-12)<18: return 'P' if (g.b(o,3)+4<x+12 and x<206) or x<20 else 'O'
+    i=next((i for i in(0,2,1) if g.m[sym['ABASE']+(LAMPS[i][1]//8-1)*32+LAMPS[i][0]//8-1]!=1),None)
+    if i is None: return ''
+    lx,ly=LAMPS[i]; side=-1 if i==1 or i==2 and home==2 else 1; far=lx-12+side*56     # where to wait, clear of her way out
+    if burn:
+        if dark and not out and sip==0: return 'F' if s.n%2 else ''
+        if sip==2:
+            if side*(x-far)<-8: return 'OP'[side>0]
+            if (g.b('face')>127)!=(side>0): return 'PO'[side>0]
+            if ly>120: return '_' if s.n%12==0 else ''
+            if air: return 'Q'*(y>90)+'_'*(76<y<92 and s.n%10==0)
+            return 'Q' if s.n%2 else ''
+        return go(s,far)
+    if time: return ('Q' if air or 0<(x-fx if right else fx-x)<46 and fy>70 else '')
+    if beat>34 and g.b('act')&2 and not dark: return ''
+    if abs(x-lx+12)<10 and (ly>120 or y<100): return 'A' if g.b('charge')<40 else ''
+    if air: return 'Q'+go(s,lx-12)
+    if ly<120 and y>100: return go(s,lx-12+side*28) or 'Q'
+    return go(s,lx-12)
+def climb(s,dark):
+    """What a careful player does: be under the open eye, off the light when it burns, and climb in the dark."""
+    g=s.g; x,y,air,out,t=g.b('hero',3),g.b('hero',5),g.b('air'),g.b('dark'),g.b('beat'); st,look,does=g.b('stage'),g.b('act'),g.b('perch')
+    if st<2 or st==5: return ''
+    ex=92 if look&1 or not look else 140; fire='W_' if s.n%10==0 else 'W'
+    for o in('orb0','orb1'):
+        if st<4 and g.b(o) and g.b(o,5)<120 and abs(g.b(o,3)+4-x-12)<20: return 'P' if g.b(o,3)+4<x+12 and x<150 or x<76 else 'O'
+    if st==2:
+        if does&1 and 48<=t<92: return go(s,56 if x<116 else 176) if t<60 else ''         # out of the light
+        return go(s,ex,3) or (fire if 37<t<48 else '')
+    if st==3:
+        inside=62<x<178; left=x<120
+        if not inside: return go(s,44 if left else 196) if t>=47 or t<3 else ('S' if s.n%4==0 and (36<x<62 or 178<=x<204) else '')+('P' if left else 'O')
+        if inside:
+            if t>=47 or t<3:
+                if t>66: return 'Q' if s.n%2 else ''
+                return ('S' if s.n%4==0 and (x<80 or x>158) else '')+('O' if ex==92 else 'P')
+            return go(s,ex,3) or (fire if 37<t<47 else '')
+    if st==4:
+        left=x<120
+        if not dark: return go(s,30 if left else 200)
+        if y>100: return go(s,56 if left else 176) or 'Q' if t>94 or t<20 else go(s,56 if left else 176) or 'Q'
+        if not out and y>70: return 'F' if s.n%2 else ''
+        tx,ty=(32,60) if y>75 else (56,36)
+        if not left: tx=232-tx
+        if not air and y==36: return '_'+('P' if left else 'O')
+        return go(s,tx,3)+('Q' if air or s.n%2 else '')
+    return ''
+def duel(w,keys,m,say):
+    """Until the mark of this boss is there, and what it opens is open."""
+    g=w.g; n=w.n
+    while not g.mark(m): w.f(keys(w,True)); assert w.n<n+9000,(m,'never comes')
+    print(say,w.n-n)
+    while g.b('lair'): w.f('')
+    [w.f('') for _ in range(90)]
 def dash(w,k):
     w.f(k); w.f(''); 
     for _ in range(30): w.f('')
@@ -283,27 +354,6 @@ def dash(w,k):
         r=w.g.b('where'); w.f(k)
         if w.g.b('where')!=r: break
     for _ in range(20): w.f('')
-def fight(w,show=lambda:None):
-    g=w.g; f=0; hits=0
-    while not g.b('over') and f<12000:
-        x,y,air=g.b('hero',3),g.b('hero',5),g.b('air'); k=''
-        want=206 if (f//900)%2==0 else 20
-        if g.b('open'):
-            if air==0 and y>100 and abs(x-want)>4: k='P' if x<want else 'O'
-            elif air==0 and y>100: k='Q'+('O' if want>100 else 'P')
-            elif air==0: k='Q' if f%3==0 else ('O' if x>120 else 'P')
-            else: k=('Q' if f%4 else '')+('_' if f%7==0 else '')+('A' if f%30 else '')
-        else:
-            orb=[(abs(g.b(o,3)-x),g.b(o,3)) for o in('orb0','orb1','orb2') if g.b(o)==1]
-            foe=[(abs(g.b(o,3)-x),g.b(o,3),g.b(o,5)) for o in('foe0','foe1') if g.b(o)==6]
-            if foe:
-                foe.sort(); d,fx,fy=foe[0]; k='P' if fx>x else 'O'; k='' if g.b('face')==(1 if fx>x else 255) and d<70 else k
-                if f%8==0: k+='_'
-                if f%70<16: k+='Q'
-        if g.b('air') and s8(g.b('hero',9))>=0: k=k.replace('Q','')      # she holds the sail by now, and would hang
-        w.f(k); f+=1
-        if f%600==0: print('fight',f,'boss',g.b('bosshp'),'hp',g.b('hp'),g.pos,'open',g.b('open'))
-    print('fight over',f,'over',g.b('over'),'boss',g.b('bosshp'),'late',w.late); return f
 def death(w):
     """Without the safety net: the hero can die, and starts the room again."""
     g=w.g; w.god=False; g.put('hp',1); g.put('safe',0); g.put('hero',150,3)
@@ -347,8 +397,8 @@ def edges(w):
     """Rock stops a dash that starts inside a barrier; nobody jumps out over the idol."""
     g=w.g; g.put('powers',7); g.visit(room('THE FALL'),226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
     assert g.b('dash')==0,('frozen',g.pos)
-    g.visit(room('NADIR'),30,84); [w.f('') for _ in range(20)]; assert g.pos==(room('NADIR'),30,84),g.pos
-    for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==room('NADIR'),('left the idol',g.pos)
+    g.visit(room('THE CLIFF'),170,84); [w.f('') for _ in range(20)]
+    for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==room('THE CLIFF'),('left by the sky',g.pos)
     print('edges hold')
 AY=(0,1,8,11,12,2,3,9,6,7,4,5,10)
 def tunes(w):
@@ -806,7 +856,7 @@ def part(k):
     elif k=='arms': arms(w)
     elif k=='faults': faults(w)
     else:
-        journey(w); fight(w); assert g.b('over')==1
+        journey(w); assert g.b('over')==1
         morning(w); w.f('_'); [w.f('') for _ in range(5)]; assert g.pos[0]==0 and g.b('powers')==0
         print('finished, and started again;',w.late,'late frames of',w.n)
 if __name__=='__main__':

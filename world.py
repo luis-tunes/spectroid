@@ -58,13 +58,13 @@ rooms=[
  mk(0,'lantern',put=[(22,18,HOLE),(22,18,'==='),(8,16,'######|######'),(10,13,'m'),(3,14,'===')]),
  mk(0,'chain',top=(13,19),put=[(13,18,HOLE),(13,16,P),(6,14,'====='),(13,11,'======'),(20,9,'====='),(13,6,'======')]),
  # the Pendulum
- mk(4,'landing',right=18,top=(13,19),put=[(13,16,P),(22,18,HOLE),(22,18,'HHHHHH|HHHHHH'),(20,17,'k')]),
+ mk(4,'landing',right=18,top=(13,19),put=[(13,18,HOLE),(13,16,P),(22,18,HOLE),(22,18,'HHHHHH|HHHHHH'),(20,17,'k')]),
  mk(4,'cog',  left=18,right=18,put=[(13,18,HOLE),(13,18,'RRRRRR|RRRRRR'),(5,15,'====='),(11,12,'========'),(22,14,'====='),(20,8,'##########|##########'),(25,6,'t'),(20,2,'RR|RR|RR|RR|RR|RR'),(15,2,'a'),(20,10,'a')]),
- mk(4,'sand', left=18,put=[(15,16,S),(16,14,'r')]),
+ mk(4,'sand', left=18,right=18,put=[(30,13,B),(15,16,S),(16,14,'r')]),
  mk(4,'rope', right=18,top=(22,28),put=[(22,0,air(18)),(6,18,air(4)),(14,15,'====='),(30,13,D.replace('R','L'))]),
  mk(4,'wicks',left=18,right=18,top=(13,19),put=[(0,13,D.replace('R','L')),(30,13,D.replace('R','X')),(5,15,'====='),(12,12,'====='),(20,9,'==='),(12,6,'======='),(27,17,'k'),(5,16,'o'),(15,9,'n'),
   (25,2,'|'.join(['#####']*11)),(18,17,'~~~~~~'),(24,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(27,8,'~|~'),(26,10,'_~_|_y_')]),
- mk(4,'lens', left=18,put=[(0,13,D.replace('R','X')),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')]),
+ mk(4,'lens', left=18,right=18,put=[(0,13,D.replace('R','X')),(30,13,D.replace('R','L')),(8,18,HOLE),(8,18,'LLLLLL|LLLLLL'),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')]),
  mk(4,'counter',top=(6,12),put=[(6,0,air(18)),(20,18,air(4)),(24,11,'======'),(26,9,'g')]),
  # Salt
  mk(5,'void', left=7,right=18,top=(20,26),put=[(30,13,B),(3,18,HOLE),(20,0,air(18)),(3,8,air(14)),*siphon(3),(24,15,'====='),(18,11,'====='),(28,17,'k')]),
@@ -79,40 +79,48 @@ rooms=[
  mk(6,'screw',left=18,right=18,top=(13,19),put=[(13,0,air(18)),(21,16,'6')]),
  mk(6,'fan',  left=18,top=(22,28),put=[(13,18,HOLE),(13,2,air(20)),(22,0,air(18)),(4,14,'====='),(27,16,'5')]),
  mk(6,'flask',left=18,right=18,put=[(0,13,B),(13,16,S),(14,14,'d')]),
- mk(6,'oven', left=18,right=18,top=(23,29),put=[(8,2,'|'.join(['#####']*11)),(7,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(10,8,'~|~'),(9,10,'_~_|_y_'),
+ mk(6,'oven', left=18,top=(23,29),put=[(8,2,'|'.join(['#####']*11)),(7,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(10,8,'~|~'),(9,10,'_~_|_y_'),
   (20,2,'|'.join(['##']*11)),(20,13,B),(23,0,air(18))]),
- mk(6,'cage', put=[(22,18,HOLE),(13,2,air(16)),(22,2,air(20)),(4,14,'======'),(6,12,'t')]),
- mk(6,'drop', put=[(23,18,HOLE),(6,2,air(16)),(23,2,air(20)),(14,16,S),(15,14,'t')]),
- # beyond it, rooms of before, until their zones are drawn
- mk(2,'heart',left=18,right=18,put=[(6,15,'===='),(14,13,'===='),(22,15,'===='),(10,6,'l'),(15,17,'c')]),
- mk(3,'idol',  left=18,floor=18,ceil=0,put=[(24,14,'======'),(2,14,'======'),(15,8,'i')]),
+ mk(6,'cage', put=[(22,18,HOLE),(8,0,'LLLLLL|LLLLLL'),(8,2,air(16)),(22,2,air(20)),(2,14,'====='),(4,12,'t')]),
+ mk(6,'drop', put=[(23,18,HOLE),(6,0,'NNNNNN|NNNNNN'),(6,2,air(16)),(23,2,air(20)),(14,16,S),(15,14,'t')]),
+ # Pitch. In NO FLOOR a tunnel too low to jump in, and no floor in the middle but in the dark
+ mk(7,'bloom',left=18,put=[(0,13,B),(22,18,HOLE),(22,2,air(20)),(16,10,'7')]),
+ mk(7,'stair',left=18,top=(22,28),put=[(0,13,D.replace('R','N')),(13,18,HOLE),(13,2,air(20)),(22,0,air(18)),(2,2,'##########|##########'),(2,8,'==zzzzzz=='),(2,6,'g'),(20,17,'k')]),
+ mk(7,'gaze', right=18,top=(13,19),put=[(6,18,'|'.join(['NNNNNN']*4)),(6,2,air(16)),(13,0,air(18)),(3,4,'7'),(21,15,'8')]),
+ mk(7,'egg',  left=18,put=[(21,16,S),(22,14,'u')]),
+ # Nadir
+ mk(8,'tail', right=18,top=(13,19),put=[(13,16,P),(24,17,'k')]),
+ mk(8,'face', left=18,right=18,put=[(30,13,D.replace('R','L')),(2,14,'======'),(24,14,'======'),(15,8,'I')]),
+ mk(8,'sleeper',left=18,put=[(16,16,S),(17,14,'q')]),
 ]
 names=['THE CLIFF','THE GATE',"KEEPER'S HOUSE",'THE STAIR','THE LANTERN','WEIGHT HOUSE',
  'WEIGHT LANDING','GREAT COG','HOURGLASS','THE ROPE','WICKWORKS','THE LENS','COUNTERWEIGHT',
  'THE FALL','THE GALLERY','SALT TREE','TWO HANDS','THE BELL','SALT CHIMNEY','THE SKULL',
- 'PIPEWORKS','SCREW PRESS','THE TURBINE','GLASSWORKS','THE FURNACE','THE RIBS','OIL CISTERN','ENGINE','NADIR']
+ 'PIPEWORKS','SCREW PRESS','THE TURBINE','GLASSWORKS','THE FURNACE','THE RIBS','OIL CISTERN',
+ 'PITCH DARK','NO FLOOR','MANY EYES','THE NEST','THE BOTTOM','NADIR','THE HEART']
 # where each room stands on the map, across and down
 at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(2,3),(3,3),(4,3),(2,4),(3,4),(4,4),(2,5),
  (2,6),(1,6),(0,6),(0,5),(1,7),(2,7),(0,7),
- (3,7),(4,7),(4,6),(3,6),(5,7),(4,5),(5,6),(6,7),(7,7)]
+ (3,7),(4,7),(4,6),(3,6),(5,7),(4,5),(5,6),
+ (5,3),(5,4),(5,5),(6,5),(2,8),(3,8),(4,8)]
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
 # changes, a mark and the theme whose line it follows until then
-zones=[('watch','watch',0x48,0,'lamp',7),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('salt','salt',0x68,0),('press','press',0x50,0),
+zones=[('watch','watch',0x48,0,'lamp',9),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('salt','salt',0x68,0),('press','press',0x50,0),('pitch','pitch',0x60,0),('nadir','sleeper',0x08,0),
  ('watch','wind',0x48,0)]
 # what each theme is called
-regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','THE PRESS','THE WATCH']
+regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','THE PRESS','PITCH','NADIR','THE WATCH']
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,None,None),(2,6,None,None),
- (5,9,None,7),(None,10,6,8),(None,None,7,None),(6,12,None,10),(7,None,9,11),(None,None,10,None),(9,13,None,None),
+ (5,9,None,7),(None,10,6,8),(None,None,7,27),(6,12,None,10),(7,None,9,11),(None,25,10,28),(9,13,None,None),
  (12,18,14,23),(None,17,15,13),(16,None,None,14),(None,15,None,None),(14,None,19,18),(13,None,17,20),(None,None,None,17),
- (None,None,18,21),(22,None,20,24),(25,21,23,None),(None,None,13,22),(26,None,21,27),(None,22,None,None),(None,24,None,None),
- (None,None,24,28),(None,None,27,None)]
+ (None,None,18,21),(22,None,20,24),(25,21,23,None),(None,None,13,22),(26,None,21,None),(11,22,None,None),(29,24,None,None),
+ (None,28,8,None),(27,29,11,None),(28,26,None,30),(None,None,29,None),(None,None,None,32),(None,None,31,33),(None,None,32,None)]
 for n,r in enumerate(near):
     for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
-opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena'},
- 14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'}}
-when={(0,'g'):'snuff',(10,'o'):'!falena',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena',(11,'h'):'falena2'}
+opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena','L':'falena2'},
+ 14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'},25:{'L':'falena2'},32:{'L':'first'}}
+when={(0,'g'):'snuff',(10,'o'):'!falena',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena2',(32,'I'):'!first',(11,'h'):'falena2'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
 gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick',(24,'y'):'furnace'}
 # ways nobody takes: what falls into THE BELL does not climb back
@@ -125,7 +133,7 @@ blows={n:'furnace' for n in(1,21,22,24,25,26)}
 # way down, empty until the bell and the moth fill them
 glows={6:{'choir':(5,0x46),'falena2':(1,0x46)}}
 # the marks, all of them, without which the counterweight of a room does not go down
-holds={}
+holds={6:('choir','falena2')}
 # the way out after Falena: where it begins, and the last room, whose south is safe
 flight=(11,12)
 # what falls there: where she must be, frames of warning, column, row, width. A stone
@@ -142,7 +150,7 @@ falls={
  9:heap(20,2,3)+heap(19,1,1)+heap(13,1,8)+heap(12,1,9)+pile(left(27),16,3,1)+pile(left(17),8,3,1)+[(ON,40,14,15,5)],
  12:heap(12,2,3)+heap(16,2,8)+heap(18,1,4)+pile(right(6),9+12,3,2)+pile(right(14),22,3,1)}
 # a counterweight whose way down is not next door: from, to
-shaft={}
+shaft={6:31}
 def lift(n,way):
     """The room the counterweight of n goes to, up (1) or down (2), or None."""
     m=near[n][0] if way==1 else near[n][1]; far=shaft.get(n) if way==2 else next((a for a,b in shaft.items() if b==n),None)

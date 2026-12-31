@@ -629,39 +629,7 @@ target: ld a,(spot)
         ld a,(count)
         dec a
         jr nz,.next
-        ld a,(open)             ; the idol's eyes
         or a
-        ret z
-        ld d,109
-        ld e,69
-        ld hl,13<<8|10
-        call near
-        jr c,.idol
-        ld d,149
-        call near
-        ret nc
-.idol:  ld a,10
-        ld (hurt),a
-        ld hl,sfxhit
-        call sound
-        ld e,1                  ; an ember counts for three
-        ld a,(ix+ALIVE)
-        dec a
-        jr z,$+4
-        ld e,3
-        ld a,(bosshp)
-        sub e
-        jr nc,$+3
-        xor a
-        ld (bosshp),a
-        scf
-        ret nz
-        ld a,1
-        ld (dead),a
-        ld (over),a
-        ld a,250
-        ld (wait),a
-        scf
         ret
 .hit:   ld a,(iy+ALIVE)
         call harm

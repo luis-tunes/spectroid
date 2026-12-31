@@ -1,7 +1,7 @@
 ; Words, map and endings: they live in a bank, behind the last tune.
 ; It may call anything but what changes the bank, and may jump to that.
 
-; over: 1 the idol fell, 2 the hero fell, 3 the last light is out.
+; over: 1 the end, 2 the hero fell, 3 the last light is out.
 HUSH    EQU 240                 ; frames of quiet before the end
 ending: ld ix,hero
         ld a,(wait)
@@ -10,9 +10,7 @@ ending: ld ix,hero
         dec a
         ld (wait),a
         ld a,(over)
-        dec a
-        jp z,.idol
-        cp 2
+        cp 3
         jr z,.still
         ld a,(wait)
         cp 99
@@ -121,72 +119,6 @@ ending: ld ix,hero
         inc hl
         djnz .d
         ret
-.idol:  xor a
-        ld (foe0),a
-        ld (foe1),a
-        ld (orb0),a
-        ld (orb1),a
-        ld (orb2),a
-        ld (open),a
-        ld (hurt),a
-        ld (pad),a
-        ld (press),a
-        call walk
-        call halo
-        ld hl,volley
-        call light
-        ld a,(wait)
-        cp 60
-        jp z,.dark
-        ret c
-        and 15
-        ret nz
-        ld ix,shot0             ; explosions wander over the face
-        ld a,(wait)
-        and 16
-        jr z,$+6
-        ld ix,shot1
-        call random
-        and 63
-        add a,96
-        ld b,a
-        call random
-        and 63
-        add a,30
-        ld c,a
-        call blast
-        ld hl,sfxbreak
-        call sound
-        ld a,(wait)
-        rrca
-        rrca
-        rrca
-        rrca
-        and 7
-        or $42
-        ld c,a
-        jp paint
-.dark:  ld hl,eyeshut
-        call eyes
-        ld a,B_FOUND            ; the answer, then the surface again
-        ld hl,T_FOUND
-        call play
-        ld a,180
-        ld (fanfare),a
-        ld hl,ABASE+2*32+10     ; the stone goes cold
-        ld de,20
-        ld c,12
-.cold:  ld b,12
-.x:     ld (hl),$01
-        inc hl
-        djnz .x
-        add hl,de
-        dec c
-        jr nz,.cold
-        call paint
-        xor a
-        ld (named),a
-        ret
 .after: ld a,(over)
         dec a
         jr z,morning
@@ -211,8 +143,6 @@ ending: ld ix,hero
         ld (dash),a
         ld (stun),a             ; nor thrown on by what struck her
         ld (pace),a
-        ld (open),a
-        ld (hurt),a
         ld a,1
         ld (air),a
         ld hl,0

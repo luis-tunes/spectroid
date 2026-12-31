@@ -122,16 +122,6 @@ for n,l in world.falls.items():
         row=world.rooms[n][2][y][x:x+w]; assert w<6 and wait<128 and (all(world.rooms[n][2][k][x:x+w]=='#'*w for k in(1,19)) if on==1 else row in('#'*w,'='*w)),('nothing to fall',n,x,y,w)
         cue.write(f' db {on},{wait},{x},{y},{w}\n')
 cue.write(' db 255,0\n'); cue.close()
-# the idol's eyes
-n=next(n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])); bits=z[f'b{n}']; at=z[f'a{n}']; op=bits.copy()
-for ex_,s0 in((109,1),(149,-1)):
-    for y in range(58,80):
-        for x in range(ex_-14,ex_+15):
-            q0=np.hypot((x-ex_)/12,(y-69-(x-ex_)*s0*.12)/6.2); q=np.hypot((x-ex_-s0*2)/3.2,(y-69)/4.2)
-            if q0<1.25: op[y,x]=q0<1 and (q>1 or q<.35) and (1.25-q0*.75>B[y%8,x%8])
-rows=lambda q:np.packbits(q[56:80,88:168],axis=1).tobytes()
-for n,q in(('eyeshut',bits),('eyeopen',op)): f.write(n+':\n db '+','.join(map(str,rows(q)))+'\n')
-f.write('keep: db '+','.join(map(str,at[7:10,11:21].astype(int).ravel()))+'\n')
 f.write('sine: db '+','.join(str(int(round(16+16*np.sin(i*np.pi/32)))) for i in range(64))+'\n')
 [f.write(f'; bank {b} {len(v)}\n') for b,v in banks.items()]
 f.close()

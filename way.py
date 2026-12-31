@@ -13,8 +13,9 @@ def gains(n):
     a=world.rooms[n][2]
     for y,l in enumerate(a):
         for x,c in enumerate(l):
-            g=POWER.get(c) or world.gives.get((n,c)) or (world.when.get((n,c),'')[1:] if c=='F' else None) or ('t' if c=='t' else None)
+            g=POWER.get(c) or world.gives.get((n,c)) or (world.when.get((n,c),'')[1:] if c in'FI' else None) or ('t' if c=='t' else None)
             if c=='H' and world.rooms[n][2][(y+1)%22][x]==' ': g=world.opens.get(n,{}).get(c)        # by a head from below
+            if c=='F': yield c,'falena',x*8+4,y*8+8                # she comes twice
             if c=='y' and (w:=cord(a,x,y)):                     # at the end of a wick: any cell of it will do
                 for i,j in w: yield '~',g,i*8+4,j*8+4
             elif g: yield c,g,x*8+4,y*8+8
@@ -26,6 +27,7 @@ def cord(a,x,y):
         if (i,j) not in w and 0<=i<32 and 0<=j<22 and a[j][i]=='~': w.add((i,j)); todo+=[(i+1,j),(i-1,j),(i,j+1),(i,j-1)]
     return w
 ALL=frozenset(g for n in range(len(world.rooms)) for _,g,_,_ in gains(n) if g!='t')
+NEEDS={'falena':{'ember'},'falena2':{'falena','ember','snuff'},'first':{'sail','gleam','snuff'}}      # what it takes to win them
 def there(n,c,p):
     m=world.when.get((n,'y' if c=='~' else c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
 KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1,'Z':1,'p':1}
@@ -66,7 +68,7 @@ def flood(p,seeds):
     which only counts in a room with shade or dusk: elsewhere she may light it as she likes.
     Gives the states, who leads to whom, those that touch a wanted thing, and the ways out used."""
     rooms={}; at={}; pred=[]; full=[]; todo=[]; hit={}; used=set()
-    spots={n:[q for q in gains(n) if q[1] not in p and there(n,q[0],p) and (q[0]!='y' or not world.shot or world.shot in p) and (q[0]!='~' or 'ember' in p)] for n in range(len(world.rooms))}
+    spots={n:[q for q in gains(n) if q[1] not in p and NEEDS.get(q[1],set())<=p and there(n,q[0],p) and (q[0]!='y' or not world.shot or world.shot in p) and (q[0]!='~' or 'ember' in p)] for n in range(len(world.rooms))}
     def add(n,st,held,spent,frm):
         k=key(n,st,held,spent); i=at.get(k)
         if i is None: i=at[k]=len(full); full.append((n,st,held,spent)); pred.append([]); todo.append(i)
@@ -80,7 +82,7 @@ def flood(p,seeds):
         if n==END and (not quiet or 'snuff' in p): hit.setdefault(('end',n),set()).add(i)
         for c,g,ix,iy in spots[n]:
             dx,dy=abs(s0[0]+12-ix),abs((s0[1]>>8)+15-iy)
-            if c in'FC': hit.setdefault((g,n),set()).add(i)
+            if c in'FCI': hit.setdefault((g,n),set()).add(i)
             elif c=='H':
                 if dx<5 and 0<=(s0[1]>>8)+2-iy<6: hit.setdefault((g,n),set()).add(i)
             elif dx<12 and dy<18 or c in'y~' and min(dx,dy,abs(dx-dy))<8: hit.setdefault((g,n),set()).add(i)
