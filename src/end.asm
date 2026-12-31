@@ -157,9 +157,11 @@ ending: ld ix,hero
         ld hl,0
         ld (hero+VY),hl
         jp enter
-; The end. Every room seen lights up, and they go out one by one, the deepest
+; The end, in words and then without. Every room seen lights up, and they go out one by one, the deepest
 ; first. Then, over what is left of Vesper, the day.
 morning:
+        ld a,ROOMS              ; what she did
+        call leaf
         call cls
         ld a,255
 .pass:  ld (soon),a

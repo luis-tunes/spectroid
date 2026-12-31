@@ -417,6 +417,8 @@ sprites:
  db 16
 PICTURE EQU 59735
 B_PICTURE EQU 3
+PAGES EQU 58332
+B_PAGES EQU 7
 around:
  db 255,255,255,1
  db 255,255,0,2
@@ -459,4 +461,4 @@ sine: db 16,18,19,21,22,24,25,26,27,28,29,30,31,31,32,32,32,32,32,31,31,30,29,28
 ; bank 6 11528
 ; bank 1 16293
 ; bank 3 11860
-; bank 7 9180
+; bank 7 9766

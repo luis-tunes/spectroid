@@ -143,6 +143,31 @@ def walls(w):
             assert not n40(A, a) and n40(A, b) == e + p, ('still empty', n, m)
     print(seen, 'drawings in the dark, and an eye that opens;', w.late, 'late frames of', w.n)
 
+def pages(w):
+    """The story in words: a page the first time in a room, and never again. It waits for the reader, and not for who
+    only holds a key; the night does not count it."""
+    g = w.g
+    w.f('')
+    row = lambda y: [g.m[0x5800 + y * 32 + i] for i in range(32)]
+    for name in filter(None, world.pages):
+        n = world.names.index(name)
+        g.put('marks', 0, n >> 3)
+        g.put('where', n)
+        a = g.r[12] - 2
+        g.m[a], g.m[a + 1] = sym['main'] & 255, sym['main'] >> 8
+        g.r[12], g.r[24] = a, sym['enter']
+        t = g.r[25]
+        g.to('leaf.key')
+        assert (g.r[25] - t) / 70908 < 100, 'slow'
+        assert 5 in row(20) and any(69 in row(y) for y in range(20)), ('no words', name)
+        assert not any(g.m[0x5800 + i] not in (0, 5, 69) for i in range(704)), 'something else is seen'
+        g.to('main')
+        assert g.b('ticks') < 40
+        w.f('')
+        g.call('enter')  # a second time: no page, or it would take a second at least
+        assert g.b('ticks') < 30, ('told twice', name)
+    print(len(world.pages), 'pages, each told once')
+
 def keepers(w):
     """Her touch lights a keeper, and it burns ever after. The one at the cliff is not there before the snuff."""
     g = w.g
@@ -1647,6 +1672,8 @@ def morning(w):
     assert max(left) == seen and left[-1] == 0 and left[len(left) // 2 - 1] == seen, (seen,
                                                                                       left)
     g.to('morning.key')
+    g.to('input')  # the key that turned the page is let go
+    g.to('morning.key')
     at = [g.m[0x5800 + i] for i in range(768)]
     assert min(at) > 7, 'some night is left'
     print('morning came to', seen, 'rooms')
@@ -1965,5 +1992,5 @@ if __name__ == '__main__':
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
                      'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints', 'life',
-                     'story', 'wardens', 'leave'), 1)
+                     'story', 'pages', 'wardens', 'leave'), 1)
     print('ok')

@@ -1,18 +1,18 @@
 ; Rooms: unpacked, laid with stone, opened, and what is in them.
 
 ; Unpack room (where) and show it.
-enter:  ld hl,hero+X            ; where to return after a fall
+enter:  ld a,(where)            ; the first time, a page of the story
+        call marked
+        ld a,(where)
+        call z,leaf
+        ld hl,hero+X            ; where to return after a fall
         ld a,(hl)
         ld (backx),a
         inc hl
         inc hl
         ld a,(hl)
         ld (backy),a
-        ld hl,$5800             ; lights out
-        ld de,$5801
-        ld bc,703
-        ld (hl),0
-        ldir
+        call black
         ld hl,hero+OBJ          ; everything but the hero goes
         ld de,hero+OBJ+1
         ld bc,OBJ*(NOBJ-1)-1
@@ -872,6 +872,101 @@ mark:   call bitof
         or (hl)
         ld (hl),a
         ret
+
+; Lights out in the room.
+black:  ld hl,$5800
+        ld de,$5801
+        ld bc,703
+        ld (hl),0
+        ldir
+        ret
+
+; Page A of the story, if there is one, on a black screen and before the room is
+; unpacked, for it is read from BUF. A line is a row, a column, how many letters,
+; and the letters; 0 ends the page, 255 the last. Only a new push goes on, and not of
+; left or right, which she holds on her way in. The night does not count it.
+leaf:   ld c,a
+        ld a,(bank)
+        push af
+        push bc
+        ld a,B_PAGES
+        call setbank
+        ld hl,PAGES
+        ld de,BUF
+        call dzx0_standard
+        pop bc
+        ld hl,BUF
+.find:  ld a,(hl)
+        inc hl
+        cp c
+        jr z,.show
+        inc a
+        jr z,.done
+.skip:  ld a,(hl)
+        inc hl
+        or a
+        jr nz,.skip
+        jr .find
+.show:  push hl
+        call black
+        ld hl,$5800+22*32+3     ; and in the line under it, but for the flame
+        ld de,$5800+22*32+4
+        ld bc,28
+        ld (hl),b
+        ldir
+        pop hl
+.line:  ld d,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        ld c,$45
+        call .put
+        ld b,12
+.wait:  halt
+        djnz .wait
+        ld a,(hl)
+        or a
+        jr nz,.line
+        ld hl,tstart            ; SPACE
+        ld de,20<<8|13
+        ld bc,5<<8|$05
+        call .put
+.key:   halt
+        call input
+        ld a,(press)
+        and $FC
+        jr z,.key
+        xor a
+        ld (ticks),a
+.done:  pop af
+        jp setbank
+; Print, and ink it in C.
+.put:   push bc
+        push de
+        call print
+        pop de
+        pop bc
+        push hl
+        ld a,d
+        rrca
+        rrca
+        rrca
+        ld l,a
+        and 3
+        or $58
+        ld h,a
+        ld a,l
+        and $E0
+        or e
+        ld l,a
+.ink:   ld (hl),c
+        inc hl
+        djnz .ink
+        pop hl
+        ret
+.end:
 
 ; Zero flag clear if mark A is there.
 marked: call bitof

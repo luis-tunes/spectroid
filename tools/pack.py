@@ -263,6 +263,17 @@ for _, n, i in jobs:
 # the picture of the title once more, for who comes back to it
 bank, at = put(zx0(title.scr), (1, 3, 7, 6, 4, 0))
 f.write(f'PICTURE EQU {at}\nB_PICTURE EQU {bank}\n')
+# the story in words: see leaf in room.asm
+book = b''
+for r, t in world.pages.items():
+    l = t.split('\n')
+    book += bytes([world.names.index(r) if r else len(world.rooms)])
+    for y, s in enumerate(l, 10 - len(l)):
+        assert len(s) < 32, s
+        if s: book += bytes([y + max(0, y - 10 + len(l)), 16 - len(s) // 2, len(s)]) + s.encode()
+    book += b'\0'
+bank, at = put(zx0(book + b'\xff'), (7, 3, 6, 1, 4, 0))
+f.write(f'PAGES EQU {at}\nB_PAGES EQU {bank}\n')
 byte = lambda v: 255 if v is None else v
 low.write('rooms:\n')
 [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p, r in rec]

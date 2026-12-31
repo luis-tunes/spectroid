@@ -178,6 +178,51 @@ hints = [
     ('NADIR', 8, 'NADIR', 'first', 'DARK SHOWS STEPS'),
     ('THE HEART', 8, 'THE HEART', 'rise', 'ANSWER IT: KEY P'),
 ]
+# the story in words, a page the first time she comes to a room, and '' when it is over.
+# It says what happened and why, never what to do: hints do that
+pages = {
+    'THE CLIFF': """VESPER IS A LIGHTHOUSE
+DUG DOWN INTO A CLIFF.
+TONIGHT ITS LIGHT WENT OUT.
+
+YOU ARE ALVA, THE LAST KEEPER.
+GO IN. LIGHT IT AGAIN,
+AND FIND OUT WHY IT DIED.""",
+    "KEEPER'S HOUSE": """THE STATUES OF SALT
+WERE KEEPERS, LIKE YOU.
+THEY LOST THEIR LIGHT.""",
+    'THE GALLERY': """THE GREAT MOTH IS FALENA.
+SHE EATS LIGHT.
+NOBODY KNOWS WHY.
+
+THE OIL OF THE LAMP
+COMES FROM FAR BELOW.
+GO DOWN.""",
+    'THE NEST': """SOMETHING LIVES UNDER VESPER:
+THE SLEEPER.
+
+FOR CENTURIES THE LAMP
+HAS BURNED ITS OIL.
+THE LIGHT IS KILLING IT.""",
+    'THE BOTTOM': """FALENA WAS NOT YOUR ENEMY.
+SHE TAKES LIGHT TO GIVE IT
+TO THOSE WHO LOST THEIRS.""",
+    'NADIR': """THE FIRST KEEPER BUILT VESPER.
+HE WOULD KILL THE SLEEPER
+SOONER THAN LET THE LIGHT
+GO OUT.""",
+    'THE HEART': """SHORT, SHORT, LONG.
+IT WAS NEVER A WARNING.
+
+THE SLEEPER IS ASKING:
+IS ANYONE THERE?""",
+    '': """YOU PUT OUT THE LIGHT
+WITH YOUR OWN HANDS.
+THE SLEEPER IS SAFE.
+
+AND FOR THE FIRST TIME
+VESPER SEES THE DAWN."""
+}
 # the rooms where a lamp lights all the scenery, as the great lamp does: the furnace
 whole = {24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
@@ -238,3 +283,4 @@ changed = [n for n, r in enumerate(rooms) if r is not whole_world[n]]
 if changed:  # they have no story
     story = [(None, names[0])]
     hints = []
+    pages = {}

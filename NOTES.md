@@ -750,6 +750,25 @@ The keepers drew on the walls, in chalk, what they could not say aloud. chalk.py
   the room has some, with 1 in x if there is an eye. Kind 57 turns the cells of
   colour x into colour y: glows in world.py.
 
+THE STORY IN WORDS
+
+The first person who finished the game did not know what it was about. The walls
+and the scenery were not enough, so it is told as well, in eight short pages.
+
+- pages in world.py: one the first time she comes to a room, and one after the last
+  light, before the morning. The first is THE CLIFF, so it is the beginning too.
+  Who comes back by a code has seen her rooms, and is not told again.
+- THE CLIFF, who she is and why she goes in. KEEPER'S HOUSE, the statues were
+  keepers. THE GALLERY, just after the escape: Falena, and why go down. THE NEST, the
+  Sleeper and the oil. THE BOTTOM, what Falena did with the light. NADIR, the
+  First. THE HEART, what the signal asks. The end, what putting it out did.
+- A page says what happened and why. What to do is said by hints, in the room.
+- Black screen, cyan letters, a line every 12 frames, then SPACE. Any new push goes
+  on but left and right, which she holds as she comes in. The tune goes on, the night
+  does not count it, and the room is unpacked only after.
+- No mark is spent: a room that was seen is a mark already. The text is one packed
+  piece, read from BUF: leaf in room.asm. The tests turn the pages by themselves.
+
 STONE
 
 A room keeps only its scenery. The machine lays the stone on entry, from the
