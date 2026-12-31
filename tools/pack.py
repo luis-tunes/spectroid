@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2900, 4: 0x2900, 3: 0x2F00, 6: 0x3040}.get(b, 16384)
+full = lambda b: {7: 0x2700, 4: 0x2900, 3: 0x2D80, 6: 0x2E00}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -111,7 +111,8 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
             name(k + '_l')
             b, a, h, w = tab[-1]
             tab.append((b, a, h, w | 128 | (w & 32) * 2))
-f.write(f'WING EQU {put(np.packbits(np.vstack(WINGS),axis=1).tobytes(),(7,))[1]}\n')
+wb, a = put(np.packbits(np.vstack(WINGS), axis=1).tobytes(), (6, ))
+f.write(f'WING EQU {a}\nB_WING EQU {wb}\n')
 # in the air she is 6 cells by 5: for each row which are not empty, and those
 at = []
 for v in FLIES:
@@ -120,7 +121,7 @@ for v in FLIES:
         c = [np.packbits(v[y:y + 8, x:x + 8], axis=1).tobytes() for x in range(0, 48, 8)]
         d += bytes((sum(any(q) << 7 - i for i, q in enumerate(c)), )) + b''.join(
             q for q in c if any(q))
-    at.append(put(d, (7, ))[1])
+    at.append(put(d, (wb, ))[1])
 f.write(f'HIDDEN EQU {put(bytes(270),(7,))[1]}\n')  # and what she hides
 f.write('FLIES: dw ' + ','.join(str(at[i]) for i in (0, 1, 0, 2)) + '\n')
 # hot air, three cells wide
@@ -192,11 +193,15 @@ def need(s):
 
 rec = []
 used = sorted({z[0] for z in world.zones})
-size = len(used) * 1152
+packed = [zx0(rock.pack(k)) for k in used]
+size = sum(map(len, packed)) + 2 * len(used)
 SB = next(b for b in (6, 1, 3) if len(banks[b]) + size <= full(b))
 stone = 0xC000 + len(banks[SB])
-for k in used:
-    banks[SB] += rock.pack(k)
+a = stone + 2 * len(used)
+for d in packed:  # where each begins, and then all of them
+    banks[SB] += bytes((a & 255, a >> 8))
+    a += len(d)
+banks[SB] += b''.join(packed)
 low.write(f'STONE EQU {stone}\nB_STONE EQU {SB}\n')
 for n in range(len(world.rooms)):
     bits, at = z[f'b{n}'], z[f'a{n}']

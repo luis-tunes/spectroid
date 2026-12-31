@@ -1,4 +1,4 @@
-; Falena's picture, drawn. It is here because her own bank is a slow one: she must be in it.
+; Falena's picture, drawn. It is here to page what it draws, and goes back to her bank.
 wings:
 ; B rows more of the wings, or of nothing if she is on her way.
 .rows:  push bc
@@ -60,7 +60,11 @@ wings:
         add hl,de
         ld de,strip
         ld bc,4
+        ld a,B_WING
+        call setbank
         ldir
+        ld a,B_FAR
+        call setbank
         ld h,d
         ld l,e
         ld b,4
@@ -117,6 +121,8 @@ wings:
 ; Her cells at DE, colour A, into the room.
 .moth:  exx
         ld c,a
+        ld a,B_WING
+        call setbank
         call .block
         call .inks
         ld de,26
@@ -157,7 +163,8 @@ wings:
         exx
         pop bc
         djnz .crow
-        ret
+        ld a,B_FAR
+        jp setbank
 
 ; HL = her place in BG, and of that in ABASE.
 .block: ld a,(frow)

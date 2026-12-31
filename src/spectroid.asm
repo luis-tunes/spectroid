@@ -15,15 +15,15 @@ CELL    EQU $7900               ; what each cell is made of
 THINGS  EQU CELL+704
 TABLES  EQU $7C00
 BUF     EQU $A000
-FAR     EQU $E900               ; code in a bank, what is rare: it may call anything but
+FAR     EQU $E700               ; code in a bank, what is rare: it may call anything but
                                 ; what changes the bank, and may jump to that
 B_FAR   EQU 7
 SWIFT   EQU $E900               ; code in a fast bank, what runs every frame
-HYMN    EQU $EF00               ; and in a third
+HYMN    EQU $ED80               ; and in a third
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
-EVENTS  EQU $F040               ; and in a fourth
+EVENTS  EQU $EE00               ; and in a fourth
 B_EVENTS EQU 6
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five

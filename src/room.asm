@@ -282,16 +282,17 @@ rock:   ld a,B_STONE
         call setbank
         ld a,(where)
         call zoneof
-        ld b,(hl)
-        inc b
-        ld hl,STONE-1152
-        ld de,1152
-.zone:  add hl,de
-        djnz .zone
-        ld (.stone),hl
-        ld de,1024
+        ld l,(hl)
+        ld h,0
+        add hl,hl
+        ld de,STONE
         add hl,de
-        ld (.tops),hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld de,BUF               ; nothing is there yet
+        call dzx0_standard
         ld a,(where)            ; each room begins elsewhere in the picture
         ld c,a
         add a,a
@@ -323,8 +324,7 @@ rock:   ld a,B_STONE
         call isrock
         jr z,.body
         ld h,0
-.tops   EQU $+1
-        ld de,0
+        ld de,BUF+1024
         jr .from
 .body:  ld a,b
 .down   EQU $+1
@@ -340,8 +340,7 @@ rock:   ld a,B_STONE
         or l
         ld l,a
         ld h,0
-.stone  EQU $+1
-        ld de,0
+        ld de,BUF
 .from:  add hl,hl
         add hl,hl
         add hl,hl

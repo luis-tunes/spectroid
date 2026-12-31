@@ -13,7 +13,7 @@ at = [(int(b), int(a), 'sprites', n)
 at += [(eq['B_' + k[2:]], v, 'tunes', k[2:]) for k, v in eq.items() if k[:2] == 'T_']
 at += [(b, 49152, 'tunes', 'effects') for b in {eq['B_' + k[2:]]
                                                 for k in eq if k[:2] == 'T_'}
-       ] + [(eq['B_STONE'], eq['STONE'], 'stone', 'stone'), (7, eq['WING'], 'sprites', 'wing'),
+       ] + [(eq['B_STONE'], eq['STONE'], 'stone', 'stone'), (eq['B_WING'], eq['WING'], 'sprites', 'wing'),
             (3, eq['THIRD'], 'sprites', 'third'), (3, eq['EYES'], 'sprites', 'eyes')]
 r = re.findall(r'^ db (\d+)\n dw (\d+)', part('rooms').split('names:')[0], re.M)
 assert len(r) == 2 * len(world.rooms)

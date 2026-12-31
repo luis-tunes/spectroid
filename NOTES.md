@@ -262,8 +262,9 @@ and this text, in the same commit.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
 - Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops,
-  1152 bytes. Past its side the stone goes on 4 cells lower, so no floor repeats. The room's own pixels have none: the machine
-  lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
+  1152 bytes, packed, and unpacked in BUF when she comes in: 8 KB
+  became 5.6. Past its side the stone goes on 4 cells lower, so no floor repeats.
+  The room's own pixels have none: the machine lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
   the edges and thins the dim cells. lay in rock.py does the same.
 - Colours: rock, ledges and hot air bright, scenery not, paper black. Hot air is
   drawn as thin threads that rise, in the ink of the scenery.
@@ -365,14 +366,14 @@ MEMORY
 - light.asm comes right after that: what the lamp does. light goes there and back.
 - moves.asm runs from bank 3, right after first.asm: lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
-- The far code runs from the end of bank 7, E900 up: end.asm, words.asm, map.asm,
+- The far code runs from the end of bank 7, E700 up: end.asm, words.asm, map.asm,
   weight.asm and falena.asm. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
-- choir.asm runs from the end of bank 3, F000 up, in the same way, and first.asm after it.
-- events.asm runs from the end of bank 6, F040 up, its variables too. Go there with
+- choir.asm runs from the end of bank 3, ED80 up, in the same way, and first.asm after it.
+- events.asm runs from the end of bank 6, EE00 up, its variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
@@ -951,7 +952,7 @@ KNOWN
 - No room gives the wings any more. Their code may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 1.7 KB left, the fixed code 1 KB.
+- The banks have about 2.8 KB left, the fixed code 1 KB.
 - Falena's picture takes three frames to move in the air: where she was can be seen cut for
   a moment, over the lens above all.
 - Going into THE HEART, one cell of the wall may keep the wrong colour for a second.
