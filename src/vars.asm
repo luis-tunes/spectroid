@@ -92,7 +92,9 @@ gulp:   db 0                    ; frames until she can eat again
 strip:  ds 16
 again:  db 0                    ; her second time: see .return
 burn:   dw 0                    ; the lamp that is lit, see .lamps
-burnt:  db 0                    ; frames of it left
+burnt:  db 0                    ; frames of it left, once she drinks
+glint:  db 0                    ; frames left of one that a flame lit
+wisp:   dw 0                    ; and which it is
 sip:    db 0                    ; 1 on her way to it, 2 drinking
 deep:   db 0                    ; how steep she dives
 aimx:   db 0                    ; where she last saw light

@@ -516,12 +516,14 @@ The second meeting, in the same room. She is not beaten either: she gives it bac
 - She dives at the last light she saw, not at Alva: aimx, aimy. With the lamp out
   one walks away and she falls on an empty place. Dust goes there too.
 - h in world.py is a lamp that only she minds. Three of them, at places .lamps in
-  falena.asm knows. An ember lights one for 200 frames, long enough for her next dive.
+  falena.asm knows. An ember lights one, and it burns until she comes. A flame lights it
+  for half a second, and the game says what it needs: no shot at a lamp goes unanswered.
 - In the dark she goes to the lamp that burns, sits on it and drinks. Any light that
   hits her then sends a third back to the lens, and that lamp is spent. If nobody
-  does, it goes out and can be lit again. She has less patience each time: 112, 96
-  and 80 frames. While she sees Alva's lamp she never goes to another.
-- What a lamp is lives in its colour: $06 waits, $46 burns, $01 is spent.
+  does, it goes out and can be lit again. She has less patience each time: 160, 144
+  and 128 frames. While she sees Alva's lamp she never goes to another.
+- The first time each of the three keys it takes is said when it is wanted: U, P, J.
+- What a lamp is lives in its colour: $06 waits, $47 flares, $46 burns, $01 is spent.
 - Then she opens her wings where the lens was, magenta again, and is gone. The mark
   falena2 brings all the light back, opens the stone, and the lamp answers.
 - F must wait for !falena2 where both meetings are in the game, and nobody may come
@@ -644,7 +646,7 @@ All weapons are one lamp, and none runs out. light.asm holds them, in
 bank 4; light goes there and back, whatever bank is in. It must not draw.
 
 - FLAME, J: straight, eight ways, three in the air. Lights lamps.
-- EMBER, U: gathers for 20 frames while held, flies when let go. It is thrown
+- EMBER, U: gathers for 20 frames, held or not, and flies when let go: a touch is enough. It is thrown
   in an arc, slides down walls and lies burning for 96 frames until someone
   steps on it. One at a time, and it takes the place of a flame. She may walk,
   jump and shoot flames while it gathers. Breaks crusts, lights wicks.

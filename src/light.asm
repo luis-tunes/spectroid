@@ -9,8 +9,8 @@ trigger:
         ld a,(dark)
         or a
         jr z,.lit
-        ld a,c                  ; in the dark either key lights it first
-        and $88
+        ld a,c                  ; in the dark any key lights it first
+        and $98
         ret z
         push bc
         call rekindle
@@ -60,15 +60,15 @@ trigger:
         ld (gun),a
         ret
 
-; Let go: the ember flies if it has gathered enough.
+; Let go: the ember flies, as soon as it has gathered enough.
 throw:  ld a,(iy+ALIVE)
         cp 4
         ret nz
         ld hl,charge
         ld a,(hl)
-        ld (hl),0
         cp 40
-        jr c,drop
+        jp c,trigger.more
+        ld (hl),0
         ld (iy+ALIVE),2
         ld (iy+TIME),150
         call place

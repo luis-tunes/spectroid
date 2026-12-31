@@ -328,6 +328,9 @@ tsail:  db "  SAIL: HOLD K  ",1
 tsnuff: db " LAMP OUT: KEY P",1
         db "  P LIGHTS IT   ",1
         db " FALENA IS BACK ",0
+twisp:  db " NEEDS EMBER: U ",0
+tlure:  db "PUT OUT YOURS: P",0
+tsips:  db "  NOW SHOOT: J  ",0
 ttank:  db "   MORE LIFE    ",0
 tlift:  db "HOLD W: GO UP   ",0     ; by weight
         db "HOLD S: GO DOWN ",0

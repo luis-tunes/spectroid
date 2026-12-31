@@ -395,10 +395,14 @@ falena: ld ix,foe0
         jr z,.sips
         ld a,2
         ld (sip),a
+        ld a,(bosshp)
+        or a
+        ld de,tsips
+        call z,tell
         ld a,(bosshp)           ; less time each time
         add a,a
         neg
-        add a,112
+        add a,160
         ld (burnt),a
 .sips:  pop hl
         ld (ix+SPR),S_FAL0
@@ -431,8 +435,6 @@ falena: ld ix,foe0
         jr z,.her
         ld a,1
         ld (sip),a
-        ld hl,burnt
-        ld (hl),255
         ld hl,(burn)
         ld a,(hl)
         sub 12
@@ -485,14 +487,24 @@ falena: ld ix,foe0
         djnz .wick
         ret
 
-; The lamps, and what she does with one.
+; The lamps, and what she does with one. Lit, it burns until she comes.
 .seek:  ld a,(burn+1)
         or a
         jr z,.dull
-        ld a,(sip)              ; hit while she drinks: she gives it back
+        ld hl,foe1+LIFE
+        ld (hl),200
+        ld a,(clock)            ; the fire on it
+        and 4
+        ld a,S_EMBER0
+        jr z,$+4
+        ld a,S_EMBER1
+        ld (foe1+SPR),a
+        ld a,(sip)
         cp 2
-        jr nz,.burns
-        ld a,(ix+LIFE)
+        jr nz,.dull
+        xor a                   ; she is over it now
+        ld (foe1+ALIVE),a
+        ld a,(ix+LIFE)          ; hit while she drinks: she gives it back
         cp 200
         jr nc,.burns
         ld hl,bosshp
@@ -504,8 +516,8 @@ falena: ld ix,foe0
         jr .out
 .burns: ld hl,burnt
         dec (hl)
-        ret nz
-        ld hl,sfxland
+        jr nz,.dull
+        ld hl,sfxsnuff
         ld a,$06
 .out:   call sound
         ld de,(burn)
@@ -513,16 +525,28 @@ falena: ld ix,foe0
         xor a
         ld (burn+1),a
         ld (sip),a
-        ret
-.dull:  ld a,(shot2+ALIVE)      ; an ember, in the air or lying
-        and $FE
-        cp 2
-        ret nz
-        ld hl,(shot2+X-1)
-        ld a,h
+        ld (foe1+ALIVE),a
+.dull:  ld hl,glint             ; what a flame lit goes out
+        ld a,(hl)
+        or a
+        jr z,.shots
+        dec (hl)
+        ld de,(wisp)
+        ld a,$06
+        call z,.glow
+.shots: ld iy,shot0
+        call .shot
+        ld iy,shot1
+        call .shot
+        ld iy,shot2
+.shot:  ld a,(iy+ALIVE)         ; a flame, or an ember, in the air or lying
+        dec a
+        cp 3
+        ret nc
+        ld a,(iy+X)
         add a,4
         ld b,a
-        ld a,(shot2+Y)
+        ld a,(iy+Y)
         add a,4
         ld c,a
         ld hl,.lamps
@@ -539,28 +563,65 @@ falena: ld ix,foe0
         inc hl
         ld h,(hl)
         ld l,a
-        ld a,(hl)               ; spent?
+        ld a,(hl)               ; does it wait?
         sub $06
         jr nz,.no
-        ld hl,14<<8|14
+        ld hl,16<<8|18
         call near
         jr .not
 .no:    or a
 .not:   pop hl
-        jr c,.kindled
+        jr c,.struck
         ld de,5
         add hl,de
         jr .each
-.kindled:
-        ld (burn),hl
+.struck:
         ex de,hl
-        ld a,200
-        ld (burnt),a
-        ld a,1
-        ld (shot2+TIME),a
-        ld hl,sfxhit
+        ld a,(iy+ALIVE)
+        ld (iy+TIME),1
+        dec a                   ; a flame does not hold, nor does a second fire
+        jr z,.wisp
+        ld a,(burn+1)
+        or a
+        jr nz,.wisp
+        ld (burn),de
+        ld hl,foe1
+        ld (hl),BOSS            ; none of the creatures: only a fire to see
+        ld a,(de)
+        sub 4
+        ld (foe1+X),a
+        inc de
+        ld a,(de)
+        dec de
+        sub 8
+        ld (foe1+Y),a
+        ld a,$46
+        ld (foe1+INK),a
+        push de
+        ld a,(bosshp)
+        or a
+        ld de,tlure
+        call z,tell
+        pop de
+        ld hl,sfxburn
         call sound
         ld a,$46
+        jr .glow
+.wisp:  ld a,(glint)
+        or a
+        ret nz
+        ld a,24
+        ld (glint),a
+        ld (wisp),de
+        push de
+        ld de,twisp
+        ld a,(burn+1)
+        or a
+        call z,tell
+        pop de
+        ld hl,sfxlight
+        call sound
+        ld a,$47
 ; Colour A for the lamp at DE, here and on the screen.
 .glow:  inc de
         inc de

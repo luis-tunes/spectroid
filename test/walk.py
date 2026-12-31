@@ -1102,10 +1102,12 @@ def arms(w):
             g.put('foe0', life, 28)
 
     set()
-    [w.f('A') for _ in range(10)]
-    w.f('')
-    w.f('')
-    assert g.b('shot2') == 0, 'thrown too soon'
+    w.f('A')
+    [w.f('') for _ in range(18)]
+    assert g.b('shot2') == 4, 'thrown too soon'
+    [w.f('') for _ in range(4)]
+    assert g.b('shot2') == 2, 'let go early, it never flew'
+    set()
     throw(w)
     assert g.b('shot2') == 2
     n = 0
@@ -1169,9 +1171,7 @@ def arms(w):
     w.f('')
     w.f('A')
     w.f('A')
-    assert g.b('shot2') == 0, 'an ember in the dark'
-    w.f('F')
-    assert not g.b('dark')
+    assert g.b('shot2') == 4 and not g.b('dark'), 'the ember does not light her lamp'
     at = sym['THINGS']
     cell = lambda c, r: sym['CELL'] + r * 32 + c
     line = [(13, 17), (13, 16),
