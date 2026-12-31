@@ -125,11 +125,25 @@ SALT
   door is stone and opens when the Choir answers. Its hot air comes with the
   fight and is not in world.py.
 - THE SKULL lies behind glass: a tank for who comes back with the gleam.
-- SALT CHIMNEY goes up to THE FALL, a round trip. Until the next zone is
-  drawn, its east door leads to the old TURBINE.
+- SALT CHIMNEY goes up to THE FALL, a round trip, and east to THE PRESS.
 - One creature a room: the singer in THE GALLERY, the crab in SALT TREE, the
   urchin in SALT CHIMNEY. The statue of SALT TREE wakes in the light.
 - Glass shines on each side by its own cell, for THE BELL has it on one side only.
+
+THE PRESS
+
+- Cold when she comes: no hot air anywhere, so nothing goes up. THE FURNACE has the
+  case and wick of WICKWORKS once more, and its mark, furnace, brings the air to
+  the whole zone and to THE GATE, where a tank has been out of reach from the start.
+- The gleam lies in GLASSWORKS, whose glass is the way back to THE FALL. It opens the
+  flue of THE FURNACE too, and the keeper of PIPEWORKS.
+- THE RIBS and OIL CISTERN end in rock above until Pitch is drawn. The way on is, for
+  now, east out of the flue, to the old ENGINE.
+- One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE
+  TURBINE, by the far wall, so they never blow over the hole.
+- No lamp that keeps her place stands where anything reaches her: she wakes there. The
+  step in WICKWORKS turns the loose wheel back, and the lamp of the zone is in
+  PIPEWORKS, away from the stove.
 
 FORMATS
 
@@ -540,6 +554,6 @@ KNOWN
 
 NEXT
 
-- The Press, in place of TURBINE and SHRINE OF GLEAM. The game stays
+- Pitch, in place of ENGINE, and then Nadir. The game stays
   whole at every step: old rooms go as the zone that replaces them comes.
 - Then the other zones, one playable step at a time.
