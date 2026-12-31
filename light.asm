@@ -450,6 +450,7 @@ ember:  dec (ix+TIME)
 .ground:
         ld a,c                  ; ground, if there is none over it
         sub 8
+        jr c,.wall              ; nor does it lie above the room
         ld c,a
         call cellat
         call stops
