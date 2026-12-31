@@ -1729,7 +1729,7 @@ def hints(w):
         got = at(name, 8, *marks, x=124, y=100)
         assert got == want, (name, got, want)
     g.put('flee', 1)  # no time for it
-    assert at('WICKWORKS', 4) == ''
+    assert at('WICKWORKS', 4).startswith('RUN WEST')
     print('the rooms tell their keys')
 
 def pictures(w):

@@ -24,8 +24,17 @@ def begin(g=None):
     assert g.b('flee') == 1, 'it does not begin'
     return w
 
-def var(g, n):
-    return g.z.memory.banks[sym['B_EVENTS']][sym[n] - 0xC000]
+def var(g, n, i=0):
+    return g.z.memory.banks[sym['B_EVENTS']][sym[n] - 0xC000 + i]
+
+def said(g, row=22):
+    """What is written in the middle of a row, read off the screen with the letters of the ROM."""
+    out = ''
+    for c in range(8, 24):
+        p = [g.m[0x4000 + ((row & 24) << 8) + (y << 8) + ((row & 7) << 5) + c] for y in range(8)]
+        out += next((chr(n) for n in range(32, 127)
+                     if [v | v >> 1 for v in (g.m[0x3C00 + n * 8 + y] for y in range(8))] == p), '?')
+    return out
 
 def escape(w, pause=0):
     g = w.g
@@ -36,7 +45,16 @@ def escape(w, pause=0):
 def run(pause):
     w = begin()
     g = w.g
+    step = w.f
+    def look(*a):
+        step(*a)
+        if g.b('flee') == 1 and w.n % 7 == 0:
+            r = g.b('where')
+            assert said(g).startswith(('VESPER', 'RUN WEST') if r == START else 'RUN WEST'
+                                      if r == 10 else 'RUN DOWN'), (r, said(g))
+    w.f = look
     assert escape(w, pause), ('she does not get out', w.n, g.pos)
+    w.f = step
     left = 12 - var(g, 'spent')
     n = w.n
     assert g.mark('fled') and g.b('where') == world.near[LAST][1] and g.b(
@@ -60,9 +78,11 @@ def still(_):
     when = []
     tunes = []
     was = 0
-    paused = False
+    lines = []
+    signs = {(16, c) for c in (5, 4, 3)}
     while g.b('flee') == 1:
         w.f('')
+        g.put('hp', 5)  # the stones that look for her are for another test
         assert w.n < 1700
         if var(g, 'spent') != was:
             was += 1
@@ -70,18 +90,20 @@ def still(_):
             when.append(w.n)
         p = g.b('playing') + 256 * g.b('playing', 1)
         if p not in tunes: tunes.append(p)
-        dark = [
-            g.m[sym['ABASE'] + i] for i in range(64, 64 + 32 * (was + was // 3))
-            if g.m[sym['CELL'] + i] == 0
-        ]
-        assert not any(c & 7 and not c & 64 for c in dark), ('no night', was)
+        l = said(g)
+        if l not in lines: lines.append(l)
+        assert {g.m[sym['ABASE'] + r * 32 + c] for r, c in signs} <= {0x46, 0x70}, 'no signs'
         assert sum(g.m[sym['ABASE'] + 4 + 2 * i] & 7 == 6 for i in range(12)) == 12 - was
     bars = [round((n - when[0]) / 96) + 1 for n in when]
     assert bars == [1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 16], bars
     assert tunes == [sym[f'T_ESCAPE{i}']
                      for i in (1, 2, 3, 4)] and g.b('over') == 2 and var(g, 'spent') == 12
+    assert lines == ['VESPER COLLAPSES'] + [f'RUN WEST <<<  {n:02}' for n in range(29, -1, -1)], lines
     while g.b('over'):
         w.f('')
+        if g.b('wait') > 10 and g.b('over'):
+            assert said(g, 10).strip() == 'OUT OF TIME', said(g, 10)
+            assert {g.m[0x5800 + i] for i in range(328, 344)} == {0x57}
     w.f('')
     assert g.b('where') == START and g.b('flee') == 1 and var(
         g, 'spent') == 0 and g.b('hp') == g.b('maxhp'), 'no second try'
@@ -124,6 +146,69 @@ def falls(_):
     w.f('')
     assert var(g, 'spent') <= b + 1, 'the lamps go in the pause'
     return 'stones fall, hurt and leave no trace'
+
+def goes(_):
+    """Each room goes its own way: what is left of its scenery, second by second."""
+    out = []
+    for r, x, y in ((11, 200, 116), (10, 226, 116), (9, 226, 116), (12, 80, 4)):
+        w = begin()
+        g = w.g
+        g.visit(r, x, y)
+        ink = lambda: {
+            i for i in range(64, 576)
+            if g.m[sym['CELL'] + i] == 0 and g.m[sym['ABASE'] + i] & 7 == 3
+        }
+        rock = [g.m[sym['CELL'] + i] for i in range(704)]
+        all = ink()
+        n = 0
+        rows = []
+        while len(ink()) > len(all) / 2:
+            w.f('')
+            n += 1
+            assert n < 1200, (r, 'stays whole')
+        gone = [i // 32 for i in all - ink()]
+        rows = sum(gone) / len(gone) - sum(i // 32 for i in all) / len(all)
+        out.append((r, n, round(rows, 1)))
+    assert out[1][2] > 1 and out[3][2] < -1 and abs(out[0][2]) < 2, out
+    return f'half of it is gone, room, frames, how far down: {out}'
+
+def astray(_):
+    """If she finds another way, the line says so and the time runs on."""
+    w = begin()
+    g = w.g
+    g.visit(world.names.index('GREAT COG'), 60, 100)
+    for _ in range(1700):
+        w.f('')
+        g.put('hp', 5)
+        if g.b('flee') != 1: break
+        assert said(g).startswith('TURN BACK'), said(g)
+    assert g.b('over') == 2
+    return 'astray: turn back'
+
+def stays(_):
+    """Who stays is looked for: a stone over her head, that breaks and leaves the room as it was."""
+    out = []
+    for r, x in ((11, 100), (9, 24), (12, 20)):
+        w = begin()
+        g = w.g
+        g.visit(r, x, 116)
+        w.f('')
+        room = lambda: [bytes(g.m[sym[a] + i] for i in range(n)) for a, n in (('BG', 5632), ('CELL', 704))]
+        old = room()
+        n = 0
+        g.put('hp', 5)
+        while g.b('hp') == 5:
+            w.f('')
+            n += 1
+            assert n < 900, (r, 'nobody looks for her')
+        for _ in range(200):
+            g.put('hp', 5)
+            w.f('')
+        while any(var(g, 'stones', 8 * i) for i in range(4)):
+            w.f('')
+        assert r != 12 or room() == old, 'traces'  # elsewhere others fall too, and stay
+        out.append(n)
+    return f'found after {out} frames'
 
 def ways(_):
     """However much has fallen there is a way on, from the way in and from wherever she may stand."""
@@ -214,5 +299,6 @@ if __name__ == '__main__':
     Game()
     with Pool(4) as p:
         for l in p.imap(one,
-                        ((run, 0), (run, 10), (still, 0), (falls, 0), (great, 0), (ways, 0))):
+                        ((run, 0), (run, 10), (still, 0), (falls, 0), (great, 0), (ways, 0),
+                         (goes, 0), (stays, 0), (astray, 0))):
             print(l, flush=True)

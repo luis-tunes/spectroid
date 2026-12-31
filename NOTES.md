@@ -357,7 +357,7 @@ MEMORY
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
 - choir.asm runs from the end of bank 3, F080 up, in the same way, and first.asm after it.
-- events.asm runs from the end of bank 6, F700 up, its variables too. Go there with
+- events.asm runs from the end of bank 6, F300 up, its variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
@@ -579,10 +579,24 @@ into the dark. events.asm does it while flee is not 0; flight and falls in world
   bars 1, 2 and 4 of each tune, escape1 to escape4, so each plays once, whole. 16 bars,
   31 seconds. The plan said 36, three a lamp; this way the lamps keep the music.
 - Each lamp has its note, A F D, an octave lower every three. The next one gutters.
-- With each lamp the night comes down a row or two over the scenery. Rock, ledges and
-  Alva stay as bright as ever.
-- The last lamp takes her as any fall does, and she tries again from THE LENS with
-  twelve lamps. No lamp of Vesper answers on the way, so there is no other place.
+- The first person to play it stood still in THE LENS and died: nothing said run. So the
+  last row says VESPER COLLAPSES for three beats, then RUN WEST or RUN DOWN and the
+  beats left, about a second each, yellow and with a tick under eleven. TURN BACK in any
+  other room. While flee is 1
+  the row is for this alone. Three signs before the way out light one after the other.
+- Each room goes its own way, and the night of before is gone: the lens breaks bit by
+  bit, WICKWORKS burns from the ground up, the rope parts in the middle, the
+  counterweight goes from the top down. Then the rock loses its colour in the same
+  order. The top of the floor and the ledges keep theirs: she must see where she runs.
+- Blasts: a ring of light, the border and the ground with it, sooner and sooner. They
+  hurt nobody. Red is still what hurts: the stones.
+- Who stays eight beats in a room is looked for: a stone over her head every two beats.
+  It breaks on whatever it meets, so it never shuts a way. Under a ledge, or where the
+  ceiling is open, she is safe from it, not from the clock.
+- The last lamp: all is white and cools, once, with no flicker for the sake of who must
+  not see one; then OUT OF TIME in the middle while the dark closes. flee is 16 then.
+  She tries again from THE LENS with twelve lamps. No lamp of Vesper answers on the way,
+  so there is no other place.
 - In the pause the clock waits, but for a bar.
 - It ends in the room under COUNTERWEIGHT, with the mark fled. The music is cut in the
   middle of the fall, there is wind, and the zone's tune comes when her feet touch.
@@ -595,8 +609,8 @@ into the dark. events.asm does it while flee is not 0; flight and falls in world
 - Heaps need rock in rows 1 and 19 of their columns: that is what they are made of.
 - Whatever has fallen, there is a way on from every place. make flee proves it.
 - One stone moves a frame, for four cells cost a fifth of it.
-- A robot that knows the way takes 9 seconds, and 11 stopping to look. Nobody has
-  played it by hand. If it is too easy, let the lamps go every half bar.
+- A robot that knows the way takes 8 seconds, and 11 stopping to look. If it is too easy,
+  let the lamps go every half bar.
 - make flee builds build/flee/spectroid.tap, which begins as she goes.
 - The great lamp of THE LANTERN has no lens now. The first time she comes back it burns,
   goes out, says short, short, long once more with the notes A F D, and is out for good,

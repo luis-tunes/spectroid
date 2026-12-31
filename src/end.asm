@@ -10,7 +10,7 @@ ending: ld ix,hero
         ld (wait),a
         ld a,(over)
         cp 3
-        jr z,.still
+        jp z,.still
         ld a,(wait)
         cp 99
         jr nz,.dim
@@ -20,8 +20,10 @@ ending: ld ix,hero
 .grey:  ld (hl),0
         add hl,de
         djnz .grey
+        ld a,(flee)             ; no time was left: that is said already
+        and 16
         ld de,tfail
-        call tell
+        call z,tell
         ld a,(wait)
 ; The dark closes on the hero, a ring of cells every other frame.
 .dim:   rra
@@ -64,7 +66,15 @@ ending: ld ix,hero
         add hl,de
         pop de
         djnz .row
-        ld (ix+SPR),S_HURT
+        ld a,(flee)             ; the reason stays
+        and 16
+        jr z,.hurt
+        ld hl,$5800+10*32+8
+        ld b,16
+.why:   ld (hl),$57
+        inc hl
+        djnz .why
+.hurt:  ld (ix+SPR),S_HURT
         ld a,(clock)
         and 4
         ret z

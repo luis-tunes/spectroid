@@ -283,7 +283,6 @@ BASICS  EQU $-basics
 tend:   db "  IT IS MORNING "
 ; What tell says: 16 letters, and 1 if the next line comes after.
 tfail:  db "YOUR LIGHT FAILS",0
-tflee:  db "VESPER GOES DARK",0
 tlamp:  db "LIT: RETURN HERE",0
 tshoot: db "  SHOOT: KEY J  ",1
         db "AIM: W UP S DOWN",1

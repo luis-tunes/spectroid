@@ -80,10 +80,11 @@ def screen(g):
     base = slab(g, sym['ABASE'], 704)
     cell = slab(g, sym['CELL'], 704)
     ok = boxes(g)
-    # red warns that it falls
+    # red warns that it falls; in the blasts and the glass there is light behind
     d = [(i >> 5, i & 31) for i in range(704)
          if scr[6144 + i] != base[i] and cell[i] != 5 and (i >> 5, i & 31) not in ok
-         and not (g.b('flee') == 1 and scr[6144 + i] == 0x42 and cell[i] in (1, 2))]
+         and not (g.b('flee') == 1 and (scr[6144 + i] & 0x38
+                                        or scr[6144 + i] == 0x42 and cell[i] in (1, 2)))]
     if d: raise Bad(f'a colour is left on the screen at {d[:6]}')
 
 def body(g):

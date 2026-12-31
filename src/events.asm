@@ -3,7 +3,8 @@
 ; but what changes the bank, and may jump to that.
 
 ; flee: 0 nothing, 1 the lamps go out, 128 she falls, out of it,
-;       2 the great lamp goes out, 4 the sea lifts her, 8 the last light asks.
+;       2 the great lamp goes out, 4 the sea lifts her, 8 the last light asks,
+;       16 no time is left.
 NOTE    EQU $5B28               ; in the printer's buffer: a sound two frames long
 HIDES   EQU $5B30               ; and what each stone hides, 10 bytes a cell
 LAMPS   EQU 12
@@ -19,11 +20,9 @@ flight: ld ix,stones
 .none:  ld (ix+0),d
         add ix,de
         djnz .none
-        ld a,2
-        ld (night),a
         ld hl,flee
         ld a,(hl)
-        and $F5                 ; she left before it was over: again, then
+        and $E5                 ; she left before it was over: again, then
         ld (hl),a
         ld a,M_RISE
         call marked
@@ -52,6 +51,7 @@ flight: ld ix,stones
         ld (spent),hl
         ld a,l
         ld (bell),a
+        ld (doom),a
         dec a
         ld (heard),a
         ld a,116
@@ -60,9 +60,14 @@ flight: ld ix,stones
         ld hl,T_ESCAPE1
         call play
         call .on
-        ld de,tflee
-        ld hl,tell
-        jp afar
+        ld a,1                  ; the first blast is the lens itself
+        ld (bangs),a
+        ld a,16
+        ld (bx),a
+        ld a,8
+        ld (by),a
+        ld hl,sfxwake
+        jp sound
 ; Who falls comes back to this room, at height A.
 .back:  ld (campy),a
         ld a,(hero+X)
@@ -127,7 +132,7 @@ flight: ld ix,stones
         pop af
         dec a
         jp p,.each
-        jr dusks
+        jp signs
 ; HL = the frames of a cue of this room. One with no place has fallen already, that high.
 .ready: res 7,(hl)
         dec hl
@@ -199,53 +204,6 @@ flight: ld ix,stones
         pop bc
         pop af
         ret
-; Night comes down from the top: the scenery goes, as far as the lamps have gone.
-dusks:  ld a,(spent)
-        ld b,2
-.third: sub 3
-        jr c,.sum
-        inc b
-        jr .third
-.sum:   ld a,(spent)
-        add a,b
-        ld c,a                  ; the first row it spares
-        ld hl,night
-        ld b,(hl)
-        ld (hl),a
-.row:   ld a,b
-        cp c
-        ret nc
-        push bc
-        ld c,0
-        ld a,high ABASE
-        call cellof
-        ld b,32
-.cell:  ld a,(hl)
-        bit 6,a
-        jr nz,.no
-        ld e,l
-        ld a,h
-        add a,high CELL-high ABASE
-        ld d,a
-        ld a,(de)
-        or a
-        jr nz,.no
-        ld c,(hl)
-        ld (hl),a
-        ld a,d
-        sub high CELL-$58
-        ld d,a
-        ld a,(de)
-        cp c                    ; someone stands there
-        jr nz,.no
-        xor a
-        ld (de),a
-.no:    inc hl
-        djnz .cell
-        pop bc
-        inc b
-        jr .row
-
 ; Lamp A in its colour. Leaves B, C and L at its cell.
 gutter: ld hl,spent
         cp (hl)
@@ -512,7 +470,10 @@ fleeing:
         jr z,.alive
         ld (hl),0
         ret
-.alive: ld a,(bars)
+.alive: ld a,(doom)
+        or a
+        jp nz,finale
+        ld a,(bars)
         ld hl,heard
         cp (hl)
         ld (hl),a
@@ -561,6 +522,10 @@ fleeing:
         call gutter.ink
 .steady:
         call toll
+        call alarm
+        call arrows
+        call bang
+        call decay
         call watch
         xor a
         ld (busy),a
@@ -575,6 +540,647 @@ fleeing:
         pop bc
         djnz .stone
         ret
+
+; ---- what she sees of it: where to go, how long, and Vesper going
+
+; The room as she comes in: its arrows, and how it will go.
+signs:  xor a
+        ld (bangs),a
+        ld (stay),a
+        ld (gone1),a
+        ld (shard+1),a
+        ld (named),a            ; the last row is for this
+        dec a
+        ld (tolled),a
+        ld a,30
+        ld (fuse),a
+        call sign
+        ld a,(hl)
+        ld (kind),a
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        ld a,b
+        or a
+        jp z,alarm
+        ld e,(hl)               ; one more column, or row
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld a,3
+.each:  push af
+        push hl
+        push de
+        ld a,b
+        add a,high BG
+        ld d,a
+        ld e,c
+        push bc
+        ld b,8
+.line:  ld a,(hl)
+        srl a
+        or (hl)
+        ld (de),a
+        inc hl
+        ld a,e
+        add a,32
+        ld e,a
+        djnz .line
+        pop bc
+        call settle
+        pop de
+        ld a,c
+        add a,e
+        ld c,a
+        ld a,b
+        add a,d
+        ld b,a
+        pop hl
+        pop af
+        dec a
+        jr nz,.each
+        call arrows.now
+        jp alarm
+; HL = what is known of this room.
+sign:   ld a,(where)
+        ld hl,rooms4-SIGN
+        ld de,SIGN
+.next:  add hl,de
+        cp (hl)
+        jr z,.this
+        bit 7,(hl)              ; the last: she went astray
+        jr z,.next
+.this:  inc hl
+        ret
+SIGN    EQU 8
+SHATTER   EQU 0
+FIRE    EQU 1
+ROPE    EQU 2
+CRUMBLE    EQU 3
+WEST    EQU $3DE0               ; < and v, as the ROM draws them
+DOWN    EQU $3FB0
+; room, how it goes, the first arrow, from there to the next, its picture
+rooms4: db FLIGHT,SHATTER,5,16,-1,0
+        dw WEST
+        db WICKS,FIRE,4,16,-1,0
+        dw WEST
+        db ROPES,ROPE,8,14,0,1
+        dw DOWN
+        db DROPS,CRUMBLE,22,14,0,1
+        dw DOWN
+        db 255,FIRE,0,0,0,0     ; no arrows
+        dw 0
+
+; They light one after the other, the way she must go.
+arrows: ld a,(clock)
+        and 7
+        ret nz
+.now:   call sign
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        ld a,b
+        or a
+        ret z
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld a,(clock)
+        rrca
+        rrca
+        rrca
+        and 3
+        ld l,a
+        ld h,3
+.each:  push hl
+        ld a,l
+        or a
+        ld l,$46                ; signs, black on yellow
+        jr nz,$+4
+        ld l,$70
+        push de
+        ld e,l
+        ld a,high ABASE
+        call cellof
+        ld d,(hl)               ; as it was
+        ld (hl),e
+        ld a,h
+        sub high ABASE-$58
+        ld h,a
+        ld a,(hl)
+        cp d
+        jr nz,$+3               ; someone stands there
+        ld (hl),e
+        pop de
+        ld a,c
+        add a,e
+        ld c,a
+        ld a,b
+        add a,d
+        ld b,a
+        pop hl
+        dec l
+        dec h
+        jr nz,.each
+        ret
+
+; Twice a bar: what to do, and how long there is to do it.
+alarm:  ld a,(past)
+        inc a
+        jr z,.at
+        dec a
+        add a,a
+        ld b,a
+        ld a,(beat)
+        cp 48
+        ccf
+        ld a,b
+        adc a,0
+.at:    ld hl,tolled
+        cp (hl)
+        ret z
+        ld (hl),a
+        ld hl,stay
+        inc (hl)
+        ld c,a
+        ld a,(where)
+        cp FLIGHT
+        jr nz,.way
+        ld a,c
+        cp 3
+        ld hl,tfalls
+        jp c,notice
+.way:   ld a,2*16               ; about a second each
+        sub c
+        push af
+        ld hl,secs
+        ld (hl),"0"-1
+.tens:  inc (hl)
+        sub 10
+        jr nc,.tens
+        add a,10+"0"
+        inc hl
+        ld (hl),a
+        call sign
+        ld de,6
+        add hl,de               ; the picture says which way
+        ld a,(hl)
+        cp high WEST
+        ld hl,twest
+        jr z,.write
+        cp high DOWN
+        ld hl,tdown
+        jr z,.write
+        ld hl,tback
+.write:
+        ld b,14
+        call notice.some
+        ld hl,secs
+        ld b,2
+        call print
+        pop af
+        cp 11
+        ld c,$57
+        jr nc,.tint
+        rra
+        ld hl,sfxjump
+        call sound
+        jr c,.tint
+        ld c,$72
+.tint:  call notice.tint
+        ld a,(stay)             ; who stays is looked for
+        cp 8
+        ret c
+        rra
+        ret c
+; A stone over her head, that breaks on whatever it meets.
+hunt:   ld a,(hero+X)
+        add a,4
+        rrca
+        rrca
+        rrca
+        and 31
+        cp 27
+        jr c,$+4
+        ld a,26
+        ld c,a
+        ld b,1
+        ld a,high CELL
+        call cellof
+        ld a,ROCK
+        cp (hl)
+        ret nz
+        inc hl
+        cp (hl)
+        ret nz
+        inc hl
+        cp (hl)
+        ret nz
+        ld hl,prey
+        ld (hl),40
+        inc hl
+        ld (hl),c
+        dec hl
+        ld a,1
+        ld (rage),a
+        call loose
+        xor a
+        ld (rage),a
+        ret
+; The 16 letters at HL on the last row, white on red.
+notice:   ld b,16
+        call .some
+        ld c,$57
+.tint:  ld hl,$5800+22*32+8
+        ld b,16
+.l:     ld (hl),c
+        inc hl
+        djnz .l
+        ret
+.some:  ld de,22<<8|8
+        jp print
+
+; A = any number.
+chance: push hl
+        ld hl,dice
+        ld a,r
+        add a,(hl)
+        rrca
+        ld (hl),a
+        pop hl
+        ret
+
+; Now here, now there, a ring of light. Sooner and sooner. It hurts nobody.
+bang:  ld a,(bangs)
+        or a
+        jr nz,.on
+        ld hl,fuse
+        dec (hl)
+        ret nz
+        ld a,(tolled)
+        neg
+        add a,40
+        add a,a
+        ld (hl),a
+        call chance
+        and 15
+        add a,8
+        ld (bx),a
+        call chance
+        and 7
+        add a,5
+        ld (by),a
+        ld a,1
+        ld (bangs),a
+        ld hl,sfxbreak
+        call sound
+        ld a,(air)
+        or a
+        jr nz,.on
+        ld a,3
+        ld (squat),a
+.on:    ld a,(clock)            ; half of it a frame
+        rra
+        ld a,(bangs)
+        jr c,.cool
+        ld c,$7F
+        call ring
+        ld c,$76
+        jr ring
+.cool:  ld hl,bangs
+        inc (hl)
+        cp 11
+        jr c,$+4
+        ld (hl),0
+        ld hl,.edge-1
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+        out ($FE),a
+        ld a,(bangs)
+        sub 3
+        jr nc,$+4
+        ld a,8                  ; it has just ended
+        ld c,0
+        jr ring
+.edge:  db 7,7,6,6,2,2,0,0,0,0,0
+; A circle A cells wide around the middle of it, in colour C, or as it was if C is 0.
+; A goes down one.
+ring:   push af
+        cp 9
+        jr nc,.none
+        ld hl,.rounds
+        ld e,a
+        inc e
+.find:  dec e
+        jr z,.at
+.skip:  bit 7,(hl)
+        inc hl
+        jr z,.skip
+        jr .find
+.at:    ld a,(hl)
+        ld d,a
+        res 7,d
+        push hl
+        call .four
+        ld a,d                  ; and across
+        ld d,e
+        ld e,a
+        call .four
+        ld e,d
+        pop hl
+        inc e
+        bit 7,(hl)
+        inc hl
+        jr z,.at
+.none:  pop af
+        dec a
+        ret
+; For each size, how far out it is 0, 1, 2 rows from the middle, up to the slant.
+.rounds:
+        db 128, 1,129, 2,130, 3,3,130, 4,4,131, 5,5,5,132, 6,6,6,5,132, 7,7,7,6,133, 8,8,8,7,7,134
+; D columns and E rows from the middle, all four ways.
+.four:  ld a,(by)
+        add a,e
+        call .two
+        ld a,(by)
+        sub e
+.two:   cp 22
+        ret nc
+        call .row
+        ld a,(bx)
+        add a,d
+        cp 32
+        call c,.cell
+        ld a,(bx)
+        sub d
+        cp 32
+        ret nc
+; Colour C for column A of the row HL is in, if nobody is there.
+.cell:  ld b,a
+        ld a,l
+        and $E0
+        or b
+        ld l,a
+        ld b,(hl)
+        ld a,h
+        sub high ABASE-$58
+        ld h,a
+        ld a,(hl)
+        cp b
+        jr z,.ours
+        and $38                 ; light from before
+        jr z,.no
+.ours:  ld a,c
+        or a
+        jr nz,$+3
+        ld a,b
+        ld (hl),a
+.no:    ld a,h
+        add a,high ABASE-$58
+        ld h,a
+        ret
+.row:   rrca
+        rrca
+        rrca
+        ld l,a
+        and 3
+        add a,high ABASE
+        ld h,a
+        ret
+; The same for the cell of row A, column D.
+dot:    call ring.row
+        ld a,d
+        jr ring.cell
+
+; The scenery goes, in each room its own way.
+; Then the rock itself loses its colour, row by row, and the floor is left.
+decay:  ld a,(kind)
+        or a
+        jr nz,.rows
+        call .glass
+        ld a,(tolled)
+        inc a
+        cp 13
+        ret c
+        ld hl,gone1
+        ld a,(hl)
+        or a
+        jr nz,.rows
+        ld (hl),17
+.rows:  ld a,(clock)
+        and 15
+        ret nz
+        ld hl,gone1
+        ld a,(hl)
+        cp 34
+        ret nc
+        inc (hl)
+        ld c,0
+        cp 17
+        jr c,$+4
+        ld c,$41
+        push af
+        call .row
+        call .paint
+        pop af
+        inc a
+        cp 17                   ; the next one burns
+        ret z
+        cp 34
+        ret z
+        call .row
+        ld c,$46
+.paint:        push bc
+        ld a,c
+        ld c,0
+        push af
+        ld a,high ABASE
+        call cellof
+        pop af
+        ld c,a
+        ld b,32
+.cell:  call .one
+        inc l
+        djnz .cell
+        pop bc
+        ret
+; B = the row that goes in turn A.
+.row:   cp 17
+        jr c,$+4
+        sub 17
+        ld b,a
+        ld a,(kind)
+        cp ROPE
+        ld a,b
+        jr z,.mid
+        jr c,.up
+        inc b                   ; from the top down
+        ret
+.up:    ld a,17                 ; from the ground up, as fire does
+        sub b
+        ld b,a
+        ret
+.mid:   rra                     ; it parts in the middle
+        ld b,a
+        jr c,.low
+        ld a,9
+        sub b
+        ld b,a
+        ret
+.low:   ld a,10
+        add a,b
+        ld b,a
+        ret
+; The cell at HL in ABASE in colour C, if it is scenery.
+.one:   ld a,(hl)
+        cp $47
+        ret z
+        or a
+        ret z
+        ld d,h
+        ld e,l
+        ld a,h
+        add a,high CELL-high ABASE
+        ld d,a
+        ld a,(gone1)
+        cp 18
+        ld a,(de)
+        jr c,.free
+        dec a                   ; ROCK
+.free:  or a
+        ret nz
+        ld a,d
+        sub high CELL-$58
+        ld d,a
+        ld a,(de)
+        cp (hl)
+        ld (hl),c
+        ret nz                  ; someone stands there
+        ld a,c
+        ld (de),a
+        ret
+; Glass: a piece shines, and is no more.
+.glass: ld a,(clock)
+        and 1
+        ret nz
+        ld a,(shard+1)
+        or a
+        ld b,a
+        ld a,(shard)
+        ld d,a
+        ld a,b
+        ld c,0
+        call nz,dot
+        call chance
+        and 15
+        add a,8
+        ld (shard),a
+        ld c,a
+        call chance
+        and 15
+        ld b,a
+        ld (shard+1),a
+        ld a,high ABASE
+        call cellof
+        push hl
+        ld a,(hl)
+        and $47
+        cp 1
+        pop hl
+        jr c,.miss
+        bit 6,a
+        jr nz,.miss
+        push bc
+        ld c,$7F
+        ld d,(hl)
+        call .shine
+        pop bc
+        ret
+.miss:  xor a
+        ld (shard+1),a
+        ret
+.shine: ld a,h
+        add a,high CELL-high ABASE
+        ld d,a
+        ld e,l
+        ld a,(de)
+        or a
+        jr nz,.miss
+        ld a,d
+        sub high CELL-$58
+        ld d,a
+        ld a,(de)
+        cp (hl)
+        ld (hl),0
+        ret nz
+        ld a,c
+        ld (de),a
+        ret
+
+; No time is left. All of it is white, and cools; then the dark closes, as ever. No
+; flicker: some eyes must not see that.
+finale: dec a
+        ld (doom),a
+        jr z,.over
+        rra
+        ret c
+        rra
+        rra
+        and 7
+        ld hl,.hues
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+        push af
+        rrca
+        rrca
+        rrca
+        and 7
+        out ($FE),a
+        pop af
+        ld hl,$5800
+        ld de,$5801
+        ld bc,703
+        ld (hl),a
+        ldir
+        ret
+.over:  out ($FE),a
+        ld hl,ABASE
+        ld de,$5800
+        ld bc,704
+        ldir
+        ld hl,tlate
+        ld de,10<<8|8
+        ld b,16
+        call print
+        ld a,16
+        ld (flee),a
+        ld a,2
+        ld (over),a
+        ld a,100
+        ld (wait),a
+        ret
+.hues:  db $52,$72,$76,$7E,$7F
+
+tfalls: db "VESPER COLLAPSES"
+twest:  db "RUN WEST <<<  "
+tdown:  db "RUN DOWN vvv  "
+tback:  db "TURN BACK     "
+tlate:  db "  OUT OF TIME   "
+secs:  db "00"
 
 ; Four bars a tune: a lamp goes at the second, the third and the end. Short, short, long.
 tock:   ld hl,past
@@ -609,17 +1215,13 @@ tock:   ld hl,past
         ld (knell),hl
         ld a,60
         ld (bell),a
-        call dusks
         ld a,(spent)
         cp LAMPS
         ret nz
-        ld a,2                  ; the last: the dark has her
-        ld (over),a
-        ld a,100
-        ld (wait),a
-        xor a
-        ld (flee),a
-        ret
+        ld a,40                 ; the last: Vesper goes, and she with it
+        ld (doom),a
+        ld hl,sfxhurt
+        jp sound
 
 ; The note of the lamp fades, a frame at a time, under any louder sound.
 toll:   ld hl,bell
@@ -737,6 +1339,8 @@ loose:  ld ix,stones
         djnz .free
         ret                     ; later, then
 .this:  ld (ix+6),e
+        ld a,(rage)
+        ld (ix+7),a
         ld a,(hl)
         ld (ix+0),a
         set 7,(hl)
@@ -899,7 +1503,10 @@ stone:  dec (ix+0)
         jr nz,.firm             ; may hang in the air, for her steps would miss it
         cp (ix+4)
         jr nz,.smash
-.firm:  call redo
+.firm:  ld a,(ix+7)
+        or a
+        jr nz,.smash
+        call redo
         ld hl,sfxhit
         call sound
         ld a,(air)              ; and the ground is felt
@@ -985,7 +1592,6 @@ sink:   ld a,b
         ld bc,32
         call trade
         pop bc
-        call faded
         ld a,high CELL
         call cellof
         push bc
@@ -1014,7 +1620,6 @@ back:   ld a,b
         ld a,(de)
         ld (hl),a
         inc de
-        call faded
         ld a,high CELL
         call cellof
         ld a,(de)
@@ -1071,15 +1676,6 @@ settle: push de
         ld (hl),d
         pop de
         ret
-; The scenery that comes back may have gone dark meanwhile.
-faded:  bit 6,(hl)
-        ret nz
-        ld a,(night)
-        dec a
-        cp b
-        ret c
-        ld (hl),0
-        ret
 ; (DE) to HL, HL to HL+BC, and that to (DE).
 trade:  ld a,(hl)
         ld (.held),a
@@ -1123,7 +1719,19 @@ past: db 0                   ; bars since it began, 255 none yet
 heard:  db 0                    ; the last bar it knows of
 bell:   db 0                    ; how long the note still sounds
 knell:  dw 0
-night:  db 0                    ; the first row the night has not reached
+tolled: db 0                    ; half bars gone when the line was last said
+stay:   db 0                    ; half bars in this room
+kind:   db 0                    ; how this room goes
+gone1:  db 0                    ; how far it has gone
+bangs:  db 0                    ; the blast: its age, 0 none
+bx:     db 0
+by:     db 0
+fuse:   db 0                    ; frames to the next
+shard:  dw 0                    ; column and row of the glass that breaks now
+doom:   db 0                    ; frames of the last blast of all
+rage:   db 0                    ; 1 for a stone that leaves nothing
+prey:   db 0,0,1,3              ; a cue of its own: frames, column, row, width
+dice:   db 1
 busy:   db 0                    ; a stone has moved in this frame
 cue:    dw 0
 verse:  dw 0                    ; of last3

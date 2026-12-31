@@ -23,7 +23,7 @@ HYMN    EQU $F080               ; and in a third
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
-EVENTS  EQU $F700               ; and in a fourth
+EVENTS  EQU $F300               ; and in a fourth
 B_EVENTS EQU 6
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five

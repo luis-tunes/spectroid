@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2A00, 4: 0x2900, 3: 0x3080, 6: 0x3700}.get(b, 16384)
+full = lambda b: {7: 0x2A00, 4: 0x2900, 3: 0x3080, 6: 0x3300}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -311,7 +311,7 @@ n, x, y = next(((n, r.index('q'), y) for n, (_, _, a) in enumerate(world.rooms)
 low.write(f'ASKS EQU {n}\nASKX EQU {x}\nASKY EQU {y}\n')
 low.write(f'DIAL EQU {world.dial}\n')
 low.write(
-    f'GREAT EQU {world.great}\nDEEP EQU {world.climb[0]}\nFIRSTUP EQU {world.climb[1]}\nFLIGHT EQU {world.flight[0]}\nHAVEN EQU {world.near[world.flight[1]][1]}\n'
+    f'GREAT EQU {world.great}\nDEEP EQU {world.climb[0]}\nFIRSTUP EQU {world.climb[1]}\nFLIGHT EQU {world.flight[0]}\nWICKS EQU 10\nROPES EQU 9\nDROPS EQU 12\nHAVEN EQU {world.near[world.flight[1]][1]}\n'
 )
 low.close()
 # a mark, or a room that has been seen, for that is a mark too
