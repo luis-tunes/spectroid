@@ -891,7 +891,7 @@ choir:  ld a,(lair)
         jp .moved
 .goal:  db 0
 .phase: db 0
-.rows:  db 8,5,7,3
+.rows:  db 8,6,7,6              ; no higher than a flame from a jump
 
 ; They bow, one a beat of the signal: the head goes down four lines.
 .bow:   ld hl,steps

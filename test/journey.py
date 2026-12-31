@@ -4,8 +4,9 @@ from robot import *
 def journey(w, show=lambda: None):
     g = w.g
     at = lambda n: g.b('where') == room(n)
+    w.f('')
     w.f('_')
-    assert not g.b('shot0'), 'shoots before the lamp'
+    assert g.b('shot0') == 9, 'no spark before the lamp'
     w.side('E', 'cliff')
     w.side('E', 'gate')
     w.near(40, 'the lamp to come back to')
@@ -271,9 +272,12 @@ def hymn(s, arm):
         if st in (1, 2, 3) and g.b(o) == 1 and g.b(o, 5) > 105 and y > 105 and abs(g.b(o, 3) + 4 - x - 12) < 36:
             s.up = s.n
             return 'Q'
-    if air and st == 1 and who & 2 and x > 120 and not g.b('gulp'):
-        return 'Q' + (arm or '_') * (t % 6 == 0 and 60 < y < 96)
-    if air and st in (1, 2): return 'Q' * (s.n - s.up < 16)
+    if air and st == 1 and who & 2 and 28 < t < 90 and s.up < s.n - 40:
+        if t > 54 or g.b('gulp'): return go(104)
+        return 'Q' + (arm or '_') * (t % 6 == 0 and 60 < y < 90)
+    if air and st in (1, 2):  # and a light for the high one on the way
+        return 'Q' * (s.n - s.up < 16) + (arm or '_') * (
+            who & 2 and st == 1 and t < 56 and not g.b('gulp') and t % 6 == 0 and y < 90 and g.b('face') < 128)
     # a shard, and then a note
     if st == 1 and who & 1 and t > 48 and g.b('orb2') == 1:
         return go(g.b('fcol') * 8 + (76 if g.b('orb2', 3) < g.b('fcol') * 8 + 66 else 36))
@@ -285,10 +289,10 @@ def hymn(s, arm):
         if t < 34: return d or ('O' if g.b('face') < 128 else '')
         return arm if t in (34, 35, 48) and g.b('face') > 127 else ''
     if st == 1 and who & 2:
-        if g.b('gulp') or t > 58: return go(110)  # from the air
-        d = go(140)
+        if g.b('gulp') or t > 58: return go(104)  # from the air
+        d = go(140 if t > 12 else 104)
         if not d and g.b('face') > 127: return 'P'
-        return d or 'Q' * (t > 33 and t % 2)
+        return d or 'Q' * (28 < t < 42 and t % 2)
     if st == 2: return go(168 if g.b('furl') == 72 else 116 if s.under else 60)
     if st == 3:
         d = go(168)

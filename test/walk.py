@@ -608,10 +608,10 @@ def heard(w):
     g.put('safe', 0)
     s, top = after('', 12)
     assert s == ['hurt'] and top <= 10, (s, top)
-    # once the bell has rung a wound is two, but not in the room of a boss
+    # a wound is one flame, before the bell and after it
     choir = sym['M_CHOIR']
     old = g.b('marks', choir >> 3)
-    for rung, lair, lost in ((0, 0, 1), (1, 0, 2), (1, 32, 1)):
+    for rung, lair, lost in ((0, 0, 1), (1, 0, 1), (1, 32, 1)):
         g.put('marks', old | rung << (choir & 7), choir >> 3)
         for n, v in (('hp', 5), ('safe', 0), ('stun', 0), ('lair', lair)):
             g.put(n, v)
@@ -848,7 +848,7 @@ def beings(w):
             g.m[i] = 0
         for i, v in enumerate((kind, x, y, *more, 255)):
             g.m[sym['THINGS'] + i] = v
-        for v in ('safe', 'stun', 'pace', 'air', 'dark', 'cool', 'gun', 'orb0', 'orb1', 'orb2'):
+        for v in ('safe', 'nipped', 'stun', 'pace', 'air', 'dark', 'cool', 'gun', 'orb0', 'orb1', 'orb2'):
             g.put(v, 0)
         g.put('hero', hx, 3)
         g.put('hero', 116, 5)
@@ -869,7 +869,9 @@ def beings(w):
     g.put('hero', 134, 3)
     run(20)
     assert g.b('hp') == 5, 'it bites asleep'
-    g.put('hero', 80, 3)
+    run(40)
+    assert g.b('hp') == 4, 'one can stand inside it'
+    put(15, 140, 128, 80, 'O')
     run(1, 'P')
     run(30)
     assert foe(3) == 140, 'no warning'
@@ -889,8 +891,9 @@ def beings(w):
         run(1)
         n += 1
     assert 60 < n < 400, ('it does not reach you', n)
-    run(2)
-    assert foe(11) == 5 or foe(8) == 0, 'it does not rest'
+    x = foe(3)
+    run(16)
+    assert foe(3) == x and foe(11) == 0x45, 'it does not stand for a moment'
     w.god = True
     put(15, 140, 128, 60)
     n = 0
@@ -947,8 +950,58 @@ def beings(w):
         for _ in range(40):
             run(1, k)
             assert (foe(3), foe(5), foe(11)) == (64, 16, 3), ('it does not stay', k)
+    contact(w, put)
     print('light wakes, turns, draws and drives away')
     deeper(w, put)
+
+def contact(w, put):
+    """Whoever hurts hurts whoever stays, again and again, and nobody is hurt at the door or by what is dark."""
+    g = w.g
+    for kind in (15, 16, 17, 20, 21, 24, 25, 26, 28):
+        put(kind, 60 if kind == 17 else 120, 20 if kind == 16 else 128, 56 if kind == 17 else 116)
+        g.put('hp', 9)
+        g.put('maxhp', 9)
+        g.put('dark', 50 * (kind in (20, 21)))  # her light would send them away
+        hits = []
+        for i in range(200):  # she goes back to it each time
+            was = g.b('hp')
+            x, h = g.b('foe0', 3), g.b('hero', 3)
+            w.f('' if g.b('stun') or abs(x - h) < 3 else 'P' if x > h else 'O')
+            if g.b('hp') < was: hits.append(i)
+        assert len(hits) >= 2 and g.b('foe0'), (kind, hits)
+        assert all(b - a >= 50 for a, b in zip(hits, hits[1:])), (kind, hits)
+        g.put('maxhp', 5)
+    # against a wall she is thrown over to the other side
+    put(20, 40, 128, 40)
+    for r in range(18):
+        g.m[sym['CELL'] + r * 32 + 5] = 1
+    g.put('foe0', 48, 3)
+    n = 0
+    while g.b('hp') == 5 and n < 9:
+        w.f('')
+        n += 1
+    [w.f('') for _ in range(30)]
+    assert g.b('hero', 3) > 56, ('she stays where it is', g.b('hero', 3))
+    # what feels no flame stops it, but for an ember
+    put(14, 140, 124, 60)
+    w.f('')
+    w.f('P_')
+    seen = set()
+    for _ in range(40):
+        w.f('')
+        if g.b('shot0') == 9: seen.add((g.b('shot0', 11), g.b('shot0', 3)))
+    assert seen and all(i == 7 and x < 150 for i, x in seen), ('it goes through', seen)
+    # at the door
+    seen = 0
+    for n in range(len(world.rooms)):
+        g.visit(n, 100, 100)
+        at = [(g.b(f'foe{i}', 3), g.b(f'foe{i}', 5)) for i in range(4) if g.b(f'foe{i}') in (15, 17, 21, 24)]
+        for x, y in at[:1]:
+            g.put('safe', 0)
+            g.visit(n, x, y - 12)
+            assert g.b('safe') == 25, ('hurt at the door', world.names[n])
+            seen += 1
+    assert seen > 2
 
 def deeper(w, put):
     """The creatures of the three deeper zones, on the same floor."""
@@ -1073,7 +1126,7 @@ def deeper(w, put):
     assert foe(3) == 200 and foe(11) == 4, 'it hears steps'
     run(2, '_')
     run(90)
-    assert foe(3) < 140, 'it is deaf'
+    assert foe(3) < 170, 'it is deaf'
     # the flea: glows, leaps over whoever walks on, hits whoever stays, sleeps in the dark
     put(28, 120, 128, 56)
     run(3)
@@ -1122,6 +1175,7 @@ def deeper(w, put):
         c = old = 0
         for _ in range(384):
             w.god = True
+            g.put('safe', 20)  # no blow stops it
             run(1)
             v = g.b('foe0', 11) == (0x45 if kind == 19 else 0x46)
             c += v and not old
@@ -1279,7 +1333,7 @@ def hp0(g):
     return g.b('maxhp')
 
 def gestures(w):
-    """The hero sinks on landing and rises, raises dust, goes dim when hurt and never blinks."""
+    """The hero sinks on landing and rises, raises dust, goes dim when hurt and blinks after it."""
     g = w.g
     [w.f('') for _ in range(20)]
     h = sym['hero']
@@ -1298,12 +1352,14 @@ def gestures(w):
     assert g.b('squat') == 5
     [w.f('') for _ in range(20)]
     inks = []
-    g.put('safe', 60)
-    for _ in range(70):
+    gone = []
+    g.put('safe', 50)
+    for _ in range(60):
         w.f('')
         inks.append(g.b('hero', 11))
-        assert g.b('hero', 1) != 255
-    assert inks == [0x42] * 12 + [7] * 47 + [0x47] * 11, inks
+        gone.append(g.b('hero', 1) == 255)
+    assert inks == [0x42] * 10 + [0x47] * 50, inks
+    assert not any(gone[:10]) and not any(gone[50:]) and sum(gone) == 20, gone
     g.put('fanfare', 180)
     w.f('')
     assert g.b('hero', 1) == sym['S_AIMU']
@@ -1948,7 +2004,7 @@ def pictures(w):
                     if world.when.get((n, c), '!')[0] == '!':
                         assert px[y * 8 - 12:y * 8 + 16, x * 8 - 8:x * 8 + 16].sum() > 100 and (
                             at[y - 2:y + 3, x - 1:x + 3]
-                            == 5).sum() >= 9 and not g.b('foe0') in (13, ), ('no statue', n)
+                            == 1).sum() >= 9 and not g.b('foe0') in (13, ), ('no statue', n)
         if n == room('THE HEART'):  # what is said there is written on the wall
             see[[10, 12], 13:23] = 0
         assert (px == z[f'b{n}'])[np.kron(see, np.ones((8, 8))) > 0].all() and (

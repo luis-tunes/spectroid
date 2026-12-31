@@ -354,15 +354,11 @@ show:   ld b,$47
         or a
         jr z,$+4
         ld b,$41
-        ld a,(safe)             ; hurt puts the light out for a while
-        or a
-        jr z,.ink
-        ld b,$07
-        cp 48
+        ld a,(safe)             ; hurt: thrown, and then she blinks
+        cp 40
         jr c,.ink
         ld b,$42
 .ink:   ld (ix+INK),b
-        cp 48
         ld a,S_HURT
         jp nc,.show
         ld a,(gun)              ; a shot is felt
@@ -405,12 +401,14 @@ show:   ld b,$47
         jr z,$+7
         ld a,1
         ld (squat),a
-        ld a,(ix+SPR)           ; it was shut until now
-        sub S_SAIL
+        ld a,(ix+SPR)           ; it was shut until now, and it is no blink
+        inc a
+        jr z,.open
+        sub S_SAIL+1
         cp 2
         ld hl,sfxsail
         call nc,sound
-        ld a,S_SAIL
+.open:  ld a,S_SAIL
         jp .show
 .bare:  ld a,(ix+VY+1)
         rla
@@ -455,7 +453,13 @@ show:   ld b,$47
         rla
         jr nc,$+3
         inc c
-        ld (ix+SPR),c
+        ld a,(safe)
+        cp 40
+        jr nc,.seen
+        and 2
+        jr z,.seen
+        ld c,255
+.seen:  ld (ix+SPR),c
         ret
 
 ; Six pixels a frame, through barriers, untouchable.

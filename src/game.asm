@@ -597,29 +597,47 @@ waist:  ld a,(ix+ALIVE)
         ret
 
 ; Touching IX hurts, and throws away from BC.
-bite:   ld a,(ix+X)
-        add a,12
-        ld b,a
-        call waist
-        ld c,a
-        call herod
-        ld hl,12<<8|18
-        call near
+bite:   call touched
         ret nc
 wound:  ld a,(safe)
         or a
         ret nz
-        ld a,60
+        ld (nipped),a
+        ld a,50
         ld (safe),a
         ld a,10
         ld (stun),a
+        push bc
+        push de
         ld a,(hero+X)
+        ld d,a
         add a,12
         cp b
-        ld a,FAST
-        jr nc,$+4
-        ld a,-FAST
+        ld e,FAST
+        ld a,23
+        jr nc,.away
+        ld e,-FAST
+        xor a
+.away:  add a,d
+        ld b,a
+        ld a,(hero+Y)           ; rock behind her: the other way
+        add a,5
+        ld d,3
+.rock:  ld c,a
+        call hard
+        jr nz,.back
+        ld a,c
+        add a,10
+        dec d
+        jr nz,.rock
+        ld a,e
+        jr .thrown
+.back:  xor a
+        sub e
+.thrown:
         ld (pace),a
+        pop de
+        pop bc
         ld hl,-$0240
         ld (hero+VY),hl
         ld hl,air
@@ -629,29 +647,26 @@ wound:  ld a,(safe)
         inc (hl)
         ld hl,sfxhurt
         call sound
-        ld a,(lair)             ; once the bell has rung each wound is two,
-        or a                    ; but not those of a boss
-        jr nz,.one
-        push bc
-        push de
-        ld a,M_CHOIR
-        call marked
-        pop de
-        pop bc
-        ld hl,hp
-        jr z,$+5
-        dec (hl)
-        jr z,.fell
-.one:   ld hl,hp
+        ld hl,hp                ; one flame, whoever it was
         dec (hl)
         ret nz
-.fell:  ld hl,sfxfail
+        ld hl,sfxfail
         call sound
         ld a,2
         ld (over),a
         ld a,100
         ld (wait),a
         ret
+; Carry if she touches IX. BC = its middle.
+touched:
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        call waist
+        ld c,a
+        call herod
+        ld hl,12<<8|18
+        jp near
 
 ; An orb leaves BC for the hero and takes 64 frames.
 spit:   ld a,(dark)             ; nor at what it cannot see

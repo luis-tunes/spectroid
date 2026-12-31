@@ -94,6 +94,8 @@ enter:  ld a,(where)            ; the first time, a page of the story
         call shut
         call fresh
         call plinth
+        ld hl,greet
+        call swift
         call paintall
         ld hl,arrive            ; where are we?
         call afar
@@ -207,7 +209,7 @@ plinth: ld ix,foe0
         ld a,(ix+ALIVE)
         cp STATUE
         jr nz,.no
-        ld (ix+INK),$05         ; dim: it does no harm
+        ld (ix+INK),$01         ; as dark as the scenery: it does no harm
         bit 0,(ix+X)            ; a keeper with its light again
         jr z,.dim
         res 0,(ix+X)

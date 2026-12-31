@@ -39,6 +39,7 @@ stun:   db 0
 squat:  db 0                    ; rows the hero loses at the knees
 struck: db 0
 varsdown:
+nipped: db 0                    ; who hurt her last: the low byte of its place
 pace:   db 0                    ; walking speed, right is positive
 part:   db 0                    ; of a step
 lead:   db 0

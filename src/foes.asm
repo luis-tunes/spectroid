@@ -1,6 +1,6 @@
 ; The creatures. They live in a bank, behind the last room in it, and may call
 ; anything but what changes the bank. Light is what moves them:
-;   the statue wakes in the lantern's light, comes to it and takes a little,
+;   the statue wakes in the lantern's light, or if she touches it, and comes to it,
 ;   the spider lets itself down over a light, and flees one held up to it,
 ;   the wheel is turned back by a shot,
 ;   and a lamp put out is not there, while its glare dazes them all,
@@ -44,7 +44,13 @@ creatures:
         jr nz,.none
         ld (ix+INK),$07
         jr .none
-.awake: ld a,(clock)
+.awake: ld a,(safe)             ; who has just hurt her stands a moment
+        cp 26
+        jr c,.free
+        ld a,(nipped)
+        cp ixl
+        jr z,.none
+.free:  ld a,(clock)
         add a,b
         rra
         jr c,.none
@@ -80,6 +86,87 @@ peep:   ld a,(cool)
         ret nz
 .look:  call recolour
         jp dim.show
+
+; What there is to know of a kind, from STATUE: 1 it hurts, 2 a blow sends it back along the
+; floor, 4 or through the air, 8 it stops a flame that does nothing to it.
+traits: db 0,8,3,1,3,0,0,9,3,0,8,3,5,5,0,1,8
+trait:  sub STATUE
+        cp KINDS-STATUE
+        jr nc,.none
+        ld hl,traits
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+        ret
+.none:  xor a
+        ret
+
+; Touching IX hurts, and both are thrown apart: it by a cell, if there is room.
+sting:  ld a,(safe)
+        or a
+        ret nz
+        call bite
+        ld a,(safe)
+        or a
+        ret z
+        ld a,(ix+ALIVE)
+        call trait
+        and 6
+        ret z                   ; the spider hangs on, and the flea is in the air
+        ld c,a
+        ld a,ixl
+        ld (nipped),a
+        call toward
+        neg
+        ld b,(ix+VX+1)
+        ld (ix+VX+1),a
+        add a,a
+        add a,a
+        add a,a
+        ld d,(ix+X)
+        add a,d
+        cp 231
+        jr nc,.stays
+        ld (ix+X),a
+        bit 1,c
+        jr z,.goes
+        push bc
+        call way
+        pop bc
+        jr nz,.goes
+.stays: ld (ix+X),d
+.goes:  ld (ix+VX+1),b
+        ret
+
+; She came in: nothing that is near may hurt her at once.
+greet:  ld ix,foe0
+        ld b,4
+.next:  push bc
+        ld a,(ix+ALIVE)
+        call trait
+        rra
+        jr nc,.no
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        call waist
+        ld c,a
+        call herod
+        ld hl,32<<8|32
+        call near
+        jr nc,.no
+        ld hl,safe
+        ld a,25
+        cp (hl)
+        jr c,.no
+        ld (hl),a
+.no:    ld de,OBJ
+        add ix,de
+        pop bc
+        djnz .next
+        ret
 
 acts:   dw 0,0,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
@@ -130,7 +217,7 @@ embers: dec (ix+TIME)
         ld (ix+SPR),255
         ret
 
-stands: ld a,$05                ; dim: it does no harm
+stands: ld a,$01                ; as dark as the scenery: it does no harm
         ret
 
 ; A = which eighth of the bar it is: a tick, here as in the tunes.
@@ -220,7 +307,7 @@ walker: ld a,(ix+TIME)
         jr z,.asleep
         dec (ix+VY)
         cp WOKEN-10             ; it hears you, then it turns
-        jr nc,.asleep
+        jr nc,.hears
         call toward
         ld (ix+VX+1),a
         ld a,(ix+VY)
@@ -238,20 +325,19 @@ walker: ld a,(ix+TIME)
         cp 231
         jr nc,.arm
         ld (ix+X),a
-.arm:   ld a,(hp)
-        push af
-        call bite
-        pop bc
-        ld a,(hp)               ; it has a little of your light, and is still
-        cp b
-        jr z,.stand
-        ld (ix+VY),0
+.arm:   call sting
 .stand: ld a,S_SALT0
         call gait
         ld a,$45
         ret
 .asleep:
-        ld a,S_SALT0
+        call touched            ; she woke it
+        ld b,WOKEN
+        ld a,(safe)
+        jr nc,$+5
+        or a
+        jr z,.wake
+.hears: ld a,S_SALT0
         call gait
         ld a,$05
         ret
@@ -336,12 +422,8 @@ spider: call tick
         jr z,$+3
         inc a
         ld (ix+SPR),a
-        call bite
-        ld a,(ix+Y)
-        cp (ix+VY)
-        ld a,$02
-        ret z
-        ld a,$42
+        call sting
+        ld a,$42                ; at rest it hurts as well
         ret
 
 ; Eight lines of thread, there or not, from the top of IX down.
@@ -416,7 +498,7 @@ wheel:  ld (ix+SPR),S_WHEEL
 .roll:  ld a,(ix+X)
         add a,(ix+VX+1)
         ld (ix+X),a
-.done:  call bite
+.done:  call sting
         ld a,$46
         ret
 .fall:  ld a,(ix+Y)
@@ -581,7 +663,7 @@ urchin: call shone
         jr z,$+3
         inc a
         ld (ix+SPR),a
-        call bite
+        call sting
         ld a,$45
         ret
 
@@ -611,7 +693,7 @@ crab:   ld (ix+SPR),S_CRAB
         ld (ix+VX+1),a
         call way
         call nz,move
-        call bite
+        call sting
         ld a,$45
         ret
 
@@ -766,7 +848,7 @@ stove:  ld (ix+VY),0
         ld c,$46
 .hot:   push bc
         call .look
-        call bite
+        call sting
         pop bc
         ld a,c
         ret
@@ -809,7 +891,7 @@ glare:  ld a,(ix+LIFE)
         call nz,wilder
         call nz,seek
         ld (ix+SPR),S_EYES
-        call bite
+        call sting
         ld a,$46
         ret
 
@@ -864,12 +946,14 @@ blind:  ld a,(ix+SPR)
 .go:    ld d,(ix+VX)
         ld e,(ix+VY)
         call seek
+        jr nz,.goes
+        call touched            ; it feels her as well
         ld a,$04
-        ret z
-        call seek
+        ret nc
+.goes:  call seek
         call wilder
         call nz,seek
-        call bite
+        call sting
         ld a,$44
         ret
 
@@ -898,7 +982,7 @@ flea:   ld a,(ix+SPR)
         cp 64
         jr z,.leap
         jr c,.dim
-        call bite
+        call sting
         ld a,$44
         ret
 .wait:  ld a,(dark)
@@ -984,7 +1068,7 @@ flea:   ld a,(ix+SPR)
         jr z,.air
         ld (ix+VY),0            ; its head
         ld (ix+VY+1),0
-.air:   call bite
+.air:   call sting
         ld a,$44
         ret
 

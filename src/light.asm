@@ -214,8 +214,12 @@ hollow: ld e,a
 ; Light it. A lamp that has rested dazes who is near.
 rekindle:
         call relume
-        ret nz
-        ld a,(flee)             ; before the last light her lamp is a note: see asking
+        jr z,.lit
+        ld a,3                  ; not in the shade: a click, and she shakes
+        ld (squat),a
+        ld hl,sfxtap
+        jp sound
+.lit:   ld a,(flee)             ; before the last light her lamp is a note: see asking
         and 8
         ret nz
         ld a,(cool)
@@ -270,7 +274,7 @@ dazed:  ld a,(count)
 fire:   IF SHOT                 ; not before that has happened
         ld a,SHOT
         call marked
-        ret z
+        jr z,.spark
         ENDIF
         ld iy,shot0
         ld de,OBJ
@@ -290,6 +294,20 @@ fire:   IF SHOT                 ; not before that has happened
         call aims
         ld hl,sfxfire
         jp sound
+
+        IF SHOT
+.spark: ld iy,shot0             ; a click, and a spark that goes nowhere
+        ld a,(iy+ALIVE)
+        or a
+        ret nz
+        ld (iy+ALIVE),9
+        ld (iy+TIME),3
+        ld (iy+SPR),S_SPARK
+        ld (iy+INK),$47
+        call place
+        ld hl,sfxtap
+        jp sound
+        ENDIF
 
 ; Put shot IY where the lamp is; HL = its speeds.
 place:  ld a,12
@@ -626,8 +644,20 @@ target: ld a,(spot)
 .next:  ld (count),a
         ld a,(iy+ALIVE)
         or a
-        call nz,harm
-        jr z,.skip              ; shots go through
+        jr z,.skip
+        call harm
+        jr nz,.felt
+        ld a,(ix+ALIVE)         ; an ember goes through
+        dec a
+        jr nz,.skip
+        ld a,(iy+SPR)
+        inc a
+        jr z,.skip
+        ld a,(iy+ALIVE)
+        call trait
+        and 8
+        jr z,.skip
+.felt:
         ld a,(iy+ALIVE)
         cp BOSS
         jr nc,.high
@@ -655,6 +685,13 @@ target: ld a,(spot)
         ret
 .hit:   ld a,(iy+ALIVE)
         call harm
+        jr nz,.hurts
+        pop hl                  ; it feels nothing: a grey star, and out of fly
+        call burst
+        ld (ix+INK),$07
+        ld (ix+TIME),3
+        ret
+.hurts:
         ld e,a
         call dazed
         ld a,(hl)

@@ -78,8 +78,8 @@ DECIDED
 - Weight costs no pictures: squat is how many rows the hero loses at the knees,
   one less each frame. A landing takes as many as the speed, a jump 3, a shot 2,
   the counterweight 3 when it stops.
-- Hurt, she does not blink on and off. She is red for 12 frames, then dim for as
-  long as nothing can hurt her.
+- Hurt, she is red for the ten frames she is thrown, then blinks, two frames there and two
+  not, for the forty in which nothing hurts her. See CONTACT.
 - Standing still she blinks her eyes in the signal, every other bar. When
   something is found or lit she holds up the lantern.
 - Dust is for quiet rooms: with two foes or an orb about there is none.
@@ -107,6 +107,27 @@ DECIDED
   and make have neither. Looked at on 2026-12-31. If one day it is to go, the packer is
   the first: it only reads, sorts and calls zx0.
 - One statement a line, in Python as in assembler.
+
+CONTACT
+
+One could stand inside a statue that had just bitten, and nothing happened. Now there is one
+rule for whoever hurts, and contact in walk.py holds each of them to it.
+
+- A blow is one flame. She is thrown some 24 pixels away for ten frames, over it if there is
+  rock behind her. Whoever did it goes back a cell if it has room, and stands for 25 frames,
+  bright. Neither the spider on its thread nor the flea in the air goes back.
+- When she stops blinking and they still touch, it hurts again. Nobody sleeps on a blow.
+- A statue asleep wakes when touched, and warns as ever before it bites. The blind moth at
+  rest feels a touch as well.
+- What hurts is in a bright colour, so the spider at rest is too. A painted statue is as dark
+  as the scenery, $01, and one asleep a little lighter, $05.
+- A flame that hits who does not feel it, the moth, the urchin, the bellows or the echo,
+  ends there in a grey star with a dry click. An ember goes through them, so none guards
+  a crust or a wick. The painted statues are scenery and the oil drop is too small.
+- Whoever comes in within 32 pixels of danger has 25 frames before it can hurt.
+- No key is silent: SPACE before the great lamp is a spark and a click, and lighting the lamp
+  inside the shade a click and a shiver.
+- traits in foes.asm says all this of each kind.
 
 KEYS
 
@@ -446,8 +467,7 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
 - f, the walking statue, stands with its back to you. The lantern, held level at
   it within 96 pixels, or a shot, wakes it: a creak, a turn, half a second, then
   it walks to the light. Turn your back and it stops after a second or so. Only
-  awake does it bite, and then it is still again: it had a little of the light
-  it lost. Four shots.
+  awake does it bite, but to touch it wakes it too. Four shots.
 - a, the clockwork spider, hangs from the ceiling, dim. Over a light it comes
   down a thread, a tooth of 8 lines at each tick, as far as the lantern or the
   first floor. A lantern held up to it drives it back. Two shots. It wants black
@@ -558,7 +578,7 @@ The second meeting, in the same room. She is not beaten either: she gives it bac
   hits her then sends a third back to the lens, and that lamp is spent. If nobody
   does, it goes out and can be lit again. She has less patience each time: 160, 144
   and 128 frames. While she sees Alva's lamp she never goes to another.
-- The first time each of the three keys it takes is said when it is wanted: G, F, SPACE.
+- The first time each of the three keys it takes is said when it is wanted.
 - What a lamp is lives in its colour: $06 waits, $47 flares, $46 burns, $01 is spent.
 - Then she opens her wings where the lens was, magenta again, and is gone. The mark
   falena2 brings all the light back, opens the stone, and the lamp answers.
@@ -582,7 +602,7 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
   From below it could be shot without moving, and the air was for nothing.
 - They do not stand still: in the dark the one who did not sing moves, a cell every four
   frames, .roam in choir.asm. The low one glides to where she is and stops five cells off,
-  the high one goes up and down over its plinth. Quiet, each goes home before the bell falls.
+  the high one goes up and down over its plinth, never higher than a flame from a jump. Quiet, each goes home before the bell falls.
   A step goes on whatever the beat, for a late frame skips one.
 - No text tells what to do. Before the bell falls the floor under it is red.
 - Three flames quiet a voice, one a bar, or one ember. Each light takes
@@ -706,7 +726,7 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
   is thrown in an arc, slides down walls and lies burning for 96 frames until someone steps
   on it. One at a time, and it takes the place of a flame. She may walk, jump and shoot
   flames while it gathers. Breaks crusts, lights wicks.
-- GLEAM, S: whoever she goes through is dazed for a second.
+- GLEAM, A and M: whoever she goes through is dazed for a second.
 - SNUFF, F: her light goes out. Nothing aims at her, and she cannot shoot. F or
   SPACE light it again, and SPACE shoots in the same frame. A lamp that rested
   for a second flares and dazes who is near.
@@ -933,8 +953,8 @@ once and never slips. What hurts it nobody can avoid, and nothing does in PITCH 
   than danger. So a vial gives one life, not two: 5 to 10. An old code keeps what it had.
 - The world wakes behind her. Where rooms were empty something lives now, and more comes
   once a thing is done: when in world.py. The way back from Falena is not the way in.
-- Once the bell has rung each wound takes two lives, but those of a boss, and everything
-  is wilder. It is the same for all, so nothing needs more health to be a danger.
+- Once the bell has rung everything is wilder. A wound is one flame, always: what costs two
+  without a word is not fair. It is the same for all, so nothing needs more health to be a danger.
 - What was wanted before that: nobody falls in a room without a boss. A boss beats a new player once
   or twice. A fair one gets through with half a life, a good one nearly whole.
   Now a new player may fall once in PRESS, PITCH or NADIR, a fair one seldom, a good one never.
