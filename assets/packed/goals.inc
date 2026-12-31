@@ -51,14 +51,14 @@ hints:
  dw say8
  db 11,8,35,44
  dw say9
- db 32,8,32,62
- dw say10
- db 33,8,33,41
- dw say11
- db 33,0,41,63
- dw say12
  db 32,0,41,63
+ dw say10
+ db 32,8,32,62
+ dw say11
+ db 33,8,33,41
  dw say12
+ db 33,0,41,63
+ dw say10
  db 5,0,41,63
  dw say13
  db 4,8,41,63
@@ -86,12 +86,12 @@ say9:
  db " BURN A LAMP: U ",1
  db "THEN YOURS OUT:P",0
 say10:
- db "DARK SHOWS STEPS",0
+ db "BACK TO THE LIFT",0
 say11:
+ db "DARK SHOWS STEPS",0
+say12:
  db "IT ASKS: ANSWER ",1
  db "YOUR LAMP: KEY P",0
-say12:
- db "BACK TO THE LIFT",0
 say13:
  db " TO THE LANTERN ",0
 say14:

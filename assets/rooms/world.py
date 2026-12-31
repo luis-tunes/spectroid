@@ -175,10 +175,10 @@ hints = [
     ('OIL CISTERN', 8, 'OIL CISTERN', 'falena2', 'LAMP OUT: KEY P'),
     ('NO FLOOR', 8, 'NO FLOOR', 'falena2', 'LAMP OUT: KEY P'),
     ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP: U', 'THEN YOURS OUT:P'),
+    ('NADIR', 0, 'rise', None, 'BACK TO THE LIFT'),
     ('NADIR', 8, 'NADIR', 'first', 'DARK SHOWS STEPS'),
     ('THE HEART', 8, 'THE HEART', 'rise', 'IT ASKS: ANSWER ', 'YOUR LAMP: KEY P'),
     ('THE HEART', 0, 'rise', None, 'BACK TO THE LIFT'),
-    ('NADIR', 0, 'rise', None, 'BACK TO THE LIFT'),
     ('WEIGHT HOUSE', 0, 'rise', None, 'TO THE LANTERN'),
     ('THE LANTERN', 8, 'rise', None, 'ONLY YOURS BURNS', 'LAMP OUT: KEY P'),
 ]
