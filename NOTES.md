@@ -210,8 +210,8 @@ THE PRESS
   flue of THE FURNACE too, and the keeper of PIPEWORKS.
 - THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is stone until
   falena2, the second is shade, rock while the lamp burns.
-- One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE
-  TURBINE, by the far wall, so they never blow over the hole, and a drop beside the wick of THE FURNACE.
+- One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE TURBINE, by
+  the far wall, so they never blow over the hole, and a drop beside the wick of THE FURNACE.
 - No lamp that keeps her place stands where anything reaches her: she wakes there. The
   lamp of the zone is in PIPEWORKS, away from the stove.
 
@@ -249,11 +249,10 @@ and this text, in the same commit.
 
 - Coordinates: pixels, origin top left. A room is 256 by 176, or 32 by 22
   cells of 8. X moves in steps of 2. Speeds are 8.8 fixed point a frame.
-- Rooms: assets/rooms, a text a room, 22 rows of 32, letters as in world.py. # rock, = ledge, R crust,
-  B glass, ~ wick, lower case marks a thing. near gives
-  each room its neighbours: north, south, west, east, or None. An opening
-  must meet the one next door. at is its place on the map, on a grid of any
-  size: the windows shrink to fit.
+- Rooms: assets/rooms, a text a room, 22 rows of 32, letters as in world.py. # rock, =
+  ledge, R crust, B glass, ~ wick, lower case marks a thing. near gives each room its
+  neighbours: north, south, west, east, or None. An opening must meet the one next door. at
+  is its place on the map, on a grid of any size: the windows shrink to fit.
 - Zones: world.py, a line for each theme: stone, tune, colour on the map,
   whether its lamps spit. A line may end in a mark and another theme: until the
   mark is there the zone is like that one. The engine knows no room by number.
@@ -261,13 +260,13 @@ and this text, in the same commit.
   and white for what they mean.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
-- Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops,
-  1160 bytes, packed, and unpacked in BUF when she comes in. The last 8 are the hem: how the last four lines of rock end where it is
-  open below, two cells wide, another in each zone: arches, teeth, bricks. It only takes
-  stone away: what hangs looks like it hurts. Past its side the stone goes on 4 cells
-  lower, so no floor repeats. The room's own pixels have none: the machine
-  lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
-  the edges and thins the dim cells. lay in rock.py does the same.
+- Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops, 1160 bytes,
+  packed, and unpacked in BUF when she comes in. The last 8 are the hem: how the last four
+  lines of rock end where it is open below, two cells wide, another in each zone: arches,
+  teeth, bricks. It only takes stone away: what hangs looks like it hurts. Past its side the
+  stone goes on 4 cells lower, so no floor repeats. The room's own pixels have none: the
+  machine lays it on entry over cells 1 and 8, starting elsewhere in each room, trims the
+  edges and thins the dim cells. lay in rock.py does the same.
 - Colours: rock, ledges and hot air bright, scenery not, paper black. Hot air is
   drawn as thin threads that rise, in the ink of the scenery.
 - Sprites: actors.py, a name and two bitmaps, picture and mask, 24 wide or 8.
@@ -304,10 +303,11 @@ and this text, in the same commit.
 - Cells: 0 empty, 1 rock, 2 ledge, 3 crust, 4 glass, 6 wick, 8 L, 9 H, 10 X, 11 Z.
   From 8 up they are rock until a mark opens them. 5 is hot air, 7 z,
   12 N.
-- Shade, N, is rock while the lamp burns and air while it is out. Dusk, z, is a ledge
-  only while it is out. What is there is bright yellow and what is not dull blue.
-  A thing of kind 60 says the room has some. The lamp does not light while she stands in shade, by no key. Bit 7 is a cell on its way
-  out, still rock, and bit 6 one that has turned to light. Its mark is there already.
+- Shade, N, is rock while the lamp burns and air while it is out. Dusk, z, is a ledge only
+  while it is out. What is there is bright yellow and what is not dull blue. A thing of kind
+  60 says the room has some. The lamp does not light while she stands in shade, by no key.
+  Bit 7 is a cell on its way out, still rock, and bit 6 one that has turned to light. Its
+  mark is there already.
 - Events: there is no script. A lamp sets a mark, and what depends on the mark
   follows: cells open, things come or go, the zone's tune changes, the hero may
   shoot. gives in world.py names the mark: m by a touch, with a tune that
@@ -345,9 +345,11 @@ and this text, in the same commit.
 - Hatch: H opens, and sets its mark, when a head hits it from below. Use L, X or Z
   for what only another mark opens.
 - The end: q is the last light, that asks. Kind 58, in THE LANTERN once she has answered,
-  says that hers is now the one to put out. When she does, over is 3: the room loses its light row by row, and over becomes 1.
-- Bosses: kinds from 32 up, F is Falena, C the Choir, I the First. things puts the kind in lair and the boss
-  in foe0; boss sends it to falena.asm, choir.asm or first.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
+  says that hers is now the one to put out. When she does, over is 3: the room loses its
+  light row by row, and over becomes 1.
+- Bosses: kinds from 32 up, F is Falena, C the Choir, I the First. things puts the kind in
+  lair and the boss in foe0; boss sends it to falena.asm, choir.asm or first.asm and
+  creatures leaves it alone. A shot that hits lowers LIFE, no more.
 
 MEMORY
 
@@ -588,8 +590,8 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
   hidden, so the fall of the bell is not only an attack.
 - The bell is not drawn twice: it moves down inside the room, a third of it a
   frame, 72 lines. Only the third and the hot air are kept apart, 320 bytes.
-- It uses columns 3 to 24 of rows 12 to 17, 25 to 28 of rows 3 to 17, 8 to 10, 21 to 23 and 11 to 20, on a
-  flat floor at row 18, and black behind.
+- It uses columns 3 to 24 of rows 12 to 17, 25 to 28 of rows 3 to 17, 8 to 10, 21 to 23 and
+  11 to 20, on a flat floor at row 18, and black behind.
 - make bell builds build/bell/spectroid.tap, that room alone, and plays it five ways.
 
 THE WAY UP
@@ -694,10 +696,10 @@ All weapons are one lamp, and none runs out. light.asm holds them, in
 bank 4; light goes there and back, whatever bank is in. It must not draw.
 
 - FLAME, SPACE: straight, eight ways, three in the air. Lights lamps.
-- EMBER, G: gathers for 20 frames, held or not, and flies when let go: a touch is enough. It is thrown
-  in an arc, slides down walls and lies burning for 96 frames until someone
-  steps on it. One at a time, and it takes the place of a flame. She may walk,
-  jump and shoot flames while it gathers. Breaks crusts, lights wicks.
+- EMBER, G: gathers for 20 frames, held or not, and flies when let go: a touch is enough. It
+  is thrown in an arc, slides down walls and lies burning for 96 frames until someone steps
+  on it. One at a time, and it takes the place of a flame. She may walk, jump and shoot
+  flames while it gathers. Breaks crusts, lights wicks.
 - GLEAM, S: whoever she goes through is dazed for a second.
 - SNUFF, F: her light goes out. Nothing aims at her, and she cannot shoot. F or
   SPACE light it again, and SPACE shoots in the same frame. A lamp that rested
@@ -720,9 +722,9 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 - A flame leaves as a glare for two frames and flies as a dart that lies the way it goes,
   dart0 to dart3, white and yellow in turn. It ends as a star, hit0 and hit1; an ember, and
   who falls, as a star, a crown, the crown torn, and motes, boom0 to boom3. These stand on
-  whole columns, one shift each: 1536 bytes less, and up to four dots off, which nobody sees. All fire
-  that is an ember's flickers between two pictures: in the lamp when ready, in
-  the air, lying, on a wick. orb0 is for what foes throw, never hers.
+  whole columns, one shift each: 1536 bytes less, and up to four dots off, which nobody
+  sees. All fire that is an ember's flickers between two pictures: in the lamp when ready,
+  in the air, lying, on a wick. orb0 is for what foes throw, never hers.
 - The eight pictures of the rocket are gone, 1152 bytes.
 
 THE FIRST
@@ -983,8 +985,9 @@ once and never slips. What hurts it nobody can avoid, and nothing does in PITCH 
 KNOWN
 
 - One frame in a hundred and fifty is late, from start to end. See make prof.
-- Difficulty is measured with made-up players, not yet with people. See BALANCE.
-- No room gives the wings any more. Their code may go.
+- Difficulty is measured with made-up players. One person has finished 1.0.0 and 1.1.0,
+  in 16 minutes. See BALANCE.
+- No room gives the wings any more. Their code, twings and the first of skills may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
 - The banks have about 3 KB left, the fixed code 770 bytes.
@@ -992,5 +995,5 @@ KNOWN
 
 NEXT
 
-- The 34 rooms are in and the game can be finished. What is left is to play it, by hand,
-  and to polish: difficulty from SALT down, the escape, the ear on the music.
+- 1.2.0 answers what was said of 1.1.0. What is left is to hear the music on the machine,
+  to play the fights by hand, and to try a +2A and a +3.
