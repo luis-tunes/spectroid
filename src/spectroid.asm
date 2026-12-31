@@ -56,6 +56,7 @@ MOTH    EQU 14                  ; drifts
 WALKER  EQU 15                  ; a statue that walks, and does
 SPIDER  EQU 16                  ; comes down a thread
 WHEEL   EQU 17                  ; rolls
+EMBERS  EQU 27                  ; what a foe leaves
 BOSS    EQU 32                  ; and above: each has its own code. in falena.asm
 CHOIR   EQU BOSS+1              ; in choir.asm
 FIRST   EQU BOSS+2              ; in first.asm

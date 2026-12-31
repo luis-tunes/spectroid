@@ -84,13 +84,51 @@ peep:   ld a,(cool)
 acts:   dw 0,0,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
         dw drip,bellows,stove
-        dw glare,blind,0,flea,echo
+        dw glare,blind,embers,flea,echo
 ; by kind, from 6: what an ember takes, and a flame
 weak:   db 0,0,0,0,0,0,0,0,0,$41,$31,$11,0
         db $21,$30,$21
         db 0,$30,$01
         db $11,$21,0,$21,$30
 KINDS   EQU $-weak+6
+
+; What a foe leaves, at times: a flame that sinks to the floor, mends who
+; touches it, and goes out.
+embers: dec (ix+TIME)
+        jr z,.out
+        ld a,(ix+X)
+        add a,4
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        cp 168
+        jr nc,.out
+        ld c,a
+        call cellat
+        or a
+        jr nz,$+5
+        inc (ix+Y)
+        call herod
+        ld hl,14<<8|18
+        call near
+        jr nc,.burns
+        ld a,(maxhp)
+        ld hl,hp
+        cp (hl)
+        jr z,.burns
+        inc (hl)
+        ld hl,sfxmend
+        call sound
+.out:   ld (ix+ALIVE),0
+.burns: ld (ix+SPR),S_LIFE
+        ld a,(ix+TIME)
+        cp 40
+        ld a,$47
+        ret nc
+        bit 1,(ix+TIME)         ; it is going
+        ret z
+        ld (ix+SPR),255
+        ret
 
 stands: ld a,$05                ; dim: it does no harm
         ret

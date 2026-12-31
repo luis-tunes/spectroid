@@ -496,11 +496,23 @@ def heard(w):
     s, top = after(['_'], 24)
     assert s[0] == 'fire' and 'hit' in s and top <= 10, (s, top)
     foe(7, 1)
-    g.put('mercy', 0)
-    assert 'break' in after(['_'])[0]
-    foe(7, 1)
-    s = after(['_'])[0]
-    assert 'mend' in s, s
+    g.put('hp', g.b('maxhp'))
+    assert 'break' in after(['_'])[0] and not g.b('foe0'), 'a flame for who lacks none'
+    # whoever is dazed leaves a flame, that sinks, mends her once, or goes out
+    for taken in (1, 0):
+        g.put('hp', 3)
+        foe(7, 1)
+        g.put('daze', 60, 3)
+        s = after(['_'], 24)[0]
+        assert 'break' in s and g.b('foe0') == sym['EMBERS'] and g.b('hp') == 3, (s, g.b('foe0'))
+        if taken:
+            g.put('foe0', g.b('hero', 3) + 8, 3)
+            s = after('', 60)[0]
+            assert s == ['mend'] and g.b('hp') == 4 and not g.b('foe0'), (s, g.b('hp'))
+        else:
+            g.put('foe0', g.b('hero', 3) + 90, 3)
+            [w.f('') for _ in range(340)]
+            assert g.b('hp') == 3 and not g.b('foe0'), 'a flame that never goes out'
     foe(7, 9, 4)
     g.put('safe', 0)
     s, top = after('', 12)

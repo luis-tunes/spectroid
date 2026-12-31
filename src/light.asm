@@ -671,24 +671,28 @@ target: ld a,(spot)
         ld a,(iy+Y)
         add a,8
         ld c,a
-        call dazed              ; the dazed mend you, and every other one
-        ld a,(hl)
-        or a
-        jr nz,.mend
-        ld hl,mercy
-        inc (hl)
-        bit 0,(hl)
-        jr nz,.whole
-.mend:
+        call dazed              ; the dazed leave a flame, others by chance:
+        ld e,(hl)               ; as many in eight as she lacks
+        ld (hl),0
         ld a,(maxhp)
         ld hl,hp
-        cp (hl)
+        sub (hl)
         jr z,.whole
-        inc (hl)
-        ld hl,sfxmend
-        jr .heard
+        ld d,a
+        ld a,e
+        or a
+        jr nz,.leave
+        call random
+        and 7
+        cp d
+        jr nc,.whole
+.leave: ld (iy+ALIVE),EMBERS
+        ld (iy+SPR),255
+        ld (iy+TIME),160        ; six seconds
+        ld a,(iy+X)
+        add a,8
+        ld (iy+X),a
 .whole: ld hl,sfxbreak
-.heard:
         call sound
         scf
         ret
