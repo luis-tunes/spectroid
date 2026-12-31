@@ -596,9 +596,9 @@ KNOWN
 - No room gives the wings any more. The code stays until the old rooms leave.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- One frame in ninety is late, more than half of them with the idol: three shots, its
+- One frame in a hundred is late, more than half of them with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks have about 19 KB left, the fixed code 2.6 KB.
+- The banks have about 15 KB left, the fixed code 2.6 KB.
 
 NEXT
 
