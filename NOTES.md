@@ -492,6 +492,8 @@ Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws 
 - One left: it is all light and the whole floor burns. In the dark four steps are there,
   two each side, up to its brow. The lamp hides them, so she lights it, shoots and falls
   in one movement. Light counts only from as high as the brow.
+- One eye is drawn a frame, and the steps come a frame before the light: together they
+  are too much for one.
 - Then one eye shuts, the other, and it is stone. No explosion. The mark first.
 - The face takes columns 6 to 25 of rows 2 to 15, the panes 8 and 23 of rows 11 to 17, the
   steps 4 to 6 and 25 to 27 of row 11, 7 to 9 and 22 to 24 of row 8. Ledges at row 14 in

@@ -215,24 +215,20 @@ first:  ld hl,sight
         cp 9
         jr c,.lid
         dec c
-.lid:   ld a,(look)
-        ld b,0
+.lid:   ld a,(clock)            ; one eye a frame
         rra
-        jr nc,$+3
-        ld b,c
+        ld a,(look)
         ld hl,lids
-        push af
-        push bc
-        ld a,11
-        call .blink
-        pop bc
-        pop af
-        ld b,0
+        ld e,11
+        jr nc,.side
+        inc hl
+        ld e,17
         rra
+.side:  rra
+        ld b,0
         jr nc,$+3
         ld b,c
-        ld hl,lids+1
-        ld a,17
+        ld a,e
 ; Eye at column A as B, if it is not so already.
 .blink: ld c,a
         ld a,b
@@ -529,15 +525,18 @@ first:  ld hl,sight
         inc a
         ld hl,stair
         cp (hl)
-        jr z,.waits
+        jr z,.tone
         ld (hl),a
-        or a
+        call .steps
+        call renew
+        jr .waits
+.tone:  or a                    ; the steps in one frame, the light in the next
         ld a,$46
         jr z,$+4
         ld a,$01
-        call .face
-        call .steps
-        call renew
+        ld hl,hue
+        cp (hl)
+        call nz,.face
 .waits: ld iy,foe0
         ld a,(iy+LIFE)          ; hit, from as high as it is?
         cp 200
