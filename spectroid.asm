@@ -12,7 +12,7 @@ CELL    EQU $7900               ; what each cell is made of
 THINGS  EQU CELL+704
 TABLES  EQU $7C00
 BUF     EQU $A000
-FAR     EQU $EE00               ; code in a bank: far.asm
+FAR     EQU $EA00               ; code in a bank: far.asm
 B_FAR   EQU 7
 SWIFT   EQU $E900               ; code in a fast bank: swift.asm, foes.asm, light.asm
 HYMN    EQU $F080               ; and in a third: choir.asm, first.asm, moves.asm

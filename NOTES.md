@@ -264,7 +264,7 @@ MEMORY
 - light.asm comes right after that: what the lamp does. light goes there and back.
 - moves.asm runs from bank 3, right after first.asm: lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
-- far.asm runs from the end of bank 7, EE00 up: the words, the map, the endings,
+- far.asm runs from the end of bank 7, EA00 up: the words, the map, the endings,
   the counterweight and Falena. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
