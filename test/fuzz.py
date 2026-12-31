@@ -83,7 +83,8 @@ def screen(g):
          for x in range(32) if scr[a + x] ^ buf[y * 32 + x] not in (0, 8)}
     if d: raise Bad(f'the screen is not the room at {sorted(d)[:6]}')
     # light moves there
-    if g.b('fall') < 72 or g.b('taper') or g.b('going') or g.b('lair'): return
+    # and the room is dark while a thing is held up
+    if g.b('fest') or g.b('fall') < 72 or g.b('taper') or g.b('going') or g.b('lair'): return
     base = slab(g, sym['ABASE'], 704)
     cell = slab(g, sym['CELL'], 704)
     ok = boxes(g) | SIGNS.get(g.b('where'), set())

@@ -315,7 +315,7 @@ def medals(w):
             g.put('digits', v, i)
         g.r[1] = 0 if code else 1  # carry, as hour gives it
         g.call('medal')
-        assert text(g, 5, 8, 16).strip() == want, (night, text(g, 5, 8, 16))
+        assert text(g, 22, 8, 16).strip() == want, (night, text(g, 22, 8, 16))
     print('the medals are given')
 
 def feasts(w):

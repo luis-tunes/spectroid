@@ -793,12 +793,12 @@ medal:  ld hl,.code
 .l:     add hl,de
 .in:    dec a
         jr nz,.l
-.say:   push bc
-        ld de,5<<8|8
+.say:   push bc                 ; under the map of the night
+        ld de,22<<8|8
         ld b,16
         call print
         pop bc
-        ld hl,$5800+5*32+8
+        ld hl,$5800+22*32+8
         ld b,16
         jp status.ink
 .inks:  db $70,$78,$57,$78
