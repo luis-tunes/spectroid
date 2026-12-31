@@ -600,7 +600,7 @@ KNOWN
   does the sums of sound.asm.
 - One frame in a hundred is late, more than half of them with the idol: three shots, its
   orbs and a blast at once. See make prof.
-- The banks have about 15 KB left, the fixed code 2.6 KB.
+- The banks have about 14 KB left, the fixed code 2.6 KB.
 
 NEXT
 
