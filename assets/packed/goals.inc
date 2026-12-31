@@ -55,20 +55,48 @@ hints:
  dw say10
  db 33,8,33,41
  dw say11
+ db 33,0,41,63
+ dw say12
+ db 32,0,41,63
+ dw say12
+ db 5,0,41,63
+ dw say13
+ db 4,8,41,63
+ dw say14
  db 255
-say0: db "MOVE A D  JUMP K",0
-say1: db "   MAP: ENTER   ",0
-say2: db "HOLD W, SHOOT: J",0
-say3: db "STEP ON THE LIFT",0
-say4: db "FALENA HOLDS IT ",0
-say5: db "BREAK IT: HOLD U",0
-say6: db "BURN THE WICK: U",0
-say7: db "HOT AIR: HOLD K ",0
-say8: db "LAMP OUT: KEY P ",0
-say9: db " BURN A LAMP: U ",1
+say0:
+ db "MOVE A D  JUMP K",0
+say1:
+ db "   MAP: ENTER   ",0
+say2:
+ db "HOLD W, SHOOT: J",0
+say3:
+ db "STEP ON THE LIFT",0
+say4:
+ db "FALENA HOLDS IT ",0
+say5:
+ db "BREAK IT: HOLD U",0
+say6:
+ db "BURN THE WICK: U",0
+say7:
+ db "HOT AIR: HOLD K ",0
+say8:
+ db "LAMP OUT: KEY P ",0
+say9:
+ db " BURN A LAMP: U ",1
  db "THEN YOURS OUT:P",0
-say10: db "DARK SHOWS STEPS",0
-say11: db "ANSWER IT: KEY P",0
+say10:
+ db "DARK SHOWS STEPS",0
+say11:
+ db "IT ASKS: ANSWER ",1
+ db "YOUR LAMP: KEY P",0
+say12:
+ db "BACK TO THE LIFT",0
+say13:
+ db " TO THE LANTERN ",0
+say14:
+ db "ONLY YOURS BURNS",1
+ db "LAMP OUT: KEY P ",0
 kept:
  db 36,0,35
  db 51,12,12

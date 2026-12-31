@@ -1844,10 +1844,14 @@ def hints(w):
                      ('LAMP OUT: KEY P', 'NO FLOOR', 8), ('LAMP OUT: KEY P', 'OIL CISTERN', 8),
                      ('', 'OIL CISTERN', 0), ('', 'OIL CISTERN', 8, F),
                      ('FALENA HOLDS IT', 'WEIGHT LANDING', 8, L, C, 'M_SNUFF'),
-                     ('STEP ON THE LIFT', 'WEIGHT LANDING', 8, L, C, F, 'M_SNUFF'), ('ANSWER IT: KEY P', 'THE HEART', 8),
+                     ('STEP ON THE LIFT', 'WEIGHT LANDING', 8, L, C, F, 'M_SNUFF'),
                      ('BURN A LAMP: U', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF'),
                      ('', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF', F),
-                     ('DARK SHOWS STEPS', 'NADIR', 14)):
+                     ('DARK SHOWS STEPS', 'NADIR', 14),
+                     ('IT ASKS: ANSWER', 'THE HEART', 8),
+                     ('BACK TO THE LIFT', 'NADIR', 8, 'THE CLIFF', 'M_RISE'),
+                     ('TO THE LANTERN', 'WEIGHT HOUSE', 8, 'WEIGHT LANDING', 'M_RISE'),
+                     ('ONLY YOURS BURNS', 'THE LANTERN', 8, 'THE CLIFF', 'M_RISE')):
         got = at(*a)
         assert got == want, (a, got, want)
     for want, name, *marks in (('HOLD S: GO DOWN', 'WEIGHT HOUSE', L, 'WEIGHT LANDING'),
@@ -1887,6 +1891,8 @@ def pictures(w):
                         assert px[y * 8 - 12:y * 8 + 16, x * 8 - 8:x * 8 + 16].sum() > 100 and (
                             at[y - 2:y + 3, x - 1:x + 3]
                             == 5).sum() >= 9 and not g.b('foe0') in (13, ), ('no statue', n)
+        if n == room('THE HEART'):  # what is said there is written on the wall
+            see[[10, 12], 13:23] = 0
         assert (px == z[f'b{n}'])[np.kron(see, np.ones((8, 8))) > 0].all() and (
             at == want)[see].all(), ('not as painted', n, int((px != z[f'b{n}']).sum()))
     print('every room is as painted')

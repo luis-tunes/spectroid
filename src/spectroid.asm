@@ -23,7 +23,7 @@ HYMN    EQU $F080               ; and in a third
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
-EVENTS  EQU $F300               ; and in a fourth
+EVENTS  EQU $F040               ; and in a fourth
 B_EVENTS EQU 6
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
@@ -287,6 +287,7 @@ beat:   db 0                    ; these two together
 bars:   db 0
 bar:    db 0
 fall:   db 72
+tide:   db 0                    ; the first row under the sea, 0 none
 sfx:    dw 0
 sfxnow: dw 0
 kempston: db 0

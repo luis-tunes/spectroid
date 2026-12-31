@@ -14,7 +14,9 @@ STONE4  EQU 8                   ; bytes a stone: time, column, row, width, cell,
                                 ; frames for the next row, where HIDES
 
 ; A room is on the screen: does it begin here, go on, or end?
-flight: ld ix,stones
+flight: xor a
+        ld (tide),a
+        ld ix,stones
         ld de,STONE4
         ld b,STONES
 .none:  ld (ix+0),d
@@ -283,8 +285,11 @@ waning: call toll
         pop hl
 .no:    inc de
         inc hl
-        ld a,h
-        cp high CELL
+        ld a,h                  ; the rows below are not of the room
+        cp high (ABASE+704)
+        jr nz,.cell
+        ld a,l
+        cp low (ABASE+704)
         jr nz,.cell
         ret
 .out:   ld hl,flee
@@ -295,11 +300,16 @@ waning: call toll
 last3:  db 40,$01,0, 12,$46,126, 12,$01,0, 12,$46,159, 12,$01,0, 48,$46,189, 14,$06,0, 60,$01,0, 0
 
 ; She has answered. The sea comes in, and nothing hurts.
-ascend: ld hl,flee
+ascend: ld a,(ride)             ; carried in: her signs come when she is there
+        ld (kind),a
+        ld hl,flee
         ld c,(hl)
         ld (hl),4
-        ld hl,48<<8|22
+        ld hl,10<<8|22
         ld (flood),hl
+        push bc
+        call sea
+        pop bc
         ld a,(where)
         cp GREAT
         jp z,wane
@@ -307,44 +317,189 @@ ascend: ld hl,flee
         jr nz,.no
         ld a,FIRSTUP
         ld (pit),a
-.no:    ld a,c
+.no:    push bc
+        ld a,(ride)
+        or a
+        call z,point
+        pop bc
+        bit 3,c                 ; she has just answered: that is heard first
+        ret nz
+        ld a,(where)
+        cp DEEP
+        jr c,.dry
+        ld hl,T_SEA
+        ld de,(playing)
+        or a
+        sbc hl,de
+        add hl,de
+        jp nz,utter.play
+        ret
+.dry:   ld a,c
         or a
         ret nz
         jp zone
 rising: ld a,(ride)             ; then it is with her: see drown
         or a
         ret nz
-        ld a,(where)
-        cp DEEP
-        ret c
-        ld hl,lull
+        ld hl,kind
+        cp (hl)
+        ld (hl),a
+        call nz,point
+        call arrows
+        ld a,(brim)
+        or a
+        ret z
+        ld b,a
+        ld a,(flood)
+        cp b
+        jp z,waves
+        ld hl,lull              ; it comes in, a row at a time, the once
         dec (hl)
         ret nz
-        ld (hl),48
-        ld hl,flood             ; to her feet, and no more
-        ld a,(hl)
-        cp 18
-        ret z
+        ld (hl),10
+        ld hl,flood
         dec (hl)
-        dec a
+        ld a,(hl)
+        jr wet
+
+; How high the sea stands in this room: C is what flee was. Where she answers she sees it
+; come; everywhere else it is there already. It stops under WEIGHT HOUSE.
+sea:    xor a
+        ld (brim),a
+        ld a,(ride)             ; then it is under her: see drown
+        or a
+        ret nz
+        ld a,(where)
+        cp TOP1
+        ret c
+        ld a,18
+        jr z,.high
+        ld a,(where)
+        cp DEEP
+        ld a,15
+        jr nc,.high
+        ld a,5
+.high:  ld (brim),a
+        bit 3,c
+        ret nz
+        ld (flood),a
+; Under the sea from row A down.
+wet:    ld (tide),a
         ld b,a
         ld c,0
         ld a,high ABASE
         call cellof
+.cell:  ld (hl),$0D
+        push hl
         ld a,h
         sub high ABASE-$58
-        ld d,a
-        ld e,l
-        ld a,$0D
-        ld b,32
-.cell:  ld (hl),a
-        ld (de),a
+        ld h,a
+        ld (hl),$0D
+        pop hl
         inc hl
-        inc de
-        djnz .cell
+        ld a,h
+        cp high (ABASE+704)
+        jr nz,.cell
+        ld a,l
+        cp low (ABASE+704)
+        jr nz,.cell
+        ld a,(brim)
+        cp b
+        ret nz
+; A line of foam along the top, where there is nothing, and not on her.
+foam:   ld c,0
+.each:  ld a,(hero+X)
+        rrca
+        rrca
+        rrca
+        and 31
+        ld e,a
+        ld a,c
+        sub e
+        inc a
+        cp 6
+        jr c,.no
+        ld a,high CELL
+        call cellof
+        ld a,(hl)
+        or a
+        jr nz,.no
+        ld a,b
+        add a,high BG
+        ld h,a
+        ld l,c
+        ld de,32
+        xor a
+        push bc
+        ld b,8
+.line:  or (hl)
+        add hl,de
+        djnz .line
+        pop bc
+        or a
+        ld hl,.pic
+        call z,picto
+.no:    inc c
+        ld a,c
+        cp 32
+        jr nz,.each
+        ret
+.pic:   db 0,$20,$48,$06,0,0,0,0
+
+; Its top is never still.
+waves:  ld a,(clock)
+        and 7
+        ret nz
+        ld hl,lull              ; a lamp lit in the sea has blue behind it: a row a time
+        dec (hl)
+        ld a,(hl)
+        and 7
+        ld hl,brim
+        add a,(hl)
+        cp 22
+        jr nc,.top
+        ld b,a
+        ld c,0
+.row:   ld a,high ABASE
+        call cellof
+        ld a,(hl)
+        and $38
+        jr nz,.wet
+        ld a,(hl)
+        and 7
+        or 8
+        ld e,a
+        call tint
+.wet:   inc c
+        bit 5,c
+        jr z,.row
+.top:   ld a,(brim)
+        ld b,a
+        ld c,0
+.each:  ld a,high CELL
+        call cellof
+        ld a,(hl)
+        or a
+        jr nz,.no
+        ld a,(clock)
+        rrca
+        rrca
+        rrca
+        add a,c
+        and 3
+        ld e,$0D
+        jr nz,$+4
+        ld e,$4D
+        call tint
+.no:    inc c
+        ld a,c
+        cp 32
+        jr nz,.each
         ret
 
-; The last light says short, short, long, again and again. She says it back with hers.
+; The last light asks, and what it says stays written over it: short, short, long. Under
+; that is what she says, with her lamp. While she speaks it listens. No music: the
+; three notes are all there is to hear.
 ask:    ld a,8
         ld (flee),a
         ld hl,ask3
@@ -354,100 +509,280 @@ ask:    ld a,8
         xor a
         ld (bell),a
         ld (said),a
+        ld (spoken),a
+        ld (oops),a
         dec a
         ld (lit),a
         ld a,(dark)
         ld (unlit),a
-        jp zone
-asking: call toll
-        ld hl,lull
+        ld hl,WHAT
+        ld bc,QUEST<<8|13
+        call picto
+        ld hl,lantern
+        ld b,HERS
+        call picto
+        call asking.lamp
+        ld b,QUEST
+        call slots.none
+        ld b,HERS
+        call slots.none
+        ld hl,T_HUSH
+        jr utter.play
+QUEST   EQU ASKY-4              ; the rows
+HERS    EQU ASKY-2
+WHAT    EQU $3DF8               ; ?
+
+; The words on row B in colour E.
+slots:  ld hl,.at
+.next:  ld c,(hl)
+        inc c
+        dec c
+        ret z
+        inc hl
+        call tint
+        jr .next
+.none:  ld e,$09
+        jr slots
+.at:    db 15,17,19,20,21,22,0
+
+; The cell B, C in colour E for good.
+tint:   push hl
+        push de
+        ld a,high ABASE
+        call cellof
+        ld d,(hl)               ; as it was
+        ld (hl),e
+        ld a,h
+        sub high ABASE-$58
+        ld h,a
+        ld a,(hl)
+        cp d
+        jr nz,$+3               ; someone stands there
+        ld (hl),e
+        pop de
+        pop hl
+        ret
+
+; Words of the talk: each holds until the next.
+utter:  ld hl,.all
+        add a,a
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+utter.play:
+        ld a,B_HUSH
+        jp play
+utter.all:
+        dw T_ASK1,T_ASK2,T_ASK3,T_SAY1,T_SAY2,T_SAY3
+        ASSERT B_HUSH=B_ASK1 && B_ASK1=B_ASK3 && B_ASK3=B_SAY1 && B_SAY1=B_SAY3 && B_SAY3=B_WRONG && B_WRONG=B_RIGHT && B_RIGHT=B_SEA
+
+asking: ld hl,oops
+        ld a,(hl)
+        or a
+        jr z,.right
+        dec (hl)
+        ld b,HERS
+        call z,slots.none
+.right: ld a,(lit)              ; she speaks: it listens
+        inc a
+        jr z,.its
+        ld a,(dark)
+        or a
+        jr nz,.its
+        ld a,150
+        ld (lull),a
+.its:   ld hl,lull
         dec (hl)
         jr nz,.hers
         ld hl,(verse)
         ld a,(hl)
         or a
-        jr nz,$+6
+        jr nz,$+5
         ld hl,ask3
         ld a,(hl)
         ld (lull),a
         inc hl
-        ld c,(hl)
+        ld e,(hl)
+        inc hl
+        ld a,(hl)
         inc hl
         ld (verse),hl
-        ld hl,ABASE+ASKY*32+ASKX-33
-        ld a,3
-.row:   ld b,3
-        push af
-.cell:  ld a,h
-        sub high ABASE-$58
-        ld d,a
-        ld e,l
-        ld a,(de)
-        cp (hl)
-        jr nz,$+4               ; someone stands there
+        ld (spoken),a
+        cp 15
+        call z,.anew
+        ld bc,(ASKY-1)<<8|(ASKX-1)
+.cell:  call tint
+        inc c
         ld a,c
-        ld (de),a
-        ld (hl),c
-        inc hl
-        djnz .cell
-        ld de,29
-        add hl,de
-        pop af
-        dec a
-        jr nz,.row
+        cp ASKX+2
+        jr nz,.cell
+        ld c,ASKX-1
+        inc b
+        ld a,b
+        cp ASKY+2
+        jr nz,.cell
+        ld bc,QUEST<<8|13
+        call tint
+        ld a,(spoken)
+        ld c,a
+        or a
+        ld e,$76
+        call nz,tint
+        ld a,(spoken)           ; and its note, or none
+        or a
+        ld hl,T_HUSH
+        jr z,.quiet
+        sub 15
+        rra
+        jr c,.hers              ; the long one goes on
+        cp 3
+        jr nc,.hers
+        call utter
+        jr .hers
+.quiet: call utter.play
 .hers:  ld a,(dark)
         ld hl,unlit
         cp (hl)
         ld (hl),a
-        ld hl,lit
         jr z,.same
+        call .lamp
+        ld a,150                ; what it said stays, for her to read
+        ld (lull),a
+        ld hl,ask3
+        ld (verse),hl
+        xor a
+        ld (spoken),a
+        ld b,QUEST
+        ld e,$76
+        call slots
+        ld hl,T_HUSH
+        ld a,(dark)
         or a
         jr nz,.out
-        ld (hl),a               ; it burns: the note it stands for
+        ld (lit),a
         ld a,(said)
-        ld hl,tones
-        add a,l
-        ld l,a
-        jr nc,$+3
-        inc h
-        ld l,(hl)
-        ld h,0
-        ld (knell),hl
-        ld a,60
-        ld (bell),a
-        ret
-.out:   ld a,(hl)               ; it was short, or it says nothing
+        add a,3
+        call utter
+        ld a,(said)
+        or a
+        ret nz
+        ld (oops),a
+        ld b,HERS
+        jp slots.none
+.out:   call utter.play
+        ld a,(lit)              ; it was short, or it says nothing
         ld hl,said
-        cp 50
-        jr nc,.again
+        inc a
+        jr nz,.word
+        ld (hl),a
+        ret
+.word:  ld a,(hl)
+        cp 2
+        jr z,.wrong
         inc (hl)
-        ld a,(hl)
-        cp 3
-        ret c
-.again: ld (hl),0
         ret
 .same:  or a
         ret nz
-        inc (hl)
-        jr nz,$+3
-        dec (hl)
+        ld hl,lit
+        ld a,(hl)
+        inc a
+        ret z
+        ld (hl),a
+        ld c,a
         ld a,(said)
         cp 2
+        jr z,.long
+        add a,a
+        add a,15
+        ld b,a
+        ld a,c
+        cp 50                   ; too long
+        jr z,.wrong
+        dec a
         ret nz
-        ld a,(hl)
+        ld c,b
+.mark:  ld b,HERS
+        ld e,$7F
+        jp tint
+.long:  ld a,c
         cp 70
-        ret nz
-        ld a,M_RISE             ; long. She lets go
+        jr z,.heard
+        ld b,18
+.more:  inc b                   ; a cell every 17 frames, four of them
+        sub 17
+        jr z,.mark4
+        jr nc,.more
+        ret
+.mark4: ld c,b
+        ld a,c
+        cp 23
+        ret nc
+        jr .mark
+; That is not it. Low, and red, and she may begin again.
+.wrong: xor a
+        ld (said),a
+        dec a
+        ld (lit),a
+        ld a,40
+        ld (oops),a
+        ld hl,T_WRONG
+        call utter.play
+        ld b,HERS
+        ld e,$52
+        jp slots
+.heard: ld b,HERS               ; long. She lets go
+        ld e,$76
+        call slots
+        ld a,M_RISE
         call mark
         call ascend
         ld a,3
         ld (squat),a
         ld bc,(ASKX*8|1)<<8|ASKY*8
         call blaze
-        ld hl,sfxhit
-        jp sound
-; frames, colour
-ask3:   db 12,$46, 14,$41, 12,$46, 14,$41, 48,$46, 100,$41, 0
+        ld hl,tsea
+        call notice
+        ld c,$4F
+        call notice.tint
+        ld a,2                  ; and then where to go
+        ld (soon),a
+        ld a,150
+        ld (named),a
+        ld hl,T_RIGHT
+        jp utter.play
+; It begins again, and so may she.
+.anew:  push de
+        ld b,QUEST
+        call slots.none
+        xor a
+        ld (said),a
+        ld b,HERS
+        call slots.none
+        ld a,(named)
+        ld hl,soon
+        or (hl)
+        jr nz,.told
+        ld (hl),2               ; the key again: see caption
+        inc a
+        ld (named),a
+.told:  pop de
+        ret
+; Her lantern on the wall burns when hers does.
+.lamp:  ld a,(dark)
+        or a
+        ld e,$47
+        jr z,$+4
+        ld e,$41
+        ld bc,HERS<<8|13
+        jp tint
+; frames, colour of the light, column of the word
+ask3:   db 12,$46,15, 14,$41,0, 12,$46,17, 14,$41,0
+        db 12,$46,19, 12,$46,20, 12,$46,21, 12,$46,22, 150,$41,0, 0
 
 ; Once a frame, while flee is not 0.
 fleeing:
@@ -557,6 +892,10 @@ signs:  xor a
         call sign
         ld a,(hl)
         ld (kind),a
+        call point
+        jp alarm
+; The arrows of this room, if it has any.
+point:  call sign
         inc hl
         ld c,(hl)
         inc hl
@@ -564,7 +903,7 @@ signs:  xor a
         inc hl
         ld a,b
         or a
-        jp z,alarm
+        ret z
         ld e,(hl)               ; one more column, or row
         inc hl
         ld d,(hl)
@@ -577,7 +916,21 @@ signs:  xor a
 .each:  push af
         push hl
         push de
+        call picto
+        pop de
+        ld a,c
+        add a,e
+        ld c,a
         ld a,b
+        add a,d
+        ld b,a
+        pop hl
+        pop af
+        dec a
+        jr nz,.each
+        jp arrows.now
+; The picture at HL on cell B, C, heavier.
+picto:  ld a,b
         add a,high BG
         ld d,a
         ld e,c
@@ -593,20 +946,7 @@ signs:  xor a
         ld e,a
         djnz .line
         pop bc
-        call settle
-        pop de
-        ld a,c
-        add a,e
-        ld c,a
-        ld a,b
-        add a,d
-        ld b,a
-        pop hl
-        pop af
-        dec a
-        jr nz,.each
-        call arrows.now
-        jp alarm
+        jp settle
 ; HL = what is known of this room.
 sign:   ld a,(where)
         ld hl,rooms4-SIGN
@@ -625,6 +965,8 @@ ROPE    EQU 2
 CRUMBLE    EQU 3
 WEST    EQU $3DE0               ; < and v, as the ROM draws them
 DOWN    EQU $3FB0
+EAST    EQU $3DF0
+UPWARD  EQU $3EF0
 ; room, how it goes, the first arrow, from there to the next, its picture
 rooms4: db FLIGHT,SHATTER,5,16,-1,0
         dw WEST
@@ -634,6 +976,19 @@ rooms4: db FLIGHT,SHATTER,5,16,-1,0
         dw DOWN
         db DROPS,CRUMBLE,22,14,0,1
         dw DOWN
+        ; and the way back up, once the last light is answered
+        db ASKS,0,4,13,-1,0
+        dw WEST
+        db NADIR,0,4,13,-1,0
+        dw WEST
+        db DEEP,0,15,10,0,-1
+        dw UPWARD
+        db TOP1,0,19,6,0,-1
+        dw UPWARD
+        db TOP2,0,26,15,1,0
+        dw EAST
+        db TOP3,0,24,6,0,-1
+        dw UPWARD
         db 255,FIRE,0,0,0,0     ; no arrows
         dw 0
 
@@ -668,17 +1023,7 @@ arrows: ld a,(clock)
         ld l,$70
         push de
         ld e,l
-        ld a,high ABASE
-        call cellof
-        ld d,(hl)               ; as it was
-        ld (hl),e
-        ld a,h
-        sub high ABASE-$58
-        ld h,a
-        ld a,(hl)
-        cp d
-        jr nz,$+3               ; someone stands there
-        ld (hl),e
+        call tint
         pop de
         ld a,c
         add a,e
@@ -1175,6 +1520,7 @@ finale: dec a
         ret
 .hues:  db $52,$72,$76,$7E,$7F
 
+tsea:   db "THE SEA COMES IN"
 tfalls: db "VESPER COLLAPSES"
 twest:  db "RUN WEST <<<  "
 tdown:  db "RUN DOWN vvv  "
@@ -1738,5 +2084,8 @@ verse:  dw 0                    ; of last3
 flood:  db 0                    ; the first row under the sea. These two together
 lull:   db 0                    ; frames of the verse, or of the sea
 said:   db 0                    ; how much of it she has said
+brim:   db 0                    ; the row where the sea stands, 0 none
+spoken: db 0                    ; the word it says, 0 none
+oops:   db 0                    ; frames her mistake is still seen
 lit:    db 0                    ; frames her lamp has burnt
 unlit:  db 0                    ; dark, a frame ago

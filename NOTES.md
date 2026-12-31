@@ -366,7 +366,7 @@ MEMORY
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
 - choir.asm runs from the end of bank 3, F080 up, in the same way, and first.asm after it.
-- events.asm runs from the end of bank 6, F300 up, its variables too. Go there with
+- events.asm runs from the end of bank 6, F040 up, its variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
@@ -557,13 +557,24 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
 THE WAY UP
 
 What was approved: the last light asks, she answers, the sea lifts her through every zone,
-and in THE LANTERN she puts out the only light left. No danger, no clock, no text.
+and in THE LANTERN she puts out the only light left. No danger, no clock.
 
-- In THE HEART the last light says short, short, long without end. She says it back with
-  SNUFF: lit for less than a second, again, and then for longer. Each time her lamp burns
-  it sounds its note, A F D. Anything else does nothing, and she may begin again.
-- Then the Sleeper lights up, the mark rise is set and flee is 4. The sea comes in, a row at a
-  time, to her feet. Nothing that bites is in any room from then on, nor bosses.
+- The first person to get there took the last light for an item, and could not hear it for
+  the music. So in THE HEART there is no music, and what is said is written over the light:
+  a yellow row after a ? for its words, two dots and a dash, and a white one after a
+  lantern for hers. The light sounds its three notes and waits three seconds. While
+  she speaks it listens, and its row stays for her to read.
+- She says it back with SNUFF: lit for less than a second, again, and then for longer.
+  Her lamp holds the same note while it burns and fills her row. A word too long or too
+  short turns the row red with a low note, and she may begin again.
+- Then the Sleeper lights up, the mark rise is set and flee is 4. The sea comes in once, to
+  her waist: row 15 of the three rooms at the bottom. After that every room is found full:
+  to row 5 under WEIGHT HOUSE, to its floor there, and dry above. Whoever is in it has blue
+  paper: tide, in screen.asm. Nothing that bites is in any room from then on, nor bosses.
+- Signs show the way back to the counterweight, and from WEIGHT HOUSE to THE LANTERN. The
+  last row says it too. hints in world.py may have several lines, and None for the mark
+  that ends them: 63, which nothing may set.
+- The sounds are tunes of one word: utter in events.asm.
 - She walks back to the counterweight and holds up, as ever. The sea lifts it at half its
   pace, from THE BOTTOM to WEIGHT HOUSE without a stop: climb in world.py, a room or two a zone.
 - A room on the way with no shaft gets one for that time: gap in weight.asm takes six columns

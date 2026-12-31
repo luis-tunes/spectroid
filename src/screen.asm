@@ -234,7 +234,10 @@ uncolour:
         ret
 
 colour: call .box
-.at:    ld a,(ix+CUR+4)
+.at:    ld a,(tide)
+        or a
+        jr nz,.sea
+        ld a,(ix+CUR+4)
         ld b,(ix+CUR+6)
         ld de,32
 .row:   push hl
@@ -247,6 +250,38 @@ colour: call .box
         add hl,de
         dec c
         jr nz,.row
+        ret
+
+; Under the sea the paper is blue.
+.sea:   push hl
+        push bc
+        ld a,h                  ; the row
+        and 3
+        ld d,a
+        ld a,l
+        and $E0
+        or d
+        rlca
+        rlca
+        rlca
+        ld d,a
+        ld a,(tide)
+        dec a
+        cp d
+        ld a,(ix+CUR+4)
+        jr nc,.dry
+        and 7
+        or $0C
+.dry:   ld b,(ix+CUR+6)
+.w:     ld (hl),a
+        inc l
+        djnz .w
+        pop bc
+        pop hl
+        ld de,32
+        add hl,de
+        dec c
+        jr nz,.sea
         ret
 
 .box:   ld a,(ix+CUR+2)

@@ -174,9 +174,13 @@ hints = [
     ('THE FURNACE', 4, 'THE FURNACE', 'furnace', 'BURN THE WICK: U'),
     ('OIL CISTERN', 8, 'OIL CISTERN', 'falena2', 'LAMP OUT: KEY P'),
     ('NO FLOOR', 8, 'NO FLOOR', 'falena2', 'LAMP OUT: KEY P'),
-    ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP: U|THEN YOURS OUT:P'),
+    ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP: U', 'THEN YOURS OUT:P'),
     ('NADIR', 8, 'NADIR', 'first', 'DARK SHOWS STEPS'),
-    ('THE HEART', 8, 'THE HEART', 'rise', 'ANSWER IT: KEY P'),
+    ('THE HEART', 8, 'THE HEART', 'rise', 'IT ASKS: ANSWER ', 'YOUR LAMP: KEY P'),
+    ('THE HEART', 0, 'rise', None, 'BACK TO THE LIFT'),
+    ('NADIR', 0, 'rise', None, 'BACK TO THE LIFT'),
+    ('WEIGHT HOUSE', 0, 'rise', None, 'TO THE LANTERN'),
+    ('THE LANTERN', 8, 'rise', None, 'ONLY YOURS BURNS', 'LAMP OUT: KEY P'),
 ]
 # the story in words, a page the first time she comes to a room, and '' when it is over.
 # It says what happened and why, never what to do: hints do that

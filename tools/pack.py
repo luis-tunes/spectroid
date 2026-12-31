@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2A00, 4: 0x2900, 3: 0x3080, 6: 0x3300}.get(b, 16384)
+full = lambda b: {7: 0x2A00, 4: 0x2900, 3: 0x3080, 6: 0x3040}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -170,9 +170,11 @@ marks = {}
 if world.GAME == 'spectroid':
     marks = {m: len(world.rooms) + i for i, m in enumerate(world.marks)}
 
+NEVER = 63  # the mark that nothing sets
+
 def mark(name):
     m = marks.setdefault(name, len(world.rooms) + len(marks))
-    assert m < 64, 'too many marks'
+    assert m < NEVER, 'too many marks'
     return m
 
 def need(s):
@@ -327,7 +329,7 @@ n, x, y = next(((n, r.index('q'), y) for n, (_, _, a) in enumerate(world.rooms)
 low.write(f'ASKS EQU {n}\nASKX EQU {x}\nASKY EQU {y}\n')
 low.write(f'DIAL EQU {world.dial}\n')
 low.write(
-    f'GREAT EQU {world.great}\nDEEP EQU {world.climb[0]}\nFIRSTUP EQU {world.climb[1]}\nFLIGHT EQU {world.flight[0]}\nWICKS EQU 10\nROPES EQU 9\nDROPS EQU 12\nHAVEN EQU {world.near[world.flight[1]][1]}\n'
+    f'GREAT EQU {world.great}\nDEEP EQU {world.climb[0]}\nFIRSTUP EQU {world.climb[1]}\nFLIGHT EQU {world.flight[0]}\nWICKS EQU 10\nROPES EQU 9\nDROPS EQU 12\nNADIR EQU 32\nTOP1 EQU 5\nTOP2 EQU 2\nTOP3 EQU 3\nHAVEN EQU {world.near[world.flight[1]][1]}\n'
 )
 low.close()
 # a mark, or a room that has been seen, for that is a mark too
@@ -339,14 +341,15 @@ for m, r in world.story:
     to.write(f' db {255 if m is None else known(m) | 128 * (m in world.passed)},{world.names.index(r)}\n')
 to.write('hints:\n')
 words = {}
-for r, p, a, b, t in world.hints:
+for r, p, a, b, *t in world.hints:
+    t = tuple(t)
     at = words.setdefault(t, f'say{len(words)}')
-    to.write(f' db {world.names.index(r)},{p},{known(a)},{known(b)}\n dw {at}\n')
+    to.write(f' db {world.names.index(r)},{p},{known(a)},{NEVER if b is None else known(b)}\n dw {at}\n')
 to.write(' db 255\n')
 for t, at in words.items():
-    lines = t.split('|')
-    assert all(len(l) <= 16 for l in lines), ('too long to say', t)
-    to.write(f'{at}:' + ',1\n'.join(f' db "{l.center(16)}"' for l in lines) + ',0\n')
+    to.write(f'{at}:\n')
+    for l in t:
+        to.write(f' db "{l.center(16)}",{int(l is not t[-1])}\n')
 # the keepers on the map: its mark, its room, and what must be there for it to be shown
 to.write('kept:\n')
 for n, r in enumerate(world.rooms):

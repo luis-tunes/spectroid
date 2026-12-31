@@ -129,7 +129,10 @@ def journey(w, show=lambda: None):
     answer(w)
     w.f('F') if g.b('dark') else 0
     w.side('W', 'the heart')
+    flooded(w, 15)  # it came once
     w.side('W', 'nadir')
+    flooded(w, 15)
+    assert g.b('playing') + 256 * g.b('playing', 1) == sym['T_SEA']
     lifted(w)
     assert at('WEIGHT HOUSE') and not any(g.b(f'foe{i}') for i in range(4))
     w.side('N', 'the counterweight')
@@ -154,9 +157,25 @@ def journey(w, show=lambda: None):
 def answer(w):
     """The last light says short, short, long. Said back wrong it does nothing; said back right the sea comes in."""
     g = w.g
-    f = lambda n, k='': [w.f(k) for _ in range(n)]
+    tune = lambda: next((n for n in ('HUSH', 'ASK1', 'ASK2', 'ASK3', 'SAY1', 'SAY2', 'SAY3', 'WRONG',
+                                     'RIGHT') if g.b('playing') + 256 * g.b('playing', 1) == sym['T_' + n]), '')
+    heard = []
+
+    def f(n, k=''):
+        for _ in range(n):
+            w.f(k)
+            if heard[-1:] != [tune()]: heard.append(tune())
+
+    ink = lambda row: [g.m[sym['ABASE'] + row * 32 + c] for c in (15, 17, 19, 20, 21, 22)]
+    asks = sym['ASKY'] - 4
+    hers = sym['ASKY'] - 2
     f(60)
     assert g.b('flee') == 8
+    was = set()
+    for _ in range(260):
+        f(1)
+        was.add(tuple(i == 0x76 for i in ink(asks)))
+    assert was >= {tuple(k < n for k in range(6)) for n in (1, 2, 6)}, ('it does not say', was)
 
     def say(l):
         if not g.b('dark'): f(1, 'F')
@@ -168,10 +187,29 @@ def answer(w):
             f(14)
 
     say((14, 70))
+    assert ink(hers) == [0x52] * 6, 'too long, and nothing shows it'
+    f(60)
     say((14, 14, 14))
+    assert ink(hers) == [0x52] * 6, 'too short, and nothing shows it'
+    f(60)
+    assert ink(hers) == [9] * 6
+    talk = ' '.join(heard)
+    assert '' not in heard, 'music in the talk'
+    assert 'ASK1 HUSH ASK2 HUSH ASK3 HUSH' in talk and 'SAY1 HUSH SAY2 WRONG' in talk, talk
+    assert 'SAY1 HUSH SAY2 HUSH SAY3 HUSH WRONG' in talk or 'SAY1 HUSH SAY2 HUSH SAY3 WRONG' in talk, talk
+    heard.clear()
     assert not g.mark('rise') and not g.b('over'), 'any word will do'
     say((14, 14, 90))
     assert g.mark('rise') and g.b('flee') == 4, 'she is not heard'
+    assert heard[-5:] == ['HUSH', 'SAY2', 'HUSH', 'SAY3', 'RIGHT'], heard
+    f(90)
+    flooded(w, 15)
+
+def flooded(w, row):
+    """All is blue from this row down, and dry above it."""
+    a = [w.g.m[sym['ABASE'] + i] for i in range(704)]
+    assert all(i & 0x38 == 8 for i in a[row * 32:]), 'some of it is dry'
+    assert not any(i & 0x38 == 8 for i in a[:row * 32] if i != 9), 'too high'
 
 def lifted(w):
     """Up from THE BOTTOM, through every zone, to the top of the shaft."""
@@ -184,6 +222,10 @@ def lifted(w):
         r = g.b('where')
         assert w.n < n + 1800, ('stuck', g.pos)
         if seen[-1:] != [r]: seen.append(r)
+    w.f('')
+    w.f('')
+    up = [g.m[sym['BG'] + 5 * 256 + y * 32 + 19] for y in range(8)]
+    assert any(up) and g.m[sym['ABASE'] + 5 * 32 + 19] in (0x46, 0x70), 'no signs at the top'
     assert seen == [*world.climb, 5] and not g.b('weight') & 128 and g.b('playing') + 256 * g.b(
         'playing', 1) == sym['T_RISE'], seen
     print('up through', len(seen), 'rooms in', w.n - n, 'frames')
