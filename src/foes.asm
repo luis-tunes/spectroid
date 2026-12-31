@@ -15,12 +15,16 @@
 ;   the blind moth goes to what it hears,
 ;   the flea leaps at a lamp that burns,
 ;   the echo is what a lamp that burns throws behind her.
+; Once the bell has rung they are all wilder.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
 creatures:
         ld a,(shade)
         cp GLOOM+1
         call z,peep
+        ld a,M_CHOIR
+        call marked
+        ld (wild),a
         ld ix,foe0
         ld b,4
 .next:  ld a,(ix+ALIVE)
@@ -545,6 +549,11 @@ singer: ld a,(ix+SPR)
         or a
         jr nz,.hush
         call tick
+        ld b,a
+        call wilder
+        ld a,b
+        jr z,$+4
+        and 3                   ; twice a bar
         or a
         jr nz,$+6
         inc a
@@ -615,7 +624,10 @@ crab:   ld (ix+SPR),S_CRAB
         call waist
         ld c,a
         call herod
+        call wilder
         ld hl,88<<8|20
+        jr z,$+4
+        ld h,136
         call near
         ld a,$05
         ret nc
@@ -647,8 +659,11 @@ drip:   ld a,(ix+X)
         ld hl,40<<8|1
         call near
         ld bc,3
-        jr c,$+4
+        jr c,.soon
+        call wilder
+        jr nz,.soon
         ld c,7
+.soon:
         call tick
         inc a
         and c
@@ -745,6 +760,11 @@ stove:  ld (ix+VY),0
         or a
         jr nz,.cold
         call tick
+        ld b,a
+        call wilder
+        ld a,b
+        jr z,$+4
+        or 4                    ; twice a bar
         cp 6
         jr nc,.open
         ld a,(ix+TIME)          ; 1: it has just been open
@@ -812,6 +832,10 @@ glare:  ld a,(ix+LIFE)
         sub 8
         ld e,a
         call seek
+        ld a,(clock)
+        and 2
+        call nz,wilder
+        call nz,seek
         ld (ix+SPR),S_EYES
         call bite
         ld a,$46
@@ -871,9 +895,17 @@ blind:  ld a,(ix+SPR)
         ld a,$04
         ret z
         call seek
+        call wilder
+        call nz,seek
         call bite
         ld a,$44
         ret
+
+; Zero flag clear once the bell has rung.
+wilder: ld a,(wild)
+        or a
+        ret
+wild:   db 0
 
 ; A flea waits, folded and dim. A lamp that burns near it makes it glow for a
 ; tick, then it leaps at where she is, and lands, and is spent for a while: under

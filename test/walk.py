@@ -985,6 +985,25 @@ def deeper(w, put):
         assert n < 90, 'one walks through it'
     run(3)
     assert foe(1) == 255, 'it stays'
+    # when the bell has rung they are wilder
+    def rate(kind):
+        put(kind, 200 if kind < 24 else 60, 128, 60, 'O')
+        c = old = 0
+        for _ in range(384):
+            w.god = True
+            run(1)
+            v = g.b('foe0', 11) == (0x45 if kind == 19 else 0x46)
+            c += v and not old
+            old = v
+        w.god = False
+        return c
+    calm = rate(19), rate(24)
+    m = sym['M_CHOIR']
+    g.put('marks', g.b('marks', m >> 3) | 1 << (m & 7), m >> 3)
+    wild = rate(19), rate(24)
+    assert calm[0] in (3, 4, 5) and calm[1] in (3, 4, 5) and wild[0] in (7, 8, 9) and wild[
+        1] in (7, 8, 9), (calm, wild)
+    g.put('marks', g.b('marks', m >> 3) & ~(1 << (m & 7)), m >> 3)
     print('the deeper ones sing, float, follow, fall, blow, throw, stare, listen, leap and follow')
 
 def arms(w):

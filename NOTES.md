@@ -465,6 +465,9 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   a burning lamp: put it out and the echo is gone and begins anew. Flames pass
   through it, an ember ends it, the gleam holds it. After a touch it is gone too.
   One a room, for the steps are kept in one place. Its letter can be anywhere.
+- After the Choir, mark choir, all are wilder: the singer sings and the stove throws
+  twice a bar, the drop falls twice for anyone, the eyes and the blind moth are
+  half as fast again, the crab follows from 136 pixels. One variable, wild.
 - A flea and an echo in one room, with shots, make one frame in eight late: not both.
 - A tick is 12 frames, an eighth of a bar, so all clockwork keeps the tune.
 - The wheel, the crab, the stove and the blind moth are one picture each: its four
