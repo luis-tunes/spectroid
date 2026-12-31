@@ -634,10 +634,23 @@ wound:  ld a,(safe)
         inc (hl)
         ld hl,sfxhurt
         call sound
+        ld a,(lair)             ; once the bell has rung each wound is two,
+        or a                    ; but not those of a boss
+        jr nz,.one
+        push bc
+        push de
+        ld a,M_CHOIR
+        call marked
+        pop de
+        pop bc
         ld hl,hp
+        jr z,$+5
+        dec (hl)
+        jr z,.fell
+.one:   ld hl,hp
         dec (hl)
         ret nz
-        ld hl,sfxfail
+.fell:  ld hl,sfxfail
         call sound
         ld a,2
         ld (over),a
@@ -775,8 +788,9 @@ pickup: ld ix,item
         set 3,(hl)
         jr .tell
 .vial:  ld de,ttank
-        ld a,(maxhp)
-        add a,2
+        ld a,(maxhp)            ; 5 to 10; an old code may bring more
+        cp 10
+        adc a,0
         ld (maxhp),a
         ld (hp),a
 .tell:  ld hl,tell

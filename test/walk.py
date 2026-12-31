@@ -517,6 +517,17 @@ def heard(w):
     g.put('safe', 0)
     s, top = after('', 12)
     assert s == ['hurt'] and top <= 10, (s, top)
+    # once the bell has rung a wound is two, but not in the room of a boss
+    choir = sym['M_CHOIR']
+    old = g.b('marks', choir >> 3)
+    for rung, lair, lost in ((0, 0, 1), (1, 0, 2), (1, 32, 1)):
+        g.put('marks', old | rung << (choir & 7), choir >> 3)
+        for n, v in (('hp', 5), ('safe', 0), ('stun', 0), ('lair', lair)):
+            g.put(n, v)
+        g.call('wound')
+        assert g.b('hp') == 5 - lost, (rung, lair, g.b('hp'))
+    g.put('lair', 0)
+    g.put('marks', old, choir >> 3)
     foe(0, 0)
     [w.f('') for _ in range(70)]
     g.put('powers', 2 | 8 | 16)
