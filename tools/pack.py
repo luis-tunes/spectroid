@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2900, 4: 0x2900, 3: 0x3080, 6: 0x3040}.get(b, 16384)
+full = lambda b: {7: 0x2900, 4: 0x2900, 3: 0x3000, 6: 0x3040}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))

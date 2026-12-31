@@ -365,7 +365,7 @@ MEMORY
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
-- choir.asm runs from the end of bank 3, F080 up, in the same way, and first.asm after it.
+- choir.asm runs from the end of bank 3, F000 up, in the same way, and first.asm after it.
 - events.asm runs from the end of bank 6, F040 up, its variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
@@ -557,6 +557,12 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
 - Short, short, long, then dark. In the long note the mouth is open and takes
   light. In the dark the note leaves it, at its own height: the low one is to be
   jumped, the high one to be stood under. Heard and seen before it moves.
+- They do not stand still: in the dark the one who did not sing moves, a cell every four
+  frames, .roam in choir.asm. The low one glides to where she is and stops five cells off,
+  the high one goes up and down over its plinth. Quiet, each goes home before the bell falls.
+  A step goes on whatever the beat, for a late frame skips one.
+- The mouth is dark in the short notes and blinks gold and white in the long one. The
+  first time the game says LIGHT ITS MOUTH. Before the bell falls the floor under it is red.
 - Three flames quiet a voice, one a bar, or one ember. Each light takes
   two rows of the robe, from the feet up. That is all the count there is.
 - With one left the bell sings along, and shakes a shard loose over Alva, if her lamp is lit.
@@ -568,7 +574,7 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
   hidden, so the fall of the bell is not only an attack.
 - The bell is not drawn twice: it moves down inside the room, a third of it a
   frame, 72 lines. Only the third and the hot air are kept apart, 320 bytes.
-- It uses columns 3 to 6 and 25 to 28, 8 to 10, 21 to 23 and 11 to 20, on a
+- It uses columns 3 to 24 of rows 12 to 17, 25 to 28 of rows 3 to 17, 8 to 10, 21 to 23 and 11 to 20, on a
   flat floor at row 18, and black behind.
 - make bell builds build/bell/spectroid.tap, that room alone, and plays it five ways.
 

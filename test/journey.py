@@ -273,18 +273,17 @@ def hymn(s, arm):
     if air and st == 1: return 'Q' * (s.n - s.up < 16)
     # a shard, and then a note
     if st == 1 and who & 1 and t > 48 and g.b('orb2') == 1:
-        return go(100 if g.b('orb2', 3) < 90 else 60)
+        return go(g.b('fcol') * 8 + (76 if g.b('orb2', 3) < g.b('fcol') * 8 + 66 else 36))
     if st == 1 and t > 40 and g.b('orb2') == 1 and abs(g.b('orb2', 3) + 4 - x - 12) < 22:
         return 'O' if x > 60 else 'P'
-    if st == 1 and who & 1 and s.high and g.b('strip', 1): return go(150)
+    if st == 1 and who & 1 and s.high and g.b('strip', 1): return go(min(198, g.b('fcol') * 8 + 84))
     if st == 1 and who & 1:
-        d = go(60)
+        d = go(g.b('fcol') * 8 + 36)  # it does not stand still
         if t < 34: return d or ('O' if g.b('face') < 128 else '')
         return arm if t in (34, 35, 48) and g.b('face') > 127 else ''
     if st == 1 and who & 2:
-        d = go(150 if s.high else 198)
-        return d or ('P' * s.high + 'W' +
-                     arm if t > 35 and t % 8 < 2 and t < 58 else 'W' if t < 60 else '')
+        d = go(198)
+        return d or ('W' + arm if t > 35 and t % 8 < 2 and t < 58 else 'W' if t < 60 else '')
     if st == 2: return go(168 if g.b('furl') == 72 else 116 if s.under else 60)
     if st == 3:
         d = go(168)

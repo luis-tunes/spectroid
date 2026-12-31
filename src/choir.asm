@@ -17,6 +17,10 @@ note    EQU strip+4             ; an effect of two frames, made as it goes
 LOWY    EQU 120                 ; their mouths
 MIDY    EQU 80                  ; notes leave four lines lower
 TOPY    EQU 32
+lowc    EQU fcol                ; where the low one is, a column, and the high one, a row
+highr   EQU frow
+LOWC    EQU 3                   ; and where they stood
+HIGHR   EQU 8
 BELLX   EQU 11                  ; its box, in cells and lines
 BELLW   EQU 10
 BELLY   EQU 16
@@ -36,6 +40,10 @@ choir:  ld a,(lair)
         ld bc,13
         ldir
         ld (ix+LIFE),200
+        ld hl,HIGHR<<8|LOWC
+        ld (lowc),hl
+        xor a
+        ld (.phase),a
         ld a,M_CHOIR
         call marked
         jp nz,.after
@@ -75,6 +83,17 @@ choir:  ld a,(lair)
         ld a,c
         jr z,$+4
         set 7,a
+        ld hl,beat              ; the long note: the mouth calls for light
+        bit 5,(hl)
+        jr z,.steady
+        ld l,a
+        ld a,(clock)
+        and 4
+        ld a,l
+        set 5,a
+        jr z,.steady
+        set 6,a
+.steady:
         ld hl,seen
         cp (hl)
         ld (hl),a
@@ -95,6 +114,7 @@ choir:  ld a,(lair)
 
 ; The long note: open. The dark: it leaves.
 .voices:
+        call .roam
         ld a,(beat)
         cp 36
         ret c
@@ -148,7 +168,13 @@ choir:  ld a,(lair)
         ld iy,orb0
         ld a,(who)
         rra
-        jr c,.wave
+        jr nc,.high
+        ld a,(hero+X)           ; to where she is
+        cp d
+        jr nc,.wave
+        ld hl,-$0280
+        jr .wave
+.high:
         ld hl,-$0280
         rra
         jr c,.wave
@@ -172,12 +198,27 @@ choir:  ld a,(lair)
 
 ; D, E = the mouth of who sings, as a foe stands and its middle.
 .mouth: ld a,(who)
-        ld de,28<<8|LOWY
         rra
-        ret c
-        ld de,204<<8|MIDY
-        rra
-        ret c
+        jr nc,.not1
+        ld a,(lowc)
+        add a,a
+        add a,a
+        add a,a
+        add a,4
+        ld d,a
+        ld e,LOWY
+        ret
+.not1:  rra
+        jr nc,.not2
+        ld a,(highr)
+        add a,a
+        add a,a
+        add a,a
+        add a,MIDY-HIGHR*8
+        ld e,a
+        ld d,204
+        ret
+.not2:
         ld de,116<<8|TOPY
         ret
 
@@ -230,7 +271,7 @@ choir:  ld a,(lair)
         dec a
         jr z,.third
         dec a
-        jr z,.done
+        jp z,.done
         ld hl,steps             ; silence, the question, and then
         ld a,(hl)
         inc (hl)
@@ -261,8 +302,26 @@ choir:  ld a,(lair)
         jr nz,.sings
         inc a
 .sings: ld (who),a
+        cp 3
+        ret nc
+        ld hl,(wants)           ; the first time it is said
+        ld de,3<<8|3
+        or a
+        sbc hl,de
+        ret nz
+        ld hl,tmouth
+        ld (more),hl
+        ld a,3
+        ld (soon),a
+        ld a,1
+        ld (named),a
         ret
-.fall:  ld a,1                  ; no time for a fire on the floor
+.fall:  ld hl,(lowc)            ; each to its place first
+        ld de,HIGHR<<8|LOWC
+        or a
+        sbc hl,de
+        ret nz
+        ld a,1                  ; no time for a fire on the floor
         ld (shot2+TIME),a
         inc a
         ld (stage),a
@@ -304,7 +363,10 @@ choir:  ld a,(lair)
         jr nz,.going
         ld a,(beat)
         cp 60
-        ret c
+        ld a,$42                ; the floor says where
+        jr c,.floor
+        ld a,(ABASE+18*32+BELLX-1)
+        call .floor
         ld hl,ABASE+2*32+BELLX
         ld bc,16<<8|BELLW
         ld a,$45
@@ -324,6 +386,9 @@ choir:  ld a,(lair)
         ld a,4
         ld (seen),a
         jp .paint
+.floor: ld hl,ABASE+18*32+BELLX
+        ld bc,1<<8|BELLW
+        jp .tint
 .under: ld a,(hero+X)           ; do not stand there
         sub BELLX*8-20
         cp BELLW*8+16
@@ -540,6 +605,232 @@ choir:  ld a,(lair)
         pop bc
         ret
 
+; They do not stand still. In the dark the one who did not sing moves: the low one glides
+; to where she is, the high one goes up and down over its plinth. Quiet, each goes home.
+; A step is a cell and takes four frames, a quarter of the picture in each.
+.roam:  ld a,(.phase)
+        ld e,a
+        and 3
+        jp nz,.steps
+        ld a,(beat)
+        cp 60
+        ret c
+        ld hl,(wants)
+        ld a,(lowc)
+        cp LOWC
+        jr z,$+6
+        inc l                   ; quiet, and not at home: first
+        dec l
+        jr z,.low
+        ld a,(highr)
+        cp HIGHR
+        jr z,$+6
+        inc h
+        dec h
+        jr z,.high1
+        ld a,(beat)
+        cp 80
+        ret nc
+        inc l
+        dec l
+        jr z,.high1
+        inc h
+        dec h
+        jr z,.low
+        ld a,(who)
+        rra
+        jr c,.high1
+.low:   inc l
+        dec l
+        ld a,LOWC
+        jr z,.lows
+        ld a,(hero+X)           ; not too near: five cells off, on its own side
+        rrca
+        rrca
+        rrca
+        and 31
+        ld b,a
+        ld a,(lowc)
+        cp b
+        ld a,b
+        jr nc,$+4
+        sub 11
+        add a,5
+        cp 30
+        jr c,$+3
+        xor a
+        cp LOWC
+        jr nc,$+4
+        ld a,LOWC
+        cp 21
+        jr c,.lows
+        ld a,21
+.lows:  ld hl,lowc
+        ld e,0
+        jr .sets
+.high1: inc h
+        dec h
+        ld a,HIGHR
+        jr z,.highs
+        ld a,(bars)
+        rrca
+        and 3
+        ld hl,.rows
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+.highs: ld hl,highr
+        ld e,4
+.sets:  sub (hl)
+        ret z
+        ld (.goal),a            ; the sign says where to
+        ld a,e
+.steps: ld a,e
+        and 3
+        ld d,a
+        inc a
+        and 3
+        ld c,a
+        ld a,e
+        and 4
+        or c
+        ld (.phase),a
+        ld a,(.goal)
+        ld c,a
+        push de
+        call renew
+        pop de
+        bit 2,e
+        jr nz,.floats
+        ld a,(lowc)
+        bit 7,c
+        jr z,$+3
+        dec a
+        push bc
+        ld bc,5
+        call .box
+        pop bc
+        ld a,d
+        add a,a
+        add a,d
+        add a,a
+        add a,a
+        add a,96
+        ld b,12
+        push de
+        call .glide
+        pop de
+        ld hl,lowc
+.moved: ld a,d                  ; it stands there now
+        cp 3
+        ret nz
+        inc (hl)
+        bit 7,c
+        jr z,$+4
+        dec (hl)
+        dec (hl)
+        ld a,254
+        ld (seen),a
+        ret
+; B lines from A of the low one, a cell over.
+.glide: push af
+        push bc
+        call .line
+        ld de,BG
+        add hl,de
+        push hl
+        ld d,h
+        bit 7,c
+        ld bc,4
+        jr nz,.left
+        ld a,l
+        add a,c
+        ld e,a
+        ld l,a
+        dec l
+        lddr
+        jr .blank
+.left:  ld e,l
+        inc l
+        ldir
+.blank: xor a
+        ld (de),a
+        pop hl
+        pop bc
+        pop af
+        push af
+        push bc
+        call .lay
+        pop bc
+        pop af
+        inc a
+        djnz .glide
+        ret
+
+.floats:
+        push bc
+        ld a,25
+        ld bc,4
+        call .box
+        pop bc
+        ld a,(highr)
+        add a,a
+        add a,a
+        add a,a
+        ld (.top),a
+        ld b,a
+        ld a,d
+        add a,a
+        add a,a
+        add a,a
+        sub d
+        add a,a                 ; 14 a frame
+        bit 7,c
+        jr nz,.up8
+        cpl                     ; down: the lowest line first
+        add a,56+8
+.up8:   sub 8
+        add a,b
+        ld b,14
+        push de
+.each:  push af
+        push bc
+        bit 7,c
+        ld b,8
+        jr nz,$+4
+        ld b,-8
+        ld c,a
+        add a,b
+        ld b,a
+.top    EQU $+1
+        sub 0
+        cp 48
+        ld hl,.empty
+        jr nc,.nothing
+        ld a,b
+        call .line
+        ld de,BG
+        add hl,de
+.nothing:
+        ld a,c
+        call .lay
+        pop bc
+        pop af
+        inc a
+        bit 7,c
+        jr nz,$+4
+        dec a
+        dec a
+        djnz .each
+        pop de
+        ld hl,highr
+        jp .moved
+.goal:  db 0
+.phase: db 0
+.rows:  db 8,5,7,3
+
 ; They bow, one a beat of the signal: the head goes down four lines.
 .bow:   ld hl,steps
         ld a,(hl)
@@ -648,12 +939,27 @@ choir:  ld a,(lair)
         jr nz,$+4
         ld a,$01
         call .tint
-.pair:  ld hl,ABASE+12*32+3
+.pair:  ld a,(lowc)
+        ld l,a
+        ld h,high (ABASE+12*32)
+        set 7,l
+        ASSERT low (ABASE+12*32) = $80
         ld a,(wants)
         ld d,a
         ld e,1
         call .one
-        ld hl,ABASE+8*32+25
+        ld a,(highr)
+        rrca
+        rrca
+        rrca
+        ld h,a
+        and $E0
+        add a,25
+        ld l,a
+        ld a,h
+        and 3
+        add a,high ABASE
+        ld h,a
         ld a,(wants+1)
         ld d,a
         ld e,2
@@ -685,17 +991,24 @@ choir:  ld a,(lair)
         ld a,$01
         call nz,.tint
         pop hl
-        ld a,e
-        cp $45
-        ret nz
-        ld bc,33
+        bit 6,e
+        ret z
         ld a,l
-        cp low (ABASE+12*32+3)   ; the low one has a deep hood
-        jr nz,$+4
+        rla                     ; the low one has a deep hood
+        ld bc,33
+        jr nc,$+4
         ld c,65
+        ld a,(seen)
+        add a,a                 ; its mouth: dark, and then gold and white
+        ld e,a
+        bit 6,a
+        ret z
         add hl,bc
         ld bc,2<<8|2
         ld a,$46
+        rl e
+        jr nc,$+4
+        ld a,$47
 ; Colour A for B rows of C cells from HL, in the room and on the screen. HL goes on.
 .tint:  push de
         ld e,a

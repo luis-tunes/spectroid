@@ -19,7 +19,7 @@ FAR     EQU $E900               ; code in a bank, what is rare: it may call anyt
                                 ; what changes the bank, and may jump to that
 B_FAR   EQU 7
 SWIFT   EQU $E900               ; code in a fast bank, what runs every frame
-HYMN    EQU $F080               ; and in a third
+HYMN    EQU $F000               ; and in a third
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
