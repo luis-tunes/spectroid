@@ -24,6 +24,10 @@ check: spectroid.tap
 fuzz: spectroid.tap
 	python3 fuzz.py
 
+# People who see late and slip, and what the way costs them
+people: spectroid.tap
+	python3 people.py
+
 mem: spectroid.tap
 	@python3 mem.py
 
@@ -82,4 +86,4 @@ clean:
 	rm -rf lab.d lens.d moth.d bell.d
 	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap spectroid.tap
 
-.PHONY: test fuzz prof film lab lens moth bell clean check mem look
+.PHONY: test fuzz prof film lab lens moth bell clean check mem look people
