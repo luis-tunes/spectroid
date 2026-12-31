@@ -460,7 +460,7 @@ def weight(w):
     w.f('Q')
     assert now() == sym['sfxjump'] and g.b('sfx', 1)
     g.put('safe', 0)
-    g.put('foe0', 1 + 6)
+    g.put('foe0', 21)
     g.put('foe0', g.b('hero', 3), 3)
     g.put('foe0',
           g.b('hero', 5) + 8, 5)
@@ -517,16 +517,16 @@ def heard(w):
             g.m[sym['CELL'] + r * 32 + c] = 0
     w.f('P')
     [w.f('') for _ in range(20)]
-    foe(7, 9)
+    foe(21, 9)
     s, top = after(['_'], 24)
     assert s[0] == 'fire' and 'hit' in s and top <= 10, (s, top)
-    foe(7, 1)
+    foe(21, 1)
     g.put('hp', g.b('maxhp'))
     assert 'break' in after(['_'])[0] and not g.b('foe0'), 'a flame for who lacks none'
     # whoever is dazed leaves a flame, that sinks, mends her once, or goes out
     for taken in (1, 0):
         g.put('hp', 3)
-        foe(7, 1)
+        foe(21, 1)
         g.put('daze', 60, 3)
         s = after(['_'], 24)[0]
         assert 'break' in s and g.b('foe0') == sym['EMBERS'] and g.b('hp') == 3, (s, g.b('foe0'))
@@ -538,7 +538,7 @@ def heard(w):
             g.put('foe0', g.b('hero', 3) + 90, 3)
             [w.f('') for _ in range(340)]
             assert g.b('hp') == 3 and not g.b('foe0'), 'a flame that never goes out'
-    foe(7, 9, 4)
+    foe(21, 9, 4)
     g.put('safe', 0)
     s, top = after('', 12)
     assert s == ['hurt'] and top <= 10, (s, top)

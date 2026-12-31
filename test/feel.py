@@ -183,7 +183,7 @@ def thrown(w):
             w.f('')
         place(w, 60, 116)
         g.put('hp', 5)
-        g.put('foe0', 7)
+        g.put('foe0', 20)
         g.put('foe0', 60 + side, 3)
         g.put('foe0', 128, 5)
         g.put('foe0', 3, 28)
