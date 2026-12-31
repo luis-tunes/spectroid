@@ -819,7 +819,7 @@ status: ld a,(hp)
         ld hl,$5800+23*32+4     ; the number
         ld b,5
         call .ink
-        ld l,low $5800+23*32+1  ; the flame, which has burned low under a half
+        ld l,low($5800+23*32+1) ; the flame, which has burned low under a half
         ld b,2
         call .ink
         pop de
@@ -914,7 +914,7 @@ lives:  ld hl,(hp)
         ld (de),a
         inc de
         ret
-        ALIGN 8
+        ALIGN 16                ; .blank stops at bit 3
 .text:  ds 8
 flare:
         db $01,$80,$03,$80,$03,$C0,$07,$C0
