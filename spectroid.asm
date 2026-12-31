@@ -255,7 +255,7 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ldir
         ld hl,hero+CUR
         ld b,16
-.clean: ld (hl),b
+.clean: ld (hl),0
         inc hl
         djnz .clean
         ld (taper),bc            ; and going
