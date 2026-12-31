@@ -102,6 +102,9 @@ def ramp(l, cols):
     c = np.array(c)
     return c[k] * (1 - f) + c[k + 1] * f
 
+# the flame of the map and of life
+FLAME = np.array([0x08, 0x18, 0x1C, 0x3C, 0x3E, 0x36, 0x1C, 0], 'u1')
+
 def wick(a, xx, yy):
     """A twisted cord from cell to cell."""
     w = np.zeros((PH, PW), bool)
@@ -165,11 +168,12 @@ def paint(n):
     silk = np.kron(a == 'X', np.ones((8, 8))) > 0
     img = np.where(silk[..., None],
                    ((yy + xx // 3 + (xx // 5) % 2) % 4 < 1)[..., None] * pal(5, 1), img)
-    # rock of light, and floor of dark: a disc, and what a disc leaves
+    # rock of light, flames that burn as long as hers; and floor of dark, a new moon
     r = np.hypot(xx % 8 - 3.5, yy % 8 - 3.5) < 3.6
+    burn = np.tile(np.unpackbits(FLAME[:, None], axis=1) > 0, (22, 32))
     sun = a == 'N'
     moon = a == 'z'
-    for w, v, i in ((sun, r, 6), (moon, r & (np.hypot(xx % 8 - 5.5, yy % 8 - 2.5) > 2.6), 1)):
+    for w, v, i in ((sun, burn, 6), (moon, r & (np.hypot(xx % 8 - 5.5, yy % 8 - 2.5) > 2.6), 1)):
         img = np.where(
             np.kron(w, np.ones((8, 8)))[..., None] > 0, v[..., None] * pal(i, i == 6), img)
     # a hatch, planks between two bars

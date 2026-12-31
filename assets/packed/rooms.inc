@@ -4,143 +4,143 @@ rooms:
  db 1
  dw 50564
  db 3
- dw 54265
+ dw 54268
  db 1
  dw 49152
  db 3
- dw 55106
+ dw 55109
  db 3
- dw 52767
+ dw 52770
  db 3
- dw 58497
+ dw 58500
  db 3
- dw 51553
+ dw 51556
  db 3
- dw 58891
+ dw 58894
  db 1
  dw 56916
  db 3
- dw 58761
+ dw 58764
  db 3
- dw 53900
+ dw 53903
  db 3
- dw 58360
+ dw 58363
  db 1
- dw 62817
+ dw 62818
  db 3
- dw 56028
+ dw 56031
  db 1
  dw 58175
  db 3
- dw 56203
+ dw 56206
  db 1
- dw 61122
+ dw 61123
  db 3
- dw 57941
+ dw 57944
  db 1
- dw 62256
+ dw 62257
  db 3
- dw 58083
+ dw 58086
  db 3
- dw 53535
+ dw 53538
  db 3
- dw 54483
+ dw 54486
  db 1
  dw 53280
  db 3
- dw 57507
+ dw 57510
  db 1
- dw 64937
+ dw 64938
  db 3
- dw 55675
+ dw 55678
  db 3
- dw 52379
+ dw 52382
  db 3
- dw 54694
+ dw 54697
  db 3
- dw 53154
+ dw 53157
  db 3
- dw 57351
+ dw 57354
  db 1
  dw 54073
  db 3
- dw 57034
+ dw 57037
  db 1
- dw 61692
+ dw 61693
  db 3
- dw 59273
+ dw 59276
  db 3
  dw 50636
  db 1
- dw 65433
+ dw 65434
  db 1
  dw 51512
  db 3
- dw 56709
+ dw 56712
  db 1
  dw 57566
  db 3
- dw 59147
+ dw 59150
  db 3
- dw 51984
+ dw 51987
  db 3
- dw 58223
+ dw 58226
  db 1
  dw 54842
  db 3
- dw 57798
+ dw 57801
  db 1
  dw 52409
  db 3
- dw 56377
+ dw 56380
  db 1
- dw 64436
+ dw 64437
  db 3
- dw 59399
+ dw 59402
  db 1
- dw 63917
+ dw 63918
  db 3
- dw 55306
+ dw 55309
  db 1
- dw 60543
+ dw 60544
  db 3
- dw 55853
+ dw 55856
  db 1
  dw 58777
  db 3
- dw 55493
+ dw 55496
  db 1
  dw 56263
  db 3
- dw 57195
+ dw 57198
  db 3
  dw 51110
  db 3
- dw 54901
+ dw 54904
  db 3
  dw 49664
  db 3
- dw 56545
+ dw 56548
  db 1
  dw 55562
  db 3
- dw 56872
+ dw 56875
  db 1
- dw 59370
+ dw 59371
  db 3
- dw 57653
+ dw 57656
  db 1
- dw 59958
+ dw 59959
  db 3
- dw 58630
+ dw 58633
  db 3
  dw 50155
  db 3
- dw 59020
+ dw 59023
  db 1
- dw 63374
+ dw 63375
  db 3
- dw 59518
+ dw 59521
 names:
  db "   THE CLIFF    "
  db "    THE GATE    "
