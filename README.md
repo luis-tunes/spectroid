@@ -10,6 +10,7 @@ ember, the sail, the gleam and the dark, and five vials of life. Then go down.
 
 ## Play
 
+The tape is in [Releases](https://github.com/luis-tunes/spectroid/releases/latest), and here.
 Load `spectroid.tap` in an emulator, or on The Spectrum from a FAT32 USB
 stick, with the model set to 128K.
 
@@ -112,3 +113,8 @@ scenery, which is sums over whole pictures, and it holds a simulated 128K by
 the hand, exact to the clock, and plays the game to the end after every change.
 
 The unpacker, `src/dzx0.asm`, is by Einar Saukas and Urusergi: `src/LICENSE.zx0`.
+
+## Licence
+
+Copyright (C) 2026 luis-tunes. The game, its rooms, pictures and music are under the
+GNU General Public License, version 3: `LICENSE`. The unpacker keeps its own.

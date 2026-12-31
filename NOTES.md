@@ -8,6 +8,8 @@ DECIDED
 
 - The game is called spectroid. The last room is still called NADIR.
 - Runs in 128K mode, on The Spectrum and in emulators.
+- The licence is GPL 3, for code, rooms, pictures and music. dzx0.asm stays BSD, and
+  its notice goes with every tape. A release is a tag, vX.Y.Z, with the tape of main.
 - Beauty and music come first, then feel, then size.
 - Shooting only, no sword.
 - The hero is Alva, a moth: round hood, two feelers, two eyes in the dark, a short cape
