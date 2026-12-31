@@ -20,135 +20,179 @@
 #   7 eyes, 8 blind moth
 #   k m y lamps to light: see gives; h one that only Falena minds
 import os
-GAME=os.environ.get('GAME','spectroid')    # which game: this one, or a few rooms alone, of test/alone
-TOP=os.path.abspath(__file__+'/../../..'); DIR=f'{TOP}/build/{GAME}'      # where it is made
-W,H=32,22
+# which game: this one, or a few rooms alone, of test/alone
+GAME = os.environ.get('GAME', 'spectroid')
+TOP = os.path.abspath(__file__ + '/../../..')
+DIR = f'{TOP}/build/{GAME}'  # where it is made
+W, H = 32, 22
 # a room: the line of zones it follows, the scene behind it, its name
-ROOMS=[
+ROOMS = [
     # the Watch
-    (0,'moon','THE CLIFF'),
-    (0,'gate','THE GATE'),
-    (0,'chair',"KEEPER'S HOUSE"),
-    (0,'spire','THE STAIR'),
-    (0,'lantern','THE LANTERN'),
-    (0,'chain','WEIGHT HOUSE'),
+    (0, 'moon', 'THE CLIFF'),
+    (0, 'gate', 'THE GATE'),
+    (0, 'chair', "KEEPER'S HOUSE"),
+    (0, 'spire', 'THE STAIR'),
+    (0, 'lantern', 'THE LANTERN'),
+    (0, 'chain', 'WEIGHT HOUSE'),
     # Pendulum
-    (4,'landing','WEIGHT LANDING'),
-    (4,'cog','GREAT COG'),
-    (4,'sand','HOURGLASS'),
-    (4,'rope','THE ROPE'),
-    (4,'wicks','WICKWORKS'),
-    (4,'lens','THE LENS'),
-    (4,'counter','COUNTERWEIGHT'),
+    (4, 'landing', 'WEIGHT LANDING'),
+    (4, 'cog', 'GREAT COG'),
+    (4, 'sand', 'HOURGLASS'),
+    (4, 'rope', 'THE ROPE'),
+    (4, 'wicks', 'WICKWORKS'),
+    (4, 'lens', 'THE LENS'),
+    (4, 'counter', 'COUNTERWEIGHT'),
     # Salt
-    (5,'void','THE FALL'),
-    (5,'shell','THE GALLERY'),
-    (5,'coral','SALT TREE'),
-    (5,'palms','TWO HANDS'),
-    (5,'choir','THE BELL'),
-    (5,'prism','SALT CHIMNEY'),
-    (5,'husk','THE SKULL'),
+    (5, 'void', 'THE FALL'),
+    (5, 'shell', 'THE GALLERY'),
+    (5, 'coral', 'SALT TREE'),
+    (5, 'palms', 'TWO HANDS'),
+    (5, 'choir', 'THE BELL'),
+    (5, 'prism', 'SALT CHIMNEY'),
+    (5, 'husk', 'THE SKULL'),
     # the Press
-    (6,'elbow','PIPEWORKS'),
-    (6,'screw','SCREW PRESS'),
-    (6,'fan','THE TURBINE'),
-    (6,'flask','GLASSWORKS'),
-    (6,'oven','THE FURNACE'),
-    (6,'cage','THE RIBS'),
-    (6,'drop','OIL CISTERN'),
+    (6, 'elbow', 'PIPEWORKS'),
+    (6, 'screw', 'SCREW PRESS'),
+    (6, 'fan', 'THE TURBINE'),
+    (6, 'flask', 'GLASSWORKS'),
+    (6, 'oven', 'THE FURNACE'),
+    (6, 'cage', 'THE RIBS'),
+    (6, 'drop', 'OIL CISTERN'),
     # Pitch
-    (7,'bloom','PITCH DARK'),
-    (7,'stair','NO FLOOR'),
-    (7,'gaze','MANY EYES'),
-    (7,'egg','THE NEST'),
+    (7, 'bloom', 'PITCH DARK'),
+    (7, 'stair', 'NO FLOOR'),
+    (7, 'gaze', 'MANY EYES'),
+    (7, 'egg', 'THE NEST'),
     # Nadir
-    (8,'tail','THE BOTTOM'),
-    (8,'face','NADIR'),
-    (8,'sleeper','THE HEART'),
+    (8, 'tail', 'THE BOTTOM'),
+    (8, 'face', 'NADIR'),
+    (8, 'sleeper', 'THE HEART'),
     # the secret one
-    (4,'dial','THE SUNDIAL'),
+    (4, 'dial', 'THE SUNDIAL'),
 ]
-def load(n,name):
-    f='%s/%02d-%s.txt'%(os.path.dirname(os.path.abspath(__file__)),n,name.lower().replace("'",'').replace(' ','-'))
-    a=[l.rstrip('\n').ljust(W) for l in open(f)]; assert len(a)==H and all(len(l)==W for l in a),(f,'is not 32 by 22'); return a
-names=[r[2] for r in ROOMS]
-rooms=[(theme,scene,load(n,name)) for n,(theme,scene,name) in enumerate(ROOMS)]
+
+def load(n, name):
+    f = '%s/%02d-%s.txt' % (os.path.dirname(os.path.abspath(__file__)), n, name.lower().replace(
+        "'", '').replace(' ', '-'))
+    a = [l.rstrip('\n').ljust(W) for l in open(f)]
+    assert len(a) == H and all(len(l) == W for l in a), (f, 'is not 32 by 22')
+    return a
+
+names = [r[2] for r in ROOMS]
+rooms = [(theme, scene, load(n, name)) for n, (theme, scene, name) in enumerate(ROOMS)]
 # where each room stands on the map, across and down
-at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(2,3),(3,3),(4,3),(2,4),(3,4),(4,4),(2,5),
- (2,6),(1,6),(0,6),(0,5),(1,7),(2,7),(0,7),
- (3,7),(4,7),(4,6),(3,6),(5,7),(4,5),(5,6),
- (5,3),(5,4),(5,5),(6,5),(2,8),(3,8),(4,8),(1,5)]
+at = [(0, 1), (1, 1), (2, 1), (3, 1), (3, 0), (2, 2), (2, 3), (3, 3), (4, 3), (2, 4), (3, 4),
+      (4, 4), (2, 5), (2, 6), (1, 6), (0, 6), (0, 5), (1, 7), (2, 7), (0, 7), (3, 7), (4, 7),
+      (4, 6), (3, 6), (5, 7), (4, 5), (5, 6), (5, 3), (5, 4), (5, 5), (6, 5), (2, 8), (3, 8),
+      (4, 8), (1, 5)]
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
 # changes, a mark and the theme whose line it follows until then
-zones=[('watch','watch',0x48,0,'lamp',9),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('salt','salt',0x68,0),('press','press',0x50,0),('pitch','pitch',0x60,0),('nadir','sleeper',0x08,0),
- ('watch','wind',0x48,0)]
+zones = [('watch', 'watch', 0x48, 0, 'lamp', 9), ('salt', 'salt', 0x60, 1),
+         ('press', 'press', 0x50, 1), ('watch', 'watch', 0x58, 1),
+         ('pendulum', 'pendulum', 0x58, 0), ('salt', 'salt', 0x68, 0),
+         ('press', 'press', 0x50, 0), ('pitch', 'pitch', 0x60, 0),
+         ('nadir', 'sleeper', 0x08, 0), ('watch', 'wind', 0x48, 0)]
 # what each theme is called
-regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','THE PRESS','PITCH','NADIR','THE WATCH']
+regions = [
+    'THE WATCH', 'OVERGROWTH', 'THE FOUNDRY', 'THE DEEP', 'PENDULUM', 'SALT', 'THE PRESS',
+    'PITCH', 'NADIR', 'THE WATCH'
+]
 # the rooms to the north, south, west and east
-near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,None,None),(2,6,None,None),
- (5,9,None,7),(None,10,6,8),(None,None,7,27),(6,12,None,10),(7,None,9,11),(None,25,10,28),(9,13,34,None),
- (12,18,14,23),(None,17,15,13),(16,None,None,14),(None,15,None,34),(14,None,19,18),(13,None,17,20),(None,None,None,17),
- (None,None,18,21),(22,None,20,24),(25,21,23,None),(None,None,13,22),(26,None,21,None),(11,22,None,29),(29,24,None,None),
- (None,28,8,None),(27,29,11,None),(28,26,25,30),(None,None,29,None),(None,None,None,32),(None,None,31,33),(None,None,32,None),(None,None,16,12)]
-for n,r in enumerate(near):
-    for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
-def secret(n,side):
+near = [(None, None, None, 1), (None, None, 0, 2), (None, 5, 1, 3), (4, None, 2, None),
+        (None, 3, None, None), (2, 6, None, None), (5, 9, None, 7), (None, 10, 6, 8),
+        (None, None, 7, 27), (6, 12, None, 10), (7, None, 9, 11), (None, 25, 10, 28),
+        (9, 13, 34, None), (12, 18, 14, 23), (None, 17, 15, 13), (16, None, None, 14),
+        (None, 15, None, 34), (14, None, 19, 18), (13, None, 17, 20), (None, None, None, 17),
+        (None, None, 18, 21), (22, None, 20, 24), (25, 21, 23, None), (None, None, 13, 22),
+        (26, None, 21, None), (11, 22, None, 29), (29, 24, None, None), (None, 28, 8, None),
+        (27, 29, 11, None), (28, 26, 25, 30), (None, None, 29, None), (None, None, None, 32),
+        (None, None, 31, 33), (None, None, 32, None), (None, None, 16, 12)]
+for n, r in enumerate(near):
+    for side, m in enumerate(r):
+        assert m is None or near[m][side ^ 1] == n, ('one way', n, m)
+
+def secret(n, side):
     """Is the door on this side, 2 west or 3 east, false rock from here or from there? The map does not tell."""
-    f=lambda n,x: any(l[x] in'%&' for l in rooms[n][2]); m=near[n][side]
-    return side>1 and m is not None and (f(n,0 if side==2 else 31) or f(m,31 if side==2 else 0))
+    f = lambda n, x: any(l[x] in '%&' for l in rooms[n][2])
+    m = near[n][side]
+    return side > 1 and m is not None and (f(n, 0 if side == 2 else 31)
+                                           or f(m, 31 if side == 2 else 0))
+
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
-opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena','L':'falena2'},
- 14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'},25:{'L':'falena2'},32:{'L':'first'}}
-when={(0,'g'):'snuff',(10,'o'):'!falena',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena2',(32,'I'):'!first',(11,'h'):'falena2'}
+opens = {
+    2: {'L': 'house'}, 6: {'H': 'hatch'}, 7: {'R': 'crust'}, 9: {'L': 'falena'}, 10:
+    {'L': 'falena', 'X': 'wick'}, 11: {'X': 'falena', 'L': 'falena2'}, 14: {'R': 'salt'}, 17:
+    {'L': 'choir'}, 18: {'L': 'choir'}, 25: {'L': 'falena2'}, 32: {'L': 'first'}
+}
+when = {(0, 'g'): 'snuff', (10, 'o'): '!falena', (2, 'n'): 'lamp', (3, 'n'): 'lamp', (11, 'F'):
+        '!falena2', (32, 'I'): '!first', (11, 'h'): 'falena2'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
-gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick',(24,'y'):'furnace'}
+gives = {(2, 'y'): 'house', (4, 'm'): 'lamp', (10, 'y'): 'wick', (24, 'y'): 'furnace'}
 # ways nobody takes: what falls into THE BELL does not climb back
-later={(17,'N')}
+later = {(17, 'N')}
 # the mark that lets the hero shoot, or None if nothing must happen first
-shot='lamp'
+shot = 'lamp'
 # the mark without which there is no hot air in a room
-blows={n:'furnace' for n in(1,21,22,24,25,26)}
+blows = {n: 'furnace' for n in (1, 21, 22, 24, 25, 26)}
 # the colours that a mark changes in a room, from and to: the two places over the
 # way down, empty until the bell and the moth fill them
-glows={4:{'dim':(0x46,1)},6:{'choir':(5,0x46),'falena2':(1,0x46)}}
+glows = {4: {'dim': (0x46, 1)}, 6: {'choir': (5, 0x46), 'falena2': (1, 0x46)}}
 # the marks, all of them, without which the counterweight of a room does not go down
-holds={6:('choir','falena2')}
+holds = {6: ('choir', 'falena2')}
 # the rooms where a lamp lights all the scenery, as the great lamp does: the furnace
-whole={24}
+whole = {24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
-great=4
+great = 4
 # the room that tells how long the night has been, once a second
-dial=names.index('THE SUNDIAL')
+dial = names.index('THE SUNDIAL')
 # the rooms the sea lifts her through, from where the counterweight waits to where it is at home
-climb=(31,30,28,20,24,17,15,12,8,6)
+climb = (31, 30, 28, 20, 24, 17, 15, 12, 8, 6)
 # the way out after Falena: where it begins, and the last room, whose south is safe
-flight=(11,12)
+flight = (11, 12)
 # what falls there: where she must be, frames of warning, column, row, width. A stone
 # comes from the ceiling, which has more; a ledge goes itself. She must be left of a
 # column, right of one, or on the ledge
-left=lambda c:c
-right=lambda c:128+c
-ON=64
-def pile(on,x,w,high,y=1,wait=28): return [(on,wait+i*9,x,y,w) for i in range(high)]
-def heap(x,w,high,floor=18): return [(1,high,x,floor-high,w)]       # there when she comes
-falls={
- 11:pile(left(21),14,3,2)+pile(left(20),11,2,3)+pile(left(9),5,3,1)+[(ON,24,3,14,5)],
- 10:heap(9,2,8)+heap(8,1,5)+heap(22,2,2)+pile(left(29),26,3,1,12,28)+pile(left(24),19,3,2)+pile(left(12),4,3,1)+[(ON,24,5,15,5)],
- 9:heap(20,2,3)+heap(19,1,1)+heap(13,1,8)+heap(12,1,9)+pile(left(27),16,3,1,1,42)+pile(left(17),8,3,1)+[(ON,40,14,15,5)],
- 12:heap(12,2,3)+heap(16,2,8)+heap(18,1,4)+pile(right(6),9+12,3,2,1,42)+pile(right(14),22,3,1)}
+left = lambda c: c
+right = lambda c: 128 + c
+ON = 64
+
+def pile(on, x, w, high, y=1, wait=28):
+    return [(on, wait + i * 9, x, y, w) for i in range(high)]
+
+def heap(x, w, high, floor=18):
+    return [(1, high, x, floor - high, w)]  # there when she comes
+
+falls = {
+    11:
+    pile(left(21), 14, 3, 2) + pile(left(20), 11, 2, 3) + pile(left(9), 5, 3, 1) +
+    [(ON, 24, 3, 14, 5)], 10:
+    heap(9, 2, 8) + heap(8, 1, 5) + heap(22, 2, 2) + pile(left(29), 26, 3, 1, 12, 28) +
+    pile(left(24), 19, 3, 2) + pile(left(12), 4, 3, 1) + [(ON, 24, 5, 15, 5)], 9:
+    heap(20, 2, 3) + heap(19, 1, 1) + heap(13, 1, 8) + heap(12, 1, 9) +
+    pile(left(27), 16, 3, 1, 1, 42) + pile(left(17), 8, 3, 1) + [(ON, 40, 14, 15, 5)], 12:
+    heap(12, 2, 3) + heap(16, 2, 8) + heap(18, 1, 4) + pile(right(6), 9 + 12, 3, 2, 1, 42) +
+    pile(right(14), 22, 3, 1)
+}
 # a counterweight whose way down is not next door: from, to
-shaft={6:31}
-def lift(n,way):
+shaft = {6: 31}
+
+def lift(n, way):
     """The room the counterweight of n goes to, up (1) or down (2), or None."""
-    m=near[n][0] if way==1 else near[n][1]; far=shaft.get(n) if way==2 else next((a for a,b in shaft.items() if b==n),None)
-    if far is not None: m=far
+    m = near[n][0] if way == 1 else near[n][1]
+    far = shaft.get(n) if way == 2 else next((a for a, b in shaft.items() if b == n), None)
+    if far is not None: m = far
     return m if m is not None and any('p' in l for l in rooms[m][2]) else None
+
 def ride(n):
     """Where the counterweight of room n goes, to a room that has one: 1 up, 2 down."""
     if not any('p' in l for l in rooms[n][2]): return 0
-    assert [(x,y) for y in range(H) for x in range(W) if rooms[n][2][y][x]=='p']==[(x,y) for y in(16,17) for x in range(13,19)],('the counterweight is out of place',n)
-    return (lift(n,1) is not None)+2*(lift(n,2) is not None)
+    assert [(x, y) for y in range(H) for x in range(W) if rooms[n][2][y][x] == 'p'] == [
+        (x, y) for y in (16, 17) for x in range(13, 19)
+    ], ('the counterweight is out of place', n)
+    return (lift(n, 1) is not None) + 2 * (lift(n, 2) is not None)
+
 # a few rooms alone take the place of some of these; changed has their numbers
-whole_world=list(rooms); alone=f'{TOP}/test/alone/{GAME}.py'
+whole_world = list(rooms)
+alone = f'{TOP}/test/alone/{GAME}.py'
 if os.path.exists(alone): exec(open(alone).read())
-changed=[n for n,r in enumerate(rooms) if r is not whole_world[n]]
+changed = [n for n, r in enumerate(rooms) if r is not whole_world[n]]
