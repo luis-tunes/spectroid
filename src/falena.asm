@@ -840,10 +840,10 @@ falena: ld ix,foe0
         rrca
         rrca
         and 31
-        sub 3
-        cp 2
-        jr nc,$+4
-        ld a,2
+        sub 5                   ; at the left wall it is less than none
+        jr nc,$+3
+        xor a
+        add a,2
         cp 24
         jr c,$+4
         ld a,24
@@ -856,6 +856,8 @@ falena: ld ix,foe0
         rrca
         and 31
         sub 2
+        jr nc,$+3
+        xor a
         cp 13
         jr c,$+4
         ld a,13

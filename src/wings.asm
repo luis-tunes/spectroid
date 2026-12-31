@@ -295,7 +295,7 @@ wings:
         ret
 .cells: jr $+2
 .skip   EQU $-1
-        REPT 8
+        REPT 10
         ldi
         ENDR
         ret
@@ -311,14 +311,14 @@ wings:
         ld a,c
         add a,6
         sub b
-        cp 8
+        cp 10                   ; she may go four cells at once
         jr c,$+4
-        ld a,8
+        ld a,10
         ld c,a
         ld a,32
         sub c
         ld (.rest),a
-        ld a,8
+        ld a,10
         sub c
         add a,a
         ld (.skip),a
