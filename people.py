@@ -1,25 +1,35 @@
 # Plays the game as people do, late and with slips, and counts what it costs them.
-#   python3 people.py           three kinds of player, four games each
-#   python3 people.py 40 new    forty games of one kind
+#   python3 people.py               three kinds of player, four games each, a stretch at a time
+#   python3 people.py 40 new salt   forty games of one kind, one stretch
 # A player sees the foes as they were some frames ago, follows a way through the room
 # with the hero's own physics, and leaves it when what was seen would touch the hero.
 import sys,random
 from collections import Counter,deque
 from multiprocessing import Pool
 import world
+import walk
 from walk import Plan,s16,sym
 from game import Game
 # frames late, slips a hundred choices, how far ahead, detours a room, pulses between shots
 KIND=dict(new=(20,22,24,2,16),fair=(14,10,36,1,12),good=(9,3,48,0,8))
-HARM={7,15,16,17}; room=world.names.index
-GOALS=[('lamp','THE LANTERN'),('house',"KEEPER'S HOUSE"),('ember','HOURGLASS'),('crust','GREAT COG'),('wick','WICKWORKS'),('falena','THE LENS'),('end','DEEP SHAFT')]
+HARM={7,15,16,17,20,21,22,24}; SHOOT={7,15,17,19,21,24}; room=world.names.index
+GOALS=[('lamp','THE LANTERN'),('house',"KEEPER'S HOUSE"),('ember','HOURGLASS'),('crust','GREAT COG'),('wick','WICKWORKS'),('falena','THE LENS'),
+ ('salt','THE GALLERY'),('sail','TWO HANDS'),('choir','THE BELL'),('furnace','THE FURNACE'),('gleam','GLASSWORKS')]
+# a stretch: its goals, the lamp to come back to, where it begins, the powers held
+ZONES=dict(watch=(0,6,None,None,0),salt=(6,9,('WICKWORKS',206),('THE FALL',170,8),4),press=(9,11,('SALT CHIMNEY',188),('SALT CHIMNEY',188,100),20))
+GIFT=dict(ember=4,sail=16,gleam=2)
 LIMIT=30000
 class Stop(Exception): pass
 class Player:
-    def __init__(s,seed,kind):
+    def __init__(s,seed,kind,zone='watch'):
         s.late,s.slip,s.far,s.detours,s.pulse=KIND[kind]; s.rnd=random.Random(seed)
         g=s.g=Game(False); g.start(); s.n=0; s.seen=deque(maxlen=s.late+9); s.hurt=Counter(); s.cause=Counter(); s.died=Counter(); s.time=Counter(); s.first={}; s.low={}
-        s.been=set()
+        s.been=set(); s.up=0; s.high=s.under=False; a,b,lamp,start,p=ZONES[zone]; s.goals=GOALS[a:b]
+        if start:
+            for m,_ in GOALS[:a]:
+                if m not in GIFT: n=sym['M_'+m.upper()]; g.put('marks',g.b('marks',n>>3)|1<<(n&7),n>>3)
+            g.put('powers',p); g.put('camp',room(lamp[0])+1); g.put('campx',lamp[1]); g.put('campy',116); g.visit(room(start[0]),*start[1:])
+            s.first[g.b('where')]=(0,5)
     def f(s,k=''):
         """A frame. What is seen, who is hurt, and where."""
         g=s.g; r=g.b('where'); h=g.b('hp'); g.frame(k); s.n+=1; s.time[r]+=1
@@ -36,7 +46,10 @@ class Player:
         m=s.g.m; L=[]
         for i in range(4):
             a=sym['foe0']+i*sym['OBJ']; k=m[a]
-            if k in HARM and (k!=15 or m[a+11]&64): L.append((i,k,m[a+3]+12,m[a+5]+(20 if k==15 else 8),12,18))
+            if m[a+1]==255: continue                                              # it is not to be seen
+            if k==22: L.append((i,k,m[a+3]+4,m[a+5]+4,8,15))
+            elif k in HARM and (k!=15 or m[a+11]&64): L.append((i,k,m[a+3]+12,m[a+5]+(20 if k==15 else 8),12,18))
+            elif k in SHOOT and k!=15: L.append((i,k,m[a+3]+12,m[a+5]+14,-9,0))
         for i in range(3):
             a=sym['orb0']+i*sym['OBJ']
             if m[a]==1: L.append((9+i,0,m[a+3]+4,m[a+5]+4,8,14))
@@ -66,6 +79,7 @@ class Player:
         g=s.g; r=g.b('where'); D=sum(s.died.values()); path=[]
         while g.b('where')==r and sum(s.died.values())==D:
             if g.b('stun') or g.b('freeze'): s.f(''); path=[]; continue
+            if g.b('dark'): s.f(''); s.f('_'); path=[]; continue                             # blown out
             st=s.state()
             if goal(st): return True
             if not path:
@@ -88,17 +102,18 @@ class Player:
                             s.f(s.keys(d,j and i<24))
                             if g.b('where')!=r or g.b('stun'): break
                         path=[]; continue
+            old=0
             for d,j in path[:8]:
-                s.f(s.keys(d,j))
+                s.f(s.keys(d,j)); st=p.tick(st,d,j,j and not old); old=j
                 if g.b('where')!=r or g.b('stun') or g.b('freeze'): path=[]; break
-            else: path=path[8:]
+            else: path=path[8:] if st[:2]==s.state()[:2] else []
             if path==[] and g.b('where')==r and not g.b('stun') and goal(s.state()): return True
         return g.b('where')!=r
     def shoot(s):
         """At what is level, near enough, and can be broken or turned."""
         g=s.g; x,y=g.b('hero',3)+12,g.b('hero',5)+15
         if not g.mark('lamp') or len(s.seen)<=s.late or g.b('air'): return False
-        L=[(abs(o[2]-x),o[2],o[1]) for o in s.seen[-s.late-1] if o[1] in(7,15,17) and abs(o[3]-y)<14 and abs(o[2]-x)<110]
+        L=[(abs(o[2]-x),o[2],o[1]) for o in s.seen[-s.late-1] if o[1] in SHOOT and abs(o[3]-y)<14 and abs(o[2]-x)<110]
         if not L: return False
         dist,fx,k=min(L)
         if dist<34 or k==17 and s.rnd.random()<.6: return False
@@ -119,25 +134,28 @@ class Player:
         """Somewhere on a floor, to see what is there."""
         a=world.rooms[s.g.b('where')][2]; L=[(x*8,y*8-28) for y in range(5,19) for x in range(3,26) if all(a[y][x+i] in'=#' for i in range(3)) and all(a[y-k][x+i] not in'=#RLHXp' for k in(1,2,3) for i in range(3))]
         x,y=s.rnd.choice(L); s.go(lambda t:t[3]==0 and abs(t[0]-x)<5 and abs((t[1]>>8)-y)<10,tries=1)
-    def done(s,m): return s.g.b('powers')&4 if m=='ember' else s.g.b('where')==room('DEEP SHAFT') if m=='end' else s.g.mark(m)
+    def done(s,m): return s.g.b('powers')&GIFT[m] if m in GIFT else s.g.mark(m)
     def way(s,to):
         """The next door to a room, by the shortest way on the map that is open."""
-        a=s.g.b('where'); shut={('WEIGHT LANDING','S'),('GREAT COG','S') if not s.g.mark('crust') else 0,('WICKWORKS','W') if not s.g.mark('falena') else 0,('WICKWORKS','N'),('THE ROPE','N'),('COUNTERWEIGHT','N'),("KEEPER'S HOUSE",'S') if not s.g.mark('house') else 0}
+        a=s.g.b('where'); up=s.g.mark('furnace')
+        shut={('WEIGHT LANDING','S'),('WICKWORKS','N'),('THE ROPE','N'),('COUNTERWEIGHT','N'),('THE BELL','N'),('THE BELL','W'),('THE FALL','N'),('THE FALL','E')}
+        shut|={d for d,m in((('GREAT COG','S'),'crust'),(('WICKWORKS','W'),'falena'),(("KEEPER'S HOUSE",'S'),'house'),(('THE GALLERY','W'),'salt'),(('THE GALLERY','S'),'sail'),(('THE FALL','S'),'sail'),
+            (('THE BELL','E'),'choir'),(('SALT CHIMNEY','W'),'choir'),(('SCREW PRESS','N'),'furnace'),(('THE TURBINE','N'),'furnace'),(('THE FURNACE','E'),'gleam')) if not s.done(m)}
         q=deque([(a,'')]); seen={a}
         while q:
             n,w=q.popleft()
             if n==to: return w[0]
             for d,m in zip('NSWE',world.near[n]):
-                if m is not None and m not in seen and (world.names[n],d) not in shut and m<=room('DEEP SHAFT'): seen.add(m); q.append((m,w+d))
+                if m is not None and m not in seen and (world.names[n],d) not in shut: seen.add(m); q.append((m,w+d))
         raise Stop
     def play(s):
         g=s.g
         while True:
-            m,n=next(((m,n) for m,n in GOALS if not s.done(m)),(0,0)); r=g.b('where')
+            m,n=next(((m,n) for m,n in s.goals if not s.done(m)),(0,0)); r=g.b('where')
             if not m: return s
             if r not in s.been:
                 s.been.add(r)
-                if r!=room('THE LENS'): [s.spot() for _ in range(s.detours) if g.b('where')==r]
+                if r not in(room('THE LENS'),room('THE BELL')): [s.spot() for _ in range(s.detours) if g.b('where')==r]
             if g.b('where')!=r: continue
             if r!=room(n):
                 w=s.way(room(n))
@@ -155,13 +173,17 @@ class Player:
         for i in range(40):
             if s.g.b('where')==r: s.f('W_' if i==20 else 'P' if i<2 else 'W')
         if s.g.mark('house'): s.stay(90)
-    def do_ember(s):
+    def item(s):
         i=sym['item']; x,y=s.g.m[i+3]+12,s.g.m[i+5]+8; s.go(lambda t:abs(t[0]+12-x)<12 and abs((t[1]>>8)+15-y)<18 and t[3]==0); s.f('')
-    def throw(s,x):
-        r=s.g.b('where'); s.go(lambda t:t[3]==0 and abs(t[0]-x)<3 and t[1]>>8==116)
+    def throw(s,x,y=116,k='P'):
+        r=s.g.b('where'); s.go(lambda t:t[3]==0 and abs(t[0]-x)<3 and t[1]>>8==y)
         for i in range(4+22):
-            if s.g.b('where')==r: s.f('P' if i<2 else 'A' if i>3 else '')
+            if s.g.b('stun'): return                                          # thrown off: again
+            if s.g.b('where')==r: s.f(k if i<2 else 'A' if i>3 else '')
         s.f(''); s.stay(60)
+    do_ember=do_sail=do_gleam=item
+    def do_salt(s): s.throw(72,28,'O')
+    def do_furnace(s): s.throw(32); s.stay(400,lambda:s.g.mark('furnace'))
     def do_crust(s): s.throw(56)
     def do_wick(s): s.throw(104); s.stay(120,lambda:s.g.mark('wick'))
     def do_falena(s):
@@ -181,21 +203,38 @@ class Player:
                     dx=(36 if v['perch']==2 else 196)-x; d=('W_' if n%(s.pulse*3)==0 else 'W') if abs(dx)<12 else 'P' if dx>0 else 'O'
                 if d in('P','O') and any(v[o,0] and 0<(v[o,3]+4-x-12)*(1 if d=='P' else -1)<40 and abs(v[o,3]+4-x-12)>=18 for o in('orb0','orb1','orb2')): d=''       # not back under it
             s.f(d)
+    def do_choir(s):
+        """The careful player of walk.py, who sees her late but hears the tune."""
+        g=s.g; r=g.b('where'); D=sum(s.died.values()); past=deque(maxlen=s.late+1); lo,hi=sym['foe0'],sym['varsend']; n=0; hold=''
+        class Late:
+            def b(o,name,at=0):
+                if name in('hero','air','face','beat'): return g.b(name,at)
+                v=past[0][sym[name]+at-lo]
+                if name in('orb0','orb1') and at==3: v=max(0,min(255,v+s16(o.b(name,6)+256*o.b(name,7))*len(past)//256))     # it flies straight, and one counts on that
+                return v
+        class Eyes: pass
+        w=Eyes(); w.g=Late(); w.up=0; w.high=w.under=False
+        while g.b('where')==r and not g.mark('choir') and D==sum(s.died.values()):
+            past.append([g.m[i] for i in range(lo,hi)]); n+=1; w.n=s.n
+            if n%8==0 and s.rnd.randrange(100)<s.slip: hold=s.rnd.choice(('','O','P')); [s.f(hold) for _ in range(s.rnd.randrange(4,16))]; continue
+            s.f(walk.choir(w,'_'))
+        for _ in range(200):
+            if g.b('where')==r and g.mark('choir'): s.f('')
 def one(a):
     s=Player(*a); end=True
     try: s.play()
     except Stop: end=False
-    return a[1],end,s.n,dict(s.hurt),dict(s.died),dict(s.time),dict(s.first),s.g.b('where'),dict(s.low),dict(s.cause)
-def main(n,kinds):
+    return a[1:],end,s.n,dict(s.hurt),dict(s.died),dict(s.time),dict(s.first),s.g.b('where'),dict(s.low),dict(s.cause)
+def main(n,kinds,zones):
     Game()                                      # loads the tape once
-    with Pool() as p: R=p.map(one,[(i,k) for k in kinds for i in range(n)],1)
-    for k in kinds:
+    with Pool() as p: R=p.map(one,[(i,k,z) for k in kinds for z in zones for i in range(n)],1)
+    for k in[(k,z) for z in zones for k in kinds]:
         L=[r for r in R if r[0]==k]; ok=[r for r in L if r[1]]; mean=lambda i,m:sum(r[i].get(m,0) for r in L)/n
-        print(f'{k}: {len(ok)} of {n} through, {sum(r[2] for r in ok)/max(len(ok),1)/3000:.1f} minutes, fell {sum(sum(r[4].values()) for r in L)/n:.1f} times',[world.names[r[7]] for r in L if not r[1]] or '')
+        print(f'{" ".join(k)}: {len(ok)} of {n} through, {sum(r[2] for r in ok)/max(len(ok),1)/3000:.1f} minutes, fell {sum(sum(r[4].values()) for r in L)/n:.1f} times',[world.names[r[7]] for r in L if not r[1]] or '')
         print(f'  {"":16}{"hurt":>6}{"fell":>6}{"secs":>6}{"life on entry":>15}{"lowest":>8}')
         c=sum((Counter(r[9]) for r in L),Counter()); print('  by',{f'{world.names[m]} {w}':round(v/n,1) for (m,w),v in c.items()})
         for m,name in enumerate(world.names):
             F=[r[6][m][1] for r in L if m in r[6]]; O=[r[8][m] for r in L if m in r[8]]
-            if F and m<room('DEEP SHAFT'): print(f'  {name:16}{mean(3,m):6.1f}{mean(4,m):6.1f}{mean(5,m)/50:6.0f}{sum(F)/len(F):15.1f}{sum(O)/len(O):8.1f}')
+            if F: print(f'  {name:16}{mean(3,m):6.1f}{mean(4,m):6.1f}{mean(5,m)/50:6.0f}{sum(F)/len(F):15.1f}{sum(O)/len(O):8.1f}')
 if __name__=='__main__':
-    a=sys.argv[1:]; n=int(a.pop(0)) if a and a[0].isdigit() else 4; main(n,a or list(KIND))
+    a=sys.argv[1:]; n=int(a.pop(0)) if a and a[0].isdigit() else 4; main(n,[k for k in KIND if k in a] or list(KIND),[z for z in ZONES if z in a] or list(ZONES))
