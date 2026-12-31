@@ -1,4 +1,4 @@
-# Where the frame goes: plays the journey and the idol, and times each part.
+# Where the frame goes: plays the journey, and times each part.
 import io,contextlib
 from walk import *
 FRAME=70908
@@ -20,7 +20,7 @@ def interrupt(g,n=200):
 if __name__=='__main__':
     import world
     g=Timed(); g.start(); w=Walker(g)
-    with contextlib.redirect_stdout(io.StringIO()): journey(w); fight(w)
+    with contextlib.redirect_stdout(io.StringIO()): journey(w)
     print(f'{"T-states":16}{"frames":>6}{"copy":>7}{"max":>7}{"think":>7}{"max":>7}{"draw":>7}{"max":>7}{"all":>7}{"max":>7}{"late":>6}')
     for r in range(len(world.rooms)):
         L=[l for l in g.log if l[0]==r]

@@ -9,7 +9,7 @@
 #   lower case marks things: s start, w wings, r ember, d gleam, t tank,
 #   v sail, u snuff, which also sets the mark snuff,
 #   q the last light: put her own out beside it and the game ends
-#   l lamp, c crawler, e g still statue, f statue that walks, n moth, i idol
+#   l lamp, c crawler, e g still statue, f statue that walks, n moth
 #   a spider, at the ceiling, in a cell of its own; o loose wheel
 #   1 the singer, 2 salt urchin, 3 crab: the floor is two rows down
 #   4 oil drop, under a ceiling, 5 bellows, 6 stove, also with the floor two down

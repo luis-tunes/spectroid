@@ -394,7 +394,7 @@ def light(w):
         lit=max(lit,len(d)); rest=0 if d else rest+1; dark=max(dark,rest)
     assert lit>40 and dark>250,(lit,dark); print('light falls on',lit,'cells')
 def edges(w):
-    """Rock stops a dash that starts inside a barrier; nobody jumps out over the idol."""
+    """Rock stops a dash that starts inside a barrier; nobody jumps out over the edge."""
     g=w.g; g.put('powers',7); g.visit(room('THE FALL'),226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
     assert g.b('dash')==0,('frozen',g.pos)
     g.visit(room('THE CLIFF'),170,84); [w.f('') for _ in range(20)]

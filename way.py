@@ -31,7 +31,7 @@ NEEDS={'falena':{'ember'},'falena2':{'falena','ember','snuff'},'first':{'sail','
 def there(n,c,p):
     m=world.when.get((n,'y' if c=='~' else c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
 KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1,'Z':1,'p':1}
-END=next((n for c in'qi' for n,r in enumerate(world.rooms) if any(c in l for l in r[2])),None)      # the last light, or the idol; neither, no end yet
+END=next((n for n,r in enumerate(world.rooms) if any('q' in l for l in r[2])),None)      # the last light; without it, no end yet
 class Room(Plan):
     def __init__(s,n,p,dark=0):
         s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHXZ' and o.get(c) in p else (0 if dark else 1) if c=='N' else (2 if dark else 0) if c=='z' else KIND.get(c,0) for l in world.rooms[n][2] for c in l]

@@ -57,17 +57,16 @@ def wick(a,xx,yy):
     return w&((xx+yy)%4>0)
 def paint(n):
     th,back,art=world.rooms[n]; T=THEME[th]; a=np.array([list(r) for r in art]); yy,xx=np.mgrid[0:PH,0:PW]
-    hit,key,rim,z=march(getattr(scenes,back)); boss=back=='idol'; one=back in skies.ONE        # one shape, one ink
+    hit,key,rim,z=march(getattr(scenes,back)); one=back in skies.ONE        # one shape, one ink
     img=np.zeros((PH,PW,3)); cx,cy=128,62; R=np.hypot(xx-cx,yy-cy); an=np.arctan2(yy-cy,xx-cx)
     sky=pal(T['sky'],1)
     img=skies.sky(back,th,xx,yy,R,an,img)
     lum=np.clip(key*1.25+.10*rim+.05,0,1.4); lum=np.clip(lum+1.1*(lum-gaussian_filter(lum,2.5)),0,1.5)
-    if boss: body=np.stack([np.clip((lum-.72)*3,0,1),np.clip((lum-.20)*1.9,0,1),np.clip(lum*2.3,0,1)],-1)*np.clip((136-yy)/30,0,1)[...,None]
-    elif one: body=ramp(lum*1.5,T['s'][:1])
-    else: body=ramp(lum*(.80 if back in('hands','skull','eye','garden','bell','tree','helix','glass','heart') else .62),T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
+    if one: body=ramp(lum*1.5,T['s'][:1])
+    else: body=ramp(lum*.62,T['s'])*np.clip((150-yy)/70,.25,1)[...,None]
     img=np.where((binary_dilation(hit,iterations=2)&~hit)[...,None],0,img); img=np.where(hit[...,None],body,img)
     s,rb,ra=rock.lay(n,world.zones[th][0],art,(T['g'][0],T['g'][1])); m=np.kron(s,np.ones((8,8)))>0; led=np.kron(a=='=',np.ones((8,8)))>0
-    if not boss and back not in('lens','choir','face'): img*=1-(.2 if back in('chain','shell','coral','egg','tail','sleeper') else .55)*calm(a)[...,None]
+    if back not in('lens','choir','face'): img*=1-(.2 if back in('chain','shell','coral','egg','tail','sleeper') else .55)*calm(a)[...,None]
     img=np.where((binary_dilation(m|led,iterations=3)&~m)[...,None],0,img); img[m]=0
     ly=yy%8; lc=ramp(np.where(ly==0,.99,np.where(ly==1,0,np.where(ly<6,.75*(1-ly/9)*(xx%16>1),0))),T['g'][:2]); 
     hang=led&(ly<6); img=np.where(led[...,None],0,img); img=np.where(hang[...,None],lc,img)
@@ -103,10 +102,9 @@ def paint(n):
         if a[cy,cx]=='~': return [(6,0,dim)]
         if gm>0 or a[cy,cx]=='=': return [(i,0,lit) for i in T['g']]
         if a[cy,cx]=='^': return [(T['s'][0],0,lit)]
-        if boss and h>.35: return [(i,q,lit) for i,q in [(7,0),(5,0),(1,0),(5,1),(7,1)]+([(7,5)] if t[...,0].mean()>=.5 else [])]
         if one: return [(T['s'][0],0,dim)]
         if h>.3: return [(i,0,dim) for i in T['s'][:1+(th==0)]]
-        return [(T['sky'],0,lit if boss or back=='moon' else dim)]+([(7,0,lit)] if back=='moon' else [])
+        return [(T['sky'],0,lit if back=='moon' else dim)]+([(7,0,lit)] if back=='moon' else [])
     bits,at=fit(img,allow)
     free=(at==0x47)&~s&(a==' ')                                           # what is drawn on the wall has cells of its own, and goes behind the rest
     for d,i in chalk.draw(back):
