@@ -96,7 +96,7 @@ def visit(w,n):
     if west is not None: g.put('where',west); g.put('hero',230,3)
     elif east is not None: g.put('where',east); g.put('hero',0,3)
     elif north is not None: g.put('where',north); g.put('hero',148,5)
-    else: g.put('where',south); g.put('hero',world.rooms[south][2][0].index(' ')*8+8,3); g.put('hero',0,5); g.put('hero',252,9)
+    else: g.visit(south,60,60); g.put('hero',min(world.rooms[south][2][0].find(c)%99 for c in' ^')*8+8,3); g.put('hero',0,5); g.put('hero',252,9)
     w.f(''); assert g.b('where')==n,(n,g.pos,w.state(),g.b('freeze'),g.b('stun'))
     p=Plan(g); place(w,*next((x,y) for x in range(60,200,8) for y in range(4,146) if p.floor(x,y+28,0,0) and not any(p.hard(x+i,y+k) for i in(7,16) for k in(3,15,27))))
 def same(w,n,frames=500):

@@ -206,8 +206,9 @@ def journey(w,show=lambda:None):
     w.side('W','the fall'); w.go(lambda t:t[3]==0 and abs(t[0]-72)<3 and t[1]>>8==28,'before the crust'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(90)]; assert g.mark('salt'),'the crust holds'
     w.side('W','the gallery'); w.side('N','up the tree'); w.item('SAIL'); w.side('S','two hands'); w.side('E','down the tree'); w.side('S','over the pillar'); assert at('THE BELL')
     sing(w); w.side('E','the bell'); w.side('E','the chimney')
-    w.near(186,'face the door'); [w.f('P') for _ in range(3)]; throw(w); [w.f('') for _ in range(90)]; assert g.mark('blue'),'door shut'
-    w.side('E','shrine of gleam'); w.item('GLEAM'); w.near(190,'the barrier'); dash(w,'P'); assert at('ENGINE'),g.pos
+    w.side('E','pipeworks'); w.side('E','under the screw'); assert at('THE FURNACE'); burn(w,32,'furnace'); w.side('W','the furnace'); w.side('N','up the screw'); w.side('W','the turbine')
+    w.item('GLEAM'); w.near(26,'the glass'); dash(w,'O'); assert at('THE FALL'),g.pos
+    dash(w,'P'); w.side('E','glassworks'); w.side('S','down the turbine'); w.side('E','under the screw'); w.near(134,'the flue'); dash(w,'P'); at('ENGINE') or w.side('E','the flue'); assert at('ENGINE'),g.pos
     w.side('E','engine'); print('NADIR at',g.pos,'frames',w.n)
 def throw(w,k=''):
     """Hold until the ember is ready, and let go."""
@@ -216,9 +217,9 @@ def throw(w,k=''):
 def ride(w,k):
     g=w.g; r=g.b('where'); w.go(lambda t:t[3]==0 and t[1]>>8==100 and 100<=t[0]<=130,'the counterweight'); n=0
     while g.b('where')==r or g.b('ride'): w.f(k if g.b('where')==r else ''); n+=1; assert n<200,'it does not move'
-def burn(w):
-    g=w.g; w.near(104,'the end of the wick'); w.f('P'); throw(w); n=0
-    while not g.mark('wick'): w.f(''); n+=1; assert n<400,'the wick does not burn'
+def burn(w,x=104,m='wick'):
+    g=w.g; w.near(x,'the end of the wick'); w.f('P'); throw(w); n=0
+    while not g.mark(m): w.f(''); n+=1; assert n<400,'the wick does not burn'
     [w.f('') for _ in range(90)]                              # what opens takes its time
 def hymn(s,arm):
     """What a careful player does: be there for the long note, and away when it leaves."""
@@ -322,7 +323,7 @@ def light(w):
     assert lit>40 and dark>250,(lit,dark); print('light falls on',lit,'cells')
 def edges(w):
     """Rock stops a dash that starts inside a barrier; nobody jumps out over the idol."""
-    g=w.g; g.put('powers',7); g.visit(room('SHRINE OF GLEAM'),226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
+    g=w.g; g.put('powers',7); g.visit(room('THE FALL'),226,100); [w.f('') for _ in range(6)]; w.f('P'); w.f('PS'); [w.f('') for _ in range(40)]
     assert g.b('dash')==0,('frozen',g.pos)
     g.visit(room('NADIR'),30,84); [w.f('') for _ in range(20)]; assert g.pos==(room('NADIR'),30,84),g.pos
     for i in range(60): w.f('' if i==17 else 'Q'); assert g.b('where')==room('NADIR'),('left the idol',g.pos)

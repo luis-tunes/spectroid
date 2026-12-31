@@ -67,51 +67,60 @@ rooms=[
  mk(4,'lens', left=18,put=[(0,13,D.replace('R','X')),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')]),
  mk(4,'counter',top=(6,12),put=[(6,0,air(18)),(20,18,air(4)),(24,11,'======'),(26,9,'g')]),
  # Salt
- mk(5,'void', left=7,top=(20,26),put=[(3,18,HOLE),(20,0,air(18)),(3,8,air(14)),*siphon(3),(24,15,'====='),(18,11,'====='),(28,17,'k')]),
+ mk(5,'void', left=7,right=18,top=(20,26),put=[(30,13,B),(3,18,HOLE),(20,0,air(18)),(3,8,air(14)),*siphon(3),(24,15,'====='),(18,11,'====='),(28,17,'k')]),
  mk(5,'shell',left=7,right=7,put=[(2,18,HOLE),(2,8,'______'),(24,7,'########'),*siphon(2),(0,2,D),(19,15,'====='),(17,11,'===='),(25,16,'1')]),
  mk(5,'coral',right=7,top=(19,25),put=[(25,7,'#######'),(17,15,'====='),(21,11,'===='),(19,6,'====='),(2,9,'======'),(4,7,'g'),(13,16,'3')]),
  mk(5,'palms',put=[(19,18,HOLE),(19,18,'==='),(13,16,S),(14,14,'v')]),
  mk(5,'choir',left=18,right=18,top=(2,8),put=[(0,13,B),(30,13,D.replace('R','L')),(15,5,'C')]),
  mk(5,'prism',left=18,right=18,top=(3,9),put=[(0,13,D.replace('R','L')),(3,0,air(18)),(24,17,'k'),(17,15,'2')]),
  mk(5,'husk', right=18,put=[(9,14,'===='),(3,11,'====='),(4,9,'t')]),
+ # the Press
+ mk(6,'elbow',left=18,right=18,put=[(2,9,'########'),(8,2,'|'.join(['BB']*7)),(4,7,'g'),(20,15,'====='),(14,12,'====='),(20,2,'4'),(10,17,'k')]),
+ mk(6,'screw',left=18,right=18,top=(13,19),put=[(13,0,air(18)),(21,16,'6')]),
+ mk(6,'fan',  left=18,top=(22,28),put=[(13,18,HOLE),(13,2,air(20)),(22,0,air(18)),(4,14,'====='),(27,16,'5')]),
+ mk(6,'flask',left=18,right=18,put=[(0,13,B),(13,16,S),(14,14,'d')]),
+ mk(6,'oven', left=18,right=18,top=(23,29),put=[(8,2,'|'.join(['#####']*11)),(7,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(10,8,'~|~'),(9,10,'_~_|_y_'),
+  (20,2,'|'.join(['##']*11)),(20,13,B),(23,0,air(18))]),
+ mk(6,'cage', put=[(22,18,HOLE),(13,2,air(16)),(22,2,air(20)),(4,14,'======'),(6,12,'t')]),
+ mk(6,'drop', put=[(23,18,HOLE),(6,2,air(16)),(23,2,air(20)),(14,16,S),(15,14,'t')]),
  # beyond it, rooms of before, until their zones are drawn
- mk(2,'turbine',left=18,right=18,put=[(7,15,'====='),(15,12,'======'),(24,15,'===='),(30,13,D),(12,17,'c'),(23,6,'l')]),
- mk(2,'glass', left=18,right=18,put=[(0,13,D),(30,13,B),(15,16,'####|####'),(16,14,'d')]),
  mk(2,'heart',left=18,right=18,put=[(6,15,'===='),(14,13,'===='),(22,15,'===='),(10,6,'l'),(15,17,'c')]),
  mk(3,'idol',  left=18,floor=18,ceil=0,put=[(24,14,'======'),(2,14,'======'),(15,8,'i')]),
 ]
 names=['THE CLIFF','THE GATE',"KEEPER'S HOUSE",'THE STAIR','THE LANTERN','WEIGHT HOUSE',
  'WEIGHT LANDING','GREAT COG','HOURGLASS','THE ROPE','WICKWORKS','THE LENS','COUNTERWEIGHT',
  'THE FALL','THE GALLERY','SALT TREE','TWO HANDS','THE BELL','SALT CHIMNEY','THE SKULL',
- 'TURBINE','SHRINE OF GLEAM','ENGINE','NADIR']
+ 'PIPEWORKS','SCREW PRESS','THE TURBINE','GLASSWORKS','THE FURNACE','THE RIBS','OIL CISTERN','ENGINE','NADIR']
 # where each room stands on the map, across and down
 at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(2,3),(3,3),(4,3),(2,4),(3,4),(4,4),(2,5),
- (2,6),(1,6),(0,6),(0,5),(1,7),(2,7),(0,7),(3,7),(4,7),(5,7),(6,7)]
+ (2,6),(1,6),(0,6),(0,5),(1,7),(2,7),(0,7),
+ (3,7),(4,7),(4,6),(3,6),(5,7),(4,5),(5,6),(6,7),(7,7)]
 # by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
 # changes, a mark and the theme whose line it follows until then
-zones=[('watch','watch',0x48,0,'lamp',6),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('salt','salt',0x68,0),
+zones=[('watch','watch',0x48,0,'lamp',7),('salt','salt',0x60,1),('press','press',0x50,1),('watch','watch',0x58,1),('pendulum','pendulum',0x58,0),('salt','salt',0x68,0),('press','press',0x50,0),
  ('watch','wind',0x48,0)]
 # what each theme is called
-regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','THE WATCH']
+regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','THE PRESS','THE WATCH']
 # the rooms to the north, south, west and east
 near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,None,None),(2,6,None,None),
  (5,9,None,7),(None,10,6,8),(None,None,7,None),(6,12,None,10),(7,None,9,11),(None,None,10,None),(9,13,None,None),
- (12,18,14,None),(None,17,15,13),(16,None,None,14),(None,15,None,None),(14,None,19,18),(13,None,17,20),(None,None,None,17),
- (None,None,18,21),(None,None,20,22),(None,None,21,23),(None,None,22,None)]
+ (12,18,14,23),(None,17,15,13),(16,None,None,14),(None,15,None,None),(14,None,19,18),(13,None,17,20),(None,None,None,17),
+ (None,None,18,21),(22,None,20,24),(25,21,23,None),(None,None,13,22),(26,None,21,27),(None,22,None,None),(None,24,None,None),
+ (None,None,24,28),(None,None,27,None)]
 for n,r in enumerate(near):
     for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
 opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena'},
- 14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'},20:{'R':'blue'},21:{'R':'blue'}}
+ 14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'}}
 when={(0,'g'):'snuff',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena',(11,'h'):'falena2'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
-gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick'}
+gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick',(24,'y'):'furnace'}
 # ways nobody takes: what falls into THE BELL does not climb back
 later={(17,'N')}
 # the mark that lets the hero shoot, or None if nothing must happen first
 shot='lamp'
 # the mark without which there is no hot air in a room
-blows={1:'furnace'}
+blows={n:'furnace' for n in(1,21,22,24,25,26)}
 # the colours that a mark changes in a room, from and to: the two places over the
 # way down, empty until the bell and the moth fill them
 glows={6:{'choir':(5,0x46),'falena2':(1,0x46)}}

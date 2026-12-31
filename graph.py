@@ -33,7 +33,7 @@ A=[
 # optional: vessels of life and salt keepers
 O=[('P2','vial 1','EMBER'),('L6','vial 2',''),('S7','vial 3',''),('L7','vial 4',''),('V2','vial 5','SAIL FURNACE'),
 ('S3','keeper 1','SAIL'),('P7','keeper 2','SAIL'),('L1','keeper 3','GLEAM'),('B2','keeper 4','SNUFF'),('V1','keeper 5','SNUFF')]
-SAVE='V3 P1 P5 S1 S6 L2 B1 N1'.split()       # lamps: where you return when you fall
+SAVE='V3 P1 P5 S1 S6 L1 B1 N1'.split()       # lamps: where you return when you fall
 END='N3'
 def ok(need,f):
     return need is not None and all(any((t[1:] not in f) if t[0]=='!' else t in f for t in w.split('|')) for w in need.split())

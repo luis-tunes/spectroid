@@ -95,7 +95,7 @@ def play(seed):
             if g.b('hp')>g.b('maxhp') and not w.god: raise Bad('more life than she can have')
     except Bad as e: bad.append((str(e),f'{tag} frame {len(hist)} in {world.names[g.b("where")]} at {g.pos[1:]}',seed))
     c=slab(g,*CODE); return bad,{0x8000+i for i in range(CODE[1]) if c[i]!=f0[i]},stat
-STORY='lamp house crust wick falena hatch salt choir blue snuff'.split()        # in the order things happen
+STORY='lamp house crust wick falena hatch salt choir furnace snuff'.split()        # in the order things happen
 FRAMES=1500; PLACES=[(n,d) for n in range(len(world.rooms)) for d in doors(n)]
 if __name__=='__main__':
     secs=int(sys.argv[1]) if len(sys.argv)>1 else 50; first=int(sys.argv[2]) if len(sys.argv)>2 else 0
