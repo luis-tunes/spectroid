@@ -19,6 +19,8 @@ HYMN    EQU $F080               ; and in a third: choir.asm, first.asm, moves.as
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
+EVENTS  EQU $F900               ; and in a fourth: events.asm
+B_EVENTS EQU 6
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
 B_LIGHT EQU 4
@@ -311,6 +313,9 @@ enter:  ld hl,hero+X            ; where to return after a fall
         call reveal
         ld hl,arrive            ; where are we?
         call afar
+        ld hl,flight            ; and does something happen here?
+        ld a,B_EVENTS
+        call afar.to
         ld a,(lair)
         or a
         jr z,.calm
@@ -337,7 +342,8 @@ enter:  ld hl,hero+X            ; where to return after a fall
         ld hl,T_CHOIR
         jr play
 .calm:  ld a,(fanfare)
-        or a
+        ld hl,flee
+        or (hl)
         ret nz
 ; The tune of the zone, unless it plays already.
 zone:   ld a,(where)
@@ -1981,6 +1987,11 @@ think:  ld hl,clock
         ld hl,signal
         call z,swift            ; the idol has its halo
         call status
+        ld a,(flee)
+        or a
+        ld hl,fleeing
+        ld a,B_EVENTS
+        call nz,afar.to
         jp leave
 
 ; Walk out of a side and into the next room.
@@ -3243,6 +3254,7 @@ spits:  db 0                    ; the lamps of this zone spit
 mercy:  db 0
 dead:   db 0
 over:   db 0
+flee:   db 0                    ; 1 the lamps go out, 128 she falls: see events.asm
 wait:   db 0
 perch:  db 0                    ; Falena: the column of her wings
 furl:   db 0                    ; rows of them done
@@ -3289,6 +3301,12 @@ hymnend:
         INCLUDE "light.asm"
 swiftend:
         ASSERT swiftend <= $FFFF
+
+        PAGE B_EVENTS
+        ORG EVENTS
+        INCLUDE "events.asm"
+eventsend:
+        ASSERT eventsend <= $FFFF
 
         ORG $5D00
 basic:  db 0,10

@@ -880,6 +880,7 @@ skills: db 0,8,"QQ WINGS",9,7,"S GLEAM",17,7,"A EMBER",25,7,"F SNUFF",0,8," Q SA
 
 tend:   db "  IT IS MORNING "
 tfail:  db "YOUR LIGHT FAILS"
+tflee:  db "VESPER GOES DARK"
 tlamp:  db "LIT: RETURN HERE"
 twings: db " WINGS: Q TWICE "
 tember: db " EMBER: HOLD A  "

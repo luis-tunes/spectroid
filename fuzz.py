@@ -48,7 +48,7 @@ def screen(g):
     if d: raise Bad(f'the screen is not the room at {sorted(d)[:6]}')
     if g.b('fall')<72 or g.b('taper') or g.b('going') or g.b('lair'): return               # light moves there
     base=slab(g,sym['ABASE'],704); cell=slab(g,sym['CELL'],704); ok=boxes(g)
-    d=[(i>>5,i&31) for i in range(704) if scr[6144+i]!=base[i] and cell[i]!=5 and (i>>5,i&31) not in ok]
+    d=[(i>>5,i&31) for i in range(704) if scr[6144+i]!=base[i] and cell[i]!=5 and (i>>5,i&31) not in ok and not (g.b('flee')==1 and scr[6144+i]==0x42 and cell[i] in(1,2))]          # red warns that it falls
     if d: raise Bad(f'a colour is left on the screen at {d[:6]}')
 def body(g):
     h=sym['hero']; x,y=g.m[h+3],g.m[h+5]; c=slab(g,sym['CELL'],704); hard=lambda px,py:py<176 and (v:=c[(py>>3)*32+(px>>3)]) and (v in(1,3) or v>7)

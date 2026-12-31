@@ -85,6 +85,7 @@ class Plan:
                             return path[::-1]
                         par[nx]=(cur,(d,j,n)); q.append(nx)
         return None
+WAY=dict(W=lambda t:t[0]==0,E=lambda t:t[0]>=230,S=lambda t:t[1]>>8>=148,N=lambda t:t[1]>>8<2 and t[2]<0)
 class Walker:
     def __init__(s,g,rec=None): s.g=g; s.rec=rec; s.n=0; s.late=0; s.god=True
     def f(s,k=''):
@@ -111,8 +112,27 @@ class Walker:
             if g.b('where')!=room: break
         else: raise RuntimeError('thrown off too often: '+name)
         s.f(''); print(f'{name:28} {s.n:6} frames  at {s.g.pos} hp {s.g.b("hp")} late {s.late}')
+    def run(s,way,pause=0):
+        """Out by one side while things fall: plans again whenever the room has changed. pause: frames it stops to look, every so often."""
+        goal=WAY[way]
+        g=s.g; r=g.b('where'); n=0
+        while g.b('where')==r and g.b('flee')==1:
+            if g.b('stun') or g.b('freeze'): s.f(''); continue
+            path=Plan(g).find(s.state(),goal,40000)
+            if path is None: s.f(''); n+=1; assert n<200,('no way',g.pos); continue
+            k=0
+            for d,j,c in path:
+                for i in range(c):
+                    s.f({1:'P',-1:'O',0:''}[d]+('Q' if j else '')); k+=1
+                    if g.b('where')!=r or g.b('flee')!=1 or g.b('stun'): break
+                else:
+                    if k>=10 and not j and not g.b('air'): break
+                    continue
+                break
+            for _ in range(pause):
+                if g.b('where')==r and g.b('flee')==1: s.f('')
     def side(s,w,name): 
-        r=s.g.b('where'); s.go({'E':lambda t:t[0]>=230,'W':lambda t:t[0]==0,'S':lambda t:t[1]>>8>=148,'N':lambda t:t[1]>>8<2 and t[2]<0}[w],name)
+        r=s.g.b('where'); s.go(WAY[w],name)
         assert s.g.b('where')!=r,('did not leave',s.g.pos)
     def item(s,name):
         i=sym['item']; ix,iy=s.g.m[i+3]+12,s.g.m[i+5]+8; assert s.g.m[i],'no item'
@@ -202,7 +222,9 @@ def journey(w,show=lambda:None):
     if 'wick' in world.gives.values(): burn(w)
     w.side('E','wickworks'); n=0
     while not g.mark('falena'): w.f(''); n+=1; assert n<4000,'Falena never goes'
-    print('Falena goes after',n); w.side('W','the lens'); w.side('W','wickworks'); w.side('S','the rope'); w.side('S','counterweight'); assert at('THE FALL')
+    print('Falena goes after',n); [w.run(d) for d in 'WWSS']; assert at('THE FALL') and g.mark('fled'),'no way out'
+    while g.b('air'): w.f('')
+    print('out of Pendulum after',w.n)
     w.side('W','the fall'); w.go(lambda t:t[3]==0 and abs(t[0]-72)<3 and t[1]>>8==28,'before the crust'); [w.f('O') for _ in range(3)]; throw(w); [w.f('') for _ in range(90)]; assert g.mark('salt'),'the crust holds'
     w.side('W','the gallery'); w.side('N','up the tree'); w.item('SAIL'); w.side('S','two hands'); w.side('E','down the tree'); w.side('S','over the pillar'); assert at('THE BELL')
     sing(w); w.side('E','the bell'); w.side('E','the chimney')
@@ -684,7 +706,7 @@ def stick(w):
 def code(w):
     """What the pause shows, typed on another day, is the same game."""
     import random,world
-    r=random.Random(4); abc=''.join(chr(w.g.m[sym['abc']+i]) for i in range(32)); W=lambda n,v:[w.g.put(n,x,i) for i,x in enumerate(v)]
+    r=random.Random(4); w.g.call('setbank',sym['B_FAR']); abc=''.join(chr(w.g.m[sym['abc']+i]) for i in range(32)); W=lambda n,v:[w.g.put(n,x,i) for i,x in enumerate(v)]
     state=lambda g:[g.b('marks',i) for i in range(8)]+[g.b(n) for n in('powers','maxhp','camp')]
     text=lambda g:''.join(chr(g.m[sym['TEXT']+i]) for i in range(24))
     def press(g,c): g.p.typed=c; g.to('key'); g.to('recall.down'); g.to('key'); g.p.typed=None
@@ -695,7 +717,7 @@ def code(w):
     for t in range(5):
         g=w.g; was=[r.randrange(256) for _ in range(8)]+[r.randrange(8),5+2*r.randrange(6),r.choice((0,1,7,len(world.rooms)))]
         W('marks',was[:8]); [g.put(n,v) for n,v in zip(('powers','maxhp','camp'),was[8:])]
-        g.call('encode'); s=text(g).replace(' ',''); assert len(s)==20 and set(s)<=set(abc),s
+        g.call('setbank',sym['B_FAR']); g.call('encode'); s=text(g).replace(' ',''); assert len(s)==20 and set(s)<=set(abc),s
         w.g=g=Game(False); g.to('title'); g.to('title'); g.p.typed='C'; g.to('recall'); g.p.typed=None; g.to('recall.down')
         k=r.randrange(20); bad=s[:k]+r.choice([c for c in abc if c!=s[k]])+s[k+1:]
         type_(g,bad,False); assert g.m[0x5800+22*32+4]==0x42,'a wrong letter passes'
@@ -704,7 +726,7 @@ def code(w):
         now=state(g); n=g.b('where'); was[n>>3]|=1<<(n&7); assert now==was and g.b('hp')==was[9] and n==max(was[10]-1,0),(s,was,now)
     at=sym['THINGS']; g.put('where',0); g.put('camp',1); g.put('campx',0)
     for i,v in enumerate((9,40,128,255)): g.m[at+i]=v
-    g.call('things'); g.call('stand'); [w.f('') for _ in range(12)]; assert g.pos==(0,32,116) and g.b('air')==0,g.pos
+    g.call('things'); g.call('setbank',sym['B_FAR']); g.call('stand'); [w.f('') for _ in range(12)]; assert g.pos==(0,32,116) and g.b('air')==0,g.pos
     print('a code brings it back:',s)
 def dusk(w):
     """When the hero falls the dark closes in, and only the hero is left."""

@@ -112,7 +112,7 @@ for n,r in enumerate(near):
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
 opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena'},
  14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'}}
-when={(0,'g'):'snuff',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena',(11,'h'):'falena2'}
+when={(0,'g'):'snuff',(10,'o'):'!falena',(2,'n'):'lamp',(3,'n'):'lamp',(11,'F'):'!falena',(11,'h'):'falena2'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
 gives={(2,'y'):'house',(4,'m'):'lamp',(10,'y'):'wick',(24,'y'):'furnace'}
 # ways nobody takes: what falls into THE BELL does not climb back
@@ -126,6 +126,21 @@ blows={n:'furnace' for n in(1,21,22,24,25,26)}
 glows={6:{'choir':(5,0x46),'falena2':(1,0x46)}}
 # the marks, all of them, without which the counterweight of a room does not go down
 holds={}
+# the way out after Falena: where it begins, and the last room, whose south is safe
+flight=(11,12)
+# what falls there: where she must be, frames of warning, column, row, width. A stone
+# comes from the ceiling, which has more; a ledge goes itself. She must be left of a
+# column, right of one, or on the ledge
+left=lambda c:c
+right=lambda c:128+c
+ON=64
+def pile(on,x,w,high,y=1,wait=28): return [(on,wait+i*9,x,y,w) for i in range(high)]
+def heap(x,w,high,floor=18): return [(1,high,x,floor-high,w)]       # there when she comes
+falls={
+ 11:pile(left(21),14,3,2)+pile(left(20),11,2,3)+pile(left(9),5,3,1)+[(ON,24,3,14,5)],
+ 10:heap(9,2,8)+heap(8,1,5)+heap(22,2,2)+pile(left(29),26,3,1,12,28)+pile(left(24),19,3,2)+pile(left(12),4,3,1)+[(ON,24,5,15,5)],
+ 9:heap(20,2,3)+heap(19,1,1)+heap(13,1,8)+heap(12,1,9)+pile(left(27),16,3,1)+pile(left(17),8,3,1)+[(ON,40,14,15,5)],
+ 12:heap(12,2,3)+heap(16,2,8)+heap(18,1,4)+pile(right(6),9+12,3,2)+pile(right(14),22,3,1)}
 def ride(n):
     """Where the counterweight of room n goes, to a neighbour that has one: 1 up, 2 down."""
     has=lambda m:m is not None and any('p' in l for l in rooms[m][2])

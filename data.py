@@ -9,7 +9,7 @@ z=np.load('rooms.npz')
 def zx0(d):
     open('q.bin','wb').write(d); subprocess.run([os.environ.get('ZX0','zx0'),'-f','q.bin'],capture_output=True,check=True)
     d=open('q.bin.zx0','rb').read(); os.remove('q.bin'); os.remove('q.bin.zx0'); return d
-banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2A00,4:0x2900,3:0x3080}.get(b,16384)      # far.asm ends bank 7, swift.asm, foes.asm and light.asm bank 4, choir.asm, first.asm and moves.asm bank 3
+banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2A00,4:0x2900,3:0x3080,6:0x3900}.get(b,16384)      # far.asm ends bank 7, swift.asm, foes.asm and light.asm bank 4, choir.asm, first.asm and moves.asm bank 3, events.asm bank 6
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
@@ -110,9 +110,17 @@ for n,(x,y) in enumerate(world.at):
     chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
 chart.close()
 low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
-mark('falena'); mark('falena2'); mark('choir'); mark('first')
+mark('falena'); mark('falena2'); mark('choir'); mark('first'); mark('fled')
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
-low.close()
+low.write(f'FLIGHT EQU {world.flight[0]}\nHAVEN EQU {world.near[world.flight[1]][1]}\n'); low.close()
+# what falls: a room, how many, and for each where she must be, the frames of warning, its place and its width
+cue=open('events.inc','w'); cue.write('cues:\n')
+for n,l in world.falls.items():
+    cue.write(f' db {n},{len(l)}\n')
+    for on,wait,x,y,w in l:
+        row=world.rooms[n][2][y][x:x+w]; assert w<6 and wait<128 and (all(world.rooms[n][2][k][x:x+w]=='#'*w for k in(1,19)) if on==1 else row in('#'*w,'='*w)),('nothing to fall',n,x,y,w)
+        cue.write(f' db {on},{wait},{x},{y},{w}\n')
+cue.write(' db 255,0\n'); cue.close()
 # the idol's eyes
 n=next(n for n,r in enumerate(world.rooms) if any('i' in l for l in r[2])); bits=z[f'b{n}']; at=z[f'a{n}']; op=bits.copy()
 for ex_,s0 in((109,1),(149,-1)):
