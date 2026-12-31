@@ -28,6 +28,10 @@ fuzz: spectroid.tap
 people: spectroid.tap
 	python3 people.py
 
+# What the hidden ways save
+race: spectroid.tap
+	python3 race.py
+
 mem: spectroid.tap
 	@python3 mem.py
 
@@ -106,4 +110,4 @@ clean:
 	rm -rf lab.d lens.d moth.d bell.d nadir.d flee.d
 	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap nadir.tap flee.tap spectroid.tap
 
-.PHONY: test fuzz prof film lab lens moth bell nadir flee clean check mem look people
+.PHONY: test race fuzz prof film lab lens moth bell nadir flee clean check mem look people

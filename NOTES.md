@@ -609,6 +609,8 @@ SECRETS
   loading of rooms included, the pause not. THE SUNDIAL tells it, once a second, and so
   does the morning. A code does not keep it, for it has no letter to spare: who comes by
   one is told no hour, sooner than a false one. jiffy and digits, and hour in far.asm.
+- make race walks the hidden ways and the open ones with a robot: from the gleam to the
+  snuff 8 seconds and not 18, from the sail to THE ROPE 4 and not 7.
 
 THE WALLS
 
