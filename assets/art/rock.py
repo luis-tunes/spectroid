@@ -148,12 +148,12 @@ def press():  # herringbone brick, burnt
     l[e < 1] = 0
     return l
 
-def pitch():  # nothing but rims
+def pitch():  # wide rims, for all that is seen of it is an edge
     r = np.random.default_rng(7)
     p = both(np.stack([r.uniform(0, H, 26), r.uniform(0, W // 2, 26)], 1))
     e, o, d = cells(p)
     g = light(np.minimum(e, 4) * 1.2, .5)
-    l = np.where((e > 1) & (e < 3.2), np.clip(g - .62, 0, 1) * 2.4, 0)
+    l = np.where((e > .8) & (e < 4.5), np.clip(g - .3, 0, 1) * 2.2, 0)
     return l
 
 def nadir():  # stone that has run like water, ring inside ring
@@ -168,37 +168,19 @@ def nadir():  # stone that has run like water, ring inside ring
 
 KINDS = dict(watch=watch, pendulum=pendulum, salt=salt, press=press, pitch=pitch, nadir=nadir)
 
-def cap(k):
-    """What lies on top of the stone, where you walk: 16 cells of 8 lines."""
-    x, y = np.mgrid[0:8, 0:128][::-1]
-    r = np.random.default_rng(21)
-    n = gaussian_filter(r.standard_normal(128), 2, mode='wrap')
-    n /= n.std()
-    bb = B[:8, :128]
-    if k == 'watch':
-        e = np.minimum(x % 32, (x + 11) % 32)
-        l = np.where(y == 0, 1, np.where(y == 1, .0, .85 - .09 * y)) * (e > 0)
-        l[7] = 0
-    if k == 'pendulum':
-        l = np.where(y < 2, 1, 0) + (y >= 3) * (y < 6) * ((x % 8) < 5) * .9  # a rack of teeth
-    if k == 'salt':
-        h = 3.6 + 1.7 * n
-        l = np.where(y < h, 1.1, 0)  # crust
-    if k == 'press':
-        e = x % 16
-        l = np.where(y == 0, 1, np.where(y < 6, .95 - .12 * y, 0)) * (e > 0) * (1 - .25 * (
-            (x // 16) % 3 == 1))
-    if k == 'pitch':
-        l = np.where(y == 0, 1, np.where((y == 2) & (np.sin(x * .4 + n) > .2), 1, 0))
-    if k == 'nadir': l = np.where(y == 0, 1, .5 + .75 * np.sin(y * 2 * np.pi / 3.4 + .5 * n))
-    return l > bb
+def cap():
+    """What you walk on, stone or ledge, in every zone: a line, and dots under it."""
+    t = np.zeros((8, 8), bool)
+    t[0] = 1
+    t[2, 1::2] = 1
+    return t
 
 #          stone, top. Not used before the rooms of the zone are there
 INKS = dict(watch=(1, 5),
-            pendulum=(4, 5),
+            pendulum=(3, 3),
             salt=(5, 5),
-            press=(2, 3),
-            pitch=(1, 1),
+            press=(1, 3),
+            pitch=(4, 4),
             nadir=(3, 5))
 ROCK = '#Lp%&'  # cells that look like rock
 
@@ -217,37 +199,39 @@ def hem(k):
     return np.array([[c == '#' for c in l] for l in HEMS[k].split()])
 
 def pack(k):
-    """What the Spectrum keeps of a stone, a cell at a time: 16 by 8, 16 tops, and the hem
-    of two cells, from the bottom up."""
-    h = np.packbits(hem(k)[::-1], axis=1)
+    """What the Spectrum keeps of a stone, a cell at a time: 16 by 8, and the hem of two
+    cells, from the bottom up."""
+    t = KINDS[k]() > B
     return b''.join(
-        np.packbits(t[y:y + 8, x:x + 8], axis=1).tobytes() for t in (KINDS[k]() > B, cap(k))
-        for y in range(0, len(t), 8) for x in range(0, 128, 8)) + h.T.tobytes()
+        np.packbits(t[y:y + 8, x:x + 8], axis=1).tobytes() for y in range(0, 64, 8)
+        for x in range(0, 128, 8)) + np.packbits(hem(k)[::-1], axis=1).T.tobytes()
 
 def start(n):
     return n * 5 & 15, n * 3 & 7  # where room n begins in the picture
 
 def lay(n, k, art, ink):
-    """Pixels and colours of the rock of room n, as the game lays it. ink: body, tops."""
+    """Pixels and colours of the rock of room n, as the game lays it. ink: body, tops. Only
+    a cell that touches the air is drawn. A door of stone counts as air for the rock about
+    it, so that what it leaves when it opens has an edge."""
     s = np.array([[c in ROCK for c in r] for r in art])
-    p = np.pad(s, 1, mode='edge')
+    air = np.array([[c not in ROCK or c == 'L' for c in r] for r in art])
+    p = np.pad(air, 1, mode='edge')
+    # at the side of the screen a door is only a door
+    p[0], p[-1], p[:, 0], p[:, -1] = 0, 0, 0, 0
     ox, oy = start(n)
-    T, top = KINDS[k]() > B, cap(k)
-    up, dn, lf, rt = (~p[:-2, 1:-1], ~p[2:, 1:-1], ~p[1:-1, :-2], ~p[1:-1, 2:])
-    deep = s.copy()
-    for _ in range(2):
-        e = np.pad(deep, 1, mode='edge')
-        deep = deep & e[:-2, 1:-1] & e[2:, 1:-1] & e[1:-1, :-2] & e[1:-1, 2:]
+    T, top = KINDS[k]() > B, cap()
+    up, dn, lf, rt = p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]
     bits = np.zeros((176, 256), bool)
     at = np.zeros((22, 32), int)
     for y, x in np.argwhere(s):
+        at[y, x] = ink[int(up[y, x])]
+        if not (up | dn | lf | rt)[y, x]: continue
+        at[y, x] |= 0x40
         X = (x + ox) % 16 * 8
         Y = (y + oy + (x + ox) // 16 * 4) % 8 * 8
-        t = (top[:, X:X + 8] if up[y, x] else T[Y:Y + 8, X:X + 8]).copy()
-        if deep[y, x]: t &= np.indices((8, 8)).sum(0) % 2 == 0
+        t = (top if up[y, x] else T[Y:Y + 8, X:X + 8]).copy()
         if dn[y, x]: t[4:] &= hem(k)[:, x % 2 * 8:x % 2 * 8 + 8]
         if lf[y, x]: t[:, 0] = 0
         if rt[y, x]: t[:, 7] = 0
         bits[y * 8:y * 8 + 8, x * 8:x * 8 + 8] = t
-        at[y, x] = ink[int(up[y, x])] | (0 if deep[y, x] else 0x40)
     return s, bits, at

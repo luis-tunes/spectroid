@@ -277,8 +277,8 @@ zoneof: ld hl,themes
         ret
 
 ; Lay the zone's rock in every rock cell of BG: a picture of 16 by 8 cells, and
-; a strip for the tops, and a hem for what is open below. The sides are trimmed;
-; dim cells lose every other dot.
+; a hem for what is open below. The sides are trimmed. What does not touch the air stays
+; black, and where one walks there is only a line, and dots under it.
 rock:   ld a,B_STONE
         call setbank
         ld a,(where)
@@ -309,9 +309,22 @@ rock:   ld a,B_STONE
 .cell:  ld a,(ix+0)
         or a
         jp z,.next
-        call isrock
+        cp LOCK
+        call nz,isrock
         jp nz,.next
-        push bc
+        push ix
+        pop hl
+        ld de,ABASE-CELL
+        add hl,de
+        bit 6,(hl)
+        jr nz,.edge
+        ld a,b                  ; false rock may have left a floor here
+        or a
+        jp z,.next
+        ld a,(ix-32)
+        call isrock
+        jp z,.next
+.edge:  push bc
         ld a,c
 .along  EQU $+1
         add a,0
@@ -324,9 +337,8 @@ rock:   ld a,B_STONE
         ld a,(ix-32)
         call isrock
         jr z,.body
-        ld h,0
-        ld de,BUF+1024
-        jr .from
+        ld hl,.floor
+        jr .top
 .body:  ld a,b
 .down   EQU $+1
         add a,0
@@ -345,8 +357,8 @@ rock:   ld a,B_STONE
 .from:  add hl,hl
         add hl,hl
         add hl,hl
-        add hl,de               ; HL = eight bytes of rock
-        ld a,b
+        add hl,de
+.top:   ld a,b                  ; HL = eight bytes of rock
         add a,high BG
         ld d,a
         ld e,c                  ; DE = the cell in BG
@@ -379,14 +391,14 @@ rock:   ld a,B_STONE
         push bc
         ld a,b                  ; open below?
         cp 21
-        jr z,.dim
+        jr z,.done
         ld a,(ix+32)
         call isrock
-        jr z,.dim
+        jr z,.done
         ld a,e
         add a,224
         ld e,a                  ; the last line of the cell, and three up
-        ld hl,BUF+1152
+        ld hl,BUF+1024
         bit 0,c
         jr z,$+6
         inc hl
@@ -402,23 +414,6 @@ rock:   ld a,B_STONE
         sub 32
         ld e,a
         djnz .hem
-        sub 96
-        ld e,a
-.dim:   push ix
-        pop hl
-        ld bc,ABASE-CELL
-        add hl,bc
-        bit 6,(hl)
-        jr nz,.done
-        ex de,hl
-        ld de,32
-        ld bc,8<<8|$AA
-.dots:  ld a,(hl)
-        and c
-        ld (hl),a
-        add hl,de
-        rrc c
-        djnz .dots
 .done:  pop bc
 .next:  inc ix
         inc c
@@ -430,13 +425,12 @@ rock:   ld a,B_STONE
         cp 22
         jp nz,.row
         ret
+.floor: db $FF,0,$55,0,0,0,0,0
 
-; Zero flag set if A is a cell that looks like rock.
+; Zero flag set if A is a cell of rock for the one beside it. A door is not: it opens.
 isrock: cp ROCK
         ret z
         cp FALSE
-        ret z
-        cp LOCK
         ret
 
 ; Colour the hot air with A.

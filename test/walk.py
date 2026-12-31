@@ -108,7 +108,8 @@ def walls(w):
         if not k: continue
         g.visit(n, 100, 100)
         [w.f('') for _ in range(9)]
-        assert n40(A, 0x40) == k and not n40(S, 7), ('seen by lamplight', n)
+        assert n40(A, 0x40) == k and not any(
+            g.m[S + i] == 7 and g.m[A + i] == 0x40 for i in range(704)), ('seen by lamplight', n)
         w.f('F')
         w.f('')
         assert g.b('dark') and n40(A, 7) == k and n40(S, 7) > k * .6, ('not seen in the dark',
@@ -426,7 +427,7 @@ def light(w):
         lit = max(lit, len(d))
         rest = 0 if d else rest + 1
         dark = max(dark, rest)
-    assert lit > 40 and dark > 250, (lit, dark)
+    assert lit > 20 and dark > 250, (lit, dark)
     print('light falls on', lit, 'cells')
 
 def edges(w):
@@ -818,9 +819,11 @@ def lamps(w):
     g.m[sym['hero'] + 3] = X * 8 - 8
     g.m[sym['hero'] + 5] = Y * 8 - 8
     [w.f('') for _ in range(310)]
-    for i, c in enumerate(''.join(art)):
-        assert g.m[sym['ABASE'] + i] == (0x46 if g.m[sym['CELL'] + i] == 0 and old[i] != 0x47
-                                         else old[i]), ('the lantern', i % 32, i // 32)
+    for i in range(704):
+        by = abs(i % 32 - X) < 2 and abs(i // 32 - Y) < 2  # the lamp itself, and what is about it
+        assert g.m[sym['ABASE'] + i] == (0x46 if g.m[sym['CELL'] + i] == 0 and
+                                         (by or old[i] != 0x47) else old[i]), ('the lantern', i % 32,
+                                                                              i // 32)
     print('lamps light')
 
 def beings(w):

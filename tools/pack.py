@@ -136,7 +136,7 @@ f.write('FLIES: dw ' + ','.join(str(at[i]) for i in (0, 1, 0, 2)) + '\n')
 t = np.arange(32)
 th = [[
     abs(x % 8 - 3.5 - round(2.4 * np.sin(y * np.pi / 8 + x // 8 * 2.2))) < .6
-    and (y + x // 8 * 13) % 32 < 20 for x in range(24)
+    and (y + x // 8 * 13) % 32 < 20 and x < 16 for x in range(24)
 ] for y in t]
 f.write(
     f'THIRD EQU {put(np.packbits(singer(2),axis=1).tobytes()+np.packbits(np.array(th),axis=1).tobytes(),(3,))[1]}\n'

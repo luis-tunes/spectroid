@@ -1,8 +1,7 @@
 # Paints every room and packs it: pixels, colours, cells, things.
 import numpy as np, sys, os
 from PIL import Image
-from scipy.ndimage import gaussian_filter, binary_dilation
-import chalk, rock, scenes, skies, world
+import chalk, rock, scenes, world
 from actors import WATCH
 
 S = 2
@@ -15,59 +14,21 @@ B = np.tile(
 def pal(i, b):
     return np.array([(i >> 1) & 1, (i >> 2) & 1, i & 1], float) * (1 if b else .80)
 
-def march(f):
-    y, x = np.mgrid[0:PH * S, 0:PW * S]
-    u = (x - PW * S / 2 + .5) / (96 * S)
-    v = -(y - 96 * S + .5) / (96 * S)
-    ro = np.array([0, -.15, 6.2])
-    rd = np.stack([u, v + .02, np.full(u.shape, -2.75)], -1)
-    rd /= np.linalg.norm(rd, axis=-1, keepdims=True)
-    t = np.full(u.shape, 3.2)
-    for _ in range(80):
-        t += np.clip(f(ro + rd * t[..., None]), -.2, .4) * .85
-    p = ro + rd * t[..., None]
-    hit = (t < 9.5) & (np.abs(f(p)) < .06)
-    e = .004
-    n = np.stack([f(p + np.eye(3)[i] * e) - f(p - np.eye(3)[i] * e) for i in range(3)], -1)
-    n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
-    ao = np.ones(u.shape)
-    for k in (.06, .14, .3):
-        ao -= np.clip(k - f(p + n * k), 0, k) / k * .33
-    l = np.array([-2.6, 3.0, 4.0]) - p
-    r = np.linalg.norm(l, axis=-1, keepdims=True)
-    key = np.clip((n * l / r).sum(-1), 0, 1) * 2.3 / (1 + r[..., 0]**2 * .12)
-    rim = np.clip(1 - np.abs((n * -rd).sum(-1)), 0, 1)**2.2
-    q = lambda a: a.reshape(PH, S, PW, S).mean((1, 3))
-    return q(hit * 1.) > .5, q(key * np.clip(ao, 0, 1)**1.6), q(rim * np.clip(ao, 0, 1)), q(
-        p[..., 2])
+# by theme, the inks of the stone and of what one walks on: rock.INKS
+THEME = {t: rock.INKS[world.zones[t][0]] for t in (0, 4, 5, 6, 7, 8)}
+BOSSES = ('choir', 'face')  # theirs, and drawn to be shot at
+BLUE = 1  # the wall behind, and the air that rises
 
-# ink ramps, dark to light: ground, sculpture, sky
-THEME = [
-    dict(g=(1, 5, 7), s=(1, 5), sky=3),
-    dict(g=(4, 6, 7), s=(5, ), sky=1),
-    dict(g=(2, 6, 7), s=(3, ), sky=2),
-    dict(g=(1, 5, 7), s=(1, 5), sky=3),
-    dict(g=(4, 5, 7), s=(3, ), sky=1),
-    dict(g=(5, 5, 7), s=(1, ), sky=1),
-    dict(g=(2, 3, 7), s=(2, ), sky=1),  # pendulum, salt, press
-    dict(g=(1, 1, 7), s=(4, ), sky=1),
-    dict(g=(3, 5, 7), s=(1, ), sky=1)
-]  # pitch, nadir
-
-def noise(shape, s, seed):
-    r = np.random.default_rng(seed)
-    n = gaussian_filter(r.standard_normal(shape), s, mode='wrap')
-    return n / n.std()
-
-def calm(a):
-    """1 where the hero stands on something, fading out: the scenery steps back there."""
-    s = np.isin(a, ('#', '='))
-    c = np.zeros(s.shape)
-    for y in range(4, 22):
-        top = s[y] & ~s[y - 1]
-        c[y - 4:y] = np.maximum(c[y - 4:y], top)
-    c[s] = 0
-    return np.clip(gaussian_filter(np.kron(c, np.ones((8, 8))), 4), 0, 1)
+def clear(a):
+    """Where nothing hangs: rock, the three cells over whatever one walks on, and what stands
+    or waits there."""
+    s = np.isin(a, ('#', '=', 'z'))
+    c = a != ' '
+    for y in range(3, 22):
+        c[y - 3:y] |= s[y] & ~s[y - 1]
+    for y, x in np.argwhere(np.char.islower(a) & (a != 'n') & (a != 'a') & (a != 'z') & (a != 'p')):
+        c[max(y - 1, 0):y + 1, max(x - 1, 0):x + 2] = 1
+    return c
 
 def fit(img, allow):
     bits = np.zeros((PH, PW), bool)
@@ -91,16 +52,6 @@ def fit(img, allow):
             _, at[cy, cx], bits[cy * 8:cy * 8 + 8, cx * 8:cx * 8 + 8] = best
             if not best[2].any(): at[cy, cx] = 0x47
     return bits, at
-
-def ramp(l, cols):
-    """Luminance to colour along a ramp of inks."""
-    c = [C(0, 0, 0)] + [pal(i, 1) for i in cols]
-    n = len(cols)
-    x = np.clip(l, 0, .999) * n
-    k = x.astype(int)
-    f = (x - k)[..., None]
-    c = np.array(c)
-    return c[k] * (1 - f) + c[k + 1] * f
 
 # the flame of the map and of life
 FLAME = np.array([0x08, 0x18, 0x1C, 0x3C, 0x3E, 0x36, 0x1C, 0], 'u1')
@@ -127,38 +78,20 @@ def wick(a, xx, yy):
 
 def paint(n):
     th, back, art = world.rooms[n]
-    T = THEME[th]
+    body, tops = THEME[th]
     a = np.array([list(r) for r in art])
     yy, xx = np.mgrid[0:PH, 0:PW]
-    hit, key, rim, z = march(getattr(scenes, back))
-    one = back in skies.ONE  # one shape, one ink
-    img = np.zeros((PH, PW, 3))
-    cx, cy = 128, 62
-    R = np.hypot(xx - cx, yy - cy)
-    an = np.arctan2(yy - cy, xx - cx)
-    img = skies.sky(back, th, xx, yy, R, an, img)
-    lum = np.clip(key * 1.25 + .10 * rim + .05, 0, 1.4)
-    lum = np.clip(lum + 1.1 * (lum - gaussian_filter(lum, 2.5)), 0, 1.5)
-    if one: body = ramp(lum * (3 if back in ('portrait', 'stair', 'gaze', 'cage') else 1.5), T['s'][:1])
-    else: body = ramp(lum * .62, T['s']) * np.clip((150 - yy) / 70, .25, 1)[..., None]
-    img = np.where((binary_dilation(hit, iterations=2) & ~hit)[..., None], 0, img)
-    img = np.where(hit[..., None], body, img)
-    s, rb, ra = rock.lay(n, world.zones[th][0], art, (T['g'][0], T['g'][1]))
+    d = getattr(scenes, back)()
+    if back not in BOSSES:
+        d &= np.kron(clear(a), np.ones((8, 8))) == 0
+        c, k = d.reshape(22, 8, 32, 8).any((1, 3)).sum(), d.sum()
+        assert c <= 48 and k <= 500, ('too much on the wall', back, c, k)
+    img = d[..., None] * pal(BLUE, 0)
+    s, rb, ra = rock.lay(n, world.zones[th][0], art, (body, tops))
     m = np.kron(s, np.ones((8, 8))) > 0
     led = np.kron(a == '=', np.ones((8, 8))) > 0
-    if back not in ('lens', 'choir', 'face'):
-        img *= 1 - (.2 if back in ('dial', 'chain', 'portrait', 'coral', 'egg', 'tail',
-                                   'sleeper') else .55) * calm(a)[..., None]
-    img = np.where((binary_dilation(m | led, iterations=3) & ~m)[..., None], 0, img)
     img[m] = 0
-    ly = yy % 8
-    lc = ramp(
-        np.where(ly == 0, .99,
-                 np.where(ly == 1, 0, np.where(ly < 6, .75 * (1 - ly / 9) * (xx % 16 > 1), 0))),
-        T['g'][:2])
-    hang = led & (ly < 6)
-    img = np.where(led[..., None], 0, img)
-    img = np.where(hang[..., None], lc, img)
+    img = np.where(led[..., None], np.tile(rock.cap(), (22, 32))[..., None] * pal(tops, 1), img)
     for ch, col in (('R', 2), ('B', 3)):
         k = np.kron(a == ch, np.ones((8, 8))) > 0
         if k.any():
@@ -171,8 +104,8 @@ def paint(n):
     if k.any():
         c = xx // 8
         t = (np.round(xx % 8 - 3.5 - 2.4 * np.sin(yy / 7 + c * 2.2)) == 0) & (
-            (yy + c * 13) % 32 < 20)
-        img = np.where(k[..., None], t[..., None] * pal(T['s'][0], 1), img)
+            (yy + c * 13) % 32 < 20) & (c % 3 < 2)
+        img = np.where(k[..., None], t[..., None] * pal(BLUE, 1), img)
     silk = np.kron(a == 'X', np.ones((8, 8))) > 0
     img = np.where(silk[..., None],
                    ((yy + xx // 3 + (xx // 5) % 2) % 4 < 1)[..., None] * pal(5, 1), img)
@@ -189,7 +122,7 @@ def paint(n):
     img = np.where(lid[..., None],
                    ((yy % 16 < 2) | (yy % 16 > 12) & (yy % 16 < 15) | (xx % 16 > 1) &
                     (xx % 16 < 14) & (yy % 16 > 3) & (yy % 16 < 11) &
-                    ((xx + yy) % 2 > 0))[..., None] * pal(T['g'][1], 1), img)
+                    ((xx + yy) % 2 > 0))[..., None] * pal(tops, 1), img)
     lamps = np.zeros(a.shape, int)
     for cy, cx in np.argwhere(a == 'S')[:1]:  # a moth with rings in its wings, cut in the stone
         img[cy * 8:cy * 8 + 16, cx * 8:cx * 8 + 16] = SIGN[..., None] * pal(6, 0)
@@ -217,20 +150,16 @@ def paint(n):
     def allow(cy, cx, t):
         dim = (0, )
         lit = (1, 0)
-        h = hit[cy * 8:cy * 8 + 8, cx * 8:cx * 8 + 8].mean()
         gm = m[cy * 8:cy * 8 + 8, cx * 8:cx * 8 + 8].mean()
         if lamps[cy, cx]: return [(lamps[cy, cx] & 7, 0, dim if lamps[cy, cx] < 8 else (1, ))]
         if a[cy, cx] == 'X': return [(5, 0, lit)]
         if sun[cy, cx] or moon[cy, cx]: return [(6, 0, (1, )) if sun[cy, cx] else (1, 0, dim)]
-        if a[cy, cx] == 'H': return [(T['g'][1], 0, lit)]
+        if a[cy, cx] == 'H': return [(tops, 0, lit)]
         if a[cy, cx] in 'RB': return [(2 if a[cy, cx] == 'R' else 3, 0, lit)]
         if a[cy, cx] == '~': return [(6, 0, dim)]
-        if gm > 0 or a[cy, cx] == '=': return [(i, 0, lit) for i in T['g']]
-        if a[cy, cx] == '^': return [(T['s'][0], 0, lit)]
-        if one: return [(T['s'][0], 0, dim)]
-        if h > .3: return [(i, 0, dim) for i in T['s'][:1 + (th == 0)]]
-        return [(T['sky'], 0, lit if back == 'moon' else dim)
-                ] + ([(7, 0, lit)] if back == 'moon' else [])
+        if gm > 0 or a[cy, cx] == '=': return [(tops, 0, lit)]
+        if a[cy, cx] == '^': return [(BLUE, 0, lit)]
+        return [(BLUE, 0, dim)]
 
     bits, at = fit(img, allow)
     # what is drawn on the wall has cells of its own, and goes behind the rest

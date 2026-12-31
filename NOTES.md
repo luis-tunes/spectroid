@@ -260,15 +260,19 @@ and this text, in the same commit.
   and white for what they mean.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
-- Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops, 1160 bytes,
+- Rock: rock.py, 16 by 8 cells of stone for each zone, 1032 bytes,
   packed, and unpacked in BUF when she comes in. The last 8 are the hem: how the last four
   lines of rock end where it is open below, two cells wide, another in each zone: arches,
   teeth, bricks. It only takes stone away: what hangs looks like it hurts. Past its side the
   stone goes on 4 cells lower, so no floor repeats. The room's own pixels have none: the
   machine lays it on entry over cells 1 and 8, starting elsewhere in each room, trims the
-  edges and thins the dim cells. lay in rock.py does the same.
+  edges and draws only the cells that touch the air, bit 6 of their colour. The rest is black.
+  A door counts as air for the rock beside it, so there is an edge when it opens; under false
+  rock that is gone the machine lays the floor by itself. lay in rock.py does the same.
+- What she walks on, floor or ledge, is the same in every zone: a line, a gap, dots. Three
+  lines in all.
 - Colours: rock, ledges and hot air bright, scenery not, paper black. Hot air is
-  drawn as thin threads that rise, in the ink of the scenery.
+  drawn as two thin threads that rise, in bright blue.
 - Sprites: actors.py, a name and two bitmaps, picture and mask, 24 wide or 8.
   28 rows for the hero, 16 for foes and items, 24 for blasts, 9 for shots.
   In memory each row is keep-mask, pixels, a byte at a time, one column
@@ -393,25 +397,24 @@ THE WATCH
   moth is its own mirror. e and g stand still and are harmless. The letter is
   the upper of two cells above the floor for all of them.
 - Scenes chair, lantern and chain are for KEEPER'S HOUSE, THE LANTERN and
-  WEIGHT HOUSE: 296, 658 and 314 bytes. The lantern is lit by colours alone.
+  WEIGHT HOUSE. The lantern is lit by colours alone.
 - A calm room shows one thing: one shape, one ink, black behind. No clutter.
 - The house has one empty chair, not a table for six. The chain hangs its open
   links between the ledges, so they never cut one in half.
-- Pendulum: green bronze stone, cyan tops, magenta scenery, theme 4 in paint.py.
-  Seven scenes, none used twice: landing 370 bytes, cog 622, sand 513, rope 620,
-  wicks 309, counter 483, and the lens. They wait for their rooms.
+- Less is more, asked after 1.2.0. The black is the picture, and what is not black matters.
+  The wall behind has one thing a room, in outline, one dot wide, dull blue in every zone:
+  48 cells and 500 dots at most, never in the three cells over a floor or a ledge, nor where
+  a lamp, a door or an item is. paint.py cuts it there, and stops if it is still too much.
+  Only THE BELL and NADIR have more: those are bosses.
+  In THE HEART nothing hangs where the last light and she talk.
+- Zones are told apart by how the ceiling ends and by the line of the floor, not by filling:
+  stone and floor are blue and cyan in the Watch, magenta twice in Pendulum, cyan twice in
+  Salt, blue and magenta in the Press, green twice in Pitch, magenta and cyan in Nadir.
+  Red is no longer the stone of the Press: red is what hurts or what EMBER breaks.
 - glass and helix stay with the old rooms. HOURGLASS has sand, THE ROPE has rope.
 - The candle of WICKWORKS stands on the ledge at (5,15).
-- Salt: cyan stone and crust, blue scenery, theme 5. Cyan is left to the
-  statues, so what may wake never looks like scenery. In their rooms, bytes with
-  hot air: void 446, palms 595. The rest: make mem.
-  THE FALL has nothing behind: three columns of hot air are enough.
-- The Press: red brick, magenta tops, dull red scenery, theme 6. Bright red is
-  what hurts. Seven scenes, bytes in their rooms: elbow 390, screw 614,
-  oven 560, cage 834, drop 672. The gleam lies in the flask.
-- Pitch: black stone with blue rims, dull green scenery, theme 7:
-  stair 496, gaze 563, egg 329. Nadir: magenta rings, cyan tops, blue scenery,
-  theme 8: tail 488, sleeper 494. The room of the First has void: black is his.
+- In Salt, bright cyan is left to the edges and the statues, never to the wall behind.
+- THE FALL has nothing behind: three columns of hot air are enough.
 - The tail in THE BOTTOM is the Sleeper's, seen before the Sleeper is.
 - NADIR says DARK SHOWS STEPS: the steps to its brow cannot be guessed.
 - The First is in first.py: a stone face, 160 by 112, for columns 6 to 25 and
@@ -776,7 +779,7 @@ SECRETS
 - THE SUNDIAL, the 35th room, lies between TWO HANDS and COUNTERWEIGHT, behind false rock
   on both sides. A sundial where there was never a sun: nothing to take, nothing that
   bites, nothing to need it for. It also saves two rooms on the way up with the sail.
-  On the map it is a window with no thread. dial in skies.py, flat, one ink.
+  On the map it is a window with no thread. dial in scenes.py.
 - How long the night has been is counted from the first frame to the last light, falls and
   loading of rooms included, the pause not. THE SUNDIAL tells it, once a second, and so
   does the morning. A code does not keep it, for it has no letter to spare: who comes by
@@ -786,7 +789,7 @@ SECRETS
 
 THE SCENERY
 
-Every scene says something of Vesper, or goes. One strong shape, one ink. These took
+Every scene says something of Vesper, or goes. One strong shape, in outline, one ink. These took
 the place of shapes that were only shapes:
 
 - THE STAIR: the whole lighthouse, the lamp, the ground, and six floors under it, one a zone.
@@ -796,8 +799,8 @@ the place of shapes that were only shapes:
 - SALT CHIMNEY: a small moth shut in the crystal, beside the drawing of Falena giving light.
 - THE SKULL: a keeper's hood, all salt, and nobody in it. No bones: they are not dead.
 - THE TURBINE: the wheel has its ring of iron. Without it, it was one more flower.
-- THE GATE: three arches, one inside the other, and a fan of light: it is a way in.
-- THE RIBS: a whole rib cage, as tall as the room. MANY EYES: one eye, large, with a slit.
+- THE GATE: one arch as tall as the room, and marks round it: it is a way in.
+- THE RIBS: a rib cage. MANY EYES: one eye, large, with a slit.
   NO FLOOR: the stair breaks and its pieces fall.
 - GLASSWORKS: a bottle of oil with one eye shut in it. THE NEST says whose.
 
