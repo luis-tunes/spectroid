@@ -151,17 +151,20 @@ story = [('lamp', 'THE LANTERN'), ('house', "KEEPER'S HOUSE"), ('r8', 'HOURGLASS
          ('crust', 'GREAT COG'), ('wick', 'WICKWORKS'), ('falena', 'THE LENS'),
          ('fled', 'THE FALL'), ('salt', 'THE GALLERY'), ('v16', 'TWO HANDS'),
          ('choir', 'THE BELL'), ('furnace', 'THE FURNACE'), ('d23', 'GLASSWORKS'),
-         ('snuff', 'THE NEST'), ('falena2', 'THE LENS'), ('THE BOTTOM', 'WEIGHT LANDING'),
+         ('PITCH DARK', 'HOURGLASS'), ('snuff', 'THE NEST'), ('falena2', 'THE LENS'), ('THE BOTTOM', 'WEIGHT LANDING'),
          ('first', 'NADIR'), ('rise', 'THE HEART'), (None, 'THE LANTERN')]
+# seen or not, these do not count once she has SNUFF: a hidden door passes them by
+passed = {'PITCH DARK'}
 # what to say in a room once it has been named: the powers it takes, what must be there and
-# what must not, each a mark or a room that has been seen, and the words. Several lines
-# are said one after the other. See skills in map.asm for the keys
+# what must not, each a mark or a room that has been seen, and the words, 16 letters
+# a line, with | between lines. See skills in map.asm for the keys
 hints = [
     ('THE CLIFF', 0, 'THE CLIFF', 'lamp', 'MOVE A D  JUMP K'),
     ('THE GATE', 0, 'THE GATE', 'lamp', 'MAP: ENTER'),
     ("KEEPER'S HOUSE", 0, 'lamp', 'house', 'HOLD W, SHOOT: J'),
     ('WEIGHT HOUSE', 0, 'WEIGHT HOUSE', 'WEIGHT LANDING', 'STEP ON THE LIFT'),
     ('WEIGHT LANDING', 0, 'falena2', 'THE BOTTOM', 'STEP ON THE LIFT'),
+    ('WEIGHT LANDING', 8, 'snuff', 'falena2', 'FALENA HOLDS IT'),
     ('GREAT COG', 4, 'GREAT COG', 'crust', 'BREAK IT: HOLD U'),
     ('WICKWORKS', 4, 'WICKWORKS', 'wick', 'BURN THE WICK: U'),
     ('THE GALLERY', 4, 'THE GALLERY', 'salt', 'BREAK IT: HOLD U'),
@@ -169,7 +172,10 @@ hints = [
     ('THE GALLERY', 16, 'THE GALLERY', 'THE BELL', 'HOT AIR: HOLD K'),
     ('SCREW PRESS', 16, 'furnace', 'THE TURBINE', 'HOT AIR: HOLD K'),
     ('THE FURNACE', 4, 'THE FURNACE', 'furnace', 'BURN THE WICK: U'),
+    ('OIL CISTERN', 8, 'OIL CISTERN', 'falena2', 'LAMP OUT: KEY P'),
     ('NO FLOOR', 8, 'NO FLOOR', 'falena2', 'LAMP OUT: KEY P'),
+    ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP: U|THEN YOURS OUT:P'),
+    ('NADIR', 8, 'NADIR', 'first', 'DARK SHOWS STEPS'),
     ('THE HEART', 8, 'THE HEART', 'rise', 'ANSWER IT: KEY P'),
 ]
 # the rooms where a lamp lights all the scenery, as the great lamp does: the furnace

@@ -945,8 +945,15 @@ goal:   ld hl,goals-1
         jr z,.found
         dec a
         push hl
-        call marked
+        push af
+        call marked             ; bit 7 does not count here
+        pop bc
         pop hl
+        jr nz,.next
+        bit 7,b                 ; or SNUFF will do as well
+        jr z,.found
+        ld a,(powers)
+        and 8
         jr nz,.next
 .found: ld a,(hl)
         ret

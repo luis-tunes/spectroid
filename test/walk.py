@@ -1729,6 +1729,13 @@ def story(w):
         n = room(name)
         assert SEATS[n] + mid in asked(), ('no star', name)
         if m is not None: g.put('marks', g.b('marks', m >> 3) | 1 << (m & 7), m >> 3)
+    m = room('PITCH DARK')  # by the hidden door she has SNUFF and has not been there
+    g.put('marks', g.b('marks', m >> 3) & ~(1 << (m & 7)), m >> 3)
+    m = sym['M_FALENA2']
+    g.put('marks', g.b('marks', m >> 3) & ~(1 << (m & 7)), m >> 3)
+    for p, name in ((0, 'HOURGLASS'), (8, 'THE LENS')):
+        g.put('powers', p)
+        assert SEATS[room(name)] + mid in asked(), ('no star', name)
     print('the map tells where she is awaited')
 
 def wardens(w):
@@ -1807,7 +1814,13 @@ def hints(w):
                      ('BREAK IT: HOLD U', 'GREAT COG', 4, L), ('BURN THE WICK: U', 'WICKWORKS', 4),
                      ('', 'WICKWORKS', 4, 'M_WICK'), ('BREAK IT: HOLD U', 'THE GALLERY', 4),
                      ('HOT AIR: HOLD K', 'THE GALLERY', 20, 'M_SALT'), ('', 'SALT TREE', 4),
-                     ('LAMP OUT: KEY P', 'NO FLOOR', 8), ('ANSWER IT: KEY P', 'THE HEART', 8)):
+                     ('LAMP OUT: KEY P', 'NO FLOOR', 8), ('LAMP OUT: KEY P', 'OIL CISTERN', 8),
+                     ('', 'OIL CISTERN', 0), ('', 'OIL CISTERN', 8, F),
+                     ('FALENA HOLDS IT', 'WEIGHT LANDING', 8, L, C, 'M_SNUFF'),
+                     ('STEP ON THE LIFT', 'WEIGHT LANDING', 8, L, C, F, 'M_SNUFF'), ('ANSWER IT: KEY P', 'THE HEART', 8),
+                     ('BURN A LAMP: U', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF'),
+                     ('', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF', F),
+                     ('DARK SHOWS STEPS', 'NADIR', 14)):
         got = at(*a)
         assert got == want, (a, got, want)
     for want, name, *marks in (('HOLD S: GO DOWN', 'WEIGHT HOUSE', L, 'WEIGHT LANDING'),

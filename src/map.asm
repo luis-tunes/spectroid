@@ -326,7 +326,8 @@ tdash:  db "  GLEAM: KEY H  ",1
 tsail:  db "  SAIL: HOLD K  ",1
         db "RISES IN HOT AIR",0
 tsnuff: db " LAMP OUT: KEY P",1
-        db "  P LIGHTS IT   ",0
+        db "  P LIGHTS IT   ",1
+        db " FALENA IS BACK ",0
 ttank:  db "   MORE LIFE    ",0
 tlift:  db "HOLD W: GO UP   ",0     ; by weight
         db "HOLD S: GO DOWN ",0

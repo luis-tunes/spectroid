@@ -325,14 +325,17 @@ known = lambda m: world.names.index(m) if m in world.names else mark(m)
 to = open('goals.inc', 'w')
 to.write('goals:\n')
 for m, r in world.story:
-    to.write(f' db {255 if m is None else known(m)},{world.names.index(r)}\n')
+    to.write(f' db {255 if m is None else known(m) | 128 * (m in world.passed)},{world.names.index(r)}\n')
 to.write('hints:\n')
 words = {}
 for r, p, a, b, t in world.hints:
     at = words.setdefault(t, f'say{len(words)}')
     to.write(f' db {world.names.index(r)},{p},{known(a)},{known(b)}\n dw {at}\n')
 to.write(' db 255\n')
-[to.write(f'{at}: db "{t.center(16)}",0\n') for t, at in words.items()]
+for t, at in words.items():
+    lines = t.split('|')
+    assert all(len(l) <= 16 for l in lines), ('too long to say', t)
+    to.write(f'{at}:' + ',1\n'.join(f' db "{l.center(16)}"' for l in lines) + ',0\n')
 # the keepers on the map: its mark, its room, and what must be there for it to be shown
 to.write('kept:\n')
 for n, r in enumerate(world.rooms):
