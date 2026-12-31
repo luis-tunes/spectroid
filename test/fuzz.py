@@ -54,7 +54,6 @@ def boxes(g):
 
 def look(g):
     """The frame is what it says it is."""
-    m = g.m
     bg, buf = slab(g, 0x6000, 5632), slab(g, 0xA000, 5632)
     if bg != buf and not (g.b('lair') == LENS and g.b('beats')):
         # 8 is a spider's thread

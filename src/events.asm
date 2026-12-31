@@ -407,7 +407,7 @@ wet:    ld (tide),a
         cp b
         ret nz
 ; A line of foam along the top, where there is nothing, and not on her.
-foam:   ld c,0
+        ld c,0
 .each:  ld a,(hero+X)
         rrca
         rrca
@@ -587,7 +587,8 @@ utter.play:
         jp play
 utter.all:
         dw T_ASK1,T_ASK2,T_ASK3,T_SAY1,T_SAY2,T_SAY3
-        ASSERT B_HUSH=B_ASK1 && B_ASK1=B_ASK3 && B_ASK3=B_SAY1 && B_SAY1=B_SAY3 && B_SAY3=B_WRONG && B_WRONG=B_RIGHT && B_RIGHT=B_SEA
+        ASSERT B_HUSH=B_ASK1 && B_ASK1=B_ASK3 && B_ASK3=B_SAY1 && B_SAY1=B_SAY3
+        ASSERT B_SAY3=B_WRONG && B_WRONG=B_RIGHT && B_RIGHT=B_SEA
 
 asking: ld hl,oops
         ld a,(hl)

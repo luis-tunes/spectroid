@@ -1,6 +1,6 @@
 # Checks what is drawn: shape of the rooms, doors that meet, things, colours.
 import sys, numpy as np
-import world, os
+import world
 
 W, H = 32, 22
 CELLS = ' #=RBLHXZ^~pNz%&S'

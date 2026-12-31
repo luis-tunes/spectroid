@@ -381,7 +381,7 @@ caption:
         ld de,(more)
         jr nz,tell
 ; What to do in this room, if there is a key to know and it is not done yet.
-hint:   ld (soon),a
+        ld (soon),a
         ld a,(flee)             ; no time for it on the way out after Falena
         dec a
         ld c,a

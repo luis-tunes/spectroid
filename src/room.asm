@@ -277,7 +277,8 @@ zoneof: ld hl,themes
         ret
 
 ; Lay the zone's rock in every rock cell of BG: a picture of 16 by 8 cells, and
-; a strip for the tops, and a hem for what is open below. The sides are trimmed; dim cells lose every other dot.
+; a strip for the tops, and a hem for what is open below. The sides are trimmed;
+; dim cells lose every other dot.
 rock:   ld a,B_STONE
         call setbank
         ld a,(where)

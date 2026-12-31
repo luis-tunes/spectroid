@@ -120,7 +120,6 @@ def falls(_):
         bytes(g.m[sym[a] + i] for i in range(n))
         for a, n in (('BG', 5632), ('ABASE', 704), ('CELL', 704))
     ]
-    x, y, wide = 26, 12, 3
     old = room()
     assert g.b('hp') == 5
     n = 0
@@ -158,7 +157,6 @@ def goes(_):
             i for i in range(64, 576)
             if g.m[sym['CELL'] + i] == 0 and g.m[sym['ABASE'] + i] & 7 == 3
         }
-        rock = [g.m[sym['CELL'] + i] for i in range(704)]
         all = ink()
         n = 0
         rows = []

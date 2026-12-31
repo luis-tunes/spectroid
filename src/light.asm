@@ -402,7 +402,7 @@ fly:    ld a,(ix+ALIVE)
         call .move
         call stops
         jp nz,burst
-.free:  call target
+        call target
         ret nc
         jp burst
 ; The dart that lies the way it flies.

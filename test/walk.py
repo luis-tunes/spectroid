@@ -230,7 +230,6 @@ def hollow(w):
             if art[15][col] not in '%&': continue
             glass = art[15][col] == '&'
             o = world.near[n][side]
-            x = 40 if side == 2 else 190
             near = 8 if side == 2 else 222
             cell = lambda y: g.m[0x5800 + y * 32 + col]
             g.put('powers', 18)
@@ -680,7 +679,7 @@ def marks(w):
     g.m[cell] = 8
     g.call('things')
     assert g.m[cell] == 0
-    x, y = g.b('hero', 3), g.b('hero', 5)
+    y = g.b('hero', 5)
     row = (y - 20) // 8
     for c in range(32):
         g.m[sym['CELL'] + row * 32 + c] = 9
@@ -1811,7 +1810,6 @@ def story(w):
     """The star on the map stands where the next thing is, and the journey does them in that order."""
     g = w.g
     marks = [room(m) if m in world.names else sym['M_' + m.upper()] for m, _ in world.story[:-1]]
-    there = lambda m: g.b('marks', m >> 3) >> (m & 7) & 1
 
     def asked():
         g.keys('E')

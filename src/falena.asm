@@ -375,7 +375,7 @@ falena: ld ix,foe0
         jr z,.sit
         cp DIVE/2
         call z,.low
-.moves: call move
+        call move
         ld hl,(foe0+VY)
         ld a,(deep)
         neg

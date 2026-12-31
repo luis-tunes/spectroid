@@ -286,7 +286,7 @@ def prism(p):
 def husk(p):
     """A keeper's hood, all salt, and nobody in it."""
     q = p - np.array([0, .30, 0])
-    x, y, z = q[..., 0], q[..., 1], q[..., 2]
+    x, y = q[..., 0], q[..., 1]
     d = ell(q, (0, 0, 0), (1.12, 1.05, .95))
     d = sm(d, cap(q, (-.75, -1.5, -.1), (.75, -1.5, -.1), .42, .42), .30)
     d = np.maximum(d, .74 - np.hypot(x - .20, (y + .10) * 1.06))

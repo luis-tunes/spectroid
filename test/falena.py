@@ -38,7 +38,7 @@ class Fight:
     def keys(s, shoot):
         """What a careful player does: walk out from under the dust, jump the dive, and maybe shoot at her."""
         g = s.g
-        x, y = g.b('hero', 3), g.b('hero', 5)
+        x = g.b('hero', 3)
         d = ''
         if g.b('foe0', 10):
             fx, right = g.b('foe0', 3), g.b('foe0', 7) < 128
@@ -91,7 +91,6 @@ def one(how):
     if how == 'lost':
         s.enter()
         g = s.g
-        n = 0
         while not g.b('over'):
             s.f('', False)
             assert s.n < 6000, 'she cannot hurt'

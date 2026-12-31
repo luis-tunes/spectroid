@@ -136,7 +136,6 @@ def paint(n):
     cx, cy = 128, 62
     R = np.hypot(xx - cx, yy - cy)
     an = np.arctan2(yy - cy, xx - cx)
-    sky = pal(T['sky'], 1)
     img = skies.sky(back, th, xx, yy, R, an, img)
     lum = np.clip(key * 1.25 + .10 * rim + .05, 0, 1.4)
     lum = np.clip(lum + 1.1 * (lum - gaussian_filter(lum, 2.5)), 0, 1.5)

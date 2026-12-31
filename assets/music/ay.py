@@ -14,7 +14,6 @@ def render(R, fps=50.0, sr=44100):
     up = 2
     F = len(R)
     per = n * up
-    rt = rate * up
     total = int(F / fps * sr)
     mix = np.zeros((total + 8, 2), 'float32')
     cnt = np.zeros(total + 8, 'float32')

@@ -326,7 +326,6 @@ class Player:
     def way(s, to):
         """The next door to a room, by the shortest way on the map that is open."""
         a = s.g.b('where')
-        up = s.g.mark('furnace')
         shut = {('THE FURNACE', 'N'), ('WEIGHT LANDING', 'S'), ('THE BELL', 'N')}
         shut |= {
             d

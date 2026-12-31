@@ -549,7 +549,6 @@ def singer(k):
            (h, 15.4)), I((top, 0), (6, 4), (10, 8), (20, 8.6), (26, 7.4), (30, 9.4), (h, 11.4)),
          I((top, 0), (10, 6), (14, 9.4), (22, 9.4), (27, 8), (31, 11), (h, 13.6)))[k]
     v = np.abs(x) < w
-    rim = np.abs(x) < w - 1.5
     if k == 2:  # five rays
         for a in (-62, -31, 0, 31, 62):
             t = np.radians(a)
@@ -569,7 +568,6 @@ def singer(k):
                                                                           )  # eyes shut
     n = (3.7, 4.4, 4.0)[k]
     q = np.abs((x / n + .5 * (k == 1)) % 1 - .5) * n
-    low = I((0, 99), (28, 99), (28.1, 1), (h, 1))
     # pipes, longest in the middle
     foot = 31 + fy * .55 + np.abs(np.round(x / n -
                                            (.5 if k == 1 else 0))) * (2.2 if k != 1 else 3)

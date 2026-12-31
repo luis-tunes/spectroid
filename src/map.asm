@@ -300,7 +300,8 @@ vert:   db $18,$18,$18,$18,$18,$18,$18,$18
 flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
-skills: db 0,8,"MM WINGS",9,7,"S GLEAM",17,7,"G EMBER",25,7,"F SNUFF",0,8," M SAIL ",255 ; over the wings
+skills: db 0,8,"MM WINGS",9,7,"S GLEAM",17,7,"G EMBER",25,7,"F SNUFF"
+        db 0,8," M SAIL ",255   ; over the wings
 there:  db "* GO HERE  "
 tvials: db "VIALS   0/",VIALS+"0"
 tkeeps: db "KEEPERS 0/",KEEPERS+"0"

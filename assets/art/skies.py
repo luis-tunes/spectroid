@@ -13,8 +13,6 @@ ONE = ('chair', 'lantern', 'chain', 'vesper', 'landing', 'cog', 'wicks', 'counte
 def sky(back, th, xx, yy, R, an, img):
     ink = np.array(INK[1 if th == 1 else 2 if th == 2 else 3], float)
     f = lambda a: np.clip(a, 0, 1)[..., None] * ink
-    ring = lambda r, w: np.exp(-((R - r) / w)**2)
-    fade = np.clip(1 - R / 118, 0, 1)
     if back == 'moon':
         n = np.random.default_rng(2).standard_normal(xx.shape)
         n = gaussian_filter(n, 5, mode='wrap')

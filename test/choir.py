@@ -56,7 +56,6 @@ class Fight:
         while g.b('where') == 1:
             s.f('P')
             assert s.n < 7000, 'the silk holds'
-        a = [g.b('hero', 3)]
         while g.b('where') == 2:
             s.f('O')
         for _ in range(150):
