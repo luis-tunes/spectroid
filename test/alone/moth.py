@@ -1,4 +1,5 @@
 # Falena's room the second time, and one with a lamp before it. See make moth.
+from mk import *
 rooms[0]=mk(4,'chain',left=18,put=[(6,15,'s'),(3,16,'k')])
 rooms[1]=mk(4,'lens',right=18,put=[(30,13,'LL|LL|LL|LL|LL'),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')])
 names[:2]='NO FLOOR','THE LENS'

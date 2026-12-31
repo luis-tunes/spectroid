@@ -6,7 +6,7 @@
 # them, GAME is its name, and build/GAME is where it is made.
 # A is for whoever takes words: make look A=9, make choir A=film
 
-export PYTHONPATH = $(CURDIR)/assets/rooms:$(CURDIR)/assets/art:$(CURDIR)/assets/music:$(CURDIR)/tools:$(CURDIR)/test
+export PYTHONPATH = $(CURDIR)/assets/rooms:$(CURDIR)/assets/art:$(CURDIR)/assets/music:$(CURDIR)/tools:$(CURDIR)/test:$(CURDIR)/test/alone
 export PYTHONDONTWRITEBYTECODE = 1
 PY  = python3
 ASM = sjasmplus --nologo --msg=war --sym=spectroid.sym -i. -i../../src $(DEF) ../../src/spectroid.asm
@@ -28,7 +28,7 @@ $B/rooms.npz: $(ART)
 	$(PY) assets/art/paint.py
 
 # A few rooms alone
-build/%/spectroid.tap: test/alone/%.py $(SRC) $B/data.inc
+build/%/spectroid.tap: test/alone/%.py test/alone/mk.py $(SRC) $B/data.inc
 	mkdir -p build/$*
 	cp $B/rooms.npz build/$*
 	GAME=$* $(PY) assets/art/paint.py

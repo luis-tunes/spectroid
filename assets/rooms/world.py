@@ -1,4 +1,5 @@
-# The world: rooms of 32x22 cells, joined by near.
+# The world. A room is 32 by 22 cells: a text beside this file, NN-name.txt, where each
+# letter is a cell or a thing. This file says what no map can: names, doors, marks.
 #   # solid   = ledge you can jump through   R crust an ember breaks   B glass (gleam)
 #   ^ hot air, lifts the sail
 #   p the counterweight, 6 by 2 at column 13, row 16, over a hole: see ride
@@ -22,90 +23,56 @@ import os
 GAME=os.environ.get('GAME','spectroid')    # which game: this one, or a few rooms alone, of test/alone
 TOP=os.path.abspath(__file__+'/../../..'); DIR=f'{TOP}/build/{GAME}'      # where it is made
 W,H=32,22
-def room(theme,back,art): 
-    a=[l.ljust(W)[:W] for l in art.strip('\n').split('\n')]; assert len(a)==H,(back,len(a)); return theme,back,a
-F='#'*32
-def mk(theme,back,floor=18,left=None,right=None,top=None,bottom=None,ceil=2,put=()):
-    """left/right: row where the opening's floor is; top/bottom: (x0,x1) holes."""
-    g=[[' ']*W for _ in range(H)]
-    for x in range(W):
-        for y in range(ceil): g[y][x]='#'
-        for y in range(floor,H): g[y][x]='#'
-    for x,o in((0,left),(1,left),(W-2,right),(W-1,right)):
-        for y in range(H):
-            g[y][x]='#'
-        if o is not None:
-            for y in range(o-5,o): g[y][x]=' '
-    if top: 
-        for y in range(ceil): 
-            for x in range(*top): g[y][x]=' '
-    if bottom:
-        for y in range(H):
-            for x in range(bottom[0]-4,bottom[1]+4):
-                if floor<=y<20: g[y][x]=' '
-            if y>=20:
-                for x in range(*bottom): g[y][x]=' '
-    for x,y,s in put:
-        for i,l in enumerate(s.split('|')):
-            for j,c in enumerate(l):
-                if c!='.': g[y+i][x+j]=' ' if c=='_' else c
-    return theme,back,[''.join(r) for r in g]
-D='RR|RR|RR|RR|RR'; B='BB|BB|BB|BB|BB'; G='&&|&&|&&|&&|&&'; V='%%|%%|%%|%%|%%'; S='####|####'; HOLE='______|______|______|______'; P='pppppp|pppppp'
-air=lambda h,w=6:'|'.join(['^'*w]*h)
-def siphon(x):
-    """A deck, and under it a hanging wall: only hot air and the sail lift her over the pillar behind, and so to the shaft."""
-    return [(0,7,'#'*(x+15)),(x+13,8,'|'.join(['##']*6)),(x+6,12,'|'.join(['##']*8)),(x+8,8,air(12,5)),(x+13,18,'____|____')]
-rooms=[
- # the Watch
- mk(0,'moon', right=18,ceil=0,put=[(4,15,'s'),(13,16,S),(19,14,'====='),(25,16,'g')]),
- mk(0,'gate', left=18,right=18,put=[(14,16,S),(15,14,'e'),(20,16,'f'),(12,7,'========'),(21,3,'|'.join(['^^^^']*15)),(15,5,'t')]),
- mk(0,'chair',left=18,right=18,put=[(13,18,HOLE),(13,18,'LLLLLL|LLLLLL'),(15,10,'y'),(5,17,'k'),(21,16,'f'),(10,8,'n')]),
- mk(0,'spire',left=18,top=(22,28),put=[(7,15,'====='),(14,12,'====='),(21,9,'====='),(13,7,'====='),(21,5,'====='),(17,10,'n')]),
- mk(0,'lantern',put=[(22,18,HOLE),(22,18,'==='),(8,16,'######|######'),(10,13,'m'),(3,14,'===')]),
- mk(0,'chain',top=(13,19),put=[(13,18,HOLE),(13,16,P),(6,14,'====='),(13,11,'======'),(20,9,'====='),(13,6,'======')]),
- # the Pendulum
- mk(4,'landing',right=18,top=(13,19),put=[(13,18,HOLE),(13,16,P),(22,18,HOLE),(22,18,'HHHHHH|HHHHHH'),(20,17,'k')]),
- mk(4,'cog',  left=18,right=18,put=[(13,18,HOLE),(13,18,'RRRRRR|RRRRRR'),(5,15,'====='),(11,12,'========'),(22,14,'====='),(20,8,'##########|##########'),(25,6,'t'),(20,2,'RR|RR|RR|RR|RR|RR'),(15,2,'a'),(20,10,'a')]),
- mk(4,'sand', left=18,right=18,put=[(30,13,B),(15,16,S),(16,14,'r')]),
- mk(4,'rope', right=18,top=(22,28),put=[(22,0,air(18)),(6,18,air(4)),(14,15,'====='),(30,13,D.replace('R','L'))]),
- mk(4,'wicks',left=18,right=18,top=(13,19),put=[(0,13,D.replace('R','L')),(30,13,D.replace('R','X')),(5,15,'====='),(12,12,'====='),(20,9,'==='),(12,6,'======='),(27,17,'k'),(5,16,'o'),(15,9,'n'),
-  (25,2,'|'.join(['#####']*11)),(18,17,'~~~~~~'),(24,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(27,8,'~|~'),(26,10,'_~_|_y_')]),
- mk(4,'lens', left=18,right=18,put=[(0,13,D.replace('R','X')),(30,13,D.replace('R','L')),(8,18,HOLE),(8,18,'LLLLLL|LLLLLL'),(3,14,'====='),(24,14,'====='),(25,7,'F'),(5,13,'h'),(26,13,'h'),(15,17,'h')]),
- mk(4,'counter',top=(6,12),put=[(6,0,air(18)),(20,18,air(4)),(24,11,'======'),(26,9,'g'),(0,13,V)]),
- # Salt
- mk(5,'void', left=7,right=18,top=(20,26),put=[(30,13,B),(3,18,HOLE),(20,0,air(18)),(3,8,air(14)),*siphon(3),(24,15,'====='),(18,11,'====='),(9,6,'k')]),
- mk(5,'shell',left=7,right=7,put=[(2,18,HOLE),(2,8,'______'),(24,7,'########'),*siphon(2),(0,2,D),(19,15,'====='),(17,11,'===='),(25,16,'1')]),
- mk(5,'coral',right=7,top=(19,25),put=[(25,7,'#######'),(17,15,'====='),(21,11,'===='),(19,6,'====='),(2,9,'======'),(4,7,'g'),(13,16,'3')]),
- mk(5,'palms',put=[(19,18,HOLE),(19,18,'==='),(13,16,S),(14,14,'v'),(30,13,V)]),
- mk(5,'choir',left=18,right=18,top=(2,8),put=[(0,13,B),(30,13,D.replace('R','L')),(15,5,'C')]),
- mk(5,'prism',left=18,right=18,top=(3,9),put=[(0,13,D.replace('R','L')),(3,0,air(18)),(24,17,'k'),(17,15,'2')]),
- mk(5,'husk', right=18,put=[(9,14,'===='),(3,11,'====='),(4,9,'t')]),
- # the Press
- mk(6,'elbow',left=18,right=18,put=[(2,9,'########'),(8,2,'|'.join(['BB']*7)),(4,7,'g'),(20,15,'====='),(14,12,'====='),(20,2,'4'),(10,17,'k')]),
- mk(6,'screw',left=18,right=18,top=(13,19),put=[(13,0,air(18)),(21,16,'6')]),
- mk(6,'fan',  left=18,top=(22,28),put=[(13,18,HOLE),(13,2,air(20)),(22,0,air(18)),(4,14,'====='),(27,16,'5')]),
- mk(6,'flask',left=18,right=18,put=[(0,13,B),(13,16,S),(14,14,'d')]),
- mk(6,'oven', left=18,top=(23,29),put=[(4,2,'4'),(8,2,'|'.join(['#####']*11)),(7,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(10,8,'~|~'),(9,10,'_~_|_y_'),
-  (20,2,'|'.join(['##']*11)),(20,13,B),(23,0,air(18))]),
- mk(6,'cage', put=[(22,18,HOLE),(8,0,'LLLLLL|LLLLLL'),(8,2,air(16)),(22,2,air(20)),(2,14,'====='),(4,12,'t'),(30,13,G)]),
- mk(6,'drop', put=[(23,18,HOLE),(6,0,'NNNNNN|NNNNNN'),(6,2,air(16)),(23,2,air(20)),(14,16,S),(15,14,'t')]),
- # Pitch. In NO FLOOR a tunnel too low to jump in, and no floor in the middle but in the dark
- mk(7,'bloom',left=18,put=[(0,13,B),(22,18,HOLE),(22,2,air(20)),(16,10,'7')]),
- mk(7,'stair',left=18,top=(22,28),put=[(0,13,D.replace('R','N')),(13,18,HOLE),(13,2,air(20)),(22,0,air(18)),(2,2,'##########|##########'),(2,8,'==zzzzzz=='),(2,6,'g'),(20,17,'k')]),
- mk(7,'gaze', right=18,top=(13,19),put=[(6,18,'|'.join(['NNNNNN']*4)),(6,2,air(16)),(13,0,air(18)),(3,4,'7'),(24,8,'8'),(0,13,G)]),
- mk(7,'egg',  left=18,put=[(21,16,S),(22,14,'u')]),
- # Nadir
- mk(8,'tail', right=18,top=(13,19),put=[(13,16,P),(24,17,'k')]),
- mk(8,'face', left=18,right=18,put=[(30,13,D.replace('R','L')),(2,14,'======'),(24,14,'======'),(15,8,'I')]),
- mk(8,'sleeper',left=18,put=[(16,16,S),(17,14,'q')]),
- # Pendulum again, behind false rock: the room nobody has to find
- mk(4,'dial',left=18,right=18),
+# a room: the line of zones it follows, the scene behind it, its name
+ROOMS=[
+    # the Watch
+    (0,'moon','THE CLIFF'),
+    (0,'gate','THE GATE'),
+    (0,'chair',"KEEPER'S HOUSE"),
+    (0,'spire','THE STAIR'),
+    (0,'lantern','THE LANTERN'),
+    (0,'chain','WEIGHT HOUSE'),
+    # Pendulum
+    (4,'landing','WEIGHT LANDING'),
+    (4,'cog','GREAT COG'),
+    (4,'sand','HOURGLASS'),
+    (4,'rope','THE ROPE'),
+    (4,'wicks','WICKWORKS'),
+    (4,'lens','THE LENS'),
+    (4,'counter','COUNTERWEIGHT'),
+    # Salt
+    (5,'void','THE FALL'),
+    (5,'shell','THE GALLERY'),
+    (5,'coral','SALT TREE'),
+    (5,'palms','TWO HANDS'),
+    (5,'choir','THE BELL'),
+    (5,'prism','SALT CHIMNEY'),
+    (5,'husk','THE SKULL'),
+    # the Press
+    (6,'elbow','PIPEWORKS'),
+    (6,'screw','SCREW PRESS'),
+    (6,'fan','THE TURBINE'),
+    (6,'flask','GLASSWORKS'),
+    (6,'oven','THE FURNACE'),
+    (6,'cage','THE RIBS'),
+    (6,'drop','OIL CISTERN'),
+    # Pitch
+    (7,'bloom','PITCH DARK'),
+    (7,'stair','NO FLOOR'),
+    (7,'gaze','MANY EYES'),
+    (7,'egg','THE NEST'),
+    # Nadir
+    (8,'tail','THE BOTTOM'),
+    (8,'face','NADIR'),
+    (8,'sleeper','THE HEART'),
+    # the secret one
+    (4,'dial','THE SUNDIAL'),
 ]
-names=['THE CLIFF','THE GATE',"KEEPER'S HOUSE",'THE STAIR','THE LANTERN','WEIGHT HOUSE',
- 'WEIGHT LANDING','GREAT COG','HOURGLASS','THE ROPE','WICKWORKS','THE LENS','COUNTERWEIGHT',
- 'THE FALL','THE GALLERY','SALT TREE','TWO HANDS','THE BELL','SALT CHIMNEY','THE SKULL',
- 'PIPEWORKS','SCREW PRESS','THE TURBINE','GLASSWORKS','THE FURNACE','THE RIBS','OIL CISTERN',
- 'PITCH DARK','NO FLOOR','MANY EYES','THE NEST','THE BOTTOM','NADIR','THE HEART','THE SUNDIAL']
+def load(n,name):
+    f='%s/%02d-%s.txt'%(os.path.dirname(os.path.abspath(__file__)),n,name.lower().replace("'",'').replace(' ','-'))
+    a=[l.rstrip('\n').ljust(W) for l in open(f)]; assert len(a)==H and all(len(l)==W for l in a),(f,'is not 32 by 22'); return a
+names=[r[2] for r in ROOMS]
+rooms=[(theme,scene,load(n,name)) for n,(theme,scene,name) in enumerate(ROOMS)]
 # where each room stands on the map, across and down
 at=[(0,1),(1,1),(2,1),(3,1),(3,0),(2,2),(2,3),(3,3),(4,3),(2,4),(3,4),(4,4),(2,5),
  (2,6),(1,6),(0,6),(0,5),(1,7),(2,7),(0,7),

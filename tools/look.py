@@ -3,6 +3,7 @@
 #   make look A=9      room9.png, large, with a grid
 # While the rooms are newer than the tape, rooms are drawn from the text alone, at once.
 import sys,os,numpy as np
+from glob import glob
 from PIL import Image,ImageDraw
 import world,check
 from actors import A
@@ -41,8 +42,10 @@ def moves():
         for i,s in enumerate(sets.values()): p=sprite(s[f%len(s)]); o.paste(p.resize((p.width*3,p.height*3),0),(i*80+4,6))
         out.append(o)
     out[0].save('moves.gif',save_all=True,append_images=out[1:],duration=100,loop=0)
+def stale():
+    tape=world.DIR+'/spectroid.tap'; return not os.path.exists(tape) or max(os.path.getmtime(f) for f in glob(world.TOP+'/assets/rooms/*'))>os.path.getmtime(tape)
 if __name__=='__main__':
-    todo=[int(a) for a in sys.argv[1:]] or range(len(world.rooms)); text=not os.path.exists('spectroid.tap') or os.path.getmtime(world.__file__)>os.path.getmtime('spectroid.tap'); os.chdir(world.DIR)
+    todo=[int(a) for a in sys.argv[1:]] or range(len(world.rooms)); text=stale(); os.chdir(world.DIR)
     if text: pics=[plain(n) for n in todo]; print('from the text: the tape is older than the rooms')
     else:
         import game; g=game.Game(); g.rgb=game.rgb; g.start(); g.put('powers',15); pics=[visit(g,n) for n in todo]
