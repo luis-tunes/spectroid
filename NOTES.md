@@ -631,8 +631,8 @@ FAULTS
 
 BALANCE
 
-make people plays three stretches with three kinds of player, new, fair and good: watch,
-to the end of Falena; salt, to the end of the Choir; press, to the gleam. They see the
+make people plays four stretches with three kinds of player, new, fair and good: watch,
+to the end of Falena; flee, the way out after her, begun with three lives; salt, to the end of the Choir; press, to the gleam. They see the
 foes 20, 14 or 9 frames late, slip in 22, 10 or 3 choices of a hundred, and a fall makes
 them a little quicker. They know the way, so only danger is measured, not getting lost.
 The numbers are for comparing two versions, no more.
@@ -643,6 +643,12 @@ The numbers are for comparing two versions, no more.
     watch   new 4.2 11.5 1.6   fair 1.3 2.0 0   good 0.2 0.6 0
     salt    new 0.5  8.0 1.0   fair 0.1 2.1 0   good 0   1.1 0
     press   new 1.9      0     fair 0.5     0   good 0.2     0
+- The way out: new 14 seconds at most, fair 14, good 9, of 31. Nobody fails. They know
+  the way and do not stop to wonder, so people will be slower. If they too have time to
+  spare, nine lamps, 23 seconds, is the next thing to try.
+- Two stones, in THE ROPE and over the hole of COUNTERWEIGHT, warned for just as long as
+  the best runner took to be under them. Now they fall behind her. A stone may catch who
+  hesitates, never who does it right.
 - Salt is a rest between two fights, and is left so. In THE FURNACE oil falls beside the
   wick: close to it one is safe, a step away one is not.
 - The first low note of the Choir hits nearly everybody, for one stands beside the mouth.
