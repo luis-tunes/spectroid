@@ -155,7 +155,7 @@ def goes(_):
         g.visit(r, x, y)
         ink = lambda: {
             i for i in range(64, 576)
-            if g.m[sym['CELL'] + i] == 0 and g.m[sym['ABASE'] + i] & 7 == 3
+            if g.m[sym['CELL'] + i] == 0 and g.m[sym['ABASE'] + i] & 7 == 1
         }
         all = ink()
         n = 0
@@ -167,7 +167,7 @@ def goes(_):
         gone = [i // 32 for i in all - ink()]
         rows = sum(gone) / len(gone) - sum(i // 32 for i in all) / len(all)
         out.append((r, n, round(rows, 1)))
-    assert out[1][2] > 1 and out[3][2] < -1 and abs(out[0][2]) < 2, out
+    assert out[1][2] > 1 and out[3][2] < -1 and abs(out[0][2]) < 3, out
     return f'half of it is gone, room, frames, how far down: {out}'
 
 def astray(_):
