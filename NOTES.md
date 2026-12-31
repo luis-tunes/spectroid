@@ -43,6 +43,8 @@ DECIDED
   At the top of the hot air she hovers. A jump asked just above the ground
   keeps the sail shut, so that it is not lost.
   Her cape is the sail: it opens as a moth's wings, and her legs swing below.
+- A lamp to come back to mends her each time she comes into its room, once a visit,
+  lit or not. It must never be better to fall than to walk back hurt.
 - One screen for the map and the pause: windows of a tower by night. The room
   the hero is in follows the signal. A yellow thread is a door nobody tried, a
   flame a lamp to come back to. Below, the powers held and their keys.
@@ -114,6 +116,11 @@ PENDULUM
 - Down is always open, up is hot air and wants the sail. The hatch under WEIGHT
   LANDING opens from below, so the short way back is won, not given.
 - The hatch is drawn as planks between two bars.
+- The lamps of WEIGHT LANDING and WICKWORKS stand on the way, the second at the very
+  door of THE LENS: whoever falls to Falena is back with her in seconds.
+- The second spider of GREAT COG hangs over the way to HOURGLASS. Run and it misses,
+  stop and it comes. The first guards the vial. The wheel of WICKWORKS starts far from
+  where she lands, so it is seen before it is met.
 
 SALT
 
@@ -142,8 +149,7 @@ THE PRESS
 - One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE
   TURBINE, by the far wall, so they never blow over the hole.
 - No lamp that keeps her place stands where anything reaches her: she wakes there. The
-  step in WICKWORKS turns the loose wheel back, and the lamp of the zone is in
-  PIPEWORKS, away from the stove.
+  lamp of the zone is in PIPEWORKS, away from the stove.
 
 FORMATS
 
@@ -542,9 +548,27 @@ FAULTS
 - On bent knees the picture has a new number every frame, for she may move and bend
   no further. renew keeps the others.
 
+BALANCE
+
+make people plays as far as the end of PENDULUM with three kinds of player: new, fair
+and good. They see the foes 20, 14 or 9 frames late, slip in 22, 10 or 3 choices of a
+hundred, and a fall makes them a little quicker. They know the way, so only danger is
+measured, not getting lost. The numbers are for comparing two versions, no more.
+
+- What is wanted: nobody falls before Falena. She beats a new player once or twice,
+  near the end of the fight. A fair one gets through with half a life, a good one
+  nearly whole.
+- What came out, eight games each, hurts on the way there and with her, and falls:
+  new 4.1, 8.8, 1.1; fair 1.7, 2.0, 0; good 0.3, 0.5, 0. All the falls are with her.
+- A lamp comes before each great danger, and on the way, not in a corner.
+- Two hurts are the price of a new thing, the first statue and the first spider. A
+  creature never waits where one lands without having seen it.
+- The first statue wakes 96 pixels away and bites 40 frames later, just as one who runs
+  gets to it. That is on purpose: a lamp is in the next room.
+
 KNOWN
 
-- Difficulty is still a guess.
+- Difficulty is measured with made-up players, not yet with people. See BALANCE.
 - No room gives the wings any more. The code stays until the old rooms leave.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
