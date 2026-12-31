@@ -24,7 +24,7 @@ GOALS = [('lamp', 'THE LANTERN'), ('house', "KEEPER'S HOUSE"), ('ember', 'HOURGL
          ('fled', 'THE FALL'), ('salt', 'THE GALLERY'), ('sail', 'TWO HANDS'),
          ('choir', 'THE BELL'), ('furnace', 'THE FURNACE'), ('gleam', 'GLASSWORKS'),
          ('hatch', 'THE ROPE'), ('snuff', 'THE NEST'), ('falena2', 'THE LENS'),
-         ('first', 'NADIR')]
+         ('first', 'NADIR'), ('t19', 'THE SKULL'), ('t25', 'THE RIBS'), ('t26', 'OIL CISTERN')]
 # a stretch: its goals, the lamp to come back to, where it begins, the powers held
 ZONES = dict(watch=(0, 6, None, None, 0),
              flee=(6, 7, ('WICKWORKS', 206), ('THE LENS', 200, 116), 4),
@@ -32,10 +32,11 @@ ZONES = dict(watch=(0, 6, None, None, 0),
              press=(10, 12, ('SALT CHIMNEY', 188), ('SALT CHIMNEY', 188, 100), 20),
              pitch=(12, 14, ('SALT CHIMNEY', 188), ('THE FALL', 200, 100), 22),
              moth=(14, 15, ('NO FLOOR', 156), ('THE NEST', 176, 90), 30),
-             nadir=(15, 16, ('NO FLOOR', 156), ('THE LENS', 40, 116), 30))
+             nadir=(15, 16, ('NO FLOOR', 156), ('THE LENS', 40, 116), 30),
+             vials=(16, 19, ('SALT CHIMNEY', 188), ('SALT CHIMNEY', 188, 100), 30))
 GIFT = dict(ember=4, sail=16, gleam=2, snuff=8)
 LIMIT = 30000
-GLASS = {('THE FALL', 'E'), ('GLASSWORKS', 'W'), ('HOURGLASS', 'E'), ('PITCH DARK', 'W')}
+GLASS = {('THE RIBS', 'E'), ('THE BELL', 'W'), ('THE FALL', 'E'), ('GLASSWORKS', 'W'), ('HOURGLASS', 'E'), ('PITCH DARK', 'W')}
 
 class Stop(Exception):
     pass
@@ -56,12 +57,12 @@ class Player:
         s.low = {}
         s.been = set()
         s.up = 0
-        s.high = s.under = False
+        s.high = s.under = s.after = False
         a, b, lamp, start, p = ZONES[zone]
         s.goals = GOALS[a:b]
         if start:
             for m, _ in GOALS[:a]:
-                if m not in GIFT:
+                if m not in GIFT or m == 'snuff':
                     n = sym['M_' + m.upper()]
                     g.put('marks',
                           g.b('marks', n >> 3) | 1 << (n & 7), n >> 3)
@@ -82,7 +83,7 @@ class Player:
         s.n += 1
         s.time[r] += 1
         if g.b('hp') < h and g.b('where') == r:
-            s.hurt[r] += 1
+            s.hurt[r] += h - g.b('hp')
             s.cause[r, 'dive' if r == room('THE LENS') and g.b('foe0', 10) else 'dust' if r ==
                     room('THE LENS') else 'stone' if g.b('flee') == 1 else s.near()] += 1
         s.low[r] = min(s.low.get(r, 99), g.b('hp'))
@@ -212,6 +213,13 @@ class Player:
                     if tries < 1: return False
                     continue
                 path = [(d, j) for d, j, n in q for _ in range(n)]
+            flame = [(o, g.b(o, 3) + 4) for o in ('foe0', 'foe1', 'foe2', 'foe3') if g.b(o) == 27]
+            if flame and g.b('hp') < g.b('maxhp') and not s.after:                    # a flame she can use
+                (o, x), s.after = flame[0], True
+                s.go(lambda t: g.b(o) != 27 or t[3] == 0 and abs(t[0] + 12 - x) < 12, tries=1)
+                s.after = False
+                path = []
+                continue
             foes = s.foes()
             slip = s.rnd.randrange(100) < s.slip
             if slip and s.rnd.random() < .5:
@@ -319,7 +327,7 @@ class Player:
         """The next door to a room, by the shortest way on the map that is open."""
         a = s.g.b('where')
         up = s.g.mark('furnace')
-        shut = {('WEIGHT LANDING', 'S'), ('THE BELL', 'N'), ('THE BELL', 'W')}
+        shut = {('THE FURNACE', 'N'), ('WEIGHT LANDING', 'S'), ('THE BELL', 'N')}
         shut |= {
             d
             for d, m in ((('GREAT COG', 'S'), 'crust'), (('WICKWORKS', 'W'), 'falena'),
@@ -371,6 +379,8 @@ class Player:
                     s.dash('OP'[w == 'E'])
                 elif (world.names[r], w) == ('NO FLOOR', 'W'):
                     s.shade()
+                elif (world.names[r], w) == ('MANY EYES', 'S'):
+                    s.shade(60, '')
                 else:
                     s.side(w)
             else:
@@ -402,26 +412,26 @@ class Player:
         s.f('')
         s.stay(60)
 
-    do_ember = do_sail = do_gleam = do_snuff = item
+    do_ember = do_sail = do_gleam = do_snuff = do_t19 = do_t25 = do_t26 = item
 
     def level(s, x):
         return s.go(lambda t: t[3] == 0 and abs(t[0] - x) < 4 and t[1] >> 8 == 116)
 
     def dash(s, k):
         r = s.g.b('where')
-        if s.level(190 if k == 'P' else 26) and s.g.b('where') == r:
+        if s.level((214 if r == room('THE RIBS') else 190) if k == 'P' else 26) and s.g.b('where') == r:
             for i in range(60):
                 if s.g.b('where') == r and not s.g.b('stun'): s.f(k + 'S' * (i == 2))
 
-    def shade(s):
+    def shade(s, x=40, k='O'):
         r = s.g.b('where')
         n = 0
-        if not s.level(40): return
+        if not s.level(x): return
         if not s.g.b('dark'):
             s.f('F')
             s.f('')
         while s.g.b('where') == r and s.g.b('dark') and n < 120:
-            s.f('O')
+            s.f(k)
             n += 1
         s.f('F' if s.g.b('dark') else '')
 

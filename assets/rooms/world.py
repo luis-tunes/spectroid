@@ -126,7 +126,10 @@ opens = {
     {'L': 'choir'}, 18: {'L': 'choir'}, 25: {'L': 'falena2'}, 32: {'L': 'first'}
 }
 when = {(0, 'g'): 'snuff', (10, 'o'): '!falena', (2, 'n'): 'lamp', (3, 'n'): 'lamp', (11, 'F'):
-        '!falena2', (32, 'I'): '!first', (11, 'h'): 'falena2'}
+        '!falena2', (32, 'I'): '!first', (11, 'h'): 'falena2',
+        # the world wakes behind her: more is awake once these are done
+        (9, 'a'): 'fled', (12, '1'): 'fled', (10, '0'): 'falena2',
+        (30, '9'): 'snuff'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
 gives = {(2, 'y'): 'house', (4, 'm'): 'lamp', (10, 'y'): 'wick', (24, 'y'): 'furnace'}
 # ways nobody takes: what falls into THE BELL does not climb back
