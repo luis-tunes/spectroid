@@ -329,10 +329,8 @@ tsail:  db "  SAIL: HOLD M  ",1
 tsnuff: db " LAMP OUT: KEY F",1
         db "  F LIGHTS IT   ",1
         db " FALENA IS BACK ",0
-tmouth: db "LIGHT ITS MOUTH ",0
 twisp:  db " NEEDS EMBER: G ",0
 tlure:  db "PUT OUT YOURS: F",0
-tglass: db " CROSS GLASS: S ",0
 tsips:  db "NOW SHOOT: SPACE",0
 ttank:  db "   MORE LIFE    ",0
 tlift:  db "HOLD Q: GO UP   ",0     ; by weight

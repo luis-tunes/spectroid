@@ -19,6 +19,7 @@ MIDY    EQU 80                  ; notes leave four lines lower
 TOPY    EQU 32
 lowc    EQU fcol                ; where the low one is, a column, and the high one, a row
 highr   EQU frow
+ALOFT   EQU 72                  ; she is up there, by the third
 LOWC    EQU 3                   ; and where they stood
 HIGHR   EQU 8
 BELLX   EQU 11                  ; its box, in cells and lines
@@ -83,10 +84,25 @@ choir:  ld a,(lair)
         ld a,c
         jr z,$+4
         set 7,a
-        ld hl,beat              ; the long note: the mouth calls for light
-        bit 5,(hl)
-        jr z,.steady
         ld l,a
+        and 11                  ; a mouth that sings is gold, and takes light
+        ld a,l
+        jr z,.steady
+        ld a,(stage)
+        or a
+        ld a,l
+        jr z,.steady
+        ld a,(fed)              ; once a bar
+        or a
+        ld a,l
+        jr nz,.steady
+        bit 3,a                 ; the third only from as high as it is
+        jr z,.gold
+        ld a,(hero+Y)
+        cp ALOFT
+        ld a,l
+        jr nc,.steady
+.gold:
         ld a,(clock)
         and 4
         ld a,l
@@ -112,9 +128,16 @@ choir:  ld a,(lair)
         jp z,.bow
         ret
 
-; The long note: open. The dark: it leaves.
+; The notes: open. The dark: it leaves.
 .voices:
         call .roam
+        ld iy,orb0              ; a note that fell runs along the floor
+        call .lands
+        ld iy,orb1
+        call .lands
+        ld a,(seen)
+        bit 5,a
+        call nz,.open
         ld a,(beat)
         cp 36
         ret c
@@ -123,12 +146,12 @@ choir:  ld a,(lair)
         jr nc,.leave
         ld a,(who)
         bit 2,a                 ; the bell shakes a shard loose
-        jr z,.open
+        ret z
         bit 1,(hl)
-        jr nz,.open
+        ret nz
         ld a,(dark)             ; nor at what they cannot see
         or a
-        jr nz,.open
+        ret nz
         set 1,(hl)
         ld hl,0
         ld (orb2+VX),hl
@@ -140,13 +163,8 @@ choir:  ld a,(lair)
         ld (iy+X),a
         ld (iy+Y),17
         ld (iy+ALIVE),1
-.open:  ld a,(fed)
-        or a
-        ret nz
-        ld a,(who)
-        and 11
-        ret z
-        call .mouth
+        ret
+.open:  call .mouth
         ld (ix+X),d
         ld a,e
         sub 14
@@ -164,27 +182,45 @@ choir:  ld a,(lair)
         and 11                  ; quiet now
         ret z
         call .mouth
-        ld hl,$0280
+        ld bc,0                 ; along the floor, to where she is
         ld iy,orb0
         ld a,(who)
         rra
         jr nc,.high
-        ld a,(hero+X)           ; to where she is
+        ld a,(hero+X)
         cp d
+        ld hl,$0280
         jr nc,.wave
         ld hl,-$0280
         jr .wave
-.high:
-        ld hl,-$0280
+.high:  ld b,3                  ; or down to it first
+        ld hl,-$0100
         rra
         jr c,.wave
-        call .wave              ; the third sings both ways
-        ld hl,$0280
+        ld h,l                  ; the third has two: straight down,
+        ld a,(hero+Y)
+        cp ALOFT
+        jr nc,.twins
+        ld b,l                  ; or to its sides if she is up there
+        ld hl,-$0280
+.twins: push de
+        push bc
+        push hl
+        call .wave
+        pop hl
+        pop bc
+        pop de
+        xor a
+        sub l
+        ld l,a
+        sbc a,a
+        sub h
+        ld h,a
         ld iy,orb1
 .wave:  ld (iy+VX),l
         ld (iy+VX+1),h
-        ld (iy+VY),0
-        ld (iy+VY+1),0
+        ld (iy+VY),c
+        ld (iy+VY+1),b
         ld (iy+SPR),S_WAVE
         ld a,d
         add a,8
@@ -194,6 +230,39 @@ choir:  ld a,(lair)
         ld (iy+Y),a
         ld (iy+ALIVE),1
         ld hl,sfxspit
+        jp sound
+; Orb IY has come down: the first goes to her, the second away.
+.lands: ld a,(iy+ALIVE)
+        dec a
+        ret nz
+        or (iy+VY+1)
+        ret z
+        ld a,(iy+Y)
+        cp LOWY-6
+        ret c
+        ld (iy+Y),LOWY-4
+        ld (iy+VY+1),0
+        ld a,(hero+X)
+        add a,8
+        cp (iy+X)
+        sbc a,a                 ; carry: she is to the left
+        push iy
+        pop hl
+        ld de,-orb1
+        add hl,de
+        ld h,a
+        ld a,l
+        or a
+        ld a,h
+        jr nz,$+3
+        cpl
+        ld hl,$0280
+        or a
+        jr z,$+5
+        ld hl,-$0280
+        ld (iy+VX),l
+        ld (iy+VX+1),h
+        ld hl,sfxland
         jp sound
 
 ; D, E = the mouth of who sings, as a foe stands and its middle.
@@ -302,14 +371,7 @@ choir:  ld a,(lair)
         jr nz,.sings
         inc a
 .sings: ld (who),a
-        cp 3
-        ret nc
-        ld hl,(wants)           ; the first time it is said
-        ld de,3<<8|3
-        or a
-        sbc hl,de
-        ret nz
-        ld hl,tmouth
+        ret
 .says:  ld (more),hl
         ld a,3
         ld (soon),a

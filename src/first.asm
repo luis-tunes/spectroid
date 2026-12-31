@@ -167,20 +167,13 @@ first:  ld hl,sight
         ret c
         ld a,2
         ld (mood),a
-        ld hl,tsips
-        call choir.says
 .awake: ld a,(rays)
         cp 5
         jr nc,.acts
         ld hl,mood
         cp 1
         jr z,.last
-        ld a,(hl)
         ld (hl),3
-        cp 3
-        ld hl,tglass
-        call nz,choir.says
-        ld a,(rays)
         jr .acts
 .last:  ld a,(hl)
         ld (hl),4
@@ -331,6 +324,8 @@ first:  ld hl,sight
         ld (look),a
         push hl
         call .out
+        ld a,$47                ; it felt that
+        call .face
         pop hl
         ret
 .set:   ld (iy+LIFE),200
@@ -349,6 +344,11 @@ first:  ld hl,sight
         ld b,a
         and 3
         ret nz
+        ld a,(hue)              ; white no more
+        cp $47
+        ld a,$41
+        jp z,.face
+        call .calls
         ld a,b
         rrca
         rrca
@@ -365,6 +365,30 @@ first:  ld hl,sight
         cp (hl)
         ret nc
         jp .ray
+; An open eye is gold and white: it takes light.
+.calls: ld hl,lids
+        ld de,ABASE+9*32+12
+        call .calls1
+        inc hl
+        ld de,ABASE+9*32+18
+.calls1:
+        ld a,(hl)
+        cp 2
+        ret c
+        cp 5
+        ret nc
+        push hl
+        push bc
+        ex de,hl
+        bit 2,b
+        ld a,$46
+        jr z,$+4
+        ld a,$47
+        ld bc,2<<8|2
+        call choir.tint
+        pop bc
+        pop hl
+        ret
 ; A ray goes out, the lowest first.
 .out:   ld hl,rays
         dec (hl)
