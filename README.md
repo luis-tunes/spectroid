@@ -14,18 +14,26 @@ The tape is in [Releases](https://github.com/luis-tunes/spectroid/releases/lates
 Load `spectroid.tap` in an emulator, or on The Spectrum from a FAT32 USB
 stick, with the model set to 128K.
 
-    O P     move            W       aim up
-    Q       jump            D       aim down
-    SPACE   shoot           S       gleam
-    A       ember           F       put out the lamp
-    ENTER   map, pause
+    A D     move            K       jump
+    W       aim up          J       shoot, and so does SPACE
+    S       aim down        U       ember
+    E       aim up ahead    H       gleam
+    ENTER   map, pause      P       put out the lamp
     C       on the title, go on from a code
 
-Hold W or D while moving to aim at a slant, standing still to aim straight.
-D aims straight down only in the air.
-Hold A until five lights are lit, and let go: the ember flies in an arc, lies
+Hold W or S while moving to aim at a slant, standing still to aim straight.
+S aims straight down only in the air. E aims up at a slant always.
+Hold U until five lights are lit, and let go: the ember flies in an arc, lies
 burning where it lands, breaks crusts and lights wicks.
-Joystick: up jumps, fire shoots, down gleams, down and fire is the ember.
+On The Spectrum a USB pad can press the keys. Pick the game on the stick, SPACE for its
+settings, Map controls, and give each button a key:
+
+    pad     A D W S         left button     J shoot
+    bottom  K jump          top button      U ember
+    right   H gleam         L               P lamp
+    R       E up ahead      Back            ENTER map
+
+Joystick, with nothing set: up jumps, fire shoots, down gleams, down and fire is the ember.
 Hold fire a moment first, and up and down aim instead: each push is a shot.
 
 The pause shows a code of 20 letters. Write it down, and type it on the title

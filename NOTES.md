@@ -14,7 +14,9 @@ DECIDED
 - Shooting only, no sword.
 - The hero is Alva, a moth: round hood, two feelers, two eyes in the dark, a short cape
   wide at the hem, and a lantern hung from its handle, never a gun on an arm.
-- W aims up, D aims down. Moving slants the shot. Flame and ember alike.
+- The left hand goes and looks, the right one acts: A D move, W up, S down, E up ahead;
+  K jump, J flame, U ember, H gleam, P lamp, ENTER map. SPACE is a flame too. Moving
+  slants the shot. Flame and ember alike. See KEYS.
 - One still, painted screen a room. No scrolling.
 - No two rooms share a backdrop or a sky.
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
@@ -100,6 +102,28 @@ DECIDED
   and make have neither. Looked at on 2026-12-31. If one day it is to go, the packer is
   the first: it only reads, sorts and calls zx0.
 - One statement a line, in Python as in assembler.
+
+KEYS
+
+The first person to play, on The Spectrum, found the keyboard hard, could aim down at a
+slant and not up, and was stuck on the counterweight. All three were our doing.
+
+- Standing, down slanted the lamp and up did not: it pointed straight, and only walking
+  slanted it, with no picture of it. Now E always aims up ahead, and she runs with the
+  lantern held up: aimr0 and aimr1, legs apart and together.
+- O P Q with W was a square of keys: on a keyboard of bare wires, right, jump and up
+  press left as well. ghosts in walk.py proves that no handful of the new keys
+  presses another one that means something. Run it before a key is moved.
+- Move and act are in two hands, and each hand rests: no finger has two things to do at
+  once but the one of J and U.
+- A pad on The Spectrum gives one key a button, eleven of them, and the game wants eleven.
+  README.md says which. As a joystick, with nothing set, all is as before.
+- What cannot be guessed is said, with its key: a power when it is found, the
+  counterweight for as long as she stands on it, and in some rooms the thing to do, after
+  the name and only until it is done. Where to go is not said. On the way out after
+  Falena nothing is.
+- The pause says what the 20 letters are for, and the keys.
+- In SALT TREE the night comes in by the hole in the roof, so the way on is seen.
 
 THE WORLD
 
@@ -228,6 +252,8 @@ and this text, in the same commit.
   sides: the ones on screen when a frame is short.
 - A sprite's entry is five bytes: bank, height, address, and flags. Bits 0 to 3
   a full four columns at that shift, 4 a small one, 7 drawn backwards.
+- Two pictures that one object may wear, one after the other, must not have numbers 64
+  apart: renew takes them for the same. pack.py stops if they do.
 - Hero: pace is speed, 64 is two pixels a frame, part what is left of a step.
   Set pace to push. While stun counts down the keys do nothing. The numbers are
   at the top of spectroid.asm and again in robot.py, which must move alike.
@@ -266,13 +292,16 @@ and this text, in the same commit.
 - Code: marks, powers, maxhp, camp and a sum that starts at ROOMS, 12 bytes, five
   bits a letter, no I, O, 0 or 1. Changing what a mark means, or how many rooms
   there are, makes old codes useless. What must outlive the plug goes in there.
-- Words: tell in words.asm says the 16 letters at DE on the row under the room.
+- Words: tell in words.asm says the 16 letters at DE on the row under the room for five
+  seconds. After them comes a byte, 1 if the next line is to be said after this one.
+  hints in map.asm: a room, the powers it takes, a mark that must be there, one that
+  must not, and the line to say once the room has been named.
   skills there has a column, a length and the letters of each power.
 - Row 23: cls draws it once, flames to column 15, eyes to 23, sparks to 31, and
   status only gives them colour.
 - Counterweight: p in world.py, 6 by 2 cells at column 13, row 16, over a hole,
   in two rooms one above the other. ride in world.py finds which way it goes.
-  Standing on it, D held for ten frames rides down and W up, not while she
+  Standing on it, S held for ten frames rides down and W up, not while she
   walks or shoots, 2 pixels a frame, through to the other
   room. It never moves alone and always waits at row 16. In memory it is kind 18
   with 1 for up and 2 for down in x, and in y the room it goes to if that is not next
@@ -549,14 +578,14 @@ THE LAMP
 All weapons are one lamp, and none runs out. light.asm holds them, in
 bank 4; light goes there and back, whatever bank is in. It must not draw.
 
-- FLAME, SPACE: straight, eight ways, three in the air. Lights lamps.
-- EMBER, A: gathers for 20 frames while held, flies when let go. It is thrown
+- FLAME, J: straight, eight ways, three in the air. Lights lamps.
+- EMBER, U: gathers for 20 frames while held, flies when let go. It is thrown
   in an arc, slides down walls and lies burning for 96 frames until someone
   steps on it. One at a time, and it takes the place of a flame. She may walk,
   jump and shoot flames while it gathers. Breaks crusts, lights wicks.
-- GLEAM, S: whoever she goes through is dazed for a second.
-- SNUFF, F: her light goes out. Nothing aims at her, and she cannot shoot. F or
-  SPACE light it again, and SPACE shoots in the same frame. A lamp that rested
+- GLEAM, H: whoever she goes through is dazed for a second.
+- SNUFF, P: her light goes out. Nothing aims at her, and she cannot shoot. P or
+  J light it again, and J shoots in the same frame. A lamp that rested
   for a second flares and dazes who is near.
 - The dazed stand still, dim, take twice the harm, and always mend her when
   they fall. Others mend her every other time.
@@ -766,7 +795,7 @@ KNOWN
   of before. Their code may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 7.4 KB left, the fixed code 2.9 KB.
+- The banks have about 5.9 KB left, the fixed code 2.9 KB.
 
 NEXT
 
