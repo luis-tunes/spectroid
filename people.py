@@ -13,10 +13,10 @@ from game import Game
 # frames late, slips a hundred choices, how far ahead, detours a room, pulses between shots
 KIND=dict(new=(20,22,24,2,16),fair=(14,10,36,1,12),good=(9,3,48,0,8))
 HARM={7,15,16,17,20,21,22,24}; SHOOT={7,15,17,19,21,24}; room=world.names.index
-GOALS=[('lamp','THE LANTERN'),('house',"KEEPER'S HOUSE"),('ember','HOURGLASS'),('crust','GREAT COG'),('wick','WICKWORKS'),('falena','THE LENS'),
+GOALS=[('lamp','THE LANTERN'),('house',"KEEPER'S HOUSE"),('ember','HOURGLASS'),('crust','GREAT COG'),('wick','WICKWORKS'),('falena','THE LENS'),('fled','THE FALL'),
  ('salt','THE GALLERY'),('sail','TWO HANDS'),('choir','THE BELL'),('furnace','THE FURNACE'),('gleam','GLASSWORKS')]
 # a stretch: its goals, the lamp to come back to, where it begins, the powers held
-ZONES=dict(watch=(0,6,None,None,0),salt=(6,9,('WICKWORKS',206),('THE FALL',170,8),4),press=(9,11,('SALT CHIMNEY',188),('SALT CHIMNEY',188,100),20))
+ZONES=dict(watch=(0,6,None,None,0),flee=(6,7,('WICKWORKS',206),('THE LENS',200,116),4),salt=(7,10,('WICKWORKS',206),('THE FALL',170,8),4),press=(10,12,('SALT CHIMNEY',188),('SALT CHIMNEY',188,100),20))
 GIFT=dict(ember=4,sail=16,gleam=2)
 LIMIT=30000
 class Stop(Exception): pass
@@ -29,16 +29,17 @@ class Player:
             for m,_ in GOALS[:a]:
                 if m not in GIFT: n=sym['M_'+m.upper()]; g.put('marks',g.b('marks',n>>3)|1<<(n&7),n>>3)
             g.put('powers',p); g.put('camp',room(lamp[0])+1); g.put('campx',lamp[1]); g.put('campy',116); g.visit(room(start[0]),*start[1:])
-            s.first[g.b('where')]=(0,5)
+            if zone=='flee': g.put('hp',3)                                          # what Falena leaves
+            s.first[g.b('where')]=(0,g.b('hp'))
     def f(s,k=''):
         """A frame. What is seen, who is hurt, and where."""
         g=s.g; r=g.b('where'); h=g.b('hp'); g.frame(k); s.n+=1; s.time[r]+=1
-        if g.b('hp')<h and g.b('where')==r: s.hurt[r]+=1; s.cause[r,'dive' if r==room('THE LENS') and g.b('foe0',10) else 'dust' if r==room('THE LENS') else g.b('foe0')]+=1
+        if g.b('hp')<h and g.b('where')==r: s.hurt[r]+=1; s.cause[r,'dive' if r==room('THE LENS') and g.b('foe0',10) else 'dust' if r==room('THE LENS') else 'stone' if g.b('flee')==1 else g.b('foe0')]+=1
         s.low[r]=min(s.low.get(r,99),g.b('hp'))
         if g.b('where')!=r: s.seen.clear()
         s.first.setdefault(g.b('where'),(s.n,g.b('hp'))); s.seen.append(s.look())
         if g.b('over')==2:
-            s.died[r]+=1; s.late=max(8,s.late-2)          # and learns a little
+            s.died[r]+=1; s.cause[r,'clock' if g.b('hp') else 'life']+=1; s.late=max(8,s.late-2)          # and learns a little
             while g.b('over'): g.frame(''); s.n+=1
             s.seen.clear()
         if s.n>LIMIT: raise Stop
@@ -50,6 +51,11 @@ class Player:
             if k==22: L.append((i,k,m[a+3]+4,m[a+5]+4,8,15))
             elif k in HARM and (k!=15 or m[a+11]&64): L.append((i,k,m[a+3]+12,m[a+5]+(20 if k==15 else 8),12,18))
             elif k in SHOOT and k!=15: L.append((i,k,m[a+3]+12,m[a+5]+14,-9,0))
+        if s.g.b('flee')==1:                                                       # stones: red first, then they fall
+            B=s.g.z.memory.banks[sym['B_EVENTS']]; a=sym['stones']-0xC000
+            for i in range(4):
+                t,cx,cy,w,c,down=B[a:a+6]; a+=8
+                if t and c!=2: L.append((20+i,40+(0 if down else t),(cx*8+w*4),cy*8+4,w*4+6,18))
         for i in range(3):
             a=sym['orb0']+i*sym['OBJ']
             if m[a]==1: L.append((9+i,0,m[a+3]+4,m[a+5]+4,8,14))
@@ -62,15 +68,16 @@ class Player:
         if len(s.seen)<=s.late: return []
         old=s.seen[-s.late-1]; was={o[0]:o for o in s.seen[max(0,len(s.seen)-s.late-9)]}; L=[]
         for i,k,x,y,w,h in old:
-            p=was.get(i); n=8 if p else 1; L.append((x,y,(x-p[2])/n if p else 0,(y-p[3])/n if p else 0,w+2,h+2))
+            if k>=40: L.append((x,y,0,3,w,h,k-40)); continue
+            p=was.get(i); n=8 if p else 1; L.append((x,y,(x-p[2])/n if p else 0,(y-p[3])/n if p else 0,w+2,h+2,0))
         return L
     def safe(s,p,st,keys,foes):
         """Frames until these keys lead into a foe."""
         old=0
         for t,(d,j) in enumerate(keys):
             st=p.tick(st,d,j,j and not old); old=j; x,y=st[0]+12,(st[1]>>8)+15; a=t+s.late
-            for fx,fy,vx,vy,w,h in foes:
-                if abs(x-fx-vx*a)<w and abs(y-fy-vy*a)<h: return t
+            for fx,fy,vx,vy,w,h,rest in foes:
+                if abs(x-fx-vx*a)<w and abs(y-fy-vy*max(a-rest,0))<h: return t
             if st[0]==0 or st[0]>=230 or st[1]>>8>=148: break
         return 99
     def keys(s,d,j): return {1:'P',-1:'O',0:''}[d]+('Q' if j else '')
@@ -106,7 +113,7 @@ class Player:
             for d,j in path[:8]:
                 s.f(s.keys(d,j)); st=p.tick(st,d,j,j and not old); old=j
                 if g.b('where')!=r or g.b('stun') or g.b('freeze'): path=[]; break
-            else: path=path[8:] if st[:2]==s.state()[:2] else []
+            else: path=path[8:] if st[:2]==s.state()[:2] and not(g.b('flee')==1 and not st[3]) else []     # the room changes
             if path==[] and g.b('where')==r and not g.b('stun') and goal(s.state()): return True
         return g.b('where')!=r
     def shoot(s):
@@ -235,6 +242,6 @@ def main(n,kinds,zones):
         c=sum((Counter(r[9]) for r in L),Counter()); print('  by',{f'{world.names[m]} {w}':round(v/n,1) for (m,w),v in c.items()})
         for m,name in enumerate(world.names):
             F=[r[6][m][1] for r in L if m in r[6]]; O=[r[8][m] for r in L if m in r[8]]
-            if F: print(f'  {name:16}{mean(3,m):6.1f}{mean(4,m):6.1f}{mean(5,m)/50:6.0f}{sum(F)/len(F):15.1f}{sum(O)/len(O):8.1f}')
+            if F and O: print(f'  {name:16}{mean(3,m):6.1f}{mean(4,m):6.1f}{mean(5,m)/50:6.0f}{sum(F)/len(F):15.1f}{sum(O)/len(O):8.1f}')
 if __name__=='__main__':
     a=sys.argv[1:]; n=int(a.pop(0)) if a and a[0].isdigit() else 4; main(n,[k for k in KIND if k in a] or list(KIND),[z for z in ZONES if z in a] or list(ZONES))
