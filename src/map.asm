@@ -331,6 +331,7 @@ tsnuff: db " LAMP OUT: KEY P",1
 tmouth: db "LIGHT ITS MOUTH ",0
 twisp:  db " NEEDS EMBER: U ",0
 tlure:  db "PUT OUT YOURS: P",0
+tglass: db " CROSS GLASS: H ",0
 tsips:  db "  NOW SHOOT: J  ",0
 ttank:  db "   MORE LIFE    ",0
 tlift:  db "HOLD W: GO UP   ",0     ; by weight

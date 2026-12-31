@@ -310,7 +310,7 @@ choir:  ld a,(lair)
         sbc hl,de
         ret nz
         ld hl,tmouth
-        ld (more),hl
+.says:  ld (more),hl
         ld a,3
         ld (soon),a
         ld a,1

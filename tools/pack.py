@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2900, 4: 0x2900, 3: 0x3000, 6: 0x3040}.get(b, 16384)
+full = lambda b: {7: 0x2900, 4: 0x2900, 3: 0x2F00, 6: 0x3040}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -133,7 +133,7 @@ f.write(
     f'THIRD EQU {put(np.packbits(singer(2),axis=1).tobytes()+np.packbits(np.array(th),axis=1).tobytes(),(3,))[1]}\n'
 )
 f.write(
-    f'EYES EQU {put(b"".join(np.packbits(first.eye(k),axis=1).tobytes() for k in range(3)),(3,))[1]}\n'
+    f'EYES EQU {put(b"".join(np.packbits(first.eye(k),axis=1).tobytes() for k in range(5)),(3,))[1]}\n'
 )
 # renew tells pictures apart by the low six bits of their number: whoever wears two must
 # not have them 64 apart

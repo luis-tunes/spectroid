@@ -714,6 +714,10 @@ Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws 
 - One left: it is all light and the whole floor burns. In the dark four steps are there,
   two each side, up to its brow. The lamp hides them, so she lights it, shoots and falls
   in one movement. Light counts only from as high as the brow.
+- An open eye looks where she was last seen: left, right or down the middle. It cannot see
+  her in the dark, so putting the lamp out is something one can read in its face.
+- Light runs up the rays that are left, one every four frames, to the one on top.
+- Each change says once what is wanted: NOW SHOOT, CROSS GLASS, PUT OUT YOURS, with the key.
 - One eye is drawn a frame, and the steps come a frame before the light: together they
   are too much for one.
 - Then one eye shuts, the other, and it is stone. No explosion. The mark first.

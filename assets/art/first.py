@@ -33,7 +33,7 @@ def face():
     return v
 
 def eye(k):
-    """Its left eye, 32 by 16: 0 shut, 1 half open, 2 open. The other is the mirror."""
+    """Its left eye, 32 by 16: 0 shut, 1 half open, 2 open, 3 and 4 looking left and right. The other is the mirror."""
     y, x = np.mgrid[0:16, 0:32] + .5
     x -= 16
     if k == 0: return np.abs(y - 9 - .018 * (256 - x * x) + 1.5) > 1.1
@@ -45,8 +45,9 @@ def eye(k):
         return v | ((np.hypot(x, y - 8) < 6.2) & (y > 9))
     v = np.abs(y - 8) > 8.4 * h
     v[:, 8:24] = 0
-    r = np.hypot(x, y - 8)
-    return v | (r < 6.6) & ~((r > 3) & (r < 4.4))
+    look = (0, -1, 1)[k - 2]
+    r = np.hypot(x - 3.2 * look, y - 8)
+    return v | (np.hypot(x - 1.4 * look, y - 8) < 6.6) & ~((r > 3) & (r < 4.4))
 
 def brow():
     """The mark on its brow, 16 by 16: a ring in a ring."""

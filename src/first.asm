@@ -60,6 +60,7 @@ first:  ld hl,sight
         dec a
         jp z,.wakes
         call .panes
+        call .runs
         call .lids
         call .light
         ld a,(mood)
@@ -166,21 +167,30 @@ first:  ld hl,sight
         ret c
         ld a,2
         ld (mood),a
+        ld hl,tsips
+        call choir.says
 .awake: ld a,(rays)
         cp 5
         jr nc,.acts
         ld hl,mood
         cp 1
         jr z,.last
+        ld a,(hl)
         ld (hl),3
+        cp 3
+        ld hl,tglass
+        call nz,choir.says
+        ld a,(rays)
         jr .acts
 .last:  ld a,(hl)
         ld (hl),4
         cp 4
+        jr z,.same
         ld a,255
-        jr z,$+5
         ld (stair),a
-        ld a,1
+        ld hl,tlure
+        call choir.says
+.same:  ld a,1
 .acts:  ld e,a                  ; by what is left
         ld d,0
         ld hl,.deeds
@@ -226,9 +236,26 @@ first:  ld hl,sight
         rra
 .side:  rra
         ld b,0
-        jr nc,$+3
+        jr nc,.sees
         ld b,c
-        ld a,e
+        ld a,c
+        cp 2
+        jr nz,.sees
+        ld a,(aimx)             ; it looks where it saw her last
+        add a,12
+        rrca
+        rrca
+        rrca
+        and 31
+        sub e
+        inc a
+        cp 7
+        jr c,.sees
+        inc b
+        rla
+        jr c,.sees
+        inc b
+.sees:  ld a,e
 ; Eye at column A as B, if it is not so already.
 .blink: ld c,a
         ld a,b
@@ -236,10 +263,12 @@ first:  ld hl,sight
         ret z
         ld (hl),a
         push bc
-        rrca                    ; 64 bytes each
-        rrca
-        ld l,a
-        ld h,0
+        ld h,a                  ; 64 bytes each
+        ld l,0
+        srl h
+        rr l
+        srl h
+        rr l
         ld de,EYES
         add hl,de
         ld a,c
@@ -311,10 +340,31 @@ first:  ld hl,sight
         ld a,(hl)
         cp 2
         ld a,0
-        jr nz,$+4
+        jr c,$+4
         ld a,FIRST
         ld (iy+ALIVE),a
         ret
+; Light runs up the rays that are left, to the one on top.
+.runs:  ld a,(clock)
+        ld b,a
+        and 3
+        ret nz
+        ld a,b
+        rrca
+        rrca
+        or $F8
+        cpl
+        push af
+        ld c,$47
+        call .runs1
+        pop af
+        inc a
+        and 7
+        ld c,$46
+.runs1: ld hl,rays
+        cp (hl)
+        ret nc
+        jp .ray
 ; A ray goes out, the lowest first.
 .out:   ld hl,rays
         dec (hl)
