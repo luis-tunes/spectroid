@@ -9,7 +9,7 @@
 #   g is a keeper: her touch lights it again
 #   lower case marks things: s start, w wings, r ember, d gleam, t tank,
 #   v sail, u snuff, which also sets the mark snuff,
-#   q the last light: put her own out beside it and the game ends
+#   q the last light: it asks, and she answers; see THE WAY UP in NOTES.md
 #   l lamp, c crawler, e g still statue, f statue that walks, n moth
 #   a spider, at the ceiling, in a cell of its own; o loose wheel
 #   1 the singer, 2 salt urchin, 3 crab: the floor is two rows down
@@ -139,6 +139,8 @@ holds={6:('choir','falena2')}
 whole={24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
 great=4
+# the rooms the sea lifts her through, from where the counterweight waits to where it is at home
+climb=(31,30,28,20,24,17,15,12,8,6)
 # the way out after Falena: where it begins, and the last room, whose south is safe
 flight=(11,12)
 # what falls there: where she must be, frames of warning, column, row, width. A stone

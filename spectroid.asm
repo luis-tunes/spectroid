@@ -19,7 +19,7 @@ HYMN    EQU $F080               ; and in a third: choir.asm, first.asm, moves.as
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
-EVENTS  EQU $F880               ; and in a fourth: events.asm
+EVENTS  EQU $F700               ; and in a fourth: events.asm
 B_EVENTS EQU 6
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
@@ -320,12 +320,12 @@ enter:  ld hl,hero+X            ; where to return after a fall
         inc hl
         dec ixl
         jr nz,.col
+        ld hl,gap
+        call afar
         call rock
         call things
-        ld a,(ride)             ; she comes in on it
-        or a
-        ld hl,board
-        call nz,afar
+        ld hl,settled
+        call afar
         call fresh
         call plinth
         call paintall
@@ -985,7 +985,7 @@ things: ld hl,0                 ; nobody is dazed here
         call clear
         pop hl
         jr .next
-.heart: ld (heart),bc
+.heart: ld (heart),a
         jp .next
 .gloom: add a,b
         ld (shade),a
@@ -2978,7 +2978,7 @@ marks:  ds 8
 last:   db 0
 powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 3 snuff, 4 sail
 charge: db 0                    ; of the ember, 40 is enough
-heart:  dw 0                    ; y and x of the light to put out in the end, or y 0
+heart:  db 0                    ; not 0 where hers is the light to put out in the end
 shade:  db 0                    ; this room has shade or dusk
 dark:   db 0                    ; the lamp is out
 daze:   ds 4                    ; foes that see nothing: frames left, foe3 first

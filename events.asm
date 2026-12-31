@@ -2,7 +2,8 @@
 ; It lives at the end of a bank, with what it remembers. It may call anything
 ; but what changes the bank, and may jump to that.
 
-; flee: 0 nothing, 1 the lamps go out, 128 she falls, out of it, 2 the great lamp goes out.
+; flee: 0 nothing, 1 the lamps go out, 128 she falls, out of it,
+;       2 the great lamp goes out, 4 the sea lifts her, 8 the last light asks.
 NOTE    EQU $5B28               ; in the printer's buffer: a sound two frames long
 HIDES   EQU $5B30               ; and what each stone hides, 10 bytes a cell
 LAMPS   EQU 12
@@ -22,9 +23,18 @@ flight: ld ix,stones
         ld (night),a
         ld hl,flee
         ld a,(hl)
-        and $FD                 ; she left before the great lamp was out: again, then
+        and $F5                 ; she left before it was over: again, then
         ld (hl),a
+        ld a,M_RISE
+        call marked
+        jp nz,ascend
+        ld hl,flee
+        ld a,(hl)
+        or a
         jr nz,.going
+        ld a,(where)
+        cp ASKS
+        jp z,ask
         ld a,M_FALENA
         call marked
         ret z
@@ -257,14 +267,16 @@ gutter: ld hl,spent
 wane:   ld a,M_DIM
         call marked
         ret nz
-        ld a,2
-        ld (flee),a
         ld hl,last3
         ld (verse),hl
         ld a,75
         ld (lull),a
         xor a
         ld (bell),a
+        ld hl,flee
+        set 1,(hl)
+        bit 2,(hl)
+        ret nz
         jp zone
 ; It says short, short, long once more, and then the dark that ends it.
 waning: call toll
@@ -317,17 +329,177 @@ waning: call toll
         cp high CELL
         jr nz,.cell
         ret
-.out:   ld (flee),a
+.out:   ld hl,flee
+        res 1,(hl)
         ld a,M_DIM
         jp mark
 ; frames, colour, note
 last3:  db 40,$01,0, 12,$46,126, 12,$01,0, 12,$46,159, 12,$01,0, 48,$46,189, 14,$06,0, 60,$01,0, 0
 
+; She has answered. The sea comes in, and nothing hurts.
+ascend: ld hl,flee
+        ld c,(hl)
+        ld (hl),4
+        ld hl,48<<8|22
+        ld (flood),hl
+        ld a,(where)
+        cp GREAT
+        jp z,wane
+        cp DEEP
+        jr nz,.no
+        ld a,FIRSTUP
+        ld (pit),a
+.no:    ld a,c
+        or a
+        ret nz
+        jp zone
+rising: ld a,(ride)             ; then it is with her: see drown
+        or a
+        ret nz
+        ld a,(where)
+        cp DEEP
+        ret c
+        ld hl,lull
+        dec (hl)
+        ret nz
+        ld (hl),48
+        ld hl,flood             ; to her feet, and no more
+        ld a,(hl)
+        cp 18
+        ret z
+        dec (hl)
+        dec a
+        ld b,a
+        ld c,0
+        ld a,high ABASE
+        call cellof
+        ld a,h
+        sub high ABASE-$58
+        ld d,a
+        ld e,l
+        ld a,$0D
+        ld b,32
+.cell:  ld (hl),a
+        ld (de),a
+        inc hl
+        inc de
+        djnz .cell
+        ret
+
+; The last light says short, short, long, again and again. She says it back with hers.
+ask:    ld a,8
+        ld (flee),a
+        ld hl,ask3
+        ld (verse),hl
+        ld hl,flood+1
+        ld (hl),30
+        xor a
+        ld (bell),a
+        ld (said),a
+        dec a
+        ld (lit),a
+        ld a,(dark)
+        ld (unlit),a
+        jp zone
+asking: call toll
+        ld hl,lull
+        dec (hl)
+        jr nz,.hers
+        ld hl,(verse)
+        ld a,(hl)
+        or a
+        jr nz,$+6
+        ld hl,ask3
+        ld a,(hl)
+        ld (lull),a
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld (verse),hl
+        ld hl,ABASE+ASKY*32+ASKX-33
+        ld a,3
+.row:   ld b,3
+        push af
+.cell:  ld a,h
+        sub high ABASE-$58
+        ld d,a
+        ld e,l
+        ld a,(de)
+        cp (hl)
+        jr nz,$+4               ; someone stands there
+        ld a,c
+        ld (de),a
+        ld (hl),c
+        inc hl
+        djnz .cell
+        ld de,29
+        add hl,de
+        pop af
+        dec a
+        jr nz,.row
+.hers:  ld a,(dark)
+        ld hl,unlit
+        cp (hl)
+        ld (hl),a
+        ld hl,lit
+        jr z,.same
+        or a
+        jr nz,.out
+        ld (hl),a               ; it burns: the note it stands for
+        ld a,(said)
+        ld hl,tones
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld l,(hl)
+        ld h,0
+        ld (knell),hl
+        ld a,60
+        ld (bell),a
+        ret
+.out:   ld a,(hl)               ; it was short, or it says nothing
+        ld hl,said
+        cp 50
+        jr nc,.again
+        inc (hl)
+        ld a,(hl)
+        cp 3
+        ret c
+.again: ld (hl),0
+        ret
+.same:  or a
+        ret nz
+        inc (hl)
+        jr nz,$+3
+        dec (hl)
+        ld a,(said)
+        cp 2
+        ret nz
+        ld a,(hl)
+        cp 70
+        ret nz
+        ld a,M_RISE             ; long. She lets go
+        call mark
+        call ascend
+        ld a,3
+        ld (squat),a
+        ld bc,(ASKX*8|1)<<8|ASKY*8
+        call blaze
+        ld hl,sfxhit
+        jp sound
+; frames, colour
+ask3:   db 12,$46, 14,$41, 12,$46, 14,$41, 48,$46, 100,$41, 0
+
 ; Once a frame, while flee is not 0.
 fleeing:
         ld hl,flee
         bit 1,(hl)
-        jr nz,waning
+        jp nz,waning
+        bit 2,(hl)
+        jp nz,rising
+        bit 3,(hl)
+        jp nz,asking
         bit 7,(hl)
         jr z,.run
         ld a,(air)              ; silence until her feet are on the ground
@@ -955,4 +1127,8 @@ night:  db 0                    ; the first row the night has not reached
 busy:   db 0                    ; a stone has moved in this frame
 cue:    dw 0
 verse:  dw 0                    ; of last3
-lull:   db 0                    ; its frames
+flood:  db 0                    ; the first row under the sea. These two together
+lull:   db 0                    ; frames of the verse, or of the sea
+said:   db 0                    ; how much of it she has said
+lit:    db 0                    ; frames her lamp has burnt
+unlit:  db 0                    ; dark, a frame ago

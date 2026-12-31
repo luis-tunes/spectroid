@@ -847,7 +847,7 @@ UNDERC  EQU FACEC+12
 lift:   ld ix,hero
         ld a,(ride)
         or a
-        jr nz,.on
+        jp nz,.on
         ld hl,lean
         ld b,(hl)
         ld (hl),a
@@ -897,7 +897,16 @@ lift:   ld ix,hero
         rla
         jr nc,$+6
         ld (ix+SPR),S_IDLE_L
-        ld hl,sfxdoor
+        ld a,(flee)             ; from the deep, with the sea under her
+        and 4
+        jr z,.creak
+        ld a,(weight)
+        dec a
+        jr nz,.creak
+        ld a,B_RISE
+        ld hl,T_RISE
+        call play
+.creak: ld hl,sfxdoor
         jp sound
 
 .on:    call .show
@@ -925,7 +934,20 @@ lift:   ld ix,hero
         ld (squat),a
         jp puff
 
-.move:  ld a,(ride)
+.move:  ld a,(flee)
+        and 4
+        jr z,.away
+        ld a,(clock)            ; the sea is slow
+        rra
+        ret c
+        ld a,(deck)
+        rra
+        rra
+        rra
+        and 31
+        add a,4
+        call drown
+.away:  ld a,(ride)
         ld (ix+VY+1),a          ; leave asks which way
         add a,(ix+Y)
         ld (ix+Y),a
@@ -1038,6 +1060,118 @@ lift:   ld ix,hero
         jp nz,colour
         ret
 
+; The sea is in row A.
+drown:  cp 22
+        ret nc
+        ld de,ABASE
+        call .row
+        ld de,$5800
+.row:   call by32
+        ld b,32
+.cell:  ld (hl),$0D
+        inc hl
+        djnz .cell
+        ret
+
+; Zero flag clear if the sea lifts her through a room that has no counterweight.
+; HL = the one after it.
+passing:
+        ld a,(flee)
+        and 4
+        ret z
+        ld a,(ride)
+        or a
+        ret z
+        ld a,(where)
+        ld hl,climb
+        ld bc,CLIMB
+        cpir
+        ld a,1
+        jr z,.yes
+        dec a
+.yes:   or a
+        ret
+; Before the stone is laid there: the way through it.
+gap:    call passing
+        ret z
+        ld hl,CELL+SHAFT
+        ld c,22
+.row:   ld b,6
+.cell:  ld a,(hl)
+        or a
+        jr z,.no
+        cp HOT
+        jr z,.no
+        ld (hl),0
+        ld de,ABASE-CELL
+        ex de,hl
+        add hl,de
+        ld (hl),$47
+        ld a,22                 ; and what was drawn, a ledge or a lid
+        sub c
+        add a,high BG
+        ld h,a
+        ld a,e
+        and 31
+        ld l,a
+        push de
+        push bc
+        ld de,32
+        ld b,8
+.wipe:  ld (hl),d
+        add hl,de
+        djnz .wipe
+        pop bc
+        pop hl
+.no:    inc hl
+        djnz .cell
+        ld de,26
+        add hl,de
+        dec c
+        jr nz,.row
+        ret
+; The things are in their place. Once she has answered nothing bites any more.
+settled:
+        ld a,M_RISE
+        call marked
+        jr z,.in
+        ld ix,foe0
+        ld de,OBJ
+        ld bc,4*256
+.foe:   ld a,(ix+ALIVE)
+        cp STATUE
+        jr z,$+5
+        ld (ix+ALIVE),c
+        add ix,de
+        djnz .foe
+        ld a,c
+        ld (lair),a
+.in:    ld a,(ride)
+        or a
+        ret z
+        call passing
+        jr z,.home
+        ld a,(hl)
+        ld (pit),a
+        ld a,1
+        ld (weight),a
+        xor a
+        ld (item+ALIVE),a
+        call board.in
+        jr $+5
+.home:  call board
+        ld a,(flee)             ; up, and up, as far as it goes
+        and 4
+        ret z
+        ld a,(ride)
+        rla
+        ret nc
+        ld hl,weight
+        bit 0,(hl)
+        ret z
+        res 7,(hl)
+        ret
+
 ; The room is laid, and she rides in from above or below.
 board:  call take
         ld b,16                 ; nothing where it will rest
@@ -1055,7 +1189,7 @@ board:  call take
         call acolour
         ld a,$47
         call cells
-        ld ix,hero
+.in:    ld ix,hero
         xor a
         ld (ix+VY),a
         ld (ix+VY+1),a

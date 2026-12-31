@@ -150,12 +150,13 @@ def gifts(w):
         g.call('things'); assert g.b('item')==k; [w.f('') for _ in range(3)]; assert g.b('powers')&bit and not g.b('item'),('not given',k)
     print('sail and snuff are there to take')
 def heart(w):
-    """Beside the last light she puts hers out, the room goes dark, and the game is over."""
+    """Where hers is the last light she puts it out, the room goes dark, and the game is over."""
     g=w.g; g.put('powers',8); w.f(''); g.put('named',0)
-    for i,v in enumerate((58,200,g.b('hero',5)+16,255)): g.m[sym['THINGS']+i]=v
-    g.call('things'); w.f('F'); w.f(''); assert g.b('dark') and not g.b('over'),'it went out from afar'
+    for i,v in enumerate((255,)): g.m[sym['THINGS']+i]=v
+    g.call('things'); w.f('F'); w.f(''); assert g.b('dark') and not g.b('over'),'it ends anywhere'
     [w.f('') for _ in range(30)]; w.f('F'); w.f(''); assert not g.b('dark')
-    g.m[sym['heart']+1]=g.b('hero',3)+20; w.f('F'); w.f(''); assert g.b('over')==3,'it still burns'
+    for i,v in enumerate((58,0,0,255)): g.m[sym['THINGS']+i]=v
+    g.call('things'); w.f('F'); w.f(''); assert g.b('over')==3,'it still burns'
     for _ in range(100): w.f('P')
     assert all(g.m[sym['ABASE']+i]==1 for i in range(704)),'some light is left'; n=100
     while g.b('over')==3: w.f(''); n+=1; assert n<260
@@ -238,7 +239,11 @@ def journey(w,show=lambda:None):
     while at('NO FLOOR'): w.f('O'); assert w.n<30000,'the shade holds'
     w.f('F'); duel(w,lure,'falena2','Falena stays after'); w.side('W','the lens'); w.side('W','wickworks'); w.side('N','up the rope'); assert at('WEIGHT LANDING')
     ride(w,'D'); assert at('THE BOTTOM'),g.pos; w.side('E','the bottom'); duel(w,climb,'first','the First looks away after'); w.side('E','nadir')
-    w.near(100,'the last light'); w.f('F'); w.f(''); assert g.b('over')==3,'it still burns'; n=0
+    answer(w); w.f('F') if g.b('dark') else 0; w.side('W','the heart'); w.side('W','nadir'); lifted(w); assert at('WEIGHT HOUSE') and not any(g.b(f'foe{i}') for i in range(4))
+    w.side('N','the counterweight'); w.side('E','house'); w.side('N','stair'); assert at('THE LANTERN'); print('the great lamp',w.n)
+    w.near(144,'under the great lamp')
+    while g.b('flee')&2: w.f('')
+    assert at('THE LANTERN') and g.b('playing')+256*g.b('playing',1)==sym['T_RISE']; w.f('F'); w.f(''); assert g.b('over')==3,'it still burns'; n=0
     while g.b('over')==3: w.f(''); n+=1; assert n<400
     print('the light is out',w.n)
 def keepers(w):
@@ -251,6 +256,22 @@ def keepers(w):
             x=r.index('g'); lit=lambda:sum(g.m[sym['ABASE']+(y+j)*32+x+i]==0x46 for j in(0,1) for i in(0,1)); g.visit(n,x*8-8&254,y*8-12); assert lit()==0 and not g.mark(f'k{n}')
             [w.f('') for _ in range(60)]; assert g.mark(f'k{n}') and lit()==4,('it stays cold',n,lit()); g.visit(n,100,100); w.f(''); assert lit()==4 and 10 not in [g.b('places',4*i) for i in range(3)],('it went cold',n,lit()); found+=1
     assert found==5; print(found,'keepers light again')
+def answer(w):
+    """The last light says short, short, long. Said back wrong it does nothing; said back right the sea comes in."""
+    g=w.g; f=lambda n,k='':[w.f(k) for _ in range(n)]; f(60); assert g.b('flee')==8
+    def say(l):
+        if not g.b('dark'): f(1,'F')
+        f(80)
+        for n in l: f(1,'F'); f(n); f(1,'F'); f(14)
+    say((14,70)); say((14,14,14)); assert not g.mark('rise') and not g.b('over'),'any word will do'
+    say((14,14,90)); assert g.mark('rise') and g.b('flee')==4,'she is not heard'
+def lifted(w):
+    """Up from THE BOTTOM, through every zone, to the top of the shaft."""
+    g=w.g; seen=[]; w.go(lambda t:t[3]==0 and t[1]>>8==100 and 100<=t[0]<=130,'the counterweight'); n=w.n
+    while not seen or g.b('ride') or seen[-1]!=5:
+        w.f('' if g.b('ride') else 'W'); r=g.b('where'); assert w.n<n+1800,('stuck',g.pos)
+        if seen[-1:]!=[r]: seen.append(r)
+    assert seen==[*world.climb,5] and not g.b('weight')&128 and g.b('playing')+256*g.b('playing',1)==sym['T_RISE'],seen; print('up through',len(seen),'rooms in',w.n-n,'frames')
 def throw(w,k=''):
     """Hold until the ember is ready, and let go."""
     for _ in range(22): w.f(k+'A')

@@ -96,18 +96,9 @@ snuff:  ld a,50                 ; a second to rest
         call z,drop
         xor a
         ld (charge),a
-        ld de,(heart)           ; the last light goes with hers
-        or e
+        ld a,(heart)            ; hers is the last light, and this the place
+        or a
         jr z,.no
-        ld a,(hero+X)
-        add a,8
-        ld b,a
-        ld a,(hero+Y)
-        add a,16
-        ld c,a
-        ld hl,32<<8|28
-        call near
-        jr nc,.no
         ld a,3
         ld (over),a
         ld a,HUSH

@@ -268,8 +268,8 @@ and this text, in the same commit.
   to come in x.
 - Hatch: H opens, and sets its mark, when a head hits it from below. Use L, X or Z
   for what only another mark opens.
-- The end: q, kind 58, is the last light. When she puts hers out within 28 pixels
-  of it, over is 3: the room loses its light row by row, and over becomes 1.
+- The end: q is the last light, that asks. Kind 58, in THE LANTERN once she has answered,
+  says that hers is now the one to put out. When she does, over is 3: the room loses its light row by row, and over becomes 1.
 - Bosses: kinds from 32 up, F is Falena, C the Choir, I the First. things puts the kind in lair and the boss
   in foe0; boss sends it to far.asm or choir.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
 
@@ -299,7 +299,7 @@ MEMORY
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
 - choir.asm runs from the end of bank 3, F080 up, in the same way, and first.asm after it.
-- events.asm runs from the end of bank 6, F880 up, its variables too. Go there with
+- events.asm runs from the end of bank 6, F700 up, its variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
@@ -468,6 +468,28 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
 - It uses columns 3 to 6 and 25 to 28, 8 to 10, 21 to 23 and 11 to 20, on a
   flat floor at row 18, and black behind.
 - make bell builds bell.tap, that room alone, and plays it five ways.
+
+THE WAY UP
+
+What was approved: the last light asks, she answers, the sea lifts her through every zone,
+and in THE LANTERN she puts out the only light left. No danger, no clock, no text.
+
+- In THE HEART the last light says short, short, long without end. She says it back with
+  SNUFF: lit for less than a second, again, and then for longer. Each time her lamp burns
+  it sounds its note, A F D. Anything else does nothing, and she may begin again.
+- Then the Sleeper lights up, the mark rise is set and flee is 4. The sea comes in, a row at a
+  time, to her feet. Nothing that bites is in any room from then on, nor bosses.
+- She walks back to the counterweight and holds up, as ever. The sea lifts it at half its
+  pace, from THE BOTTOM to WEIGHT HOUSE without a stop: climb in world.py, a room or two a zone.
+- A room on the way with no shaft gets one for that time: gap in far.asm takes six columns
+  of stone away before it is laid. The scenery stays. Whatever is not a statue is left out.
+- The sea is blue paper, four rows under the top of the counterweight, over all there is.
+  With the morning it is the only time the paper is not black.
+- The tune rise begins as she leaves the bottom. A room takes a bar and a half, so its voices
+  come in about one a zone, and it has all of them when she steps off, in 25 seconds.
+- From WEIGHT HOUSE she walks. In THE LANTERN she may put out her lamp wherever she stands.
+- Four of the five keepers are seen on the way up, yellow if she lit them.
+- rise is a mark, so a code brings it back.
 
 KEEPERS
 
