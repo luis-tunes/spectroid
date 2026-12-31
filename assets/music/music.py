@@ -780,22 +780,42 @@ def fx(n, fr):
         fxs.extend((p & 255, v << 4 | p >> 8, z))
     fxs.extend(bytes(2))
 
+def slide(a, b, n):
+    """n periods from a to b, by even steps to the ear."""
+    return [a * (b / a) ** (i / max(n - 1, 1)) for i in range(n)]
+
 fx('land', [(2600 + i * 495, 11 - i * 3, 30) for i in range(4)])
+fx('tap', [(150, 11, 6), (260, 9, 12), (420, 6, 20), (600, 3, 28)])  # a flame on rock
+fx('sail',
+   [(900 - i * 40, (5, 8, 11, 12, 11, 9, 7, 5, 4, 3, 2, 1)[i], 26 - i * 2) for i in range(12)])
 fx('jump', [(520 - i * 34, 10 - i * .8, 255) for i in range(10)])
-fx('fire', [(90 + i * i * 5, 15 - i * .8, 255 if i % 2 else 2) for i in range(16)])
+fx('fire', [(90 + i * i * 6, 13 - i, 255 if i % 2 else 2) for i in range(11)])
 fx('spit', [(400 + (i % 2) * 90 - i * 8, 9 - i * .6, 255) for i in range(12)])
+fx('ready', [(p, 13 - i % 5 * 2, 255) for i, p in enumerate([168] * 5 + [112] * 5)])  # a fifth up
+fx('snuff', [(p, 13 - i * .8, 8 + i * 1.5) for i, p in enumerate(slide(180, 1700, 15))])
+fx('light', [(p, 14 - i * .9, 14 - i if i < 5 else 255) for i, p in enumerate(slide(900, 140, 14))])
 fx('rock', [(900 - i * 30, 15 - i * .5, 24 - i) for i in range(20)])
 fx('dash', [(60 + i * 22, 15 - i * .9, 1 + i) for i in range(14)])
-fx('hit', [(1500 - i * 40 if i % 2 else 300, 15 - i * .45, 12 + i // 3) for i in range(30)])
-fx('break', [(200 + i * 90, 15 - i * .7, 3 + i) for i in range(20)])
 fx('item', [(int(1773400 / 16 / f), 14 - (i % 8) * .8, 255)
             for i, f in enumerate(q for n in (440, 554, 659, 880, 1109) for q in [n] * 8)])
 fx('door', [(1200 + i * 50, 15 - i * .4, 28 - i // 2) for i in range(34)])
-fx('hurt',
-   [(700 + (i % 3) * 300 + i * 20, 15 - i * .6, 20 if i < 4 else 255) for i in range(22)])
+# From here on the music bows for as long as they last: see effect in sound.asm.
+fx('hit', [(70, 15, 1), (95, 15, 4)] +
+   [(p, 15 - i * 1.4, 255) for i, p in enumerate(slide(105, 260, 9))])  # glass struck
+fx('burn', [(900, 15, 3), (1100, 15, 9)] +
+   [(p, 15 - i * .8, 12 + i) for i, p in enumerate(slide(250, 2200, 16))])  # an ember bursts
+fx('break', [(120, 15, 2), (300, 15, 8), (160, 15, 14)] +
+   [(p, 15 - i * .75, 5 + i * 1.5 if i % 3 else 255) for i, p in enumerate(slide(200, 1500, 17))])
+fx('mend', [(120, 15, 2), (300, 15, 8), (160, 15, 14)] +
+   [(p, 14 - i % 4 * 2, 255) for i, p in enumerate(q for n in (212, 168, 141, 106) for q in [n] * 4)] +
+   [(106, 7 - i, 255) for i in range(6)])  # it breaks, and a flame comes back
 fx('wake', [(3000 - i * 45 +
              (i % 4) * 60, min(6 + i * .3, 15) if i < 40 else max(1, 15 - (i - 40) * .7),
              31 - i // 3 if i < 60 else 255) for i in range(58)])
+fx('hurt', [(230, 15, 2), (110, 15, 5), (320, 15, 9)] +
+   [(p * (1, 1.19)[i // 2 % 2], 15 - i * .7, 255) for i, p in enumerate(slide(150, 420, 19))])  # a cry
+fx('fail', [(230, 15, 2), (110, 15, 5), (320, 15, 9)] +
+   [(p * (1, 1.19)[i // 3 % 2], 15 - i * .24, 255) for i, p in enumerate(slide(130, 2600, 58))])
 if __name__ == '__main__':
     import sys
     from ay import render, save

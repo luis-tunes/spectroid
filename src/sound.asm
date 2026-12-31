@@ -17,6 +17,8 @@ VOL     EQU 15
 MIX     EQU 16                  ; 8 no noise, 1 no tone
 VOICE   EQU 17
 
+BOW     EQU 10                  ; how loud the others may be under a heavy effect
+
 music:  push ix
         ld a,(left)
         or a
@@ -277,11 +279,21 @@ voice:  ld a,(ix+WAIT)
         ret
 
 ; Effects borrow channel B. A frame is period low, volume and period high in
-; one byte, noise (255 none). 0 volume ends.
+; one byte, noise (255 none). 0 volume ends. From sfxhit up the bass and the
+; melody bow, or nobody would hear them.
 effect: ld hl,(sfx)
         ld a,h
         or a
         ret z
+        ld de,(sfxnow)
+        ld hl,sfxhit-1
+        sbc hl,de               ; or a left no carry
+        jr nc,.light
+        ld hl,regs+2
+        call .bow
+        ld hl,regs+13
+        call .bow
+.light: ld hl,(sfx)
         ld a,(hl)
         ld (regs+6),a
         inc hl
@@ -315,6 +327,11 @@ effect: ld hl,(sfx)
 .end:   ld h,a
         ld (sfx),a
         ld (sfx+1),a
+        ret
+.bow:   ld a,(hl)               ; 16 is the buzz: its tone takes over
+        cp BOW+1
+        ret c
+        ld (hl),BOW
         ret
 
 va:     ds VOICE

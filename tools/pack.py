@@ -82,7 +82,7 @@ def spr(k, v, m, w, turn=None):
 for n, a in music.FX.items():
     f.write(f'sfx{n} EQU {0xC000+a}\n')
 a = len(music.fxs)
-PLAYER = 656  # room for sound.asm, between the effects and the tunes
+PLAYER = 688  # room for sound.asm, between the effects and the tunes
 t, at, notes, table = music.build(music.TUNES, 0xC000 + a + PLAYER)
 banks[7] += music.fxs + bytes(PLAYER) + t + bytes(a + len(t) & 1)
 print('tunes', len(t))

@@ -49,7 +49,7 @@ trigger:
         add a,2
         ld (hl),a
         cp 40
-        ld hl,sfxspit
+        ld hl,sfxready
         call z,sound
         jr .hold
 .full:  call flicker            ; it burns when it is ready
@@ -103,7 +103,7 @@ snuff:  ld a,50                 ; a second to rest
         ld (over),a
         ld a,HUSH
         ld (wait),a
-.no:    ld hl,sfxland
+.no:    ld hl,sfxsnuff
         jp sound
 
 ; The lamp burns, unless her body is in the shade: it would be rock. Zero flag clear
@@ -211,7 +211,7 @@ rekindle:
         ret nz
         ld a,(cool)
         or a
-        ld hl,sfxjump
+        ld hl,sfxlight
         jp nz,sound
         call puff
         ld hl,sfxdash
@@ -506,7 +506,9 @@ lie:    dec (ix+TIME)
         jp burst
 
 ; Fire on a wick goes from cell to cell, and lights what waits at the end.
-kindle: ld (ix+ALIVE),5
+kindle: ld hl,sfxlight
+        call sound
+        ld (ix+ALIVE),5
         ld (ix+TIME),1
         ld a,b
         and $F8
@@ -677,7 +679,10 @@ target: ld a,(spot)
         cp (hl)
         jr z,.whole
         inc (hl)
+        ld hl,sfxmend
+        jr .heard
 .whole: ld hl,sfxbreak
+.heard:
         call sound
         scf
         ret

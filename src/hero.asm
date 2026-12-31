@@ -417,6 +417,11 @@ show:   ld b,$47
         jr z,$+7
         ld a,1
         ld (squat),a
+        ld a,(ix+SPR)           ; it was shut until now
+        sub S_SAIL
+        cp 2
+        ld hl,sfxsail
+        call nc,sound
         ld a,S_SAIL
         jp .show
 .bare:  ld a,(ix+VY+1)

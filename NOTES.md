@@ -703,6 +703,11 @@ MUSIC
 Three voices: A bass and kick, B drums and arpeggios, C the melody. Effects borrow
 only B, so a shot never cuts the melody or the bass.
 
+What hurts, hers or theirs, was lost under the bass. So a hit, a break, a wound and all
+that is heavier are bright, begin with a crack, and the bass and the melody bow while they
+last: BOW in sound.asm. A flame on rock, the ember that is ready, that bursts, the lamp put
+out and lit, the sail, a flame won back and the last one lost have sounds of their own.
+
 - Dark, with weight below: the bass is the envelope used as a wave. The kick is on
   the same voice and holds a floor under it.
 - The question is E B C in A minor, on steps 0, 3 and 6. The answer is E B C# A, and

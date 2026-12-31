@@ -527,7 +527,8 @@ burst:  ld a,(ix+ALIVE)
         ld (ix+TIME),4
         ld (ix+INK),$47
         ld (ix+SPR),S_SPARK
-        ret
+        ld hl,sfxtap            ; not heard over what it hit
+        jp sound
 blast:  ld a,b
         sub 12
         jr nc,$+3
@@ -548,7 +549,8 @@ blast:  ld a,b
         ld (ix+TIME),12
         ld (ix+INK),$47
         ld (ix+SPR),S_BOOM0
-        ret
+        ld hl,sfxburn
+        jp sound
 boom:   dec (ix+TIME)
         ld a,(ix+TIME)
         jr nz,.on
@@ -635,6 +637,8 @@ wound:  ld a,(safe)
         ld hl,hp
         dec (hl)
         ret nz
+        ld hl,sfxfail
+        call sound
         ld a,2
         ld (over),a
         ld a,100

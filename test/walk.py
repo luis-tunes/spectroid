@@ -454,6 +454,69 @@ def weight(w):
         w.f('')
     print('heavy sounds win')
 
+def heard(w):
+    """What she does and what is done to her each has a sound, and the music bows to the heavy ones."""
+    g = w.g
+    names = {v: n[3:] for n, v in sym.items() if n[:3] == 'sfx' and n not in ('sfx', 'sfxnow')}
+
+    def after(keys, n=40):
+        """The sounds begun while these keys are held, and the loudest the music was meanwhile."""
+        g.put('sfx', 0)
+        g.put('sfx', 0, 1)
+        out = []
+        last = was = top = 0
+        for i in range(n):
+            w.f(keys if isinstance(keys, str) else keys[i] if i < len(keys) else '')
+            at = g.b('sfx') + 256 * g.b('sfx', 1)
+            now = g.b('sfxnow') + 256 * g.b('sfxnow', 1)
+            if at and at - now <= 6 and (at <= was or now != last):
+                out.append(names.get(now))
+            last = now if at else 0
+            was = at
+            if at and now >= sym['sfxhit'] and at - now >= 3:
+                top = max(top, g.b('regs', 2), g.b('regs', 13))
+        return out, top
+
+    def foe(kind, life, dx=30):
+        for i in range(4):
+            g.put(f'foe{i}', 0)
+            g.put('daze', 0, i)
+        x, y = g.b('hero', 3), g.b('hero', 5)
+        for o, v in ((0, kind), (3, x + dx), (5, y + 12), (7, 1), (28, life)):
+            g.put('foe0', v, o)
+
+    g.visit(room('THE GATE'), 100, 116)
+    g.put('hp', 3)
+    for c in range(3, 30):  # an empty floor
+        for r in range(18):
+            g.m[sym['CELL'] + r * 32 + c] = 0
+    w.f('P')
+    [w.f('') for _ in range(20)]
+    foe(7, 9)
+    s, top = after(['_'], 24)
+    assert s[0] == 'fire' and 'hit' in s and top <= 10, (s, top)
+    foe(7, 1)
+    g.put('mercy', 0)
+    assert 'break' in after(['_'])[0]
+    foe(7, 1)
+    s = after(['_'])[0]
+    assert 'mend' in s, s
+    foe(7, 9, 4)
+    g.put('safe', 0)
+    s, top = after('', 12)
+    assert s == ['hurt'] and top <= 10, (s, top)
+    foe(0, 0)
+    [w.f('') for _ in range(70)]
+    g.put('powers', 2 | 8 | 16)
+    s = after(['F'], 20)[0]
+    assert s == ['snuff'] and g.b('dark'), s
+    [w.f('') for _ in range(40)]
+    s = after(['S'], 40)[0]
+    assert s == ['dash'] and not g.b('dark'), s
+    s = after('Q', 60)[0]
+    assert s.count('sail') == 1, s
+    print('every blow is heard')
+
 def marks(w):
     """Things come and go with marks, and a gate opens for good."""
     g = w.g
@@ -1679,6 +1742,7 @@ def part(k):
     if k == 'dusk': w.side('E', 'leave the crash')
     if k == 'tunes':
         weight(w)
+        heard(w)
         pulse(w)
     if k == 'feel':
         from feel import feel
