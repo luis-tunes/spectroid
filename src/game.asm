@@ -8,6 +8,11 @@ think:  ld hl,clock
         jr z,$+4
         dec (hl)
         ret
+        ld a,(fest)
+        or a
+        ld hl,party
+        ld a,B_EVENTS
+        jp nz,afar.to
         ld a,(named)
         or a
         ld hl,caption
@@ -761,6 +766,48 @@ orb:    ld a,(ix+ALIVE)
 .gone:  ld (ix+ALIVE),0
         ret
 
+; The medal for the time, if it is known: carry then. Under ten minutes, twenty, thirty.
+medal:  ld hl,.code
+        ld c,$78
+        jr nc,.say
+        ld hl,(digits+4)        ; hours
+        ld a,h
+        or l
+        ld a,3
+        jr nz,$+5
+        ld a,(digits+3)         ; tens of minutes
+        cp 3
+        jr c,$+4
+        ld a,3
+        ld hl,.inks
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld c,(hl)
+        sub low .inks
+        ld hl,.names
+        ld de,16
+        inc a
+        jr .in
+.l:     add hl,de
+.in:    dec a
+        jr nz,.l
+.say:   push bc
+        ld de,5<<8|8
+        ld b,16
+        call print
+        pop bc
+        ld hl,$5800+5*32+8
+        ld b,16
+        jp status.ink
+.inks:  db $70,$78,$57,$78
+.names: db "  GOLD  MEDAL   "
+        db " SILVER  MEDAL  "
+        db " BRONZE  MEDAL  "
+        db "MEDALS: UNDER 30"
+.code:  db "NO TIME: BY CODE"
+
 ; Items: 2 wings, 3 ember, 4 gleam, 5 tank, SAIL, SNUFF.
 answer: ld a,B_FOUND            ; the tune that answers
         ld hl,T_FOUND
@@ -768,6 +815,8 @@ answer: ld a,B_FOUND            ; the tune that answers
         ld a,228                ; five pulses, a little early
         ld (fanfare),a
         ret
+FEAST   EQU 120                 ; twice this many frames, as long as the tune
+SIP     EQU 48                  ; and for a vial
 
 pickup: ld ix,item
         ld a,(ix+ALIVE)
@@ -786,8 +835,16 @@ pickup: ld ix,item
         ld a,(ix+LIFE)
         call mark
         call answer
+        ld a,FEAST
+        ld (fest),a
+        ld a,(hero+X)           ; over her head: see party
+        ld (ix+X),a
+        ld a,(hero+Y)
+        sub 18
+        jr nc,$+3
+        xor a
+        ld (ix+Y),a
         ld a,(ix+ALIVE)
-        ld (ix+ALIVE),0
         ld hl,powers
         ld de,twings
         cp 2
@@ -815,6 +872,8 @@ pickup: ld ix,item
         set 3,(hl)
         jr .tell
 .vial:  ld de,ttank
+        ld a,SIP
+        ld (fest),a
         ld a,(maxhp)            ; 5 to 10; an old code may bring more
         cp 10
         adc a,0

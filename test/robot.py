@@ -191,7 +191,7 @@ class Walker:
         room = g.b('where')
         s.f('')
         for _ in range(20):
-            while g.b('stun') or g.b('freeze'):
+            while g.b('stun') or (g.b('freeze') or g.b('fest')):
                 s.f('')
             if g.b('where') != room: break  # a blow took her there
             p = Plan(g)
@@ -206,7 +206,7 @@ class Walker:
                 st = p.tick(st, d, j, j and not old)
                 old = j
                 if g.b('where') != room: break
-                if g.b('stun') or g.b('freeze'): break
+                if g.b('stun') or (g.b('freeze') or g.b('fest')): break
                 assert st == s.state(), ('plan and game differ', name, g.pos, st, s.state())
             else:
                 break
@@ -222,7 +222,7 @@ class Walker:
         r = g.b('where')
         n = 0
         while g.b('where') == r and g.b('flee') == 1:
-            if g.b('stun') or g.b('freeze'):
+            if g.b('stun') or (g.b('freeze') or g.b('fest')):
                 s.f('')
                 continue
             path = Plan(g).find(s.state(), goal, 40000)

@@ -193,7 +193,7 @@ class Player:
         D = sum(s.died.values())
         path = []
         while g.b('where') == r and sum(s.died.values()) == D:
-            if g.b('stun') or g.b('freeze'):
+            if g.b('stun') or g.b('freeze') or g.b('fest'):
                 s.f('')
                 path = []
                 continue
@@ -251,7 +251,7 @@ class Player:
                 s.f(s.keys(d, j))
                 st = p.tick(st, d, j, j and not old)
                 old = j
-                if g.b('where') != r or g.b('stun') or g.b('freeze'):
+                if g.b('where') != r or g.b('stun') or g.b('freeze') or g.b('fest'):
                     path = []
                     break
             else:

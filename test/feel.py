@@ -236,12 +236,17 @@ def same(w, n, frames=500):
         # what is found or lit would change the plan
         alone(g)
         g.put('item', 0)
-        g.put('places', 0)
+        for v in range(3):
+            g.put('places', 0, 4 * v)
         if g.b('where') != n:
             visit(w, n)
             new = True
         if new:
             w.f('')
+            for v in ('item', 'fest', 'mend'):
+                g.put(v, 0)
+            for v in range(3):
+                g.put('places', 0, 4 * v)
             p = Plan(g)
             st = w.state()
             new = False

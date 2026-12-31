@@ -215,9 +215,12 @@ morning:
         ld b,16
         call print
         call hour
+        push af
         ld de,3<<8|8
         ld b,16
         call c,print
+        pop af
+        call medal
 .key:   halt
         call input
         ld a,(press)

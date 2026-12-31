@@ -511,15 +511,13 @@ ask:    ld a,8
         ld (said),a
         ld (spoken),a
         ld (oops),a
+        ld (fails),a
         dec a
         ld (lit),a
         ld a,(dark)
         ld (unlit),a
-        ld hl,WHAT
-        ld bc,QUEST<<8|13
-        call picto
         ld hl,lantern
-        ld b,HERS
+        ld bc,HERS<<8|13
         call picto
         call asking.lamp
         ld b,QUEST
@@ -533,7 +531,13 @@ HERS    EQU ASKY-2
 WHAT    EQU $3DF8               ; ?
 
 ; The words on row B in colour E.
-slots:  ld hl,.at
+slots:  ld a,b
+        cp QUEST
+        jr nz,.write
+        ld a,(fails)
+        cp 2
+        ret c
+.write: ld hl,.at
 .next:  ld c,(hl)
         inc c
         dec c
@@ -541,7 +545,11 @@ slots:  ld hl,.at
         inc hl
         call tint
         jr .next
-.none:  ld e,$09
+.none:  ld e,$01
+        ld a,(fails)
+        cp 2
+        jr c,slots
+        ld e,$09
         jr slots
 .at:    db 15,17,19,20,21,22,0
 
@@ -626,6 +634,9 @@ asking: ld hl,oops
         ld a,b
         cp ASKY+2
         jr nz,.cell
+        ld a,(fails)            ; its words are written only for who needs it
+        cp 2
+        jr c,.sing
         ld bc,QUEST<<8|13
         call tint
         ld a,(spoken)
@@ -633,6 +644,7 @@ asking: ld hl,oops
         or a
         ld e,$76
         call nz,tint
+.sing:
         ld a,(spoken)           ; and its note, or none
         or a
         ld hl,T_HUSH
@@ -724,7 +736,9 @@ asking: ld hl,oops
         ret nc
         jr .mark
 ; That is not it. Low, and red, and she may begin again.
-.wrong: xor a
+.wrong: ld hl,fails
+        inc (hl)
+        xor a
         ld (said),a
         dec a
         ld (lit),a
@@ -763,6 +777,12 @@ asking: ld hl,oops
         ld (said),a
         ld b,HERS
         call slots.none
+        ld a,(fails)
+        cp 2
+        jr c,.told
+        ld hl,WHAT
+        ld bc,QUEST<<8|13
+        call picto
         ld a,(named)
         ld hl,soon
         or (hl)
@@ -1163,6 +1183,122 @@ chance: push hl
         pop hl
         ret
 
+; Something is found. All is dark but her and what she holds up; then the light goes out
+; from her in rings, and the room has its colours again. Nothing moves meanwhile.
+party:  ld a,(mend)
+        or a
+        jp nz,heal
+        ld a,(clock)
+        rra
+        jr c,.ring
+        ld hl,paces
+        ld a,(hl)
+        inc (hl)
+        or a
+        jr z,.dark
+        cp 24                   ; the great chord
+        jr z,.burst
+        cp 36
+        jr z,.burst
+        cp 47
+        call z,.light
+.count: ld hl,fest
+        dec (hl)
+        jr z,.over
+.ring:  ld a,(bangs)
+        or a
+        jp nz,bang.on
+        ret
+.burst: ld a,1
+        ld (bangs),a
+        jr .count
+.dark:  call here1
+        ld a,S_AIMU
+        ld (hero+SPR),a
+        call status
+        ld hl,$5800
+        ld de,$5801
+        ld bc,703
+        ld (hl),1
+        ldir
+        jr .count
+.light: ld hl,ABASE
+        ld de,$5800
+        ld bc,704
+        ldir
+        ret
+.over:  call .light
+        ld ix,item              ; it is hers
+        ld a,(ix+ALIVE)
+        or a
+        ld a,(ix+LIFE)
+        call nz,marked
+        jr z,$+6
+        ld (ix+ALIVE),0
+        ld a,1                  ; and the tune of the zone
+        ld (fanfare),a
+        jp heal.end
+; The rings are around her.
+here1:  ld a,(hero+X)
+        add a,12
+        rrca
+        rrca
+        rrca
+        and 31
+        ld (bx),a
+        ld a,(hero+Y)
+        add a,14
+        rrca
+        rrca
+        rrca
+        and 31
+        ld (by),a
+        ret
+
+; A lamp to come back to gives her life again, a flame at a time.
+heal:   ld hl,paces
+        ld a,(hl)
+        inc (hl)
+        or a
+        jr nz,.on
+        call here1
+        jr .shine
+.on:    cp 6
+        jp c,party.ring
+        ld (hl),1
+        ld hl,(hp)              ; and maxhp
+        ld a,l
+        cp h
+        jr nc,.full
+        inc a
+        ld (hp),a
+        call lives
+        ld hl,sfxfill
+        call sound
+        jp party.ring
+.full:  ld hl,mend
+        bit 1,(hl)
+        jr nz,.done
+        ld (hl),2
+        ld hl,sfxitem
+        call sound
+.shine: ld a,(bangs)
+        or a
+        jp nz,party.ring
+        inc a
+        ld (bangs),a
+        jp party.ring
+.done:  ld a,(bangs)
+        or a
+        jp nz,party.ring
+.end:   xor a
+        ld (paces),a
+        ld (bangs),a
+        ld (mend),a
+        ld (fest),a
+        out ($FE),a
+        ret
+
 ; Now here, now there, a ring of light. Sooner and sooner. It hurts nobody.
 bang:  ld a,(bangs)
         or a
@@ -1284,6 +1420,9 @@ ring:   push af
         ld a,(hl)
         cp b
         jr z,.ours
+        dec a                   ; the dark of party
+        jr z,.ours
+        inc a
         and $38                 ; light from before
         jr z,.no
 .ours:  ld a,c
@@ -2085,6 +2224,8 @@ flood:  db 0                    ; the first row under the sea. These two togethe
 lull:   db 0                    ; frames of the verse, or of the sea
 said:   db 0                    ; how much of it she has said
 brim:   db 0                    ; the row where the sea stands, 0 none
+paces:  db 0                    ; of party and heal
+fails:  db 0                    ; twice wrong, and it is written what is asked
 spoken: db 0                    ; the word it says, 0 none
 oops:   db 0                    ; frames her mistake is still seen
 lit:    db 0                    ; frames her lamp has burnt

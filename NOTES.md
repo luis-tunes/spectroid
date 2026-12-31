@@ -612,6 +612,8 @@ and in THE LANTERN she puts out the only light left. No danger, no clock.
 - Signs show the way back to the counterweight, and from WEIGHT HOUSE to THE LANTERN. The
   last row says it too. hints in world.py may have several lines, and None for the mark
   that ends them: 63, which nothing may set.
+- It was too plain then: he was told everything. Now only the notes and the light ask, and
+  what she says is written. What is asked is written after two mistakes.
 - The sounds are tunes of one word: utter in events.asm.
 - She walks back to the counterweight and holds up, as ever. The sea lifts it at half its
   pace, from THE BOTTOM to WEIGHT HOUSE without a stop: climb in world.py, a room or two a zone.
@@ -624,6 +626,16 @@ and in THE LANTERN she puts out the only light left. No danger, no clock.
 - From WEIGHT HOUSE she walks. In THE LANTERN she may put out her lamp wherever she stands.
 - Four of the five keepers are seen on the way up, yellow if she lit them.
 - rise is a mark, so a code brings it back.
+
+FEASTS
+
+- Something found stops the world: party, in events.asm, run by think while fest is not 0.
+  All goes dull but her and what she holds up; at the great chord the light goes out from
+  her in rings and brings the colours back. FEAST is half the frames of the tune, SIP the
+  shorter one of a vial.
+- A lamp to come back to stops it too: a ring, a flame of life every six frames, a ring.
+- The morning tells the night and its medal: gold under 10 minutes, silver under 20,
+  bronze under 30. The clock is not in a code, so who came by one has no time and no medal.
 
 KEEPERS
 

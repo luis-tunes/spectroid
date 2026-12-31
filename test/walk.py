@@ -13,6 +13,8 @@ def gifts(w):
         g.call('things')
         assert g.b('item') == k
         [w.f('') for _ in range(3)]
+        while g.b('fest'):
+            w.f('')
         assert g.b('powers') & bit and not g.b('item'), ('not given', k)
     print('sail and snuff are there to take')
 
@@ -301,6 +303,52 @@ def night(w):
     [w.f('') for _ in range(300)]
     assert told() == was and not g.b('named'), 'it tells what it does not know'
     print('the night is told:', was.strip())
+
+def medals(w):
+    """Gold under ten minutes, silver under twenty, bronze under thirty, and none for who came by a code."""
+    g = w.g
+    for code, night, want in ((0, (9, 5, 9, 0, 0, 0), 'GOLD  MEDAL'), (0, (0, 0, 0, 1, 0, 0), 'SILVER  MEDAL'),
+                              (0, (9, 5, 9, 2, 0, 0), 'BRONZE  MEDAL'), (0, (0, 0, 0, 3, 0, 0), 'MEDALS: UNDER 30'),
+                              (0, (0, 0, 0, 0, 1, 0), 'MEDALS: UNDER 30'), (1, (0, ) * 6, 'NO TIME: BY CODE')):
+        g.put('coded', code)
+        for i, v in enumerate(night):
+            g.put('digits', v, i)
+        g.r[1] = 0 if code else 1  # carry, as hour gives it
+        g.call('medal')
+        assert text(g, 5, 8, 16).strip() == want, (night, text(g, 5, 8, 16))
+    print('the medals are given')
+
+def feasts(w):
+    """The world waits while she holds up what she found; a lamp fills her life a flame at a time."""
+    g = w.g
+    g.visit(room('GREAT COG'), 60, 116)
+    w.f('')
+    x, y = g.b('item', 3), g.b('item', 5) - 8
+    g.visit(room('GREAT COG'), x, y)
+    n = 0
+    while not g.b('fest'):
+        w.f('')
+        n += 1
+        assert n < 60
+    at = g.pos
+    n = 0
+    while g.b('fest'):
+        w.f('O')
+        n += 1
+        assert g.pos == at and n < 200
+    w.f('')
+    assert 90 < n and not g.b('item') and g.b('maxhp') == 6
+    base = [g.m[sym['ABASE'] + i] for i in range(704)]
+    assert sum(g.m[0x5800 + i] != b for i, b in enumerate(base)) < 60, 'the dark stays'
+    w.god = False
+    g.put('hp', 1)
+    g.visit(room("KEEPER'S HOUSE"), 40, 116)
+    seen = [1]
+    for i in range(120):
+        w.f('')
+        if g.b('hp') != seen[-1]: seen.append(g.b('hp'))
+    assert seen == [1, 2, 3, 4, 5, 6] and not g.b('fest') and g.b('camp') == room("KEEPER'S HOUSE") + 1, seen
+    print('found things are held up, lamps heal', n)
 
 def death(w):
     """Without the safety net: the hero can die, and starts the room again."""
@@ -743,14 +791,14 @@ def lamps(w):
     assert g.b('marks', 6) & 8 and g.m[cell] == 0 and lit(x + 48, y), 'a shot does not light it'
     x = g.b('hero', 3) & 0xF8
     put(9, x, y)
-    [w.f('') for _ in range(40)]
+    [w.f('') for _ in range(90)]
     assert g.b('camp') == g.b('where') + 1 and lit(x, y), 'the lamp does not save'
     old, w.god = w.god, False
     g.put('hp', 1)
     [w.f('') for _ in range(9)]
     assert g.b('hp') == 1, 'a lamp mends more than once a visit'
     g.call('things')
-    [w.f('') for _ in range(9)]
+    [w.f('') for _ in range(60)]
     assert g.b('hp') == g.b('maxhp'), 'a lamp does not mend who comes back'
     w.god = old
     here = g.b('where')
@@ -770,7 +818,7 @@ def lamps(w):
     old = [g.m[sym['ABASE'] + i] for i in range(704)]
     g.m[sym['hero'] + 3] = X * 8 - 8
     g.m[sym['hero'] + 5] = Y * 8 - 8
-    [w.f('') for _ in range(60)]
+    [w.f('') for _ in range(310)]
     for i, c in enumerate(''.join(art)):
         assert g.m[sym['ABASE'] + i] == (0x46 if g.m[sym['CELL'] + i] == 0 and old[i] != 0x47
                                          else old[i]), ('the lantern', i % 32, i // 32)
@@ -2071,6 +2119,6 @@ if __name__ == '__main__':
         p.map(part, ('play', 'death', 'aims', 'tunes', 'light', 'feel', 'edges', 'marks',
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
-                     'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints', 'life',
+                     'walls', 'hollow', 'night', 'medals', 'feasts', 'faults', 'ghosts', 'hints', 'life',
                      'story', 'pages', 'wardens', 'leave', 'lairs'), 1)
     print('ok')

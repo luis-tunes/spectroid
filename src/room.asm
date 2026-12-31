@@ -728,6 +728,11 @@ touch:  ld a,(spot)             ; none in most rooms
         jr z,.save
         call happen
         call answer
+        ld a,(where)            ; the great lamp gives her the shot
+        cp GREAT
+        ld a,FEAST
+        jr nz,$+5
+        ld (fest),a
         ld de,tshoot            ; now she can
         ld hl,tell
         jp afar
@@ -738,9 +743,7 @@ touch:  ld a,(spot)             ; none in most rooms
         ld a,(maxhp)
         ld hl,hp
         cp (hl)
-        ld (hl),a
-        ld hl,sfxitem
-        call nz,sound
+        call nz,.heal
         ld hl,where
         ld a,(camp)
         dec a
@@ -756,11 +759,15 @@ touch:  ld a,(spot)             ; none in most rooms
         ld b,(iy+1)
         ld c,(iy+2)
         call blaze
-        ld hl,sfxitem
-        call sound
+        call .heal
         ld de,tlamp
         ld hl,tell
         jp afar
+
+.heal:  ld a,1
+        ld (fest),a
+        ld (mend),a
+        ret
 
 ; Remove every cell of kind A from CELL, ABASE and BG.
 clear:  ld (.kind),a

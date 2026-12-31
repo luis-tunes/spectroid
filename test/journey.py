@@ -22,7 +22,7 @@ def journey(w, show=lambda: None):
     w.side('S', 'lantern')
     w.side('W', 'stair down')
     w.near(98, 'under the small lamp')
-    while g.b('freeze'):
+    while g.b('freeze') or g.b('fest'):
         w.f('')
     for i in range(60):
         w.f('P' if i % 20 == 0 else 'W_' if i % 20 == 9 else 'W')
@@ -171,11 +171,8 @@ def answer(w):
     hers = sym['ASKY'] - 2
     f(60)
     assert g.b('flee') == 8
-    was = set()
-    for _ in range(260):
-        f(1)
-        was.add(tuple(i == 0x76 for i in ink(asks)))
-    assert was >= {tuple(k < n for k in range(6)) for n in (1, 2, 6)}, ('it does not say', was)
+    f(260)
+    assert 0x76 not in ink(asks), 'it is written before she needs it'
 
     def say(l):
         if not g.b('dark'): f(1, 'F')
@@ -192,7 +189,13 @@ def answer(w):
     say((14, 14, 14))
     assert ink(hers) == [0x52] * 6, 'too short, and nothing shows it'
     f(60)
+    f(150)
     assert ink(hers) == [9] * 6
+    was = set()
+    for _ in range(260):
+        f(1)
+        was.add(tuple(i == 0x76 for i in ink(asks)))
+    assert was >= {tuple(k < n for k in range(6)) for n in (1, 2, 6)}, ('it does not say', was)
     talk = ' '.join(heard)
     assert '' not in heard, 'music in the talk'
     assert 'ASK1 HUSH ASK2 HUSH ASK3 HUSH' in talk and 'SAY1 HUSH SAY2 WRONG' in talk, talk
