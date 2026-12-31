@@ -546,26 +546,30 @@ light:  ld c,a
         jp setbank
 .there: jp (hl)
 
-; Turn IX, centred on BC, into an explosion; a spent beam only sparks.
+; Turn IX, centred on BC, into an explosion; a spent flame only a star. Both stand
+; on whole columns, so they have one shift.
 burst:  ld a,(ix+ALIVE)
         dec a
-        jr nz,blast
-        ld (ix+ALIVE),9
-        ld (ix+TIME),4
-        ld (ix+INK),$47
-        ld (ix+SPR),S_SPARK
         ld hl,sfxtap            ; not heard over what it hit
-        jp sound
-blast:  ld a,b
-        sub 12
+        ld de,$0805
+        ld a,S_HIT0
+        jr z,blast.put
+blast:  ld hl,sfxburn
+        ld de,$0C0C
+        ld a,S_BOOM0
+.put:   ld (ix+SPR),a
+        ld (ix+TIME),e
+        ld a,b
+        sub 8
         jr nc,$+3
         xor a
-        cp 230
+        and $F8
+        cp 224                  ; four columns are put back, so four must fit
         jr c,$+4
-        ld a,230
+        ld a,224
         ld (ix+X),a
         ld a,c
-        sub 12
+        sub d
         jr nc,$+3
         xor a
         cp 152
@@ -573,27 +577,23 @@ blast:  ld a,b
         ld a,152
         ld (ix+Y),a
         ld (ix+ALIVE),9
-        ld (ix+TIME),12
         ld (ix+INK),$47
-        ld (ix+SPR),S_BOOM0
-        ld hl,sfxburn
         jp sound
 boom:   dec (ix+TIME)
         ld a,(ix+TIME)
         jr nz,.on
         ld (ix+ALIVE),0
         ret
-.on:    bit 7,(ix+LIFE)
-        cp 8
-        ld b,$46
-        ld c,S_BOOM1
-        jr z,.set
-        cp 4
+.on:    ld b,$46                ; white, yellow, and red at the end
+        cp 9
+        jr z,.next
+        cp 6
+        jr z,.next
+        cp 3
         ret nz
         ld b,$42
-        ld c,S_BOOM2
-.set:   ld (ix+INK),b
-        ld (ix+SPR),c
+.next:  ld (ix+INK),b
+        inc (ix+SPR)
         ret
 
 ; Carry if points BC and DE are closer than H by L.

@@ -1352,7 +1352,8 @@ def shapes(w):
             for x in (0, 98, 100, 102, 104):
                 if x & 7 and k in ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt',
                                    'spin0', 'spin1', 'dust0', 'dust1', 'dust2', 'sing', 'urch0',
-                                   'urch1', 'bell0', 'bell1'):
+                                   'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3',
+                                   'hit0', 'hit1'):
                     continue
                 if k in TURN:  # the left is the right in a mirror, steps and all
                     V, M = TURN[k]((-x if left else x) >> 1 & 3)

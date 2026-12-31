@@ -41,7 +41,7 @@ trigger:
         ld (charge),a
         ld (iy+ALIVE),4
         ld (iy+INK),$46
-.more:  ld e,S_SHOT0
+.more:  ld e,S_SPARK
         ld hl,charge
         ld a,(hl)
         cp 40
@@ -391,16 +391,36 @@ fly:    ld a,(ix+ALIVE)
         jr .gone
 .flame: dec (ix+TIME)
         jr z,.gone
-        ld a,(ix+TIME)          ; two frames of glare, then the flame
+        ld a,(ix+TIME)          ; two frames of glare, then a dart
         cp 57
-        jr nz,$+6
-        ld (ix+SPR),S_SHOT0
+        call z,.dart
+        ld a,(ix+TIME)          ; yellow and white in turn
+        rra
+        and 1
+        or $46
+        ld (ix+INK),a
         call .move
         call stops
         jp nz,burst
 .free:  call target
         ret nc
         jp burst
+; The dart that lies the way it flies.
+.dart:  ld a,(ix+VY+1)
+        or a
+        ld e,S_DART0
+        jr z,.lay
+        inc e
+        ld d,a
+        ld a,(ix+VX+1)
+        or a
+        jr z,.lay
+        inc e
+        xor d
+        jp p,.lay
+        inc e
+.lay:   ld (ix+SPR),e
+        ret
 ; Move, and see what is there: A and BC. Or leave the room, and the caller.
 .move:  ld c,247                ; small, so it can reach the door
         call move.until

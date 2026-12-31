@@ -31,9 +31,9 @@ f = open('data.inc', 'w')
 tab = []
 # no shifts
 STILL = ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt', 'spin0', 'spin1', 'dust0',
-         'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1')
+         'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3', 'hit0', 'hit1')
 # no mirror
-ONE = (*STILL, 'boom0', 'boom1', 'boom2', 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
+ONE = (*STILL, 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
        'drop', 'life', 'eyes', 'blind', 'flea0', 'flea1')
 # drawn often: both sides kept, to save time
 TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'shot', 'jump', 'fall', 'aimx')
@@ -95,7 +95,7 @@ f.write(f'PLAYER EQU {0xC000+a}\nNOTES EQU {notes}\nTABLE EQU {table}\n')
 for n in music.TUNES:
     f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU 7\n')
 BOSS = 32  # as in spectroid.asm
-SMALL = ('shot0', 'wave', 'orb0', 'flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1',
+SMALL = ('dart0', 'dart1', 'dart2', 'dart3', 'wave', 'orb0', 'flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1',
          'dust2', 'drop', 'life')
 # last, for the last bank is a slow one
 RARE = ('flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
@@ -113,6 +113,9 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
             tab.append((b, a, h, w | 128 | (w & 32) * 2))
 wb, a = put(np.packbits(np.vstack(WINGS), axis=1).tobytes(), (6, ))
 f.write(f'WING EQU {a}\nB_WING EQU {wb}\n')
+# these follow one another by adding one
+for k in ('dart1', 'dart2', 'dart3', 'boom1', 'boom2', 'boom3', 'hit1'):
+    assert num[k] == num[k[:-1] + str(int(k[-1]) - 1)] + 1, k
 # in the air she is 6 cells by 5: for each row which are not empty, which are hers by less
 # than two thirds, so that what is behind stays, and those
 at = []
@@ -144,7 +147,8 @@ f.write(
 # renew tells pictures apart by the low six bits of their number: whoever wears two must
 # not have them 64 apart
 for worn in ((*(k for k in A if A[k][0].shape == (28, 24)), 'idle_l'),
-             ('shot0', 'flash', 'spark', 'ember0', 'ember1', 'boom0', 'boom1', 'boom2'),
+             ('flash', 'dart0', 'dart1', 'dart2', 'dart3', 'spark', 'ember0', 'ember1', 'hit0', 'hit1',
+              'boom0', 'boom1', 'boom2', 'boom3'),
              ('dash', 'dust0', 'dust1', 'dust2')):
     low6 = {num[k] & 63 for k in worn}
     assert len(low6) == len(worn), ('two pictures look the same to renew', worn)

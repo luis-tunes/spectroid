@@ -187,41 +187,60 @@ def dots(*q, h=9):
         f.ell((12 + x, 4.5 + y), (abs(r), abs(r)), r > 0, .95 if r > 0 else 0)
     return tuple(q[:h] for q in f.out())
 
-def flare():
-    """The light that jumps from the lamp: a core and four rays."""
-    f = Fig()
-    for x, y in ((3.6, 0), (-3.6, 0), (0, 3.4), (0, -3.4)):
-        f.limb([(12, 4.5), (12 + x, 4.5 + y)], 2.2, .4, 1, .5)
-    return tuple(q[:9] for q in f.out())
+def tile(rows):
+    """A small picture written out, with a dark edge."""
+    v = np.zeros((9, 24), bool)
+    v[:, 8:16] = [[c == '#' for c in l] for l in rows.split()]
+    m = v.copy()
+    for y, x in np.argwhere(v):
+        m[max(y - 1, 0):y + 2, x - 1:x + 2] = 1
+    m[:, :8] = m[:, 16:] = 0
+    return v, m
 
-A['flash'] = flare()
-A['spark'] = dots(*((np.cos(t) * 3, np.sin(t) * 3, .75)
-                    for t in np.radians(range(20, 380, 72))))
-A['ember0'] = dots((0, 1, 2.6), (.3, -2.4, 1.0))
-A['ember1'] = dots((0, 1.4, 2.2), (-1.2, -1.2, .9), (1, -3, .6))
+# her flame: how it leaves the lamp, and a dart of light along, up, down right and up right
+A['flash'] = tile("""...##... #..##..# .##..##. .######. ##.##.## .######. .##..##. #..##..# ...##...""")
+A['dart0'] = tile("""........ ........ ..####.. .######. ######## .######. ..####.. ........ ........""")
+A['dart1'] = tile("""...##... ..####.. ..####.. .######. .######. .######. ..####.. ..####.. ...##...""")
+A['dart2'] = tile("""###..... #####... ######.. .######. .######. ..###### ...##### .....### ........""")
+A['dart3'] = tile("""........ .....### ...##### ..###### .######. .######. ######.. #####... ###.....""")
+# an ember gathers, and burns
+A['spark'] = tile("""#......# ........ ...##... ..#..#.. .#.##.#. ..#..#.. ...##... ........ #......#""")
+A['ember0'] = tile("""....#... ...#.... ...##..# .#.###.. ..####.. .######. .##..##. .##..##. ..####..""")
+A['ember1'] = tile("""...#.... ....#... #..##... ..###.#. ..####.. .######. .##..##. .##..##. ..####..""")
 A['dust0'] = dots((-1, 3.2, 2.5), (2.2, 3.4, 1.3))
 A['dust1'] = dots((-2.4, 1.2, 1.3), (0, 2.8, 1.2), (2.5, .4, 1.1))
 A['dust2'] = dots((-2.6, -1.4, .7), (.4, .6, .7), (2.7, -2.4, .6))
-A['shot0'] = ball(2.6)
 A['life'] = dots((0, 1.2, 2.8), (.5, -1.4, 1.7), (.7, -3.3, .8))
 A['orb0'] = ball(3.4, ring=True)
 
-def burst(k):
-    f = Fig()
-    r = np.random.default_rng(3)
-    if k == 0: f.ell((12, 12), (5.5, 5.5))
-    for i in range(9):
-        t = i * .7 + r.uniform(-.2, .2)
-        d = (3.5, 7, 10)[k] * r.uniform(.8, 1.05)
-        s = (2.8, 2.6, 1.3)[k] * r.uniform(.8, 1.1)
-        c = (12 + np.cos(t) * d, 12 + np.sin(t) * d)
-        f.ell(c, (s, s))
-        if k == 1:
-            f.ell((12 + np.cos(t) * (d - 1), 12 + np.sin(t) * (d - 1)), (s * .6, s * .6), 0, 0)
-    return tuple(q[:24] for q in f.out())
+def burst(k, h=24):
+    """What fire does, picture by picture: a star, a crown of tongues, the crown torn, motes."""
+    y, x = np.mgrid[0:h, 0:24] + .5
+    x, y = x - 12, y - h / 2
+    r = np.hypot(x, y)
+    a = np.arctan2(y, x)
+    t = np.abs((a * 4 / np.pi + .5) % 1 - .5) * 2  # 0 on each of eight rays, 1 between
+    odd = np.round(a * 4 / np.pi) % 2
+    if h < 24:  # a flame that hits: a thin star, then its points alone
+        v = r < 1.5 + (6.4 - 2.4 * odd) * (1 - t)**2
+        if k: v = (t * r < 1.6) & (r > 5.2 - odd) & (r < 7.8 - odd)
+    else:
+        v = [
+            r < 5 + (6 - 2 * odd) * (1 - t)**1.5,
+            (r < 7.5 + 4 * (1 - t)) & (r > 4 + 2.5 * (1 - t)),
+            (r < 11.9 - odd) & (r > 7.2 + 3.4 * t) & (t < .72),
+            (t * r < 1.7) & (r > 10.2 - 2 * odd) & (r < 12 - 2 * odd)][k]
+    m = v.copy()
+    m[1:] |= v[:-1]
+    m[:-1] |= v[1:]
+    m[:, 1:] |= v[:, :-1]
+    m[:, :-1] |= v[:, 1:]
+    return v, m
 
-for k in range(3):
+for k in range(4):
     A[f'boom{k}'] = burst(k)
+for k in range(2):
+    A[f'hit{k}'] = burst(k, 16)
 
 def item(kind):
     f = Fig()

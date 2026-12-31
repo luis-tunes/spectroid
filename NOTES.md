@@ -703,7 +703,10 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
   Lit halfway, it burns one way and then the other. Creatures do not cross it.
 - SNUFF is powers bit 3. Its item is u in world.py, kind 59 in memory, an eye that
   closed. Taking it sets the mark snuff, which wakes the statue at the cliff.
-- A flame leaves as a glare for two frames and ends as a white spark. All fire
+- A flame leaves as a glare for two frames and flies as a dart that lies the way it goes,
+  dart0 to dart3, white and yellow in turn. It ends as a star, hit0 and hit1; an ember, and
+  who falls, as a star, a crown, the crown torn, and motes, boom0 to boom3. These stand on
+  whole columns, one shift each: 1536 bytes less, and up to four dots off, which nobody sees. All fire
   that is an ember's flickers between two pictures: in the lamp when ready, in
   the air, lying, on a wick. orb0 is for what foes throw, never hers.
 - The eight pictures of the rocket are gone, 1152 bytes.
