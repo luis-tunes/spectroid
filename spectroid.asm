@@ -442,6 +442,11 @@ plinth: ld ix,foe0
         cp STATUE
         jr nz,.no
         ld (ix+INK),$05         ; dim: it does no harm
+        bit 0,(ix+X)            ; a keeper with its light again
+        jr z,.dim
+        res 0,(ix+X)
+        ld (ix+INK),$46
+.dim:
         call draw
         call colour.box
         ld a,h
@@ -954,7 +959,10 @@ things: ld hl,0                 ; nobody is dazed here
         xor 128
         rla
         jr nc,.next
-        inc hl                  ; not now
+.not:   ld a,(hl)               ; not now
+        inc hl
+        cp 64
+        jr nc,.not
         inc hl
         inc hl
         jr .next

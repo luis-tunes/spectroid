@@ -241,6 +241,16 @@ def journey(w,show=lambda:None):
     w.near(100,'the last light'); w.f('F'); w.f(''); assert g.b('over')==3,'it still burns'; n=0
     while g.b('over')==3: w.f(''); n+=1; assert n<400
     print('the light is out',w.n)
+def keepers(w):
+    """Her touch lights a keeper, and it burns ever after. The one at the cliff is not there before the snuff."""
+    g=w.g; put=lambda n,v: (k:=sym['M_'+n.upper()],g.put('marks',g.b('marks',k>>3)&~(1<<(k&7))|v<<(k&7),k>>3)); found=0; put('snuff',0)
+    g.visit(0,200,116); w.f(''); assert not g.b('places'),'too soon'; put('snuff',1); w.god=True
+    for n,(_,_,art) in enumerate(world.rooms):
+        for y,r in enumerate(art):
+            if 'g' not in r: continue
+            x=r.index('g'); lit=lambda:sum(g.m[sym['ABASE']+(y+j)*32+x+i]==0x46 for j in(0,1) for i in(0,1)); g.visit(n,x*8-8&254,y*8-12); assert lit()==0 and not g.mark(f'k{n}')
+            [w.f('') for _ in range(60)]; assert g.mark(f'k{n}') and lit()==4,('it stays cold',n,lit()); g.visit(n,100,100); w.f(''); assert lit()==4 and 10 not in [g.b('places',4*i) for i in range(3)],('it went cold',n,lit()); found+=1
+    assert found==5; print(found,'keepers light again')
 def throw(w,k=''):
     """Hold until the ember is ready, and let go."""
     for _ in range(22): w.f(k+'A')
@@ -863,6 +873,7 @@ def part(k):
     elif k=='heart': heart(w)
     elif k=='shade': shade(w)
     elif k=='gifts': gifts(w)
+    elif k=='keepers': keepers(w)
     elif k=='walls': walls(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
@@ -877,5 +888,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','walls','faults'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','keepers','walls','faults'),1)
     print('ok')

@@ -469,6 +469,11 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
   flat floor at row 18, and black behind.
 - make bell builds bell.tap, that room alone, and plays it five ways.
 
+KEEPERS
+
+- A keeper, letter g, is lit by her touch: mark k and its room. It is yellow from then on.
+  The one at THE CLIFF comes with SNUFF. They are marks, so a code brings them back.
+
 THE WAY OUT
 
 After the first meeting: THE LENS, WICKWORKS, THE ROPE, COUNTERWEIGHT, and a jump

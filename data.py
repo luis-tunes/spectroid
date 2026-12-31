@@ -71,6 +71,10 @@ for n in range(len(world.rooms)):
             if c in kinds:
                 if c in 'wrdtvu': th+=need('!snuff' if c=='u' else f'!{c}{n}')      # an item, until it is taken
                 elif (n,c) in world.when: th+=need(world.when[n,c])
+                if c=='g':
+                    if (n,c) in world.when: th=th[:-1]
+                    a=need(world.when[n,c]) if (n,c) in world.when else b''; k=f'k{n}'
+                    th+=a+need(k)+bytes((kinds[c],x*8+1,y*8))+a+need('!'+k)+bytes((kinds['m'],x*8,y*8))+a+need('!'+k)
                 px=x*8+(c in 'mh' or c=='y' and n in world.whole)        # bit 0: it lights the whole scene
                 if c in 'my': m=world.gives[n,c]; th+=need(m)+bytes((LIT,px,y*8))+need('!'+m)
                 th+=bytes((kinds[c],px,y*8))
