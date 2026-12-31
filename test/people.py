@@ -7,8 +7,8 @@ import sys, random
 from collections import Counter, deque
 from multiprocessing import Pool
 import world
-import walk
-from walk import Plan, s16, sym
+import journey
+from robot import Plan, s16, sym
 from game import Game
 # frames late, slips a hundred choices, how far ahead, detours a room, pulses between shots
 # best is a machine: what hurts it nobody can avoid
@@ -492,7 +492,7 @@ class Player:
             s.f(d)
 
     def careful(s, keys, m, now):
-        """A careful player of walk.py, who sees late, but knows what is in now as it is."""
+        """A careful player of journey.py, who sees late, but knows what is in now as it is."""
         g = s.g
         r = g.b('where')
         D = sum(s.died.values())
@@ -540,13 +540,13 @@ class Player:
     HERS = ('hero', 'air', 'face', 'beat', 'dark', 'charge')  # her own, and the tune one hears
 
     def do_choir(s):
-        s.careful(lambda w: walk.choir(w, '_'), 'choir', s.HERS)
+        s.careful(lambda w: journey.choir(w, '_'), 'choir', s.HERS)
 
     def do_falena2(s):
-        s.careful(lambda w: walk.lure(w, True), 'falena2', s.HERS)
+        s.careful(lambda w: journey.lure(w, True), 'falena2', s.HERS)
 
     def do_first(s):
-        s.careful(lambda w: walk.climb(w, True), 'first', s.HERS)
+        s.careful(lambda w: journey.climb(w, True), 'first', s.HERS)
 
 def one(a):
     s = Player(*a)

@@ -2,7 +2,7 @@
 # what must never happen.   make fuzz A="seconds seed"
 import random, sys, time
 from multiprocessing import Pool
-from walk import *
+from journey import *
 
 SPRITES = [sym['hero'] + o * sym['OBJ'] for o in range(14)]
 

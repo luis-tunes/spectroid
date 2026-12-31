@@ -3,7 +3,7 @@
 #   make wayout            all at once
 #   make wayout A=film       flee.mp4, picture and sound
 import sys
-from walk import *
+from journey import *
 
 LAST = world.flight[1]
 START = world.flight[0]

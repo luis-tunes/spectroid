@@ -4,7 +4,7 @@
 import os, sys
 
 os.environ['GAME'] = 'nadir'
-from walk import *
+from journey import *
 
 FRAME = 70908
 

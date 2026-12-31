@@ -6,7 +6,7 @@
 import sys, time, gc, numpy as np
 from multiprocessing import Pool
 import world, check
-from walk import Plan, LEAP
+from robot import Plan, LEAP
 
 POWER = {'w': 'wings', 'r': 'ember', 'd': 'gleam', 'v': 'sail', 'u': 'snuff', 'C': 'choir'}
 

@@ -1,6 +1,6 @@
 # Where the frame goes: plays the journey, and times each part.
 import io, contextlib
-from walk import *
+from journey import *
 
 FRAME = 70908
 

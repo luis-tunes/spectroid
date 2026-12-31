@@ -1,6 +1,6 @@
 # Measures how the hero moves, on the real tape, and holds it to numbers.
 import random, world
-from walk import *
+from journey import *
 
 def alone(g):
     for o in ('foe0', 'foe1', 'foe2', 'foe3', 'orb0', 'orb1', 'orb2'):

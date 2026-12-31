@@ -1,6 +1,6 @@
 # Films a whole game, picture and sound exactly as the machine makes them.
 import subprocess
-from walk import *
+from journey import *
 from ay import render, save
 
 class Rec(Port):

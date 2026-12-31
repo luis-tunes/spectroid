@@ -1,6 +1,6 @@
 # What fills each bank, and what is left. Reads what data.py and the assembler wrote.
 import re, world
-from walk import sym
+from game import sym
 
 t = open('data.inc').read() + '\n' + open('rooms.inc').read()
 eq = {n: int(v)

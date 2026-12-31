@@ -5,7 +5,7 @@
 import os, sys
 
 os.environ['GAME'] = 'bell'
-from walk import *
+from journey import *
 
 FRAME = 70908
 
