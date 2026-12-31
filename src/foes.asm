@@ -81,83 +81,18 @@ peep:   ld a,(cool)
 .look:  call recolour
         jp dim.show
 
-acts:   dw lamp,crawler,0,0,0,0,0,stands,moth,walker,spider,wheel,0
+acts:   dw 0,0,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
         dw drip,bellows,stove
         dw glare,blind,0,flea,echo
 ; by kind, from 6: what an ember takes, and a flame
-weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11,0
+weak:   db 0,0,0,0,0,0,0,0,0,$41,$31,$11,0
         db $21,$30,$21
         db 0,$30,$01
         db $11,$21,0,$21,$30
 KINDS   EQU $-weak+6
 
 stands: ld a,$05                ; dim: it does no harm
-        ret
-
-; Lamps drift on a wave, look at you, and spit in the deeper rooms.
-lamp:   inc (ix+TIME)
-        ld a,(ix+TIME)
-        and 63
-        ld l,a
-        ld h,0
-        ld de,sine
-        add hl,de
-        ld a,(hl)
-        add a,(ix+VY)
-        ld (ix+Y),a
-        ld l,(ix+2)
-        ld h,(ix+X)
-        ld e,(ix+VX)
-        ld d,(ix+VX+1)
-        add hl,de
-        ld a,h
-        cp 24
-        jr c,.turn
-        cp 208
-        jr nc,.turn
-        ld (ix+2),l
-        ld (ix+X),h
-        jr .look
-.turn:  call reverse
-.look:  ld a,(hero+X)
-        cp (ix+X)
-        ld a,S_DRON0
-        jr c,$+4
-        ld a,S_DRON0_L
-        bit 3,(ix+TIME)
-        jr z,$+4
-        add a,2
-        ld (ix+SPR),a
-        call bite
-        ld a,(spits)
-        or a
-        jr z,.done
-        ld a,(ix+TIME)
-        and 63
-        jr nz,.done
-        ld a,(ix+X)
-        add a,8
-        ld b,a
-        ld a,(ix+Y)
-        add a,4
-        ld c,a
-        call spit
-.done:  ld a,$42
-        ret
-
-; Crawlers walk until there is a wall or no floor.
-crawler:
-        inc (ix+TIME)
-        call way
-        jr z,.turn
-        call move
-        jr c,.walk
-.turn:  call reverse
-.walk:  ld a,S_CRAW0
-        call gait
-        call bite
-        ld a,$46
         ret
 
 ; A = which eighth of the bar it is: a tick, here as in the tunes.

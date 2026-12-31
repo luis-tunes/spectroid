@@ -86,13 +86,13 @@ at = [(0, 1), (1, 1), (2, 1), (3, 1), (3, 0), (2, 2), (2, 3), (3, 3), (4, 3), (2
       (4, 4), (2, 5), (2, 6), (1, 6), (0, 6), (0, 5), (1, 7), (2, 7), (0, 7), (3, 7), (4, 7),
       (4, 6), (3, 6), (5, 7), (4, 5), (5, 6), (5, 3), (5, 4), (5, 5), (6, 5), (2, 8), (3, 8),
       (4, 8), (1, 5)]
-# by theme: stone, tune, colour on the map, whether the lamps spit; then, if it
+# by theme: stone, tune, colour on the map; then, if it
 # changes, a mark and the theme whose line it follows until then
-zones = [('watch', 'watch', 0x48, 0, 'lamp', 9), ('salt', 'salt', 0x60, 1),
-         ('press', 'press', 0x50, 1), ('watch', 'watch', 0x58, 1),
-         ('pendulum', 'pendulum', 0x58, 0), ('salt', 'salt', 0x68, 0),
-         ('press', 'press', 0x50, 0), ('pitch', 'pitch', 0x60, 0),
-         ('nadir', 'sleeper', 0x08, 0), ('watch', 'wind', 0x48, 0)]
+zones = [('watch', 'watch', 0x48, 'lamp', 9), ('salt', 'salt', 0x60),
+         ('press', 'press', 0x50), ('watch', 'watch', 0x58),
+         ('pendulum', 'pendulum', 0x58), ('salt', 'salt', 0x68),
+         ('press', 'press', 0x50), ('pitch', 'pitch', 0x60),
+         ('nadir', 'sleeper', 0x08), ('watch', 'wind', 0x48)]
 # what each theme is called
 regions = [
     'THE WATCH', 'OVERGROWTH', 'THE FOUNDRY', 'THE DEEP', 'PENDULUM', 'SALT', 'THE PRESS',

@@ -1035,7 +1035,6 @@ def arms(w):
             g.put('foe0', foe[0])
             g.put('foe0', foe[1], 3)
             g.put('foe0', foe[2], 5)
-            g.put('foe0', foe[2] * (foe[0] == 6), 8)
             g.put('foe0', 1, 7)
             g.put('foe0', life, 28)
 
@@ -1055,20 +1054,20 @@ def arms(w):
     assert g.b('shot2') == 3 and y == 136 and 40 < x - X < 110, ('landed', x, y, n)
     [w.f('') for _ in range(20)]
     assert g.b('shot2') == 3
-    g.put('foe0', 7)
-    g.put('foe0', x - 30, 3)
+    g.put('foe0', 21)
+    g.put('foe0', x, 3)
     g.put('foe0', 128, 5)
     g.put('foe0', 1, 7)
     g.put('foe0', 9, 28)
     for _ in range(60):
         w.f('')
-    assert g.b('foe0', 28) == 6 and g.b('shot2') != 3, ('it does not bite', g.b('foe0', 28))
+    assert g.b('foe0', 28) == 7 and g.b('shot2') != 3, ('it does not bite', g.b('foe0', 28))
     set()
     throw(w)
     for _ in range(170):
         w.f('')
     assert g.b('shot2') == 0, 'it burns for ever'
-    set((7, X + 30, 128))
+    set((21, X + 30, 128))
     w.f('P')
     w.f('PS')
     for _ in range(14):
@@ -1088,8 +1087,7 @@ def arms(w):
         n += 1
         assert n < 70, 'it never wakes'
     assert g.b('daze', 3) == 0
-    set((6, X + 30, 100))
-    g.put('spits', 1)
+    set((19, X + 30, 128))
     w.f('F')
     w.f('')
     assert g.b('dark') and g.b('hero', 11) == 0x41
@@ -1099,7 +1097,7 @@ def arms(w):
     for _ in range(140):
         w.f('')
         assert not any(g.b(o) == 1 for o in ('orb0', 'orb1', 'orb2')), 'it sees in the dark'
-    set((7, X + 30, 128))
+    set((19, X + 30, 128))
     w.f('_')
     assert not g.b('dark') and g.b('daze', 3) and g.b('shot0') == 1 and g.b(
         'hero', 11) == 0x47, 'no flare'

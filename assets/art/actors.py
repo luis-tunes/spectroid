@@ -172,21 +172,6 @@ def sail():
 
 A['sail'] = sail()
 
-def eye(o):
-    f = Fig()
-    c = (12, 8)
-    f.ell(c, (6.4, 6.2))
-    f.ell(c, (5.2, 5.0), 0, 0)
-    f.ell((c[0] - 1.2, c[1]), (3.1, 3.1))
-    f.ell((c[0] - 1.6, c[1]), (1.3, 1.4), 0, 0)
-    for a in (-1, 1):
-        f.limb([(c[0] + 3, c[1] + a * 5), (c[0] + 7 + o, c[1] + a * (6.6 - o))], 1.0, .3)
-    f.limb([(c[0] + 6, c[1]), (c[0] + 10 - o, c[1] + o - 1)], .9, .3)
-    return tuple(q[:16] for q in f.out())
-
-A['dron0'] = eye(0)
-A['dron1'] = eye(1.6)
-
 def ball(r, h=9, ring=False):
     f = Fig()
     f.ell((12, 4.5), (r, r))
@@ -219,23 +204,6 @@ A['dust1'] = dots((-2.4, 1.2, 1.3), (0, 2.8, 1.2), (2.5, .4, 1.1))
 A['dust2'] = dots((-2.6, -1.4, .7), (.4, .6, .7), (2.7, -2.4, .6))
 A['shot0'] = ball(2.6)
 A['orb0'] = ball(3.4, ring=True)
-
-def crawl(k):
-    f = Fig()
-    q = [(6, 9.5), (10, 6.4), (14.5, 6.4), (18.5, 9.5)]
-    for i, x in enumerate((6, 10, 14, 18)):
-        o = 1.6 * np.sin(k * np.pi + i * np.pi)
-        f.limb([(x, 9.5), (x - 2.2 + o, 11.5), (x - .8 + o, 15.2)], .75, .5)
-    f.ell((12, 8.6), (7.4, 4.2))
-    for x in (8, 12, 16):
-        f.limb([(x - .6, 5.6), (x - 2.2, 1.8 - (x == 12) * 1.0)], .9, .2)
-    f.limb([(6, 9.4), (17, 9.4)], .35, .35, 0, 0)
-    f.ell((17.6, 7.8), (1.2, 1.1), 0, 0)
-    f.limb([(18.5, 10.5), (21.5, 12)], .7, .3)
-    return tuple(q[:16] for q in f.out())
-
-A['craw0'] = crawl(0)
-A['craw1'] = crawl(1)
 
 def burst(k):
     f = Fig()

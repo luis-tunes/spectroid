@@ -246,8 +246,8 @@ copy32: REPT 32
         ENDR
         ret
 
-; HL = what is known of the zone of room A: stone, colour on the map, whether
-; its lamps spit, bank and place of its tune. Last come a mark and the zone
+; HL = what is known of the zone of room A: stone, colour on the map, a spare
+; byte, bank and place of its tune. Last come a mark and the zone
 ; it is like until then.
 zoneof: ld hl,themes
         ld e,a
@@ -282,10 +282,6 @@ rock:   ld a,B_STONE
         ld a,(where)
         call zoneof
         ld b,(hl)
-        inc hl
-        inc hl
-        ld a,(hl)
-        ld (spits),a
         inc b
         ld hl,STONE-1152
         ld de,1152
@@ -850,8 +846,6 @@ things: ld hl,0                 ; nobody is dazed here
         cp BOSS
         jr c,$+5
         ld (lair),a
-        cp 7
-        jr z,.crawl
         cp STATUE
         jr z,.tall
         cp WALKER
@@ -862,12 +856,6 @@ things: ld hl,0                 ; nobody is dazed here
         ld (ix+TIME),a
         ld (ix+VY),c            ; the height it keeps
         ld (ix+Y),c
-        jr .on
-.crawl: ld (ix+LIFE),3
-        ld (ix+VX+1),1
-        ld a,c
-        sub 8
-        ld (ix+Y),a
         jr .on
 .tall:  ld (ix+LIFE),4
         ld (ix+VX+1),1

@@ -146,7 +146,7 @@ cells = {
     'Z': 11, 'N': 12, 'z': 7, '%': 13, '&': 13
 }
 kinds = {c: i + 1
-         for i, c in enumerate('swrdtlcikmy')}
+         for i, c in enumerate('swrdt__ikmy') if c != '_'}
 OPEN = 63
 LIT = 12
 kinds |= dict(v=61,
@@ -270,8 +270,8 @@ low.write('themes: db ' + ','.join(str(r[0]) for r in world.rooms) + '\n')
 low.write('zones:\n')
 [
     low.write(
-        f' db {used.index(s)},{c>>3&7|c&64},{h},B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n'
-    ) for s, t, c, h, *u in world.zones
+        f' db {used.index(s)},{c>>3&7|c&64},0,B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n'
+    ) for s, t, c, *u in world.zones
 ]
 low.write(f'SHOT EQU {mark(world.shot) if world.shot else 0}\n')
 # the map: boxes as large as fit

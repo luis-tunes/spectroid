@@ -77,7 +77,6 @@ cold:   db 0                    ; the hot air of this room does not blow yet
 ride:   db 0                    ; pixels a frame while it moves, 0 at rest
 deck:   db 0                    ; its top
 lean:   db 0                    ; how long she has asked for it
-spits:  db 0                    ; the lamps of this zone spit
 mercy:  db 0
 over:   db 0
 flee:   db 0                    ; 1 the lamps go out, 128 she falls: see events.asm
