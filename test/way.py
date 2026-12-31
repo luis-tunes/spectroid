@@ -163,7 +163,8 @@ def flood(p, seeds):
             elif c == 'H':
                 if dx < 5 and 0 <= (s0[1] >> 8) + 2 - iy < 6:
                     hit.setdefault((g, n), set()).add(i)
-            elif dx < 12 and dy < 18 or c in 'y~' and min(dx, dy, abs(dx - dy)) < 8:
+            elif dx < 12 and dy < 18 or c in 'y~' and (
+                    dy < 8 or dx < 8 and (c == '~' or iy < s0[1] >> 8)):
                 hit.setdefault((g, n), set()).add(i)
         r = rooms.get((n, dark)) or rooms.setdefault((n, dark), Room(n, p, dark))
         near = check.near(n)

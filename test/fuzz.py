@@ -116,7 +116,7 @@ def bot(r):
         if r.random() < .02: way = r.choice(('O', 'P', '', 'OP'))
         for k, p, lo, hi in (('Q', .05, 1, 40), ('_', .06, 1, 6), ('A', .01, 1, 40),
                              ('S', .01, 1, 3), ('F', .006, 1, 3), ('W', .01, 2, 40),
-                             ('D', .015, 2, 40), ('/', .01, 2, 40),
+                             ('D', .015, 2, 40),
                              ('E', .0006, 1, 2)):
             if k not in left and r.random() < p: left[k] = r.randint(lo, hi)
         if r.random() < .05:

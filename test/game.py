@@ -9,10 +9,11 @@ import world, os
 os.chdir(world.DIR)  # all it reads and writes is there
 sym = {n: int(v, 16) for n, v in re.findall(r'(\S+): EQU (\S+)', open('spectroid.sym').read())}
 # What the robot does, a letter each, and the key it presses for it: left and right,
-# Q jump, _ flame, A ember, S gleam, F the lamp, W up, D down, / up ahead, E the map
+# Q jump, _ flame, A the same key held for an ember, S gleam, which is down and jump, F the
+# lamp, W up, D down, E the map
 KEY = {
-    'O': (0xDF, 2), 'P': (0xDF, 1), 'Q': (0x7F, 4), 'A': (0xFD, 16), 'S': (0xFD, 2), 'W':
-    (0xFB, 1), 'D': (0xFD, 1), 'F': (0xFD, 8), '_': (0x7F, 1), '/': (0xFB, 2), 'E': (0xBF, 1),
+    'O': (0xDF, 2), 'P': (0xDF, 1), 'Q': (0x7F, 4), 'A': (0x7F, 1), 'W':
+    (0xFB, 1), 'D': (0xFD, 1), 'F': (0xFD, 8), '_': (0x7F, 1), 'E': (0xBF, 1),
     # the arrows, ^ with 5 6 7 8, and what the left hand does then: z jump, x flame
     '^': (0xFE, 1), '5': (0xF7, 16), '6': (0xEF, 16), '7': (0xEF, 8), '8': (0xEF, 4),
     'z': (0xFE, 2), 'x': (0xFE, 4)
@@ -51,7 +52,7 @@ class Port(PagingTracer):
             s.turn ^= port >> 8 == 0x7F
             return 0xFE if s.turn and not s.away and port >> 8 == 0x7F else 0xFF
         v = 0xFF
-        for k in s.down & KEY.keys():
+        for k in s.down & KEY.keys() | set('DQ' if 'S' in s.down else ''):
             row, bit = KEY[k]
             if not (port >> 8) & ~row & 0xFF: v &= ~bit
         if s.typed:

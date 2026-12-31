@@ -12,6 +12,18 @@ player: ld ix,hero
         ld a,(press)            ; a jump is remembered for six frames
         ld c,a
         bit 2,c
+        jr z,.keys
+        ld a,(aim)              ; down held, and jump: the gleam
+        cp 2
+        jr nz,.keys
+        ld a,(powers)
+        and 2
+        jr z,.keys
+        call aboard
+        jr z,.keys
+        res 2,c
+        set 5,c
+.keys:  bit 2,c
         jr z,$+7
         ld a,6
         ld (want),a
@@ -41,7 +53,13 @@ player: ld ix,hero
         ld hl,sfxdash
         call sound
         jp dashing
-.walk:  ld a,(pad)
+.walk:  ld a,(aim)              ; she stops to point up, but not in the air
+        rra
+        jr nc,.ways
+        ld a,(air)
+        or a
+        jr z,.free
+.ways:  ld a,(pad)
         and 3
         jr z,.free
         cp 3
@@ -321,15 +339,12 @@ player: ld ix,hero
         ld (hero+VY),hl
 .pose:  ld a,(press)
         and $88
-        ld hl,pad
-        bit 4,(hl)              ; the ember gathers
-        jr z,$+3
-        inc a
-        ld hl,shot2+ALIVE       ; or waits to be let go
-        bit 2,(hl)
-        jr z,$+3
-        inc a
-        or a
+        ld b,a
+        ld a,(pad)              ; the ember gathers
+        and 8
+        or b
+        ld hl,charge            ; or waits to be let go
+        or (hl)
         ld hl,trigger
         call nz,light
 
@@ -358,36 +373,9 @@ show:   ld b,$47
         cp 2
         jr nc,.still
         ld (hl),2
-.still: ld a,(aim)              ; the lamp up or down
-        or a
-        jr z,.ahead
-        ld c,a
-        ld a,(air)
-        or a
-        jr nz,.point
-        ld a,(stride)
-        or a
-        jr z,.point
-        bit 1,c                 ; running she carries it low as it is
-        jr nz,.ahead
-        srl a                   ; legs apart twice a round, else together
-        srl a
-        jr z,$+4
-        cp 3
-        ld a,S_AIMR0
-        jp z,.show
-        ld a,S_AIMR1
-        jp .show
-.point: call aimed
-        dec a
-        ld c,a
-        ld a,S_AIMX
-        jp z,.show
-        dec c
+.still: call aimed              ; the lamp up
         ld a,S_AIMU
-        jp z,.show
-        ld a,S_AIMD
-        jp .show
+        jp nz,.show
 .ahead: ld a,(air)
         or a
         jr z,.floor

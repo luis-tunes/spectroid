@@ -164,7 +164,7 @@ hints = [
     ("KEEPER'S HOUSE", 0, 'lamp', 'house', 'HOLD Q AND SPACE'),
     ('WEIGHT HOUSE', 0, 'WEIGHT HOUSE', 'WEIGHT LANDING', 'STEP ON THE LIFT'),
     ('WEIGHT LANDING', 8, 'snuff', 'falena2', 'FALENA HOLDS IT'),
-    ('GREAT COG', 4, 'GREAT COG', 'crust', 'BREAK IT: HOLD G'),
+    ('GREAT COG', 4, 'GREAT COG', 'crust', 'HOLD SPACE'),
     ('THE FALL', 16, 'THE FALL', 'THE BELL', 'HOT AIR: HOLD M'),
     ('NO FLOOR', 8, 'NO FLOOR', 'falena2', 'LAMP OUT: KEY F'),
     ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP', 'THEN HIDE YOURS'),

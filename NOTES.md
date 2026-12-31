@@ -14,9 +14,9 @@ DECIDED
 - Shooting only, no sword.
 - The hero is Alva, a moth: round hood, two feelers, two eyes in the dark, a short cape
   wide at the hem, and a lantern hung from its handle, never a gun on an arm.
-- The keys of most Spectrum games: O P move, Q up, A down, SPACE flame, M jump. W aims up
-  ahead, S gleam, F lamp, G ember, ENTER map. Moving
-  slants the shot. Flame and ember alike. See KEYS.
+- Eight keys, those of most Spectrum games: O P move, Q aim up, M jump, SPACE flame, F lamp,
+  A down on the counterweight, ENTER map. Held, SPACE is the ember and M the sail; A and M
+  together are the gleam. She aims ahead or up, no other way. See KEYS.
 - One still, painted screen a room. No scrolling.
 - No two rooms share a backdrop or a sky.
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
@@ -110,25 +110,28 @@ DECIDED
 
 KEYS
 
-The first person to play, on The Spectrum, found the keyboard hard, could aim down at a
-slant and not up, and was stuck on the counterweight. All three were our doing.
+There were twelve, and he who played said it was too many. A power is now something more
+that a key does, not a key more.
 
-- Standing, down slanted the lamp and up did not: it pointed straight, and only walking
-  slanted it, with no picture of it. Now W always aims up ahead, and she runs with the
-  lantern held up: aimr0 and aimr1, legs apart and together.
-- Two hands on A D W S and J K were tried, and nobody knew them: O P Q A and SPACE are
-  what a Spectrum player's fingers look for.
+- SPACE shoots as it goes down. Held for 20 frames the lantern is ready, and letting go
+  throws an ember; let go before, nothing more happens. Four frames pass before
+  anything is seen, so a tap is a flame and no more.
+- The lamp points ahead or up. The slants and down are gone, with five pictures of her:
+  3640 bytes. Pointing up she stops, for then the key says one thing; in the air
+  she goes on. From the ground nothing is out of reach that was not: way.py says so.
+- The gleam is M with A held, on the ground and in the air, and never on the
+  counterweight, where A is its own. Without the gleam it is a plain jump. A pressed
+  while M is held is nothing, so the sail never gleams.
+- O P Q A and SPACE are what a Spectrum player's fingers look for.
 - On a keyboard of bare wires three keys at the corners of a square press the fourth.
-  1.0.0 jumped with Q, and right, jump and up pressed left. ghosts in walk.py proves
-  that no handful presses another key that means something. Run it before a key is moved.
-  D would do for the ember, but A, SPACE and M press it: so it is G. S is pressed by O P
-  and A together, so with both ways held there is no gleam, and on bare wires none
-  walking with A held.
+  ghosts in walk.py proves that no handful presses another key that means something.
+  Run it before a key is moved.
 - The arrows move and aim too, for who looks for them first. They are CAPS SHIFT with 5 6 7 8,
   and while it is held the row of 6 to 0 is not a Sinclair stick. Z jumps and X shoots,
   beside CAPS SHIFT: C would have pressed 8 with X and up on bare wires, and so walked.
-- A pad on The Spectrum gives one key a button, eleven of them, and the game wants eleven.
-  README.md says which. As a joystick, with nothing set, all is as before.
+- A pad on The Spectrum gives one key a button. README.md says which. As a joystick, with
+  nothing set: up jumps, down gleams, fire is SPACE, and while it is held up aims. On the
+  counterweight up and down are its own.
 - What cannot be guessed is said, with its key: a power when it is found, the
   counterweight for as long as she stands on it, and in some rooms the thing to do, after
   the name and only until it is done. Where to go is not said. On the way out after

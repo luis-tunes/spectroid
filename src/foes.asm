@@ -265,7 +265,7 @@ toward: ld a,(hero+X)
         ret
 
 ; Carry if the lantern shines on IX: held level, that way, near enough.
-shone:  ld a,(aim)
+shone:  call aimed
         ld hl,dark
         or (hl)
         ret nz
@@ -300,8 +300,7 @@ spider: call tick
         ld hl,44<<8|176
         call near
         jr nc,.up
-        ld a,(aim)
-        and 5
+        call aimed
         jr z,.down
         ld hl,32<<8|176
         call near

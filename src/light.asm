@@ -2,7 +2,7 @@
 ; A shot is 1 a flame, 2 an ember in the air, 3 one that lies burning, 4 one that
 ; gathers in the lamp, 5 fire on a wick, 9 what is left of any.
 
-; The keys: SPACE a flame, G held and let go an ember, F the lamp itself.
+; The keys: SPACE a flame, held and let go an ember, F the lamp itself.
 trigger:
         ld a,(press)
         ld c,a
@@ -10,7 +10,7 @@ trigger:
         or a
         jr z,.lit
         ld a,c                  ; in the dark any key lights it first
-        and $98
+        and $88
         ret z
         push bc
         call rekindle
@@ -31,23 +31,22 @@ trigger:
         ret z
         ld iy,shot2             ; one ember at a time, in place of a flame
         ld a,(pad)
-        and 16
-        jp z,throw
+        and 8
+        jr z,throw
+        ld hl,charge
         ld a,(iy+ALIVE)
         cp 4
         jr z,.more
         or a
-        ret nz
-        ld (charge),a
-        ld (iy+ALIVE),4
-        ld (iy+INK),$46
-.more:  ld e,S_SPARK
-        ld hl,charge
-        ld a,(hl)
+        jr nz,throw.none
+.more:  ld a,(hl)
         cp 40
         jr z,.full
         add a,2
         ld (hl),a
+        cp 10                   ; so short is a flame and no more
+        ret c
+        ld e,S_SPARK
         cp 40
         ld hl,sfxready
         call z,sound
@@ -55,19 +54,21 @@ trigger:
 .full:  call flicker            ; it burns when it is ready
         ld e,a
 .hold:  ld (iy+SPR),e
+        ld (iy+ALIVE),4
+        ld (iy+INK),$46
         call place
         ld a,11                 ; the arm stays out, with no kick
         ld (gun),a
         ret
 
-; Let go: the ember flies, as soon as it has gathered enough.
-throw:  ld a,(iy+ALIVE)
+; Let go: the ember flies, if it has gathered enough. If not there is none.
+throw:  ld hl,charge
+        ld a,(iy+ALIVE)
         cp 4
-        ret nz
-        ld hl,charge
+        jr nz,.none
         ld a,(hl)
         cp 40
-        jp c,trigger.more
+        jr c,.lost
         ld (hl),0
         ld (iy+ALIVE),2
         ld (iy+TIME),150
@@ -80,7 +81,8 @@ throw:  ld a,(iy+ALIVE)
         ld (iy+VY+1),h
         ld hl,sfxrock
         jp sound
-drop:   ld (iy+ALIVE),0
+.lost:  ld (iy+ALIVE),0
+.none:  ld (hl),0
         ret
 
 ; Put out the lamp. Nobody sees her, and she cannot shoot.
@@ -93,7 +95,8 @@ snuff:  ld a,50                 ; a second to rest
         ld iy,shot2
         ld a,(iy+ALIVE)
         cp 4
-        call z,drop
+        jr nz,$+6
+        ld (iy+ALIVE),0
         xor a
         ld (charge),a
         ld a,(heart)            ; hers is the last light, and this the place
@@ -356,10 +359,7 @@ aims:   ld a,(face)
         ret
 ; down, along, speed along, speed down
 ways:   db 13,18,80,0
-        db 2,17,56,-56
         db -4,14,0,-80
-        db 15,17,56,56
-        db 20,8,0,80
 
 ; All that flies, a frame.
 volley: ld a,(dash)
@@ -410,14 +410,6 @@ fly:    ld a,(ix+ALIVE)
         or a
         ld e,S_DART0
         jr z,.lay
-        inc e
-        ld d,a
-        ld a,(ix+VX+1)
-        or a
-        jr z,.lay
-        inc e
-        xor d
-        jp p,.lay
         inc e
 .lay:   ld (ix+SPR),e
         ret

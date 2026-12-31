@@ -135,7 +135,8 @@ leave:  ld ix,hero
         ret nz
         jp gate
 
-; pad: 0 left 1 right 2 jump 3 flame 4 ember 5 gleam 6 map 7 snuff
+; pad: 0 left 1 right 2 jump 3 flame 5 gleam 6 map 7 snuff. Letters gleam with aim 2 and
+; jump: see player. A stick has a way of its own for it.
 input:  ld e,0
         ld bc,$DFFE
         in a,(c)
@@ -152,9 +153,6 @@ input:  ld e,0
         rra
         jr c,$+4
         ld (hl),1               ; Q
-        rra
-        jr c,$+4
-        ld (hl),4               ; W
         ld b,$7F
         in a,(c)
         rra
@@ -174,19 +172,9 @@ input:  ld e,0
         bit 3,a
         jr nz,$+4
         set 7,e                 ; F
-        bit 4,a
-        jr nz,$+4
-        set 4,e                 ; G
         rra
         jr c,$+4
         ld (hl),2               ; A
-        rra
-        jr c,.arrow
-        ld a,e                  ; S, but O P and A press it on bare wires
-        and 3
-        cp 3
-        jr z,.arrow
-        set 5,e
 .arrow: ld d,0
         ld b,$FE
         in a,(c)
@@ -247,57 +235,56 @@ input:  ld e,0
         and 3
         or e
         ld e,a
-        ld a,d
-        and 12
-        ld b,a                  ; up 8, down 4
-        ld hl,grip
-        ld a,(hl)
+        ld hl,aim
         bit 4,d
-        jr nz,.held
-        ld (hl),0
-        cp LIFTED
-        jr c,.free
-        ld a,b                  ; fire let go: up and down wait for the middle
-        or a
-        jr z,.got
-        ld (hl),MUTE
-        jr .got
-.free:  bit 2,b
-        jr z,.up
-        set 5,e
-.up:    bit 3,b
-        jr z,.got
-        set 2,e
-        jr .got
-.held:  cp LOB
-        jr z,.lob
-        cp LIFTED
-        jr nc,.point
-        bit 2,b                 ; down and fire: a rocket
-        jr nz,.lob
+        jr z,.free
         set 3,e
-        bit 3,b
+        bit 3,d
+        jr z,.got
+        ld a,(pad)              ; a shot does not cut the jump
+        and 4
         jr nz,.up
-        inc (hl)
+        inc (hl)                ; fire held: up aims
         jr .got
-.lob:   ld (hl),LOB
-        set 4,e
-        jr .up
-.point: ld (hl),LIFTED          ; each push of the stick is a shot
-        ld a,b
-        or a
+.free:  bit 3,d
+        jr z,.down
+        call aboard
+        jr nz,.up
+        ld (hl),1
+        jr .got
+.up:    set 2,e
+        jr .got
+.down:  bit 2,d
         jr z,.got
-        set 3,e
-        rrca
-        rrca
-        xor 3
-        ld (aim),a
+        ld (hl),2
+        call aboard
+        jr z,.got
+        set 5,e
 .got:   ld hl,pad
         ld a,(hl)
         ld (hl),e
         cpl
         and e
         ld (press),a
+        ret
+
+; Zero flag set if she stands on the counterweight at rest: there up and down are its own.
+aboard: ld a,(weight)
+        and 3
+        jr z,.no
+        ld a,(air)
+        or a
+        ret nz
+        ld a,(hero+Y)
+        cp REST-28
+        ret nz
+        ld a,(hero+X)
+        sub SHAFT*8-8
+        cp 41
+        jr nc,.no
+        xor a
+        ret
+.no:    or 1
         ret
 
 ; A Kempston port that is not there does not read as steady zero.
@@ -456,33 +443,9 @@ puff:   ld a,(foe1)
         ld (iy+INK),0           ; whatever lies there gives the colour
         ret
 
-; Where the lamp points: A = 0 ahead, 1 up ahead, 2 up, 3 down ahead, 4 down.
-; Walking tilts it; standing still it points straight, but not into the floor. A key
-; of its own always tilts it up.
+; Where the lamp points: A = 0 ahead, 1 up.
 aimed:  ld a,(aim)
-        or a
-        ret z
-        ld c,a
-        bit 2,a
-        ld a,1
-        ret nz
-        ld a,(pad)
-        and 3
-        ld a,c
-        jr nz,.tilt
-        dec a
-        ld a,2
-        ret z
-        ld a,(air)
-        or a
-        ld a,3
-        ret z
-        inc a
-        ret
-.tilt:  dec a
-        ld a,1
-        ret z
-        ld a,3
+        and 1
         ret
 
 ; Move IX. No carry if it left the room.

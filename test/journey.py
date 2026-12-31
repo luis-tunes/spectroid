@@ -271,6 +271,8 @@ def hymn(s, arm):
         if st in (1, 2, 3) and g.b(o) == 1 and g.b(o, 5) > 105 and y > 105 and abs(g.b(o, 3) + 4 - x - 12) < 36:
             s.up = s.n
             return 'Q'
+    if air and st == 1 and who & 2 and x > 120 and not g.b('gulp'):
+        return 'Q' + (arm or '_') * (t % 6 == 0 and 60 < y < 96)
     if air and st in (1, 2): return 'Q' * (s.n - s.up < 16)
     # a shard, and then a note
     if st == 1 and who & 1 and t > 48 and g.b('orb2') == 1:
@@ -283,10 +285,10 @@ def hymn(s, arm):
         if t < 34: return d or ('O' if g.b('face') < 128 else '')
         return arm if t in (34, 35, 48) and g.b('face') > 127 else ''
     if st == 1 and who & 2:
-        d = go(90 + g.b('frow') * 8)  # at a slant, from far
-        if g.b('gulp') or t > 58: return go(110)
+        if g.b('gulp') or t > 58: return go(110)  # from the air
+        d = go(140)
         if not d and g.b('face') > 127: return 'P'
-        return d or ('/' + (arm or '_') if t > 35 and t % 8 < 2 and t < 58 else '/' if t < 60 else '')
+        return d or 'Q' * (t > 33 and t % 2)
     if st == 2: return go(168 if g.b('furl') == 72 else 116 if s.under else 60)
     if st == 3:
         d = go(168)

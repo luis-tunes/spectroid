@@ -372,10 +372,9 @@ def aims(w):
     g.put('powers', 4)
     sg = lambda v: (v > 0) - (v < 0)
     word = lambda n, o: s16(g.b(n, o) + 256 * g.b(n, o + 1))
-    for keys, air, way in (('P', 0, (1, 0)), ('W', 0, (0, -1)), ('PW', 0, (1, -1)),
-                           ('OW', 0, (-1, -1)), ('O', 0, (-1, 0)), ('D', 1, (0, 1)),
-                           ('PD', 1, (1, 1)), ('OD', 1, (-1, 1)), ('/', 0, (1, -1)),
-                           ('O/', 0, (-1, -1)), ('/', 1, (1, -1))):
+    for keys, air, way in (('P', 0, (1, 0)), ('W', 0, (0, -1)), ('PW', 0, (0, -1)),
+                           ('O', 0, (-1, 0)), ('D', 1, (1, 0)), ('PD', 1, (1, 0)),
+                           ('PW', 1, (0, -1)), ('OD', 1, (-1, 0))):
         for shoot in '_A':
             for _ in range(70):
                 w.f('')
@@ -383,21 +382,25 @@ def aims(w):
             g.put('shot2', 0)
             w.f('')
             assert g.b('air') == 0
-            if keys in ('W', 'D', '/'): w.f('P')
+            if keys in ('W', 'D', 'PW', 'PD'): w.f('P')
             if air: [w.f('Q') for _ in range(12)]
             w.f(keys)
             if shoot == '_':
                 w.f(keys + shoot)
                 got = sg(word('shot0', 6)), sg(word('shot0', 8))
             else:
-                w.f(keys + shoot)
+                [w.f(keys + shoot) for _ in range(6)]
                 assert g.b('shot2') == 4
                 g.put('charge', 40)
                 w.f(keys)
                 assert g.b('shot2') == 2, (keys, 'not thrown')
                 got = sg(word('shot2', 6)), sg(word('shot2', 8) + 0x180 - 0x28)
             assert got == way, (keys, shoot, got, way)
-    print('aims eight ways')
+    [w.f('') for _ in range(70)]
+    x = g.b('hero', 3)
+    [w.f('PW') for _ in range(20)]
+    assert g.b('hero', 3) == x and g.b('hero', 1) & ~1 == sym['S_AIMU'], 'she walks as she points up'
+    print('aims ahead and up')
 
 def light(w):
     """The signal lights the scenery, never the rock, and leaves nothing behind."""
@@ -1168,10 +1171,12 @@ def arms(w):
 
     set()
     w.f('A')
-    [w.f('') for _ in range(18)]
-    assert g.b('shot2') == 4, 'thrown too soon'
-    [w.f('') for _ in range(4)]
-    assert g.b('shot2') == 2, 'let go early, it never flew'
+    w.f('')
+    assert not g.b('shot2') and not g.b('charge'), 'a tap is an ember'
+    [w.f('A') for _ in range(18)]
+    assert g.b('shot2') == 4 and g.b('charge') < 40
+    w.f('')
+    assert not g.b('shot2') and not g.b('charge'), 'thrown too soon'
     set()
     throw(w)
     assert g.b('shot2') == 2
@@ -1234,8 +1239,7 @@ def arms(w):
     set()
     w.f('F')
     w.f('')
-    w.f('A')
-    w.f('A')
+    [w.f('A') for _ in range(6)]
     assert g.b('shot2') == 4 and not g.b('dark'), 'the ember does not light her lamp'
     at = sym['THINGS']
     cell = lambda c, r: sym['CELL'] + r * 32 + c
@@ -1476,7 +1480,7 @@ def shapes(w):
                 assert [g.m[16384 + i] for i in range(6912)] == want, ('blit', wide, col, top)
 
 def stick(w):
-    """One button: a tap shoots and up jumps; fire held first, up and down aim."""
+    """One button: a tap shoots and up jumps; fire held, up aims, and long is an ember."""
     g = w.g
     g.put('kempston', 1)
     g.p.stick = True
@@ -1503,34 +1507,18 @@ def stick(w):
     rest()
     f('*', (1, 0))
     [f('*') for _ in range(3)]
-    f('u*')
-    f('u*')
-    assert g.b('air'), 'a jump is lost'
-    rest()
-    f('*', (1, 0))
-    [f('*') for _ in range(9)]
-    f('u*', (0, -1))
-    f('u*')
-    assert g.b('air') == 0
-    f('*')
-    f('ru*', (1, -1))
-    f('r*')
-    f('rd*', (1, 1))
-    f('*')
-    f('u*')
-    [f('u') for _ in range(4)]
-    assert g.b('air') == 0, 'a jump nobody asked for'
     f('')
+    f('u*', (0, -1))
+    [f('u*') for _ in range(3)]
+    assert g.b('air') == 0, 'a jump nobody asked for'
     f('u')
     assert g.b('air'), 'and then none at all'
     rest()
     g.put('powers', 2)
     f('*', (1, 0))
     [f('*') for _ in range(9)]
-    f('d*', (1, 1))
-    f('d')
-    f('d')
-    assert g.b('dash') == 0, 'a dash nobody asked for'
+    f('*')
+    assert g.b('dash') == 0
     f('')
     f('d')
     assert g.b('dash'), 'no dash'
@@ -1542,12 +1530,8 @@ def stick(w):
     assert 46 <= 116 - min(top) <= 50, ('a shot cuts the jump', 116 - min(top))
     rest()
     g.put('powers', 4)
-    w.f('d')
-    w.f('d*')
-    assert g.b('shot2') == 4 and g.b('pad') & 16
-    for _ in range(20):
-        w.f('*')
-    assert g.b('charge') == 40 and g.b('pad') & 16
+    [w.f('*') for _ in range(22)]
+    assert g.b('charge') == 40 and g.b('shot2') == 4
     w.f('')
     assert not g.b('pad') and g.b('shot2') == 2
     print('one button is enough')
@@ -1748,10 +1732,10 @@ SEATS = [int(v) - 0x5800 for v in re.findall(r'^ dw (\d+)', open('map.inc').read
 
 def ghosts(w):
     """On a keyboard of bare wires three keys at the corners of a square press the fourth. What is held together in play presses nothing else that means something."""
-    cell = {k: (r, b) for k, (r, b) in KEY.items()}
+    cell = {k: v for k, v in KEY.items() if k != 'A'}
     n = 0
-    letters = product(('', 'O', 'P'), ('', 'W', 'D', '/'),
-                      ('', 'Q', '_', 'A', 'S', 'F', 'Q_', 'QA', '_A', 'Q_A'))
+    letters = product(('', 'O', 'P'), ('', 'W', 'D'),
+                      ('', 'Q', '_', 'F', 'Q_'))
     arrows = product(('^', '^5', '^8'), ('', '7', '6'), ('', 'z', 'x', 'zx', '_'))
     for hand in map(''.join, chain(letters, arrows)):
         down = {cell[k] for k in hand}
@@ -1760,9 +1744,6 @@ def ghosts(w):
             was = set(down)
             down |= {(r, b) for r, q in was for p, b in was if (r, b) not in was and (p, q) in was}
         more = [k for k in cell if cell[k] in down and k not in hand]
-        if {'D', 'S'} < set(hand):  # then there is no gleam: see KEYS
-            assert more in ([], ['P'], ['O']), (hand, 'presses', more)
-            continue
         assert not more, (hand, 'presses', more)
         n += 1
     print(n, 'handfuls of keys press no other')
@@ -1776,7 +1757,6 @@ def ghosts(w):
     for a, b in (('^', ''), ('^5', 'O'), ('^8', 'P'), ('^7', 'W'), ('^6', 'D'), ('z', 'Q'),
                  ('x', '_'), ('^87zx', 'PWQ_'), ('6', 'O')):
         assert does(a) == does(b), (a, 'is not', b)
-    assert does('OPD')[0] | 3 == does('OPDS')[0] | 3 == 3, 'both ways and down gleam'
     print('the arrows do what the letters do')
 
 def text(g, row, col, n):
@@ -1918,7 +1898,7 @@ def hints(w):
                      ('', "KEEPER'S HOUSE", 0), ('', "KEEPER'S HOUSE", 0, L, 'M_HOUSE'),
                      ('STEP ON THE LIFT', 'WEIGHT HOUSE', 0, L),
                      ('', 'WEIGHT HOUSE', 0, L, 'WEIGHT LANDING'), ('', 'GREAT COG', 0, L),
-                     ('BREAK IT: HOLD G', 'GREAT COG', 4, L), ('', 'WICKWORKS', 4),
+                     ('HOLD SPACE', 'GREAT COG', 4, L), ('', 'WICKWORKS', 4),
                      ('', 'THE GALLERY', 20), ('HOT AIR: HOLD M', 'THE FALL', 20),
                      ('LAMP OUT: KEY F', 'NO FLOOR', 8), ('', 'NO FLOOR', 8, F),
                      ('FALENA HOLDS IT', 'WEIGHT LANDING', 8, L, C, 'M_SNUFF'),

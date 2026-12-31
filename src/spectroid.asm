@@ -98,10 +98,6 @@ STILL   EQU 29                  ; needs no drawing
 OBJ     EQU 30
 NOBJ    EQU 14
 
-LIFTED  EQU 8                   ; grip: fire held this long lifts the lamp
-MUTE    EQU 9
-LOB     EQU 10
-
         ORG TABLES                 ; what the rooms are made of
         INCLUDE "rooms.inc"
         ASSERT $ <= $8000

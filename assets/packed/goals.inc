@@ -61,7 +61,7 @@ say3:
 say4:
  db "FALENA HOLDS IT ",0
 say5:
- db "BREAK IT: HOLD G",0
+ db "   HOLD SPACE   ",0
 say6:
  db "HOT AIR: HOLD M ",0
 say7:

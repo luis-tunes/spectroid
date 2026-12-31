@@ -18,17 +18,11 @@ lift:   ld ix,hero
         ld hl,lean
         ld b,(hl)
         ld (hl),a
-        ld hl,(air)             ; she stands on it, and holds up or down
-        ld a,(stun)
-        or l
+        ld a,(stun)             ; she stands on it, and holds up or down
+        or a
         ret nz
-        ld a,(ix+Y)
-        cp REST-28
+        call aboard
         ret nz
-        ld a,(ix+X)
-        sub SHAFT*8-8
-        cp 41
-        ret nc
         ld a,(named)            ; which way it goes, while nothing else is said
         or a
         jr nz,.said

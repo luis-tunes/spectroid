@@ -21,29 +21,29 @@ stick, with the model set to 128K.
 
     O P     move            M       jump
     Q       aim up          SPACE   shoot
-    A       aim down        G       ember
-    W       aim up ahead    S       gleam
-    ENTER   map, pause      F       put out the lamp
+    A       lift down       F       put out the lamp
+    ENTER   map, pause
+
     C       on the title, go on from a code
     T       on the map, quit to the title: it asks, Y goes and N stays
+
+What Alva finds on the way needs no new key:
+
+    hold SPACE, let go      ember: flies in an arc, burns where it lands, breaks crusts, lights wicks
+    hold M in the air       sail
+    A held, then M          gleam
 
 The arrows move and aim as well, and then the left hand has Z to jump and X to shoot.
 On The Spectrum itself they are CAPS SHIFT with 5, 6, 7 and 8.
 
-Hold Q or A while moving to aim at a slant, standing still to aim straight.
-A aims straight down only in the air. W aims up at a slant always.
-Hold G until five lights are lit, and let go: the ember flies in an arc, lies
-burning where it lands, breaks crusts and lights wicks.
 On The Spectrum a USB pad can press the keys. Pick the game on the stick, SPACE for its
 settings, Map controls, and give each button a key:
 
     pad     O P Q A         left button     SPACE shoot
-    bottom  M jump          top button      G ember
-    right   S gleam         L               F lamp
-    R       W up ahead      Back            ENTER map
+    bottom  M jump          L               F lamp
+                            Back            ENTER map
 
-Joystick, with nothing set: up jumps, fire shoots, down gleams, down and fire is the ember.
-Hold fire a moment first, and up and down aim instead: each push is a shot.
+Joystick, with nothing set: up jumps, fire shoots, down gleams. With fire held, up aims.
 
 The pause shows a code of 20 letters. Write it down, and type it on the title
 another day to go on, though not for a medal: the clock is not in it. 0 takes a letter

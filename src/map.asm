@@ -300,8 +300,8 @@ vert:   db $18,$18,$18,$18,$18,$18,$18,$18
 flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
-skills: db 0,8,"MM WINGS",9,7,"S GLEAM",17,7,"G EMBER",25,7,"F SNUFF"
-        db 0,8," M SAIL ",255   ; over the wings
+skills: db 0,7,"MM WING",7,8,"AM GLEAM",16,9,"SPC EMBER",26,6,"F LAMP"
+        db 0,7,"M SAIL ",255    ; over the wings
 there:  db "* GO HERE  "
 tvials: db "VIALS   0/",VIALS+"0"
 tkeeps: db "KEEPERS 0/",KEEPERS+"0"
@@ -309,7 +309,7 @@ tleave: db " T QUIT    "
 tsure:  db " QUIT? Y/N ",0
 tcode:  db "SAVE CODE: TYPE IT ON THE TITLE"
 TCODE   EQU $-tcode
-basics: db "OP MOVE QAW AIM M JUMP SPC FIRE"
+basics: db "OP MOVE Q UP M JUMP SPACE SHOOT"
 BASICS  EQU $-basics
 
 tend:   db "  IT IS MORNING "
@@ -317,20 +317,18 @@ tend:   db "  IT IS MORNING "
 tfail:  db "YOUR LIGHT FAILS",0
 tlamp:  db "LIT: RETURN HERE",0
 tshoot: db "  SHOOT: SPACE  ",1
-        db "AIM: Q UP A DOWN",1
-        db "W: AIM UP AHEAD ",1
-        db "OR ARROWS, Z, X ",0
+        db "  AIM UP: Q     ",0
 twings: db " WINGS: M TWICE ",0
-tember: db " EMBER: HOLD G  ",1
-        db "LET GO: IT FLIES",0
-tdash:  db "  GLEAM: KEY S  ",1
+tember: db "  HOLD SPACE:   ",1
+        db "LET GO: AN EMBER",0
+tdash:  db " GLEAM: A AND M ",1
         db "PASSES THE GLASS",0
 tsail:  db "  SAIL: HOLD M  ",1
         db "RISES IN HOT AIR",0
 tsnuff: db " LAMP OUT: KEY F",1
         db "  F LIGHTS IT   ",1
         db " FALENA IS BACK ",0
-twisp:  db " NEEDS EMBER: G ",0
+twisp:  db " HOLD: AN EMBER ",0
 tlure:  db "PUT OUT YOURS: F",0
 tsips:  db "NOW SHOOT: SPACE",0
 ttank:  db "   MORE LIFE    ",0
