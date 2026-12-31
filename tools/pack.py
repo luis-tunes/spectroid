@@ -167,6 +167,8 @@ kinds |= dict(v=61,
 kinds |= {'0': 28, '9': 29}
 low = open('rooms.inc', 'w')
 marks = {}
+if world.GAME == 'spectroid':
+    marks = {m: len(world.rooms) + i for i, m in enumerate(world.marks)}
 
 def mark(name):
     m = marks.setdefault(name, len(world.rooms) + len(marks))

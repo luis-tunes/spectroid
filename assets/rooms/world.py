@@ -133,6 +133,8 @@ gives = {(2, 'y'): 'house', (4, 'm'): 'lamp', (10, 'y'): 'wick', (24, 'y'): 'fur
 later = {(17, 'N')}
 # the mark that lets the hero shoot, or None if nothing must happen first
 shot = 'lamp'
+# the marks in the order of the codes people have written down: only add at the end
+marks = ('snuff k0 t1 furnace lamp house rise dim choir falena2 hatch t7 crust r8 falena wick k12 fled salt k15 v16 t19 k20 d23 t25 t26 k28 first').split()
 # the mark without which there is no hot air in a room
 blows = {n: 'furnace' for n in (1, 21, 22, 24, 25, 26)}
 # the colours that a mark changes in a room, from and to: the two places over the
