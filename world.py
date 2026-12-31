@@ -6,6 +6,8 @@
 #     sets its mark
 #   ~ wick: an ember lights it, and the fire lights the y it leads to
 #   N shade: rock while her lamp burns, air while it is out. z dusk: a ledge, only then
+#   % false rock: looks like rock, and is until Falena's escape is over; then it is air.
+#     & the same, with glass behind. Two by five cells, from row 13, on a side
 #   g is a keeper: her touch lights it again
 #   lower case marks things: s start, w wings, r ember, d gleam, t tank,
 #   v sail, u snuff, which also sets the mark snuff,
@@ -118,6 +120,10 @@ near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,No
  (None,28,8,None),(27,29,11,None),(28,26,None,30),(None,None,29,None),(None,None,None,32),(None,None,31,33),(None,None,32,None)]
 for n,r in enumerate(near):
     for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
+def secret(n,side):
+    """Is the door on this side, 2 west or 3 east, false rock from here or from there? The map does not tell."""
+    f=lambda n,x: any(l[x] in'%&' for l in rooms[n][2]); m=near[n][side]
+    return side>1 and m is not None and (f(n,0 if side==2 else 31) or f(m,31 if side==2 else 0))
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
 opens={2:{'L':'house'},6:{'H':'hatch'},7:{'R':'crust'},9:{'L':'falena'},10:{'L':'falena','X':'wick'},11:{'X':'falena','L':'falena2'},
  14:{'R':'salt'},17:{'L':'choir'},18:{'L':'choir'},25:{'L':'falena2'},32:{'L':'first'}}

@@ -64,7 +64,9 @@ SHADE   EQU 12                  ; rock while her lamp burns, air while it is out
 DUSK    EQU 7                   ; a ledge, but only in the dark
 WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
+FALSE   EQU 13                  ; looks like rock, and is until she is out of Pendulum
 
+SHAM    EQU 56                  ; a thing: the false rock is only y, and x is where, 1 west or 31 east
 GLOW    EQU 57                  ; a thing: the cells of colour x are of colour y
 GLOOM   EQU 60                  ; a thing: this room has shade, dusk or a drawing; x is 1 if an eye opens there
 HEART   EQU 58                  ; a thing: the light to put out in the end
@@ -656,6 +658,8 @@ rock:   ld a,B_STONE
 ; Zero flag set if A is a cell that looks like rock.
 isrock: cp ROCK
         ret z
+        cp FALSE
+        ret z
         cp LOCK
         ret
 
@@ -935,6 +939,7 @@ things: ld hl,0                 ; nobody is dazed here
         ld (weight),a
         ld (cold),a
         ld (shade),a
+        ld (sham),a
         ld (heart),a
         ld (places),a
         ld (places+4),a
@@ -970,6 +975,8 @@ things: ld hl,0                 ; nobody is dazed here
         inc hl
         ld c,(hl)
         inc hl
+        cp SHAM
+        jr z,.sham
         cp GLOW
         jr z,.glow
         cp GLOOM
@@ -990,9 +997,13 @@ things: ld hl,0                 ; nobody is dazed here
 .gloom: add a,b
         ld (shade),a
         ld de,gloom
-        jr $+5
+        jr .cells
+.sham:  ld a,b
+        ld (sham),a
+        ld de,hollow
+        jr .cells
 .glow:  ld de,recolour
-        push hl
+.cells: push hl
         ex de,hl
         ld a,c
         call light
@@ -2980,6 +2991,7 @@ powers: db 0                    ; 0 wings, 1 gleam, 2 ember, 3 snuff, 4 sail
 charge: db 0                    ; of the ember, 40 is enough
 heart:  db 0                    ; not 0 where hers is the light to put out in the end
 shade:  db 0                    ; this room has shade or dusk
+sham:   db 0                    ; false rock in this room: 1 west, 31 east
 dark:   db 0                    ; the lamp is out
 daze:   ds 4                    ; foes that see nothing: frames left, foe3 first
 hp:     db 0

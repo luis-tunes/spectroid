@@ -53,7 +53,7 @@ f.write(f'THIRD EQU {put(np.packbits(singer(2),axis=1).tobytes()+np.packbits(np.
 f.write(f'EYES EQU {put(b"".join(np.packbits(first.eye(k),axis=1).tobytes() for k in range(3)),(3,))[1]}\n')
 rays=open('rays.inc','w'); rays.write('RAYS:\n'); [rays.write(f' db {len(r)}\n dw '+','.join(f'ABASE+{(y+2)*32+x+6}' for x,y in r)+'\n') for r in first.RAYS]; rays.close()
 f.write('sprites:\n'); [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b,a,h,w in tab]
-cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11,'N':12,'z':7}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(v=61,u=59,q=58,e=13,g=13,n=14,f=15,a=16,o=17,h=LIT,F=BOSS,C=BOSS+1,I=BOSS+2,**{str(i):18+i for i in range(1,9)})
+cells={' ':0,'#':1,'=':2,'R':3,'B':4,'^':5,'~':6,'p':1,'L':8,'H':9,'X':10,'Z':11,'N':12,'z':7,'%':13,'&':13}; kinds={c:i+1 for i,c in enumerate('swrdtlcikmy')}; OPEN=63; LIT=12; kinds|=dict(v=61,u=59,q=58,e=13,g=13,n=14,f=15,a=16,o=17,h=LIT,F=BOSS,C=BOSS+1,I=BOSS+2,**{str(i):18+i for i in range(1,9)})
 low=open('rooms.inc','w'); marks={}
 def mark(name):
     m=marks.setdefault(name,len(world.rooms)+len(marks)); assert m<64,'too many marks'; return m
@@ -86,6 +86,7 @@ for n in range(len(world.rooms)):
     if ways&2:
         for m in world.holds.get(n,()): th+=need('!'+m)+bytes((18,ways&1,0))               # the last that holds wins
     if any(c in r for r in art for c in 'Nz') or (at==0x40).any(): th+=bytes((60,int((at==0).any()),0))                    # shade, dusk and drawings follow the lamp
+    if s:=[(x,c) for r in art for x,c in enumerate(r) if c in'%&']: x,c=s[0]; th+=need('fled')+bytes((56,31 if x else 1,4 if c=='&' else 0))
     if n in world.blows: ink={int(at[y,x]) for y,r in enumerate(art) for x,c in enumerate(r) if c=='^'}-{0x47}; assert len(ink)==1,(n,ink); th+=need('!'+world.blows[n])+bytes((62,*ink,0))
     for m,(i,j) in world.glows.get(n,{}).items(): assert i==0x46 or (at==i).any(); th+=need(m)+bytes((57,i,j))
     assert not((at==0x40).any() and (at==7).any()),('drawings are shown in 7',n)
@@ -113,7 +114,7 @@ chart=open('map.inc','w'); assert len(world.regions)==len(world.zones)
 chart.write('regions:\n'); [chart.write(f' db "{s.center(16)}"\n') for s in world.regions]
 chart.write('plan:\n')
 for n,(x,y) in enumerate(world.at):
-    doors=sum(beside(n,i,*d)<<i for i,d in enumerate(((0,-1),(0,1),(-1,0),(1,0)))); lamp=any('k' in l for l in world.rooms[n][2])
+    doors=sum((beside(n,i,*d) and not world.secret(n,i))<<i for i,d in enumerate(((0,-1),(0,1),(-1,0),(1,0)))); lamp=any('k' in l for l in world.rooms[n][2])
     chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
 chart.write(f'climb: db {",".join(map(str,world.climb[1:]))}\nCLIMB EQU {len(world.climb)-2}\n')                 # the last has a counterweight
 chart.close()

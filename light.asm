@@ -198,6 +198,13 @@ recolour:
         jp pe,.next
         ret
 
+; The false rock is only what A says.
+hollow: ld e,a
+        ld a,FALSE
+        ld hl,CELL
+        ld d,0
+        jr recolour.find
+
 ; Light it. A lamp that has rested dazes who is near.
 rekindle:
         call relume

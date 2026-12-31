@@ -2,7 +2,7 @@
 import sys,numpy as np
 import world
 W,H=32,22
-CELLS=' #=RBLHXZ^~pNz'; ITEMS='wrdtvu'; FOES='lcegnfaoFCI12345678'; THINGS='sikmyhq'+ITEMS+FOES
+CELLS=' #=RBLHXZ^~pNz%&'; ITEMS='wrdtvu'; FOES='lcegnfaoFCI12345678'; THINGS='sikmyhq'+ITEMS+FOES
 OPEN={'moon'}                   # backdrops allowed to be bright
 def near(n):
     """The rooms next door."""
@@ -24,6 +24,8 @@ def shape(n):
     t=''.join(a); foes=sum(t.count(c) for c in FOES); items=sum(t.count(c) for c in ITEMS)
     if foes>4: yield f'{foes} foes, room for 4'
     if items>1: yield f'{items} items, room for 1'
+    if sham:=[(x,y) for y,l in enumerate(a) for x,c in enumerate(l) if c in'%&']:
+        if len({a[y][x] for x,y in sham})>1 or sorted(sham) not in([(x,y) for x in k for y in range(13,18)] for k in((0,1),(30,31))): yield 'false rock is one door, two by five, from row 13'
     if len(world.names[n])>16: yield 'name longer than 16'
 def doors(n):
     g=gaps(n)
@@ -44,7 +46,7 @@ def colours(n,bits,at):
             if v in(0,0x40): continue                                    # drawn on the wall, black on black until the lamp is out
             if any_ and ink==paper: yield f'ink is paper at {x},{y}'
             if paper: yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in'#=RBLHXZ^~pNz' and not any('q' in r[max(x-1,0):x+2] for r in a[y:y+2]): yield f'bright scenery at {x},{y}'
+            if any_ and lit and back not in OPEN and c not in'#=RBLHXZ^~pNz%&' and not any('q' in r[max(x-1,0):x+2] for r in a[y:y+2]): yield f'bright scenery at {x},{y}'
 def stands(n):
     """Cells of floor with room for the hero above."""
     a=world.rooms[n][2]

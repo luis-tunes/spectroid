@@ -52,6 +52,9 @@ signal: ld a,(bars)
         ld a,h
         sub high ABASE-$58
         ld d,a
+        ld a,(sham)
+        or a
+        call nz,.wall
         ld ixl,7
         bit 0,b
         jr nz,.off
@@ -100,6 +103,45 @@ signal: ld a,(bars)
         pop bc
         ret
 
+; The light goes through false rock as well: that is what gives it away. A = its side.
+.wall:  push hl
+        push de
+        ld c,a
+        ld a,l
+        and $E0
+        or c
+        ld l,a
+        ld e,a
+        ld c,h
+        inc h
+        inc h
+        inc h
+        ASSERT CELL-ABASE = 3*256
+        ld a,(hl)
+        ld h,c
+        dec a                   ; true rock over it and under
+        jr z,.true
+        call .half
+        dec l
+        dec e
+        call .half
+.true:  pop de
+        pop hl
+        ret
+.half:  ld a,(de)
+        bit 0,b
+        jr nz,.back
+        cp (hl)                 ; someone stands there
+        ret nz
+        ld a,7
+        ld (de),a
+        ret
+.back:  cp 7
+        ret nz
+        ld a,(hl)
+        ld (de),a
+        ret
+
 ; Barriers and items flicker.
 shimmer:
         ld a,(clock)
@@ -114,6 +156,9 @@ shimmer:
         ld hl,.tints
         add hl,de
         ld c,(hl)
+        ld a,(sham)             ; the glass behind false rock does not
+        or a
+        jr nz,.item
         ld hl,ABASE+13*32
         ld a,(CELL+13*32)       ; to the west
         cp BARRIER

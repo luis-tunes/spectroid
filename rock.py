@@ -82,7 +82,7 @@ def cap(k):
     return l>bb
 #          stone, top. Not used before the rooms of the zone are there
 INKS=dict(watch=(1,5),pendulum=(4,5),salt=(5,5),press=(2,3),pitch=(1,1),nadir=(3,5))
-ROCK='#Lp'                                      # cells that look like rock
+ROCK='#Lp%&'                                      # cells that look like rock
 def pack(k):
     """What the Spectrum keeps of a stone, a cell at a time: 16 by 8, then 16 tops."""
     return b''.join(np.packbits(t[y:y+8,x:x+8],axis=1).tobytes() for t in(KINDS[k]()>B,cap(k)) for y in range(0,len(t),8) for x in range(0,128,8))

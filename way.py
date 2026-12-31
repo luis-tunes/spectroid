@@ -32,9 +32,10 @@ def there(n,c,p):
     m=world.when.get((n,'y' if c=='~' else c)); return not m or (m.lstrip('!') in p)!=(m[0]=='!')
 KIND={'#':1,'=':2,'R':3,'B':4,'^':5,'L':1,'H':1,'X':1,'Z':1,'p':1}
 END=next((n for n,r in enumerate(world.rooms) if any('q' in l for l in r[2])),None)      # the last light; without it, no end yet
+SHAM={'%':0,'&':4}                              # false rock: true until she is out of Pendulum
 class Room(Plan):
     def __init__(s,n,p,dark=0):
-        s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHXZ' and o.get(c) in p else (0 if dark else 1) if c=='N' else (2 if dark else 0) if c=='z' else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
+        s.wings='wings' in p; s.sail='sail' in p; o=world.opens.get(n,{}); s.c=[0 if c in'LHXZ' and o.get(c) in p else (0 if dark else 1) if c=='N' else (2 if dark else 0) if c=='z' else (SHAM[c] if 'falena' in p else 1) if c in SHAM else KIND.get(c,0) for l in world.rooms[n][2] for c in l]
         s.shade={i for i,c in enumerate(c for l in world.rooms[n][2] for c in l) if c=='N'}
         if n in world.blows and world.blows[n] not in p: s.c=[0 if c==5 else c for c in s.c]
         if 'ember' in p: s.c=[0 if c==3 else c for c in s.c]

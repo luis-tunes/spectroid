@@ -587,6 +587,18 @@ Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws 
   columns 2 to 7 and 24 to 29, floor at row 18, black behind.
 - She needs GLEAM and SNUFF. make nadir builds nadir.tap, that room alone.
 
+SECRETS
+
+- False rock: % in world.py, a door of two by five cells from row 13. It looks like rock
+  and is rock until the mark fled, so nothing of it can be met on the way to Falena or
+  out of Pendulum. Then it is air. & is the same with glass behind: only GLEAM passes.
+- One thing gives it away. The light of the signal never touches rock; every fourth bar
+  it goes down these ten cells, in white. No text, no crack, nothing on the map.
+- In memory both are cell 13, and kind 56, after the mark, says what they turn into,
+  0 or 4. x is 1 west or 31 east. One a room.
+- A secret may save a walk, never open what a power has not opened, and never be needed.
+  make check proves the first two for every set of powers.
+
 THE WALLS
 
 The keepers drew on the walls, in chalk, what they could not say aloud. chalk.py.
