@@ -497,9 +497,9 @@ moth:   ld a,(ix+SPR)
         add a,a
         add a,d
         sub 40
-        cp 232                  ; no further than the wall
+        cp 230                  ; a picture is four cells wide
         jr c,$+4
-        ld a,232
+        ld a,230
         ld d,a
         ld a,c
         add a,16
