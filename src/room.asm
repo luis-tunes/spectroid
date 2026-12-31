@@ -1,0 +1,944 @@
+; Rooms: unpacked, laid with stone, opened, and what is in them.
+
+; Unpack room (where) and show it.
+enter:  ld hl,hero+X            ; where to return after a fall
+        ld a,(hl)
+        ld (backx),a
+        inc hl
+        inc hl
+        ld a,(hl)
+        ld (backy),a
+        ld hl,$5800             ; lights out
+        ld de,$5801
+        ld bc,703
+        ld (hl),0
+        ldir
+        ld hl,hero+OBJ          ; everything but the hero goes
+        ld de,hero+OBJ+1
+        ld bc,OBJ*(NOBJ-1)-1
+        ld (hl),0
+        ldir
+        ld hl,hero+CUR
+        ld b,16
+.clean: ld (hl),0
+        inc hl
+        djnz .clean
+        ld (taper),bc            ; and going
+        ld (going),bc           ; and warm
+        ld a,(where)            ; visited
+        call mark
+        ld a,(where)            ; record: two packed streams
+        ld l,a
+        ld h,0
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,de
+        add hl,hl
+        ld de,rooms
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        push hl
+        ex de,hl
+        call setbank
+        ld de,BUF
+        call dzx0_standard
+        pop hl
+        ld a,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ex de,hl
+        call setbank
+        ld de,BG                ; colours, cells and things in one
+        call dzx0_standard
+        ld hl,BG
+        ld de,ABASE
+        ld bc,704
+        ldir
+        ld de,CELL
+        ld bc,704+64
+        ldir
+        ld de,BUF               ; columns to rows
+        ld hl,BG
+        ld bc,32
+        ld ixl,c
+.col:   push hl
+        ld a,22
+.down:  ex af,af'
+        REPT 8
+        ld a,(de)
+        inc de
+        ld (hl),a
+        add hl,bc
+        ENDR
+        ex af,af'
+        dec a
+        jr nz,.down
+        pop hl
+        inc hl
+        dec ixl
+        jr nz,.col
+        ld hl,gap
+        call afar
+        call rock
+        call things
+        ld hl,settled
+        call afar
+        call fresh
+        call plinth
+        call paintall
+        ld hl,arrive            ; where are we?
+        call afar
+        ld hl,flight            ; and does something happen here?
+        ld a,B_EVENTS
+        call afar.to
+        ld a,(lair)
+        or a
+        jr z,.calm
+        ld a,24
+        ld (bosshp),a
+        ld hl,150
+        ld (sight),hl
+        xor a
+        ld (fanfare),a
+        ld a,(lair)
+        cp FIRST                ; it sleeps, in silence
+        jr z,.calm
+        cp BOSS
+        ld a,B_FALENA
+        ld hl,T_FALENA
+        jr z,play
+        ASSERT B_CHOIR = B_FALENA
+        ld hl,T_CHOIR
+        jr play
+.calm:  ld a,(fanfare)
+        ld hl,flee
+        or (hl)
+        ret nz
+; The tune of the zone, unless it plays already.
+zone:   ld a,(where)
+        call zoneof
+        inc hl
+        inc hl
+        inc hl
+        ld c,(hl)               ; its bank
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld de,(playing)
+        or a
+        sbc hl,de
+        add hl,de
+        jr nz,.new
+        ld a,(tunebank)         ; same place, another bank?
+        xor c
+        and 7
+        ret z
+.new:   ld (playing),hl         ; it comes in on the next pulse
+        di
+        ld (next),hl
+        ld a,c
+        or $10
+        ld (nextbank),a
+        ei
+        ret
+
+; Cut to the tune at HL in bank A.
+play:   di
+        or $10
+        ld (tunebank),a
+        ld (song),hl
+        ld (playing),hl
+        xor a
+        ld (left),a
+        ld (next+1),a
+        ld hl,255<<8|95         ; bar 0 begins on the next interrupt
+        ld (beat),hl
+        ei
+        ret
+
+; The clean room to BUF, and on to the screen.
+reveal: call fresh
+; Whole room from BUF and ABASE to the screen.
+paintall:
+        ld hl,BUF
+        ld c,0
+.row:   push bc
+        push hl
+        ld a,c
+        call scraddr
+        ex de,hl
+        pop hl
+        call copy32
+        pop bc
+        inc c
+        ld a,c
+        cp 176
+        jr nz,.row
+        ld hl,ABASE
+        ld de,$5800
+        ld bc,704
+        ldir
+        ret
+
+; The clean room to BUF.
+fresh:  ld hl,BG
+        ld de,BUF
+        ld a,176
+.line:  call copy32
+        dec a
+        jr nz,.line
+        ret
+
+; A statue that never moves becomes part of the room, and takes no time.
+plinth: ld ix,foe0
+        ld b,4
+.next:  push bc
+        ld a,(ix+ALIVE)
+        cp STATUE
+        jr nz,.no
+        ld (ix+INK),$05         ; dim: it does no harm
+        bit 0,(ix+X)            ; a keeper with its light again
+        jr z,.dim
+        res 0,(ix+X)
+        ld (ix+INK),$46
+.dim:
+        call draw
+        call colour.box
+        ld a,h
+        add a,high ABASE-$58
+        ld h,a
+        call colour.at
+        ld l,(ix+Y)
+        ld h,0
+        ld (ix+ALIVE),h
+        ld (ix+CUR+2),h
+        ld (ix+CUR+4),h
+        REPT 5
+        add hl,hl
+        ENDR
+        ld de,BG
+        add hl,de
+        ld d,h
+        ld e,l
+        ld a,h
+        add a,high BUF-high BG
+        ld h,a
+        ld bc,28*32
+        ldir
+.no:    ld de,OBJ
+        add ix,de
+        pop bc
+        djnz .next
+        ret
+
+copy32: REPT 32
+        ldi
+        ENDR
+        ret
+
+; HL = what is known of the zone of room A: stone, colour on the map, whether
+; its lamps spit, bank and place of its tune. Last come a mark and the zone
+; it is like until then.
+zoneof: ld hl,themes
+        ld e,a
+        ld d,0
+        add hl,de
+        ld a,(hl)
+.like:  add a,a
+        add a,a
+        add a,a
+        ld e,a
+        ld hl,zones+6
+        add hl,de
+        ld a,(hl)
+        or a
+        jr z,.this
+        push hl
+        call marked
+        pop hl
+        jr nz,.this
+        inc hl
+        ld a,(hl)
+        ld d,0
+        jr .like
+.this:  ld de,-6
+        add hl,de
+        ret
+
+; Lay the zone's rock in every rock cell of BG: a picture of 16 by 8 cells, and
+; a strip for the tops. The edges are trimmed; dim cells lose every other dot.
+rock:   ld a,B_STONE
+        call setbank
+        ld a,(where)
+        call zoneof
+        ld b,(hl)
+        inc hl
+        inc hl
+        ld a,(hl)
+        ld (spits),a
+        inc b
+        ld hl,STONE-1152
+        ld de,1152
+.zone:  add hl,de
+        djnz .zone
+        ld (.stone),hl
+        ld de,1024
+        add hl,de
+        ld (.tops),hl
+        ld a,(where)            ; each room begins elsewhere in the picture
+        ld c,a
+        add a,a
+        add a,c
+        ld (.down),a
+        add a,c
+        add a,c
+        and 15
+        ld (.along),a
+        ld ix,CELL
+        ld b,0                  ; B row, C column
+.row:   ld c,0
+.cell:  ld a,(ix+0)
+        or a
+        jp z,.next
+        call isrock
+        jp nz,.next
+        push bc
+        ld a,c
+.along  EQU $+1
+        add a,0
+        ld e,a
+        and 15
+        ld l,a
+        ld a,b
+        or a
+        jr z,.body
+        ld a,(ix-32)
+        call isrock
+        jr z,.body
+        ld h,0
+.tops   EQU $+1
+        ld de,0
+        jr .from
+.body:  ld a,b
+.down   EQU $+1
+        add a,0
+        bit 4,e                 ; past its side the picture goes on lower
+        jr z,.level
+        add a,4
+.level: and 7
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        or l
+        ld l,a
+        ld h,0
+.stone  EQU $+1
+        ld de,0
+.from:  add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,de               ; HL = eight bytes of rock
+        ld a,b
+        add a,high BG
+        ld d,a
+        ld e,c                  ; DE = the cell in BG
+        ld b,255                ; what the sides leave
+        ld a,c
+        or a
+        jr z,.right
+        ld a,(ix-1)
+        call isrock
+        jr z,.right
+        res 7,b
+.right: ld a,c
+        cp 31
+        jr z,.lay
+        ld a,(ix+1)
+        call isrock
+        jr z,.lay
+        res 0,b
+.lay:   ld c,8
+.line:  ld a,(hl)
+        and b
+        ld (de),a
+        inc hl
+        ld a,e
+        add a,32
+        ld e,a
+        dec c
+        jr nz,.line
+        pop bc
+        push bc
+        ld a,b                  ; open below?
+        cp 21
+        jr z,.dim
+        ld a,(ix+32)
+        call isrock
+        jr z,.dim
+        ld a,e
+        add a,224
+        ld l,a
+        ld h,d
+        ld (hl),0
+.dim:   push ix
+        pop hl
+        ld bc,ABASE-CELL
+        add hl,bc
+        bit 6,(hl)
+        jr nz,.done
+        ex de,hl
+        ld de,32
+        ld bc,8<<8|$AA
+.dots:  ld a,(hl)
+        and c
+        ld (hl),a
+        add hl,de
+        rrc c
+        djnz .dots
+.done:  pop bc
+.next:  inc ix
+        inc c
+        ld a,c
+        cp 32
+        jp nz,.cell
+        inc b
+        ld a,b
+        cp 22
+        jp nz,.row
+        ret
+
+; Zero flag set if A is a cell that looks like rock.
+isrock: cp ROCK
+        ret z
+        cp FALSE
+        ret z
+        cp LOCK
+        ret
+
+; Colour the hot air with A.
+airs:   ld hl,CELL
+        ld de,ABASE
+        ld bc,704
+        push af
+.cell:  ld a,(hl)
+        cp HOT
+        jr nz,.no
+        pop af
+        push af
+        ld (de),a
+.no:    inc de
+        cpi
+        jp pe,.cell
+        pop af
+        ret
+
+; Clear the way of kind A for good, and show it.
+gate:   ld e,a
+        ld hl,THINGS
+.find:  ld a,(hl)
+        cp 255
+        ret z
+        inc hl
+        cp 64
+        jr c,.skip
+        ld d,a                  ; the mark of what comes next
+        jr .find
+.skip:  cp OPEN
+        ld a,(hl)
+        inc hl
+        inc hl
+        jr nz,.find
+        cp e
+        jr nz,.find
+        ld a,d
+; Mark A comes true, and whatever waited for it opens.
+fulfil: and 63
+        or 64
+        ld (.mark),a
+        call mark
+        ld hl,THINGS
+.find:  ld a,(hl)
+        cp 255
+        jr z,.done
+        inc hl
+        cp 64
+        jr c,.skip
+        ld d,a
+        jr .find
+.skip:  cp BLOW
+        jr z,.blow
+        cp OPEN
+        jr nz,.other
+.mark   EQU $+1
+        ld a,0
+        cp d
+        ld a,(hl)
+        call z,loosen
+.other: inc hl
+        inc hl
+        jr .find
+.blow:  ld a,(.mark)            ; it waited for the lack of this mark
+        xor 192
+        cp d
+        jr nz,.other
+        xor a
+        ld (cold),a
+        ld a,(hl)
+        push hl
+        call airs
+        call renew
+        call reveal
+        pop hl
+        jr .other
+.done:  ld hl,sfxdoor
+        jp sound
+
+; Every cell of kind A is on its way out: still rock, but melt will have it.
+loosen: push hl
+        ld hl,going
+        ld (hl),1
+        ld hl,CELL
+        ld bc,704
+.next:  cpir
+        jr nz,.out
+        dec hl
+        set 7,(hl)
+        inc hl
+        jp pe,.next
+.out:   pop hl
+        ret
+
+; The place at IY lights up, and its mark comes true.
+happen: ld b,(iy+1)
+        ld c,(iy+2)
+        ld (iy+0),0
+        call blaze
+        ld a,(iy+3)
+        call fulfil
+        jp zone
+
+; The lamp at B, C begins to burn: moves.asm does the rest.
+blaze: call nine
+        ld (candle),hl
+        ld a,b
+        rra                     ; bit 7 if all the scenery comes last
+        ld a,2
+        rra
+        ld (taper),a
+        ret
+
+; HL = colour of the cell of B, C.
+nine:   ld a,c
+        and $F8
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,b
+        rrca
+        rrca
+        rrca
+        and 31
+        ld e,a
+        ld d,0
+        add hl,de
+        ld de,ABASE
+        add hl,de
+        ret
+
+; Light the nine cells round B, C, or with bit 0 of B all the scenery.
+shine:  bit 0,b
+        jr nz,.all
+        call nine
+        ld de,-33
+        add hl,de
+        ld de,30
+        ld b,3
+.row:   ld (hl),$46
+        inc hl
+        ld (hl),$46
+        inc hl
+        ld (hl),$46
+        add hl,de
+        djnz .row
+        ret
+.all:   ld hl,CELL
+        ld de,ABASE
+        ld bc,704
+.cell:  ld a,(de)               ; scenery is empty cells with an ink of their own
+        cp $47
+        jr z,.no
+        ld a,(hl)
+        or a                    ; EMPTY
+        jr nz,.no
+        ld a,$46
+        ld (de),a
+.no:    inc de
+        cpi
+        jp pe,.cell
+        ret
+
+; Places the hero touches: a lamp to come back to, or one that sets a mark.
+touch:  ld a,(spot)             ; none in most rooms
+        cp low places
+        ret z
+        ld iy,places
+        ld b,PLACES
+.next:  push bc
+        ld a,(iy+0)
+        cp SAVE
+        jr c,.no
+        cp STRIKE
+        jr nc,.no
+        ld a,(iy+1)
+        add a,4
+        ld b,a
+        ld a,(iy+2)
+        add a,4
+        ld c,a
+        call herod
+        ld hl,14<<8|20
+        call near
+        jr c,.yes
+.no:    ld de,4
+        add iy,de
+        pop bc
+        djnz .next
+        ret
+.yes:   pop bc
+        ld a,(iy+0)
+        cp SAVE
+        jr z,.save
+        call happen
+        jp answer
+.save:  ld a,(air)              ; stand there first
+        or a
+        ret nz
+        ld (iy+0),a             ; once each time she comes in
+        ld a,(maxhp)
+        ld hl,hp
+        cp (hl)
+        ld (hl),a
+        ld hl,sfxitem
+        call nz,sound
+        ld hl,where
+        ld a,(camp)
+        dec a
+        cp (hl)
+        ret z
+        ld a,(hl)
+        inc a
+        ld (camp),a
+        ld a,(hero+X)
+        ld (campx),a
+        ld a,(hero+Y)
+        ld (campy),a
+        ld b,(iy+1)
+        ld c,(iy+2)
+        call blaze
+        ld hl,sfxitem
+        call sound
+        ld de,tlamp
+        ld hl,tell
+        jp afar
+
+; Remove every cell of kind A from CELL, ABASE and BG.
+clear:  ld (.kind),a
+        ld hl,CELL
+        ld bc,0                 ; B row, C column
+.cell:  ld a,(hl)
+.kind   EQU $+1
+        cp 0
+        jr nz,.next
+        ld (hl),EMPTY
+        push hl
+        ld de,ABASE-CELL
+        add hl,de
+        ld (hl),$47
+        ld a,b                  ; BG + row*256 + col
+        add a,high BG
+        ld h,a
+        ld l,c
+        ld de,32
+        push bc
+        ld b,8
+        xor a
+.wipe:  ld (hl),a
+        add hl,de
+        djnz .wipe
+        pop bc
+        pop hl
+.next:  inc hl
+        inc c
+        ld a,c
+        cp 32
+        jr nz,.cell
+        ld c,0
+        inc b
+        ld a,b
+        cp 22
+        jr nz,.cell
+        ret
+
+; Put the room's things in place: kind, x, y. A byte of 64 or more comes before
+; one that needs a mark, or with 128, that needs it missing.
+things: ld hl,0                 ; nobody is dazed here
+        ld (daze),hl
+        ld (daze+2),hl
+        xor a
+        ld (charge),a
+        ld (lair),a
+        ld (weight),a
+        ld (cold),a
+        ld (shade),a
+        ld (sham),a
+        ld (heart),a
+        ld (places),a
+        ld (places+4),a
+        ld (places+8),a
+        ld hl,places
+        ld (spot),hl
+        ld hl,THINGS
+        ld ix,foe0
+.next:  ld a,(hl)
+        cp 255
+        ret z
+        inc hl
+        cp 64
+        jr c,.put
+        ld c,a
+        ld (last),a
+        push hl
+        call marked
+        pop hl
+        ld a,c
+        jr nz,$+4
+        xor 128
+        rla
+        jr nc,.next
+.not:   ld a,(hl)               ; not now
+        inc hl
+        cp 64
+        jr nc,.not
+        inc hl
+        inc hl
+        jr .next
+.put:   ld b,(hl)
+        inc hl
+        ld c,(hl)
+        inc hl
+        cp SHAM
+        jr z,.sham
+        cp GLOW
+        jr z,.glow
+        cp GLOOM
+        jr z,.gloom
+        cp HEART
+        jr z,.heart
+        cp BLOW
+        jr z,.cold
+        cp OPEN
+        jr nz,.live
+        push hl
+        ld a,b
+        call clear
+        pop hl
+        jr .next
+.heart: ld (heart),a
+        jp .next
+.gloom: add a,b
+        ld (shade),a
+        ld de,gloom
+        jr .cells
+.sham:  ld a,b
+        ld (sham),a
+        ld de,hollow
+        jr .cells
+.glow:  ld de,recolour
+.cells: push hl
+        ex de,hl
+        ld a,c
+        call light
+        pop hl
+        jp .next
+.cold:  ld (cold),a
+        push hl
+        xor a                   ; black on black
+        call airs
+        pop hl
+        jr .next
+.other: cp STATUE
+        jr c,.lamp
+        cp WEIGHT
+        jp nz,.foe
+        ld a,b
+        ld (weight),a
+        ld a,c
+        ld (pit),a
+        jp .next
+.lamp:
+        push hl
+        cp LIT
+        jr z,.lit
+        ld hl,(spot)
+        ld (hl),a
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (hl),c
+        inc hl
+        ld e,a
+        ld a,(last)
+        ld (hl),a
+        inc hl
+        ld (spot),hl
+        ld a,e
+        cp SAVE
+        jr nz,.placed
+        ld a,(camp)
+        dec a
+        ld hl,where
+        cp (hl)
+        jr nz,.placed
+.lit:   call shine
+.placed: pop hl
+        jp .next
+.live:  cp SAIL
+        ld e,S_CAPE
+        jr z,.item
+        cp SNUFF
+        ld e,S_SNUFF
+        jr z,.item
+        cp 1                    ; start
+        jp z,.next
+        cp 8
+        jr nc,.other
+        cp 6
+        jr nc,.foe
+        ld d,a
+        add a,S_WING-2
+        ld e,a
+        ld a,d
+.item:  ld iy,item
+        ld (iy+ALIVE),a
+        ld (iy+SPR),e
+        ld a,b
+        sub 8
+        ld (iy+X),a
+        ld (iy+Y),c
+        ld (iy+INK),$46
+        ld a,(last)             ; to mark when taken
+        ld (iy+LIFE),a
+        jp .next
+.foe:   ld (ix+ALIVE),a
+        ld (ix+SPR),255         ; unseen until it acts
+        ld (ix+X),b
+        cp BOSS
+        jr c,$+5
+        ld (lair),a
+        cp 7
+        jr z,.crawl
+        cp STATUE
+        jr z,.tall
+        cp WALKER
+        jr z,.tall
+        ld (ix+LIFE),2
+        ld (ix+VX+1),1
+        ld a,c
+        ld (ix+TIME),a
+        ld (ix+VY),c            ; the height it keeps
+        ld (ix+Y),c
+        jr .on
+.crawl: ld (ix+LIFE),3
+        ld (ix+VX+1),1
+        ld a,c
+        sub 8
+        ld (ix+Y),a
+        jr .on
+.tall:  ld (ix+LIFE),4
+        ld (ix+VX+1),1
+        ld (ix+SPR),S_SALT
+        ld a,c                  ; its feet where shorter ones have theirs
+        sub 12
+        ld (ix+Y),a
+.on:    ld de,OBJ
+        add ix,de
+        jp .next
+
+; Marks: 64 things that can have happened. The first are the rooms seen.
+mark:   call bitof
+        or (hl)
+        ld (hl),a
+        ret
+
+; Zero flag clear if mark A is there.
+marked: call bitof
+        and (hl)
+        ret
+
+; A = bit of mark A, HL = its byte. Bits 6 and 7 of A do not count.
+bitof:  ld hl,marks
+        and 63
+        ld d,0
+        ld e,a
+        srl e
+        srl e
+        srl e
+        add hl,de
+        and 7
+        ld b,a
+        inc b
+        ld a,$80
+.l:     rlca
+        djnz .l
+        ret
+
+; Print B characters from HL at row D, column E, in the ROM's letters.
+print:  push bc
+        push hl
+        ld l,(hl)
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld bc,$3C00
+        add hl,bc
+        push de
+        ld a,d
+        and $18
+        or $40
+        ld b,a
+        ld a,d
+        rrca
+        rrca
+        rrca
+        and $E0
+        or e
+        ld e,a
+        ld d,b
+        ld b,8
+.l:     ld a,(hl)
+        srl a                   ; heavier
+        or (hl)
+        ld (de),a
+        inc hl
+        inc d
+        djnz .l
+        pop de
+        inc e
+        pop hl
+        inc hl
+        pop bc
+        djnz print
+        ret

@@ -22,7 +22,7 @@ creatures:
         ld ix,foe0
         ld b,4
 .next:  ld a,(ix+ALIVE)
-        dec a                   ; nobody, or a boss: see far.asm
+        dec a                   ; nobody, or a boss: see falena.asm
         cp BOSS-1
         jr nc,.none
         ld hl,daze-1            ; dazed: it stops, and is dim

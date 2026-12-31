@@ -1,0 +1,841 @@
+; A frame of the game: doors, keys, what is solid, what hurts, what is found.
+
+think:  ld hl,clock
+        inc (hl)
+        ld hl,freeze            ; a kill holds the world for a moment
+        ld a,(hl)
+        or a
+        jr z,$+4
+        dec (hl)
+        ret
+        ld a,(named)
+        or a
+        ld hl,caption
+        call nz,afar
+        ld hl,fanfare
+        ld a,(hl)
+        or a
+        jr z,.tuned
+        dec (hl)
+        call z,zone
+.tuned: ld a,(over)
+        or a
+        ld hl,ending
+        jp nz,afar
+        call input
+        ld a,(weight)           ; a room with the counterweight
+        or a
+        ld hl,lift
+        call nz,afar
+        ld a,(ride)
+        or a
+        ret nz
+        ld a,(press)
+        bit 6,a
+        ld hl,map
+        jp nz,afar
+        ld hl,each
+        call swift
+        call shots
+        call orbs
+        call pickup
+        call touch
+        ld hl,(taper)            ; and going
+        ld a,(warm)
+        dec a
+        or h
+        or l
+        ld hl,lights
+        call nz,moves
+        ld a,(lair)
+        or a
+        push af
+        call nz,boss
+        pop af
+        ld hl,signal
+        call z,swift
+        call status
+        ld a,(flee)
+        or a
+        ld hl,fleeing
+        ld a,B_EVENTS
+        call nz,afar.to
+        jp leave
+
+; Walk out of a side and into the next room.
+leave:  ld ix,hero
+        ld c,2
+        ld a,(ix+X)
+        or a
+        jr z,.out               ; west
+        inc c
+        cp 230
+        jr nc,.out              ; east
+        ld c,1
+        ld a,(ix+Y)
+        cp 148
+        jr nc,.out              ; south
+        dec c
+        cp 2
+        ret nc
+        bit 7,(ix+VY+1)
+        ret z                   ; north
+; The counterweight may go to a room that is not next door.
+.out:   ld a,(ride)
+        or a
+        jr z,.door
+        ld a,(pit)
+        ld b,a
+        rlca
+        and 1                   ; 1 down, as C
+        cp c
+        jr nz,.door
+        ld a,b
+        and 127
+        jr nz,.go
+.door:  ld a,(where)            ; four neighbours a room
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld b,h
+        add hl,bc
+        ld de,around
+        add hl,de
+        ld a,(hl)
+        cp 255
+        ret z
+.go:    ld (where),a
+        dec c
+        jp m,.north
+        jr z,.south
+        dec c
+        ld a,226
+        jr z,$+4
+        ld a,4
+        ld (ix+X),a
+        jp enter
+.south: ld (ix+Y),2
+        jp enter
+.north: ld (ix+Y),146
+        ld hl,LEAP
+        ld (hero+VY),hl
+        call enter
+        ld a,(hero+X)           ; her head is in it already
+        add a,12
+        ld b,a
+        ld c,146
+        call cellat
+        cp HATCH
+        ret nz
+        jp gate
+
+; pad: 0 left 1 right 2 jump 3 flame 4 ember 5 gleam 6 map 7 snuff
+input:  ld e,0
+        ld bc,$DFFE
+        in a,(c)
+        rra
+        jr c,$+4
+        set 1,e                 ; P
+        rra
+        jr c,$+4
+        set 0,e                 ; O
+        ld hl,aim
+        ld (hl),0
+        ld b,$FB
+        in a,(c)
+        rra
+        jr c,$+4
+        set 2,e                 ; Q
+        rra
+        jr c,$+4
+        ld (hl),1               ; W
+        ld b,$FD
+        in a,(c)
+        rra
+        jr c,$+4
+        set 4,e                 ; A
+        rra
+        jr c,$+4
+        set 5,e                 ; S
+        rra
+        jr c,$+4
+        ld (hl),2               ; D
+        rra
+        jr c,$+4
+        set 7,e                 ; F
+        ld b,$7F
+        in a,(c)
+        rra
+        jr c,$+4
+        set 3,e                 ; SPACE
+        ld b,$BF
+        in a,(c)
+        rra
+        jr c,$+4
+        set 6,e                 ; ENTER
+        ld b,$EF                ; Sinclair stick: 6 7 8 9 0
+        in a,(c)
+        cpl
+        and 31
+        ld d,0
+        rra
+        rl d                    ; fire
+        rra
+        rl d                    ; up
+        rra
+        rl d                    ; down
+        rra
+        rl d                    ; right
+        rra
+        rl d                    ; left
+        ld a,(kempston)
+        or a
+        jr z,.mix
+        in a,(31)               ; right 0, left 1, down 2, up 3, fire 4
+        ld l,a
+        rra
+        jr nc,$+4
+        set 1,d
+        rra
+        jr nc,$+4
+        set 0,d
+        ld a,l
+        and $1C
+        or d
+        ld d,a
+.mix:   ld a,d                  ; left 0, right 1, down 2, up 3, fire 4
+        and 3
+        or e
+        ld e,a
+        ld a,d
+        and 12
+        ld b,a                  ; up 8, down 4
+        ld hl,grip
+        ld a,(hl)
+        bit 4,d
+        jr nz,.held
+        ld (hl),0
+        cp LIFTED
+        jr c,.free
+        ld a,b                  ; fire let go: up and down wait for the middle
+        or a
+        jr z,.got
+        ld (hl),MUTE
+        jr .got
+.free:  bit 2,b
+        jr z,.up
+        set 5,e
+.up:    bit 3,b
+        jr z,.got
+        set 2,e
+        jr .got
+.held:  cp LOB
+        jr z,.lob
+        cp LIFTED
+        jr nc,.point
+        bit 2,b                 ; down and fire: a rocket
+        jr nz,.lob
+        set 3,e
+        bit 3,b
+        jr nz,.up
+        inc (hl)
+        jr .got
+.lob:   ld (hl),LOB
+        set 4,e
+        jr .up
+.point: ld (hl),LIFTED          ; each push of the stick is a shot
+        ld a,b
+        or a
+        jr z,.got
+        set 3,e
+        rrca
+        rrca
+        xor 3
+        ld (aim),a
+.got:   ld hl,pad
+        ld a,(hl)
+        ld (hl),e
+        cpl
+        and e
+        ld (press),a
+        ret
+
+; A Kempston port that is not there does not read as steady zero.
+stick:  ld bc,2000
+        ld e,0
+.l:     in a,(31)
+        or e
+        ld e,a
+        dec bc
+        ld a,b
+        or c
+        jr nz,.l
+        ld a,e
+        or a
+        ld a,1
+        jr z,.set
+        xor a
+.set:   ld (kempston),a
+        ret
+
+; A = what fills pixel B across, C down. Beyond the room is empty.
+cellat: ld a,c
+        cp 176
+        jr nc,.none
+        and $F8                 ; row*32
+        ld l,a
+        ld h,CELL>>10
+        add hl,hl
+        add hl,hl
+        inc h                   ; CELL is a page past a multiple of 4
+        ASSERT (CELL&$3FF) == $100
+        ld a,b
+        rrca
+        rrca
+        rrca
+        and 31
+        or l
+        ld l,a
+        ld a,(hl)
+        ret
+.none:  xor a
+        ret
+
+; Zero flag clear if BC is in something solid to the hero.
+hard:   call cellat
+        cp LOCK
+        jr nc,.lock
+        cp ROCK
+        jr z,.yes
+        cp RDOOR
+        jr z,.yes
+        cp WALL
+        jr nz,.no
+        ld a,(dash)
+        or a
+        jr z,.yes
+.no:    xor a
+        ret
+.lock:  cp SHADE
+        jr nz,.yes
+        ld a,(dark)
+        or a
+        jr nz,.no
+.yes:   or 1
+        ret
+
+; Move the hero two pixels, D = -2 or 2. Zero flag clear if blocked.
+step:   ld a,(ix+X)
+        add a,16
+        bit 7,d
+        jr z,$+4
+        sub 9
+        add a,d
+        ld b,a
+        ld a,(ix+Y)
+        add a,3
+        ld c,a
+.row:   call hard               ; closer than a cell: a lip may be that thin
+        ret nz
+        ld a,c
+        add a,6
+        ld c,a
+        sub (ix+Y)
+        cp 28
+        jr c,.row
+        ld a,(ix+X)
+        add a,d
+        cp 231
+        ccf
+        jr c,.edge
+        ld (ix+X),a
+.edge:  xor a
+        ret
+
+; Zero flag clear if there is ground under the hero's feet, or at height C.
+floor:  ld a,(ix+Y)
+        add a,28
+        ld c,a
+.under: ld a,(ix+X)
+        add a,8
+        ld b,a
+        call .foot
+        ret nz
+        ld a,b
+        add a,7
+        ld b,a
+.foot:  call hard
+        ret nz
+        call cellat
+        cp PLANK
+        jr z,.plank
+        cp DUSK
+        jr nz,.none
+        ld a,(dark)
+        or a
+        jr nz,.plank
+.none:  xor a
+        ret
+.plank: ld a,(air)              ; only from above
+        or a
+        jr z,.yes
+        ld a,(wasy)
+        add a,27
+        xor c
+        and $F8
+        ret
+.yes:   or 1
+        ret
+
+; Dust at both sides of the feet, where few others move. Its pictures lie on
+; whole cells, clear of the dark the hero stands in.
+puff:   ld a,(foe1)
+        ld iy,orb0
+        or (iy+ALIVE)
+        ld iy,ghost0
+        or (iy+ALIVE)
+        ld hl,lair
+        or (hl)
+        ret nz
+        ld a,(ix+X)
+        sub 2
+        call nc,.one
+        ld iy,ghost1
+        ld a,(ix+X)
+        cp 218                  ; no room for it in the last column
+        ret nc
+        add a,30
+.one:   and $F8
+        ld (iy+X),a
+        ld a,(ix+Y)
+        add a,19
+        ld (iy+Y),a
+        ld (iy+ALIVE),11
+        ld (iy+TIME),9
+        ld (iy+SPR),S_DUST0
+        ld (iy+INK),0           ; whatever lies there gives the colour
+        ret
+
+; Where the lamp points: A = 0 ahead, 1 up ahead, 2 up, 3 down ahead, 4 down.
+; Walking tilts it; standing still it points straight, but not into the floor.
+aimed:  ld a,(aim)
+        or a
+        ret z
+        ld c,a
+        ld a,(pad)
+        and 3
+        ld a,c
+        jr nz,.tilt
+        dec a
+        ld a,2
+        ret z
+        ld a,(air)
+        or a
+        ld a,3
+        ret z
+        inc a
+        ret
+.tilt:  dec a
+        ld a,1
+        ret z
+        ld a,3
+        ret
+
+; Move IX. No carry if it left the room.
+move:   ld c,231
+.until: ld l,(ix+2)
+        ld h,(ix+X)
+        ld e,(ix+VX)
+        ld d,(ix+VX+1)
+        add hl,de
+        ld a,h
+        cp c
+        ret nc
+        ld (ix+2),l
+        ld (ix+X),h
+        ld l,(ix+4)
+        ld h,(ix+Y)
+        ld e,(ix+VY)
+        ld d,(ix+VY+1)
+        add hl,de
+        ld a,h
+        cp 166
+        ret nc
+        ld (ix+4),l
+        ld (ix+Y),h
+        ret
+
+shots:  ld a,(dash)
+        ld hl,shot0+ALIVE
+        or (hl)
+        ld hl,shot1+ALIVE
+        or (hl)
+        ld hl,shot2+ALIVE
+        or (hl)
+        ld hl,volley
+        call nz,light
+        ld ix,ghost0
+        call fade
+        ld ix,ghost1
+fade:   ld a,(ix+ALIVE)
+        or a
+        ret z
+        dec (ix+TIME)
+        jr z,.gone
+        ld a,(ix+ALIVE)         ; dust thins out
+        cp 11
+        ret nz
+        ld a,(ix+TIME)
+        cp 6
+        jr z,$+5
+        cp 3
+        ret nz
+        inc (ix+SPR)
+        ret
+.gone:  ld (ix+ALIVE),0
+        ret
+
+; Go to HL, in the bank of light.asm, and come back to this one.
+light:  ld c,a
+        ld a,(bank)
+        push af
+        ld a,B_LIGHT
+        call setbank
+        ld a,c
+        call .there
+        pop af
+        jp setbank
+.there: jp (hl)
+
+; Turn IX, centred on BC, into an explosion; a spent beam only sparks.
+burst:  ld a,(ix+ALIVE)
+        dec a
+        jr nz,blast
+        ld (ix+ALIVE),9
+        ld (ix+TIME),4
+        ld (ix+INK),$47
+        ld (ix+SPR),S_SPARK
+        ret
+blast:  ld a,b
+        sub 12
+        jr nc,$+3
+        xor a
+        cp 230
+        jr c,$+4
+        ld a,230
+        ld (ix+X),a
+        ld a,c
+        sub 12
+        jr nc,$+3
+        xor a
+        cp 152
+        jr c,$+4
+        ld a,152
+        ld (ix+Y),a
+        ld (ix+ALIVE),9
+        ld (ix+TIME),12
+        ld (ix+INK),$47
+        ld (ix+SPR),S_BOOM0
+        ret
+boom:   dec (ix+TIME)
+        ld a,(ix+TIME)
+        jr nz,.on
+        ld (ix+ALIVE),0
+        ret
+.on:    bit 7,(ix+LIFE)
+        cp 8
+        ld b,$46
+        ld c,S_BOOM1
+        jr z,.set
+        cp 4
+        ret nz
+        ld b,$42
+        ld c,S_BOOM2
+.set:   ld (ix+INK),b
+        ld (ix+SPR),c
+        ret
+
+; Carry if points BC and DE are closer than H by L.
+near:   ld a,b
+        sub d
+        jr nc,$+4
+        neg
+        cp h
+        ret nc
+        ld a,c
+        sub e
+        jr nc,$+4
+        neg
+        cp l
+        ret
+
+; DE = middle of the hero.
+herod:  ld a,(hero+X)
+        add a,12
+        ld d,a
+        ld a,(hero+Y)
+        add a,15
+        ld e,a
+        ret
+
+; A = the row to touch IX at: of the last 16, the middle.
+waist:  ld a,(ix+ALIVE)
+        cp WALKER
+        ld a,(ix+Y)
+        jr nz,$+4
+        add a,12
+        add a,8
+        ret
+
+; Touching IX hurts, and throws away from BC.
+bite:   ld a,(ix+X)
+        add a,12
+        ld b,a
+        call waist
+        ld c,a
+        call herod
+        ld hl,12<<8|18
+        call near
+        ret nc
+wound:  ld a,(safe)
+        or a
+        ret nz
+        ld a,60
+        ld (safe),a
+        ld a,10
+        ld (stun),a
+        ld a,(hero+X)
+        add a,12
+        cp b
+        ld a,FAST
+        jr nc,$+4
+        ld a,-FAST
+        ld (pace),a
+        ld hl,-$0240
+        ld (hero+VY),hl
+        ld hl,air
+        ld a,(hl)
+        or a
+        jr nz,$+3
+        inc (hl)
+        ld hl,sfxhurt
+        call sound
+        ld hl,hp
+        dec (hl)
+        ret nz
+        ld a,2
+        ld (over),a
+        ld a,100
+        ld (wait),a
+        ret
+
+; An orb leaves BC for the hero and takes 64 frames.
+spit:   ld a,(dark)             ; nor at what it cannot see
+        or a
+        ret nz
+        ld iy,orb0
+        ld h,3
+.find:  ld a,(iy+ALIVE)
+        or a
+        jr z,.free
+        ld de,OBJ
+        add iy,de
+        dec h
+        jr nz,.find
+        ret
+.free:  ld (iy+ALIVE),1
+        ld (iy+X),b
+        ld (iy+Y),c
+        ld (iy+SPR),S_ORB0
+        ld (iy+INK),$45
+        call herod
+        ld a,d
+        sub b
+        call .speed
+        ld (iy+VX),l
+        ld (iy+VX+1),h
+        ld a,e
+        sub c
+        call .speed
+        ld (iy+VY),l
+        ld (iy+VY+1),h
+        ld hl,sfxspit
+        jp sound
+.speed: ld l,a                  ; carry: negative
+        sbc a,a
+        ld h,a
+        add hl,hl
+        add hl,hl
+        ret
+
+orbs:   ld ix,orb0
+        call orb
+        ld ix,orb1
+        call orb
+        ld ix,orb2
+orb:    ld a,(ix+ALIVE)
+        or a
+        ret z
+        cp 3
+        jp nc,boom
+        ld a,(clock)
+        and 4
+        ld a,$45
+        jr z,$+4
+        ld a,$47
+        ld (ix+INK),a
+        call move
+        jr nc,.gone
+        ld a,(ix+X)
+        add a,4
+        ld b,a
+        ld a,(ix+Y)
+        add a,4
+        ld c,a
+        call cellat
+        cp ROCK
+        jr z,.gone
+        cp LOCK
+        jr nc,.gone
+        call herod
+        ld hl,8<<8|14
+        call near
+        ret nc
+        call wound
+.gone:  ld (ix+ALIVE),0
+        ret
+
+; Items: 2 wings, 3 ember, 4 gleam, 5 tank, SAIL, SNUFF.
+answer: ld a,B_FOUND            ; the tune that answers
+        ld hl,T_FOUND
+        call play
+        ld a,180                ; two bars, less than a pulse early
+        ld (fanfare),a
+        ret
+
+pickup: ld ix,item
+        ld a,(ix+ALIVE)
+        or a
+        ret z
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        ld c,a
+        call herod
+        ld hl,14<<8|20
+        call near
+        ret nc
+        ld a,(ix+LIFE)
+        call mark
+        call answer
+        ld a,(ix+ALIVE)
+        ld (ix+ALIVE),0
+        ld hl,powers
+        ld de,twings
+        cp 2
+        jr nz,.pod
+        set 0,(hl)
+        jr .tell
+.pod:   ld de,tember
+        cp 3
+        jr nz,.haste
+        set 2,(hl)
+        jr .tell
+.haste: ld de,tdash
+        cp 4
+        jr nz,.tank
+        set 1,(hl)
+        jr .tell
+.tank:  ld de,tsail
+        cp SAIL
+        jr nz,.snuff
+        set 4,(hl)
+        jr .tell
+.snuff: ld de,tsnuff
+        cp SNUFF
+        jr nz,.vial
+        set 3,(hl)
+        jr .tell
+.vial:  ld de,ttank
+        ld a,(maxhp)
+        add a,2
+        ld (maxhp),a
+        ld (hp),a
+.tell:  ld hl,tell
+        jp afar
+
+; Each boss lives in a bank.
+boss:   cp BOSS
+        ld hl,falena
+        jp z,afar
+        ld hl,choir
+        ld a,B_HYMN
+        jp afar.to
+
+; Life and the ember that gathers are only colours. The last flame of life
+; beats with the signal.
+status: ld a,(hp)
+        ld d,a
+        or a
+        jr z,.now
+        ld a,(clock)            ; every other frame will do
+        rra
+        ret c
+.now:   ld a,(maxhp)
+        ld b,a
+        ld a,d
+        ld c,$47
+        dec a
+        jr nz,.life
+        call beacon
+        jr c,.life
+        ld c,$42
+.life:  ld hl,$5800+23*32+1
+        call .bar
+        ld a,(powers)
+        and 4
+        ret z
+        ld a,(dark)             ; a lamp put out has none to show
+        or a
+        ld a,(charge)
+        jr z,$+3
+        xor a
+        rrca
+        rrca
+        rrca
+        ld d,a
+        ld bc,5<<8|$46
+        ld hl,$5800+23*32+26
+.bar:   ld a,d
+        or a
+        ld a,$01
+        jr z,.dark
+        dec d
+        ld a,c
+.dark:  ld (hl),a
+        inc hl
+        djnz .bar
+        ret
+
+random: push hl
+        ld hl,(seed)
+        ld a,h
+        rra
+        ld a,l
+        rra
+        xor h
+        ld h,a
+        ld a,l
+        rra
+        ld a,h
+        rra
+        xor l
+        ld l,a
+        xor h
+        ld h,a
+        ld (seed),hl
+        pop hl
+        ret
