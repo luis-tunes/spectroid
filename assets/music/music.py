@@ -399,4 +399,4 @@ fx('wake',[(3000-i*45+(i%4)*60,min(6+i*.3,15) if i<40 else max(1,15-(i-40)*.7),3
 if __name__=='__main__':
     import sys
     from ay import render,save
-    for n in sys.argv[1:] or TUNES: bars,loop=TUNES[n]; save(n+'.wav',render(frames(bars,len(bars)*BAR,loop)))
+    for n in sys.argv[1:] or TUNES: bars,loop=TUNES[n]; save(f'build/{n}.wav',render(frames(bars,len(bars)*BAR,loop)))

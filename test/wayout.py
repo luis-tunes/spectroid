@@ -1,7 +1,7 @@
 # Plays the way out after Falena on the real tape: by a robot that knows the way, by one
 # that stops to look, and by one that stands still. Then what may go wrong.
-#   python3 flee.py            all at once
-#   python3 flee.py film       flee.mp4, picture and sound
+#   make wayout            all at once
+#   make wayout A=film       flee.mp4, picture and sound
 import sys
 from walk import *
 LAST=world.flight[1]; START=world.flight[0]

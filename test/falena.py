@@ -1,8 +1,8 @@
 # Plays the first meeting with Falena on lens.tap: starved of shots, fed with them, and lost.
-#   python3 falena.py            all three at once
-#   python3 falena.py film       falena.mp4, a try at it, picture and sound
+#   make falena            all three at once
+#   make falena A=film       falena.mp4, a try at it, picture and sound
 import os,sys
-os.chdir('lens.d')
+os.environ['GAME']='lens'
 from walk import *
 FRAME=70908
 class Fight:
@@ -61,5 +61,5 @@ if __name__=='__main__':
     from multiprocessing import Pool
     Game()                                              # loads the tape once
     if 'film' in sys.argv:
-        import film; s=Fight(True); [s.f('') for _ in range(60)]; s.play(True); film.write(s.g.p,'../falena.mp4'); sys.exit()
+        import film; s=Fight(True); [s.f('') for _ in range(60)]; s.play(True); film.write(s.g.p,'falena.mp4'); sys.exit()
     with Pool(3) as p: print('\n'.join(p.map(one,('starved','fed','lost'))))

@@ -1,6 +1,6 @@
 # Checks what is drawn: shape of the rooms, doors that meet, things, colours.
 import sys,numpy as np
-import world
+import world,os
 W,H=32,22
 CELLS=' #=RBLHXZ^~pNz%&'; ITEMS='wrdtvu'; FOES='lcegnfaoFCI12345678'; THINGS='sikmyhq'+ITEMS+FOES
 OPEN={'moon'}                   # backdrops allowed to be bright
@@ -58,7 +58,7 @@ def behind(n,bits,at):
     a=np.array([list(l) for l in world.rooms[n][2]]); lum=bits*np.kron(np.where(at&7,np.where(at&64,1,.6),0),np.ones((8,8)))*np.kron(~np.isin(a,('#','=')),np.ones((8,8)))
     return max(((lum[y*8-28:y*8,x*8-4:x*8+20].mean(),x,y) for x,y in stands(n)),default=(0,0,0))
 if __name__=='__main__':
-    bad=0; z=np.load('rooms.npz'); worst=[]
+    bad=0; z=np.load(world.DIR+'/rooms.npz'); worst=[]
     for n in range(len(world.rooms)):
         e=list(shape(n));
         if not e:

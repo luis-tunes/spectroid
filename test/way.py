@@ -1,6 +1,6 @@
 # Walks every room with the hero's own physics and proves the game can
 # always be finished: from any place you can get to, there is a way on.
-#   python3 way.py       takes for granted that an ember breaks a crust, that a shot
+#   make check     takes for granted that an ember breaks a crust, that a shot
 #                        lights a lamp it points at, and an ember a wick; "make test" fires
 #                        the real ones.
 import sys,time,gc,numpy as np

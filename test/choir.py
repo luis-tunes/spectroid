@@ -1,9 +1,9 @@
 # Plays the Choir on bell.tap: with flames, the low one first or the high one; with one
 # ember each; standing under the bell; and lost.
-#   python3 choir.py             all five at once
-#   python3 choir.py film        choir.mp4, a try at it, picture and sound
+#   make choir             all five at once
+#   make choir A=film        choir.mp4, a try at it, picture and sound
 import os,sys
-os.chdir('bell.d')
+os.environ['GAME']='bell'
 from walk import *
 FRAME=70908
 class Fight:
@@ -49,5 +49,5 @@ if __name__=='__main__':
     from multiprocessing import Pool
     Game()                                              # loads the tape once
     if 'film' in sys.argv:
-        import film; s=Fight(True); [s.f('') for _ in range(60)]; s.play('_'); film.write(s.g.p,'../choir.mp4'); sys.exit()
+        import film; s=Fight(True); [s.f('') for _ in range(60)]; s.play('_'); film.write(s.g.p,'choir.mp4'); sys.exit()
     with Pool(5) as p: print('\n'.join(p.map(one,('flame','high','ember','under','lost'))))

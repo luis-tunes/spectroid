@@ -18,6 +18,9 @@
 #   4 oil drop, under a ceiling, 5 bellows, 6 stove, also with the floor two down
 #   7 eyes, 8 blind moth
 #   k m y lamps to light: see gives; h one that only Falena minds
+import os
+GAME=os.environ.get('GAME','spectroid')    # which game: this one, or a few rooms alone, of test/alone
+TOP=os.path.abspath(__file__+'/../../..'); DIR=f'{TOP}/build/{GAME}'      # where it is made
 W,H=32,22
 def room(theme,back,art): 
     a=[l.ljust(W)[:W] for l in art.strip('\n').split('\n')]; assert len(a)==H,(back,len(a)); return theme,back,a
@@ -178,3 +181,7 @@ def ride(n):
     if not any('p' in l for l in rooms[n][2]): return 0
     assert [(x,y) for y in range(H) for x in range(W) if rooms[n][2][y][x]=='p']==[(x,y) for y in(16,17) for x in range(13,19)],('the counterweight is out of place',n)
     return (lift(n,1) is not None)+2*(lift(n,2) is not None)
+# a few rooms alone take the place of some of these; changed has their numbers
+whole_world=list(rooms); alone=f'{TOP}/test/alone/{GAME}.py'
+if os.path.exists(alone): exec(open(alone).read())
+changed=[n for n,r in enumerate(rooms) if r is not whole_world[n]]

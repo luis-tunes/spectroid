@@ -319,4 +319,4 @@ if __name__=='__main__':
     A|=WATCH; n=list(A); im=np.full((6*32,10*28,3),40,'uint8')
     for i,k in enumerate(n):
         v,m=A[k]; y,x=(i//10)*32+2,(i%10)*28+2; h=v.shape[0]; t=im[y:y+h,x:x+24]; t[:]=(0,0,90); t[m]=0; t[v]=255
-    Image.fromarray(im).resize((10*28*6,6*32*6),0).save('actors.png')
+    Image.fromarray(im).resize((10*28*6,6*32*6),0).save('build/actors.png')

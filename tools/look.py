@@ -1,7 +1,7 @@
 # Pictures to work with.
-#   python3 look.py          rooms.png, as the machine shows them, and sprites.png, moves.gif
-#   python3 look.py 9        room9.png, large, with a grid
-# While world.py is newer than the tape, rooms are drawn from the text alone, at once.
+#   make look          rooms.png, as the machine shows them, and sprites.png, moves.gif
+#   make look A=9      room9.png, large, with a grid
+# While the rooms are newer than the tape, rooms are drawn from the text alone, at once.
 import sys,os,numpy as np
 from PIL import Image,ImageDraw
 import world,check
@@ -42,8 +42,8 @@ def moves():
         out.append(o)
     out[0].save('moves.gif',save_all=True,append_images=out[1:],duration=100,loop=0)
 if __name__=='__main__':
-    todo=[int(a) for a in sys.argv[1:]] or range(len(world.rooms)); text=not os.path.exists('spectroid.tap') or os.path.getmtime('world.py')>os.path.getmtime('spectroid.tap')
-    if text: pics=[plain(n) for n in todo]; print('from the text: the tape is older than world.py')
+    todo=[int(a) for a in sys.argv[1:]] or range(len(world.rooms)); text=not os.path.exists('spectroid.tap') or os.path.getmtime(world.__file__)>os.path.getmtime('spectroid.tap'); os.chdir(world.DIR)
+    if text: pics=[plain(n) for n in todo]; print('from the text: the tape is older than the rooms')
     else:
         import game; g=game.Game(); g.rgb=game.rgb; g.start(); g.put('powers',15); pics=[visit(g,n) for n in todo]
     if len(sys.argv)>1: [grid(p).save(f'room{n}.png') for n,p in zip(todo,pics)]

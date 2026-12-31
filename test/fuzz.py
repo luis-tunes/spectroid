@@ -1,5 +1,5 @@
 # Plays the game badly: random keys, in every room, through every door, and looks for
-# what must never happen.   python3 fuzz.py [seconds] [first seed]
+# what must never happen.   make fuzz A="seconds seed"
 import random,sys,time
 from multiprocessing import Pool
 from walk import *

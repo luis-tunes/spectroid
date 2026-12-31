@@ -1,6 +1,6 @@
 # Plays the game as people do, late and with slips, and counts what it costs them.
-#   python3 people.py               three kinds of player, four games each, a stretch at a time
-#   python3 people.py 40 new salt   forty games of one kind, one stretch
+#   make people               three kinds of player, four games each, a stretch at a time
+#   make people A="40 new salt"   forty games of one kind, one stretch
 # A player sees the foes as they were some frames ago, follows a way through the room
 # with the hero's own physics, and leaves it when what was seen would touch the hero.
 import sys,random

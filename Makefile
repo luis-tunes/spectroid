@@ -1,113 +1,80 @@
-spectroid.tap: spectroid.asm swift.asm sound.asm far.asm moves.asm foes.asm light.asm choir.asm first.asm events.asm dzx0.asm data.inc rooms.inc map.inc events.inc
-	sjasmplus --nologo --msg=war --sym=spectroid.sym spectroid.asm
+# make          spectroid.tap
+# make assets   draws, composes and packs what the tape is made of
+# make test     plays the whole game on a simulated 128K. README.md has the rest
+#
+# Everything made is in build. A few rooms alone are a game too: test/alone has
+# them, GAME is its name, and build/GAME is where it is made.
+# A is for whoever takes words: make look A=9, make choir A=film
 
-rooms.npz: world.py scenes.py skies.py first.py rock.py paint.py
-	python3 paint.py
+export PYTHONPATH = $(CURDIR)/assets/rooms:$(CURDIR)/assets/art:$(CURDIR)/assets/music:$(CURDIR)/tools:$(CURDIR)/test
+export PYTHONDONTWRITEBYTECODE = 1
+PY  = python3
+ASM = sjasmplus --nologo --msg=war --sym=spectroid.sym -i. -i../../src $(DEF) ../../src/spectroid.asm
+SRC = $(wildcard src/*.asm)
+ART = $(wildcard assets/rooms/* assets/art/*.py)
+B   = build/spectroid
 
-data.inc: data.py rooms.npz actors.py first.py music.py world.py
-	python3 data.py
+spectroid.tap: $B/spectroid.tap
+	cp $< $@
 
-rooms.inc map.inc events.inc: data.inc
+$B/spectroid.tap: $(SRC) $B/data.inc
+	cd $B && $(ASM)
 
-test: spectroid.tap
-	python3 graph.py
-	python3 walk.py
+$B/data.inc: tools/pack.py $B/rooms.npz assets/music/music.py
+	$(PY) tools/pack.py
 
-prof: spectroid.tap
-	python3 prof.py
+$B/rooms.npz: $(ART)
+	mkdir -p $B
+	$(PY) assets/art/paint.py
 
-check: spectroid.tap
-	python3 check.py
-	python3 way.py
+# A few rooms alone
+build/%/spectroid.tap: test/alone/%.py $(SRC) $B/data.inc
+	mkdir -p build/$*
+	cp $B/rooms.npz build/$*
+	GAME=$* $(PY) assets/art/paint.py
+	GAME=$* $(PY) tools/pack.py
+	cd build/$* && $(ASM)
 
-# A minute of random keys in every room
-fuzz: spectroid.tap
-	python3 fuzz.py
+build/lab/spectroid.tap build/bell/spectroid.tap build/nadir/spectroid.tap: DEF = -DLAB
+build/moth/spectroid.tap: DEF = -DLAB -DSECOND
 
-# People who see late and slip, and what the way costs them
-people: spectroid.tap
-	python3 people.py
+# The way out after Falena, alone: the whole game, begun there
+build/flee/spectroid.tap: DEF = -DFLEE
+build/flee/spectroid.tap: $B/spectroid.tap
+	mkdir -p build/flee
+	cp $B/*.inc $B/*.bin $B/title.scr build/flee
+	cd build/flee && $(ASM)
 
-# What the hidden ways save
-race: spectroid.tap
-	python3 race.py
+lab lens moth bell nadir flee: %: build/%/spectroid.tap
 
-mem: spectroid.tap
-	@python3 mem.py
+test: $B/spectroid.tap
+	$(PY) test/graph.py
+	$(PY) test/walk.py
 
-look: spectroid.tap
-	python3 look.py
+check: $B/spectroid.tap
+	$(PY) test/check.py
+	$(PY) test/way.py
 
-film: spectroid.tap
-	python3 film.py
+fuzz people race: $B/spectroid.tap
+	$(PY) test/$@.py $A
 
-# A room to try the hero in, with every power: lab.tap
-lab: spectroid.tap lab.py
-	mkdir -p lab.d
-	cp *.py *.asm rooms.npz lab.d
-	cat lab.py >>lab.d/world.py
-	cd lab.d && python3 paint.py 0 -1 && python3 data.py && \
-	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
-	cp lab.d/spectroid.tap lab.tap
+falena:   build/lens/spectroid.tap
+falena2:  build/moth/spectroid.tap
+choir:    build/bell/spectroid.tap
+thefirst: build/nadir/spectroid.tap
+wayout:   $B/spectroid.tap
+falena falena2 choir thefirst wayout:
+	$(PY) test/$@.py $A
 
-# The first meeting with Falena, alone: lens.tap
-lens: lens.tap
-	python3 falena.py
+mem look prof film: $B/spectroid.tap
+	$(PY) tools/$@.py $A
 
-lens.tap: spectroid.tap lens.py
-	mkdir -p lens.d
-	cp *.py *.asm rooms.npz lens.d
-	cat lens.py >>lens.d/world.py
-	cd lens.d && python3 paint.py 0 1 && python3 data.py && \
-	sjasmplus --nologo --msg=war --sym=spectroid.sym spectroid.asm
-	cp lens.d/spectroid.tap lens.tap
-
-# And the second, with what one has by then: moth.tap
-moth: moth.tap
-	python3 falena2.py
-
-moth.tap: spectroid.tap moth.py
-	mkdir -p moth.d
-	cp *.py *.asm rooms.npz moth.d
-	cat moth.py >>moth.d/world.py
-	cd moth.d && python3 paint.py 0 1 && python3 data.py && \
-	sjasmplus --nologo --msg=war -DLAB -DSECOND --sym=spectroid.sym spectroid.asm
-	cp moth.d/spectroid.tap moth.tap
-
-# The Choir, alone: bell.tap
-bell: bell.tap
-	python3 choir.py
-
-bell.tap: spectroid.tap bell.py
-	mkdir -p bell.d
-	cp *.py *.asm rooms.npz bell.d
-	cat bell.py >>bell.d/world.py
-	cd bell.d && python3 paint.py 0 1 2 && python3 data.py && \
-	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
-	cp bell.d/spectroid.tap bell.tap
-
-# The First, alone: nadir.tap
-nadir: nadir.tap
-	python3 thefirst.py
-
-nadir.tap: spectroid.tap nadir.py
-	mkdir -p nadir.d
-	cp *.py *.asm rooms.npz nadir.d
-	cat nadir.py >>nadir.d/world.py
-	cd nadir.d && python3 paint.py 0 1 2 && python3 data.py && \
-	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
-	cp nadir.d/spectroid.tap nadir.tap
-
-# The way out after Falena, alone: flee.tap, and what may happen on it
-flee: spectroid.tap
-	python3 flee.py
-	mkdir -p flee.d
-	cp *.asm *.inc *.bin title.scr flee.d
-	cd flee.d && sjasmplus --nologo --msg=war -DFLEE spectroid.asm
-	cp flee.d/spectroid.tap flee.tap
+# The tunes named in A, or all of them, as build/NAME.wav
+hear:
+	mkdir -p build
+	$(PY) assets/music/music.py $A
 
 clean:
-	rm -rf lab.d lens.d moth.d bell.d nadir.d flee.d
-	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap nadir.tap flee.tap spectroid.tap
+	rm -rf build
 
-.PHONY: test race fuzz prof film lab lens moth bell nadir flee clean check mem look people
+.PHONY: lab lens moth bell nadir flee test check fuzz people race falena falena2 choir thefirst wayout mem look prof film hear clean

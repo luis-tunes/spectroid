@@ -1,6 +1,6 @@
 # What the keepers drew on the walls, by scene. Nobody sees it by the light of a lamp.
 # Read from the top of Vesper to the bottom they tell what the lamp burns, and who for.
-#   python3 chalk.py    chalk.png, all of them
+#   PYTHONPATH=assets/art python3 assets/art/chalk.py    build/chalk.png, all of them
 import numpy as np
 Y,X=np.mgrid[0:176,0:256]+.5
 def line(*p,w=1.05):
@@ -65,4 +65,4 @@ if __name__=='__main__':
     from PIL import Image
     o=Image.new('L',(3*260,3*180),60)
     for i,b in enumerate((*WALL,*SOCKET)): o.paste(Image.fromarray(np.any([p for p,_ in draw(b)],0).astype('u1')*200),(i%3*260,i//3*180))
-    o.resize((1560,1080),0).save('chalk.png')
+    o.resize((1560,1080),0).save('build/chalk.png')

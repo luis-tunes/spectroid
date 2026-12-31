@@ -1,8 +1,8 @@
 # Plays the First on nadir.tap: with care, without ever putting out her lamp, and lost.
-#   python3 thefirst.py          all three at once
-#   python3 thefirst.py film     first.mp4, a try at it, picture and sound
+#   make thefirst          all three at once
+#   make thefirst A=film     first.mp4, a try at it, picture and sound
 import os,sys
-os.chdir('nadir.d')
+os.environ['GAME']='nadir'
 from walk import *
 FRAME=70908
 class Fight:
@@ -48,5 +48,5 @@ if __name__=='__main__':
     from multiprocessing import Pool
     Game()                                              # loads the tape once
     if 'film' in sys.argv:
-        import film; s=Fight(True); [s.f('') for _ in range(60)]; s.play(True); film.write(s.g.p,'../first.mp4'); sys.exit()
+        import film; s=Fight(True); [s.f('') for _ in range(60)]; s.play(True); film.write(s.g.p,'first.mp4'); sys.exit()
     with Pool(3) as p: print('\n'.join(p.map(one,('dark','light','lost'))))

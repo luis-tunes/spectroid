@@ -1,5 +1,5 @@
 # What the hidden ways save: the same walk on the real tape by a robot that knows the way,
-# with and without them.   python3 race.py
+# with and without them.   make race
 from multiprocessing import Pool
 from walk import *
 HAS='lamp house crust wick falena fled hatch salt choir furnace'.split()

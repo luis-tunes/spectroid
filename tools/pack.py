@@ -1,9 +1,10 @@
-# Packs rooms, sprites and music into banks; writes data.inc.
+# Packs rooms, sprites and music into banks, in build.
 import numpy as np,subprocess,os
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt
 from actors import A,WATCH,FALENA,CHOIR,TURN,wing,singer
 import world,first,music,rock
+os.chdir(world.DIR)
 from paint import show,pal,B
 z=np.load('rooms.npz')
 def zx0(d):
