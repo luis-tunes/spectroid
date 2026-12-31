@@ -419,8 +419,11 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   behind it: over scenery its red spreads and the thread is lost.
 - o, the loose wheel, rolls a tooth at each tick, falls off ledges and turns at
   walls and doors. Nothing breaks it. A shot sends it away from you.
-- n, the small moth, does no harm. It goes to a shot, then to a lamp not yet
-  lit, then to Alva. So it shows where a light is missing, without a word.
+- n, the small moth, does no harm. While a lamp waits to be lit it goes round
+  that, 32 by 16 pixels, so it shows where a light is missing, without a word.
+  Else it hangs under the ceiling at its letter and stirs when Alva comes near.
+  It used to follow her and her shots, over her head, and no shot could touch it:
+  the first to play it called it a pink bat, and annoying. It is always dim now.
 - 1, the singer, is the walking statue turned inside out: silent while the
   lantern is held level at her, within 96 pixels. Without it her mouth opens on
   the first tick of the bar and an orb leaves on the third. Two of them on two

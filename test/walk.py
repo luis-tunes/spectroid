@@ -800,20 +800,22 @@ def beings(w):
         run(8, '_')
     run(400)
     assert foe(0) == 17 and foe(5) == 128, 'broken'
-    # the moth finds the lamp that is not lit
+    # the moth goes round the lamp that is not lit, and keeps off it
     put(14, 40, 60, 60, more=(11, 200, 64))
-    run(500)
+    run(300)
     a = []
-    for _ in range(100):
-        run(2)
-        a.append((foe(3), foe(5)))
-    assert all(abs(x + 12 - 200) < 60 and abs(y - 64) < 40 for x, y in a), (min(a), max(a))
-    put(14, 200, 60, 220)
-    a = 0
-    for _ in range(300):
+    for _ in range(260):
         run(1)
-        a = max(a, foe(3))
-    assert 200 < a < 231, ('the moth at the edge', a)
+        a.append((foe(3) + 12 - 204, foe(5) + 8 - 64))
+    assert all(abs(x) < 40 and abs(y) < 24 for x, y in a), (min(a), max(a))
+    assert max(x for x, _ in a) > 24 and min(x for x, _ in a) < -24, 'it does not go round'
+    # and with none it stays, dim, whatever she does
+    put(14, 64, 16, 60)
+    run(2)
+    for k in ('', 'P', '_', 'O', 'Q'):
+        for _ in range(40):
+            run(1, k)
+            assert (foe(3), foe(5), foe(11)) == (64, 16, 3), ('it does not stay', k)
     print('light wakes, turns, draws and drives away')
     deeper(w, put)
 

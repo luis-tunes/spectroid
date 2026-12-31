@@ -4,7 +4,7 @@
 ;   the spider lets itself down over a light, and flees one held up to it,
 ;   the wheel is turned back by a shot,
 ;   and a lamp put out is not there, while its glare dazes them all,
-;   the moth goes to a shot, then to a lamp not yet lit, then to Alva,
+;   the moth goes round a lamp not yet lit, and else keeps to its place,
 ;   the singer is silent while the lantern is on her,
 ;   the urchin floats up in the light and sinks without it,
 ;   the crab flees the light and follows a turned back,
@@ -464,70 +464,69 @@ wheel:  ld (ix+SPR),S_WHEEL
         or a
         ret
 
-; The small moth swings round what is lit, or could be. It does no harm.
-moth:   inc (ix+TIME)
-        ld iy,shot0
-        ld a,(iy+ALIVE)
-        dec a
-        cp 2
-        jr c,.shot
+; The small moth hangs in its place, folded, and stirs when Alva comes near. While
+; a lamp waits to be lit it goes round that instead. It never comes to her, and
+; stays dim: it does no harm. LIFE and TIME hold its place.
+moth:   ld a,(ix+SPR)
+        ld (ix+SPR),S_MOTH0
+        inc a
+        jr nz,.old
+        ld a,(ix+X)
+        ld (ix+LIFE),a
+.old:   ld d,(ix+LIFE)
+        ld e,(ix+TIME)
         ld hl,places
         ld a,(hl)
         cp TOUCH
-        jr c,.hero
+        jr c,.go                ; none, or one that burns
         inc hl
         ld d,(hl)
         inc hl
         ld e,(hl)
-        jr .to
-.shot:  ld d,(iy+X)
-        ld e,(iy+Y)
-        jr .to
-.hero:  call herod
-        ld a,e                  ; above the hood
-        sub 28
-        jr nc,$+3
-        xor a
+        ld a,(clock)            ; once round in 256 frames, 32 by 16
+        rrca
+        rrca
+        ld c,a
+        call .round
+        add a,a
+        add a,d
+        sub 40
+        cp 232                  ; no further than the wall
+        jr c,$+4
+        ld a,232
+        ld d,a
+        ld a,c
+        add a,16
+        call .round
+        add a,e
+        sub 24
         ld e,a
-.to:    ld a,d
-        sub 8
+.go:    call seek
+        call seek
+        jr nz,.flap             ; on its way
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        ld c,a
+        call herod
+        ld hl,40<<8|56
+        call near
+        jr nc,.done
+.flap:  ld a,(clock)
+        and 8
+        jr z,.done
+        inc (ix+SPR)
+.done:  ld a,$03
+        ret
+.round: and 63
+        ld hl,sine
+        add a,l
+        ld l,a
         jr nc,$+3
-        xor a
-        cp (ix+X)
-        ld l,(ix+VX)
-        ld h,(ix+VX+1)
-        ld bc,5
-        call .pull
-        ld (ix+VX),l
-        ld (ix+VX+1),h
-        ld a,e
-        cp (ix+Y)
-        ld l,(ix+VY)
-        ld h,(ix+VY+1)
-        ld bc,8
-        call .pull
-        ld (ix+VY),l
-        ld (ix+VY+1),h
-        call move
-        call nc,reverse
-        ld a,S_MOTH0
-        bit 2,(ix+TIME)
-        jr z,$+3
-        inc a
-        ld (ix+SPR),a
-        ld a,$43
-        ret
-.pull:  jr c,.less               ; HL gains BC, or with carry loses it, up to one and a bit
-        ld a,h
-        dec a
-        ret z
-        add hl,bc
-        ret
-.less:  ld a,h
-        cp -2
-        ret z
-        or a
-        sbc hl,bc
+        inc h
+        ld a,(hl)
         ret
 
 ; Her mouth opens on the first tick of the bar and stays open for two, then she
