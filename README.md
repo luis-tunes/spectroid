@@ -5,8 +5,13 @@ An original game: hero, rooms, pictures and music are its own.
 
 ![The title](assets/pictures/title.png)
 
+![Nine moments of the game](assets/pictures/play.png)
+
 You are Alva, a moth, small, hooded, with a lamp that shoots. Find the
 ember, the sail, the gleam and the dark, and five vials of life. Then go down.
+
+A lamp that burns heals her, and is where she comes back to. The clock runs: under ten
+minutes is gold, under twenty silver, under thirty bronze.
 
 ## Play
 
@@ -41,7 +46,8 @@ Joystick, with nothing set: up jumps, fire shoots, down gleams, down and fire is
 Hold fire a moment first, and up and down aim instead: each push is a shot.
 
 The pause shows a code of 20 letters. Write it down, and type it on the title
-another day to go on. 0 takes a letter back, ENTER gives up.
+another day to go on, though not for a medal: the clock is not in it. 0 takes a letter
+back, ENTER gives up.
 
 ## What is where
 
