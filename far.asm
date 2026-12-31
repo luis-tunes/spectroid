@@ -613,7 +613,18 @@ stand:  ld a,(camp)
         ret
 
 ; Name the room, and the zone before it if it is another.
-arrive: call stand
+arrive: ld a,(lair)             ; Falena comes back only to who can put out her lamp
+        cp BOSS
+        jr nz,.met
+        ld a,M_FALENA
+        call marked
+        jr z,.met
+        ld a,(powers)
+        and 8
+        jr nz,.met
+        ld (lair),a
+        ld (foe0),a
+.met:   call stand
         call region
         inc a
         ld de,known
