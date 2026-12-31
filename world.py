@@ -131,9 +131,11 @@ shot='lamp'
 blows={n:'furnace' for n in(1,21,22,24,25,26)}
 # the colours that a mark changes in a room, from and to: the two places over the
 # way down, empty until the bell and the moth fill them
-glows={6:{'choir':(5,0x46),'falena2':(1,0x46)}}
+glows={4:{'dim':(0x46,1)},6:{'choir':(5,0x46),'falena2':(1,0x46)}}
 # the marks, all of them, without which the counterweight of a room does not go down
 holds={6:('choir','falena2')}
+# where the great lamp of Vesper is, that goes out for good once Falena has its lens
+great=4
 # the way out after Falena: where it begins, and the last room, whose south is safe
 flight=(11,12)
 # what falls there: where she must be, frames of warning, column, row, width. A stone

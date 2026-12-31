@@ -9,7 +9,7 @@ z=np.load('rooms.npz')
 def zx0(d):
     open('q.bin','wb').write(d); subprocess.run([os.environ.get('ZX0','zx0'),'-f','q.bin'],capture_output=True,check=True)
     d=open('q.bin.zx0','rb').read(); os.remove('q.bin'); os.remove('q.bin.zx0'); return d
-banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2A00,4:0x2900,3:0x3080,6:0x3900}.get(b,16384)      # far.asm ends bank 7, swift.asm, foes.asm and light.asm bank 4, choir.asm, first.asm and moves.asm bank 3, events.asm bank 6
+banks={k:bytearray() for k in(0,4,6,1,3,7)}; full=lambda b: {7:0x2A00,4:0x2900,3:0x3080,6:0x3880}.get(b,16384)      # far.asm ends bank 7, swift.asm, foes.asm and light.asm bank 4, choir.asm, first.asm and moves.asm bank 3, events.asm bank 6
 def put(d,order):
     b=next(b for b in order if len(banks[b])+len(d)<=full(b)); a=0xC000+len(banks[b]); banks[b]+=d; return b,a
 f=open('data.inc','w'); tab=[]
@@ -81,7 +81,7 @@ for n in range(len(world.rooms)):
         for m in world.holds.get(n,()): th+=need('!'+m)+bytes((18,ways&1,0))               # the last that holds wins
     if any(c in r for r in art for c in 'Nz') or (at==0x40).any(): th+=bytes((60,int((at==0).any()),0))                    # shade, dusk and drawings follow the lamp
     if n in world.blows: ink={int(at[y,x]) for y,r in enumerate(art) for x,c in enumerate(r) if c=='^'}-{0x47}; assert len(ink)==1,(n,ink); th+=need('!'+world.blows[n])+bytes((62,*ink,0))
-    for m,(i,j) in world.glows.get(n,{}).items(): assert (at==i).any(); th+=need(m)+bytes((57,i,j))
+    for m,(i,j) in world.glows.get(n,{}).items(): assert i==0x46 or (at==i).any(); th+=need(m)+bytes((57,i,j))
     assert not((at==0x40).any() and (at==7).any()),('drawings are shown in 7',n)
     for c,m in world.opens.get(n,{}).items(): assert any(c in r for r in art); th+=need(m)+bytes((OPEN,cells[c],0))
     assert sum(c in 'kmy' for r in art for c in r)<4,('too many places',n)
@@ -111,9 +111,9 @@ for n,(x,y) in enumerate(world.at):
     chart.write(f' dw {0x5800+(oy+y*(bh+1))*32+ox+x*(bw+1)}\n db {doors|lamp<<4}\n')
 chart.close()
 low.write('around:\n'); [low.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
-mark('falena'); mark('falena2'); mark('choir'); mark('first'); mark('fled')
+mark('falena'); mark('falena2'); mark('choir'); mark('first'); mark('fled'); mark('dim')
 for k,v in marks.items(): low.write(f'M_{k.upper()} EQU {v}\n')
-low.write(f'FLIGHT EQU {world.flight[0]}\nHAVEN EQU {world.near[world.flight[1]][1]}\n'); low.close()
+low.write(f'GREAT EQU {world.great}\nFLIGHT EQU {world.flight[0]}\nHAVEN EQU {world.near[world.flight[1]][1]}\n'); low.close()
 # what falls: a room, how many, and for each where she must be, the frames of warning, its place and its width
 cue=open('events.inc','w'); cue.write('cues:\n')
 for n,l in world.falls.items():

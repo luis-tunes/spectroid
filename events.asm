@@ -2,7 +2,7 @@
 ; It lives at the end of a bank, with what it remembers. It may call anything
 ; but what changes the bank, and may jump to that.
 
-; flee: 0 nothing, 1 the lamps go out, 128 she falls, out of it.
+; flee: 0 nothing, 1 the lamps go out, 128 she falls, out of it, 2 the great lamp goes out.
 NOTE    EQU $5B28               ; in the printer's buffer: a sound two frames long
 HIDES   EQU $5B30               ; and what each stone hides, 10 bytes a cell
 LAMPS   EQU 12
@@ -22,14 +22,17 @@ flight: ld ix,stones
         ld (night),a
         ld hl,flee
         ld a,(hl)
-        or a
+        and $FD                 ; she left before the great lamp was out: again, then
+        ld (hl),a
         jr nz,.going
-        ld a,(where)
-        cp FLIGHT
-        ret nz
         ld a,M_FALENA
         call marked
         ret z
+        ld a,(where)
+        cp GREAT
+        jp z,wane
+        cp FLIGHT
+        ret nz
         ld a,M_FLED
         call marked
         ret nz
@@ -250,9 +253,81 @@ gutter: ld hl,spent
         ld (hl),e
         ret
 
+; The great lamp has no lens now. Seen once, the first time she comes back.
+wane:   ld a,M_DIM
+        call marked
+        ret nz
+        ld a,2
+        ld (flee),a
+        ld hl,last3
+        ld (verse),hl
+        ld a,75
+        ld (lull),a
+        xor a
+        ld (bell),a
+        jp zone
+; It says short, short, long once more, and then the dark that ends it.
+waning: call toll
+        ld a,72                 ; the light that falls through the scenery waits: see signal
+        ld (fall),a
+        ld hl,lull
+        dec (hl)
+        ret nz
+        ld hl,(verse)
+        ld a,(hl)
+        or a
+        jr z,.out
+        ld (lull),a
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld (verse),hl
+        or a
+        jr z,.mute
+        ld l,a
+        ld h,0
+        ld (knell),hl
+        ld a,60
+        ld (bell),a
+; The scenery in colour C, but where someone stands.
+.mute:  ld hl,ABASE
+        ld de,CELL
+.cell:  ld a,(de)
+        or a
+        jr nz,.no
+        ld a,(hl)
+        cp $47
+        jr z,.no
+        ld (hl),c
+        ld b,a
+        push hl
+        ld a,h
+        sub high ABASE-$58
+        ld h,a
+        ld a,(hl)
+        cp b
+        jr nz,$+3
+        ld (hl),c
+        pop hl
+.no:    inc de
+        inc hl
+        ld a,h
+        cp high CELL
+        jr nz,.cell
+        ret
+.out:   ld (flee),a
+        ld a,M_DIM
+        jp mark
+; frames, colour, note
+last3:  db 40,$01,0, 12,$46,126, 12,$01,0, 12,$46,159, 12,$01,0, 48,$46,189, 14,$06,0, 60,$01,0, 0
+
 ; Once a frame, while flee is not 0.
 fleeing:
         ld hl,flee
+        bit 1,(hl)
+        jr nz,waning
         bit 7,(hl)
         jr z,.run
         ld a,(air)              ; silence until her feet are on the ground
@@ -879,3 +954,5 @@ knell:  dw 0
 night:  db 0                    ; the first row the night has not reached
 busy:   db 0                    ; a stone has moved in this frame
 cue:    dw 0
+verse:  dw 0                    ; of last3
+lull:   db 0                    ; its frames

@@ -71,6 +71,15 @@ def ways(_):
                 seen+=1
                 if p.find((sx,Y<<8,0,0,Y,0,0,0,0),WAY[d],60000) is None: out.append((world.names[r],sx,Y))
     return f'ways on: all but {out}' if out else f'a way on from {seen} places'
+def great(_):
+    """The great lamp says short, short, long when she comes back, and is out for good. Who leaves before sees it again."""
+    w=begin(); g=w.g; m=sym['M_FLED']; g.put('flee',0); g.put('marks',g.b('marks',m>>3)|1<<(m&7),m>>3); cell=8*32+10; ink=lambda:(g.m[sym['ABASE']+cell],g.m[0x5800+cell])
+    see=lambda:g.visit(world.great,150,116); see(); [w.f('') for _ in range(130)]; assert g.b('flee')==2 and not g.mark('dim'); g.visit(3,100,100); w.f(''); assert g.b('flee')==0,'it follows her'
+    see(); lit=[]
+    while g.b('flee'): w.f(''); a,b=ink(); assert b in(a,5); lit.append(a==0x46); assert len(lit)<400
+    s=[len(k) for k in ''.join('X' if l else ' ' for l in lit).split()]; assert len(s)==4 and s[1]==s[2] and s[3]>=3*s[1] and not lit[-1] and g.mark('dim'),s
+    see(); w.f(''); assert g.b('flee')==0 and ink()[0]==1,'it burns again'
+    return f'the great lamp: lit {s} frames, then out for good; late {w.late}'
 def one(a): return a[0](a[1])
 if __name__=='__main__':
     if 'film' in sys.argv:
@@ -79,4 +88,4 @@ if __name__=='__main__':
     from multiprocessing import Pool
     Game()
     with Pool(4) as p:
-        for l in p.imap(one,((run,0),(run,10),(still,0),(falls,0),(ways,0))): print(l,flush=True)
+        for l in p.imap(one,((run,0),(run,10),(still,0),(falls,0),(great,0),(ways,0))): print(l,flush=True)

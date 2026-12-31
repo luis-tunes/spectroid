@@ -297,7 +297,7 @@ MEMORY
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
 - choir.asm runs from the end of bank 3, F080 up, in the same way, and first.asm after it.
-- events.asm runs from the end of bank 6, F900 up, its variables too. Go there with
+- events.asm runs from the end of bank 6, F880 up, its variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
@@ -495,6 +495,9 @@ into the dark. events.asm does it while flee is not 0; flight and falls in world
 - A robot that knows the way takes 9 seconds, and 11 stopping to look. Nobody has
   played it by hand. If it is too easy, let the lamps go every half bar.
 - make flee builds flee.tap, which begins as she goes.
+- The great lamp of THE LANTERN has no lens now. The first time she comes back it burns,
+  goes out, says short, short, long once more with the notes A F D, and is out for good,
+  with the mark dim. flee is 2 meanwhile. Who leaves before the end sees it again. No text.
 
 THE LAMP
 
