@@ -56,7 +56,7 @@ def look(g):
     """The frame is what it says it is."""
     m = g.m
     bg, buf = slab(g, 0x6000, 5632), slab(g, 0xA000, 5632)
-    if bg != buf:
+    if bg != buf and not (g.b('lair') == LENS and g.b('beats')):
         # 8 is a spider's thread
         ok = boxes(g)
         d = {(i >> 8, i & 31)
@@ -66,10 +66,17 @@ def look(g):
 
 ROWS = [(y & 0xC0) << 5 | (y & 7) << 8 | (y & 0x38) << 2 for y in range(176)]
 
+# over the door of a boss, and it blinks
+SIGNS = {n: {(y, x) for y, l in enumerate(r[2]) for x, c in enumerate(l) if c == 'S'}
+         for n, r in enumerate(world.rooms)}
+
+LENS = sym['BOSS']
+
 def screen(g):
     """What was copied is all there is to see: call it between present and think."""
     buf = slab(g, 0xA000, 5632)
     scr = slab(g, 0x4000, 6912)
+    if g.b('lair') == LENS and g.b('beats'): return  # Falena takes three frames to draw
     # 8 is a spider's thread
     d = {(y >> 3, x)
          for y, a in enumerate(ROWS) if scr[a:a + 32] != buf[y * 32:y * 32 + 32]
@@ -79,7 +86,7 @@ def screen(g):
     if g.b('fall') < 72 or g.b('taper') or g.b('going') or g.b('lair'): return
     base = slab(g, sym['ABASE'], 704)
     cell = slab(g, sym['CELL'], 704)
-    ok = boxes(g)
+    ok = boxes(g) | SIGNS.get(g.b('where'), set())
     # red warns that it falls; in the blasts and the glass there is light behind
     d = [(i >> 5, i & 31) for i in range(704)
          if scr[6144 + i] != base[i] and cell[i] != 5 and (i >> 5, i & 31) not in ok
@@ -177,7 +184,8 @@ def play(seed):
             except Bad:
                 deep += 1
                 # a door still shut: she could not have come this way
-                if not free or came and (g.b('hero', 3) in (4, 226) or at == room('GREAT COG')
+                if not free or g.b('lair') and not 15 < g.b('hero', 3) < 216 or came and (
+                        g.b('hero', 3) in (4, 226) or at == room('GREAT COG')
                                          and g.b('hero', 5) > 140 and not g.mark('crust')):
                     break
                 if deep > 25: raise

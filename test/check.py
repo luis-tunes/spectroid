@@ -3,7 +3,7 @@ import sys, numpy as np
 import world, os
 
 W, H = 32, 22
-CELLS = ' #=RBLHXZ^~pNz%&'
+CELLS = ' #=RBLHXZ^~pNz%&S'
 ITEMS = 'wrdtvu'
 FOES = 'egnfaoFCI1234567890'
 THINGS = 'sikmyhq' + ITEMS + FOES
@@ -16,7 +16,7 @@ def near(n):
 def gaps(n):
     """The cells of each side one can go through."""
     a = world.rooms[n][2]
-    f = lambda s: {i for i, c in enumerate(s) if c not in '#='}
+    f = lambda s: {i for i, c in enumerate(s) if c not in '#=S'}
     return dict(N=f(a[0]),
                 S=f(a[H - 1]) - (set(range(13, 19)) if n in world.shaft else set()),
                 W=f(l[0] for l in a),
@@ -77,7 +77,7 @@ def colours(n, bits, at):
             if v in (0, 0x40): continue
             if any_ and ink == paper: yield f'ink is paper at {x},{y}'
             if paper: yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in '#=RBLHXZ^~pNz%&' and not any(
+            if any_ and lit and back not in OPEN and c not in '#=RBLHXZ^~pNz%&S' and not any(
                     'q' in r[max(x - 1, 0):x + 2] for r in a[y:y + 2]):
                 yield f'bright scenery at {x},{y}'
 
@@ -86,7 +86,7 @@ def stands(n):
     a = world.rooms[n][2]
     for y in range(4, H):
         for x in range(1, W - 2):
-            if any(a[y][k] in '#=' for k in (x, x + 1)) and not any(a[j][k] in '#RBLHXZ'
+            if any(a[y][k] in '#=' for k in (x, x + 1)) and not any(a[j][k] in '#RBLHXZS'
                                                                     for j in range(y - 4, y)
                                                                     for k in (x, x + 1)):
                 yield x, y
@@ -95,7 +95,7 @@ def behind(n, bits, at):
     """How much of the scenery is lit behind the hero, at worst: share, x, y."""
     a = np.array([list(l) for l in world.rooms[n][2]])
     lum = bits * np.kron(np.where(at & 7, np.where(at & 64, 1, .6), 0), np.ones(
-        (8, 8))) * np.kron(~np.isin(a, ('#', '=')), np.ones((8, 8)))
+        (8, 8))) * np.kron(~np.isin(a, ('#', '=', 'S')), np.ones((8, 8)))
     return max(
         ((lum[y * 8 - 28:y * 8, x * 8 - 4:x * 8 + 20].mean(), x, y) for x, y in stands(n)),
         default=(0, 0, 0))
