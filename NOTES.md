@@ -799,21 +799,26 @@ The keepers drew on the walls, in chalk, what they could not say aloud. chalk.py
 THE STORY IN WORDS
 
 The first person who finished the game did not know what it was about. The walls
-and the scenery were not enough, so it is told as well, in eight short pages.
+and the scenery were not enough, so it is told as well. Eight pages felt like loose
+bits of text, so now there are five.
 
 - pages in world.py: one the first time she comes to a room, and one after the last
   light, before the morning. The first is THE CLIFF, so it is the beginning too.
   Who comes back by a code has seen her rooms, and is not told again.
-- THE CLIFF, who she is and why she goes in. KEEPER'S HOUSE, the statues were
-  keepers. THE GALLERY, just after the escape: Falena, and why go down. THE NEST, the
-  Sleeper and the oil. THE BOTTOM, what Falena did with the light. NADIR, the
-  First. THE HEART, what the signal asks. The end, what putting it out did.
-- A page says what happened and why. What to do is said by hints, in the room.
-- Black screen, cyan letters, a line every 12 frames, then SPACE. Any new push goes
-  on but left and right, which she holds as she comes in. The tune goes on, the night
-  does not count it, and the room is unpacked only after.
+- THE CLIFF, who she is and why she goes in. THE NEST, the Sleeper and the oil. THE
+  BOTTOM, what Falena did with the light, and the First. THE HEART, what the signal
+  asks. The end, what putting it out did.
+- Black screen, cyan letters, typed: one every four frames, each with a key heard but
+  for the spaces, and a tune of their own under them, T_STORY. The tune of the room
+  comes back after.
+- A push shows the rest of the page, another goes on. Left and right do not count, for
+  she holds them as she comes in. The night does not count it, and the room is unpacked
+  only after.
 - No mark is spent: a room that was seen is a mark already. The text is one packed
   piece, read from BUF: leaf in room.asm. The tests turn the pages by themselves.
+- A page says what happened and why. What to do is said by hints, in the room, and each
+  key once, in the first room that wants it: what she finds says its own key, and the
+  pause has them all. In the last rooms no key is said.
 
 STONE
 

@@ -38,6 +38,7 @@ class Port(PagingTracer):
         s.stick = False
         s.env = -1
         s.turn = 0
+        s.away = False  # nobody turns the page
 
     def read_port(s, r, port):
         if port & 1:
@@ -48,7 +49,7 @@ class Port(PagingTracer):
         # a page of the story: it reads the keys itself, and is turned at once
         if sym['leaf'] <= m[r[12]] + 256 * m[r[12] + 1] < sym['leaf.end']:
             s.turn ^= port >> 8 == 0x7F
-            return 0xFE if s.turn and port >> 8 == 0x7F else 0xFF
+            return 0xFE if s.turn and not s.away and port >> 8 == 0x7F else 0xFF
         v = 0xFF
         for k in s.down & KEY.keys():
             row, bit = KEY[k]

@@ -157,74 +157,58 @@ story = [('lamp', 'THE LANTERN'), ('house', "KEEPER'S HOUSE"), ('r8', 'HOURGLASS
 passed = {'PITCH DARK'}
 # what to say in a room once it has been named: the powers it takes, what must be there and
 # what must not, each a mark or a room that has been seen, and the words, 16 letters
-# a line, with | between lines. See skills in map.asm for the keys
+# a line, with | between lines. A key is told once, in the first room that wants it. See skills in map.asm for the keys
 hints = [
     ('THE CLIFF', 0, 'THE CLIFF', 'lamp', 'MOVE O P  JUMP M'),
     ('THE GATE', 0, 'THE GATE', 'lamp', 'MAP: ENTER'),
     ("KEEPER'S HOUSE", 0, 'lamp', 'house', 'HOLD Q AND SPACE'),
     ('WEIGHT HOUSE', 0, 'WEIGHT HOUSE', 'WEIGHT LANDING', 'STEP ON THE LIFT'),
-    ('WEIGHT LANDING', 0, 'falena2', 'THE BOTTOM', 'STEP ON THE LIFT'),
     ('WEIGHT LANDING', 8, 'snuff', 'falena2', 'FALENA HOLDS IT'),
     ('GREAT COG', 4, 'GREAT COG', 'crust', 'BREAK IT: HOLD G'),
-    ('WICKWORKS', 4, 'WICKWORKS', 'wick', 'BURN THE WICK: G'),
-    ('THE GALLERY', 4, 'THE GALLERY', 'salt', 'BREAK IT: HOLD G'),
     ('THE FALL', 16, 'THE FALL', 'THE BELL', 'HOT AIR: HOLD M'),
-    ('THE GALLERY', 16, 'THE GALLERY', 'THE BELL', 'HOT AIR: HOLD M'),
-    ('SCREW PRESS', 16, 'furnace', 'THE TURBINE', 'HOT AIR: HOLD M'),
-    ('THE FURNACE', 4, 'THE FURNACE', 'furnace', 'BURN THE WICK: G'),
-    ('OIL CISTERN', 8, 'OIL CISTERN', 'falena2', 'LAMP OUT: KEY F'),
     ('NO FLOOR', 8, 'NO FLOOR', 'falena2', 'LAMP OUT: KEY F'),
-    ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP: G', 'THEN YOURS OUT:F'),
+    ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP', 'THEN HIDE YOURS'),
     ('NADIR', 0, 'rise', None, 'BACK TO THE LIFT'),
     ('NADIR', 8, 'NADIR', 'first', 'DARK SHOWS STEPS'),
-    ('THE HEART', 8, 'THE HEART', 'rise', 'IT ASKS: ANSWER ', 'YOUR LAMP: KEY F'),
+    ('THE HEART', 8, 'THE HEART', 'rise', 'IT ASKS'),
     ('THE HEART', 0, 'rise', None, 'BACK TO THE LIFT'),
     ('WEIGHT HOUSE', 0, 'rise', None, 'TO THE LANTERN'),
-    ('THE LANTERN', 8, 'rise', None, 'ONLY YOURS BURNS', 'LAMP OUT: KEY F'),
+    ('THE LANTERN', 8, 'rise', None, 'ONLY YOURS BURNS'),
 ]
 # the story in words, a page the first time she comes to a room, and '' when it is over.
 # It says what happened and why, never what to do: hints do that
 pages = {
-    'THE CLIFF': """VESPER IS A LIGHTHOUSE
-DUG DOWN INTO A CLIFF.
-TONIGHT ITS LIGHT WENT OUT.
+    'THE CLIFF': """VESPER, THE LIGHTHOUSE
+DUG DOWN INTO THE CLIFF,
+WENT DARK TONIGHT.
 
-YOU ARE ALVA, THE LAST KEEPER.
-GO IN. LIGHT IT AGAIN,
-AND FIND OUT WHY IT DIED.""",
-    "KEEPER'S HOUSE": """THE STATUES OF SALT
-WERE KEEPERS, LIKE YOU.
-THEY LOST THEIR LIGHT.""",
-    'THE GALLERY': """THE GREAT MOTH IS FALENA.
-SHE EATS LIGHT.
-NOBODY KNOWS WHY.
+ITS KEEPERS ARE SALT NOW.
+YOU ARE ALVA, THE LAST ONE.
 
-THE OIL OF THE LAMP
-COMES FROM FAR BELOW.
-GO DOWN.""",
-    'THE NEST': """SOMETHING LIVES UNDER VESPER:
-THE SLEEPER.
+BRING BACK THE LIGHT.""",
+    'THE NEST': """THE SLEEPER LIVES
+UNDER VESPER.
 
 FOR CENTURIES THE LAMP
 HAS BURNED ITS OIL.
 THE LIGHT IS KILLING IT.""",
-    'THE BOTTOM': """FALENA WAS NOT YOUR ENEMY.
-SHE TAKES LIGHT TO GIVE IT
-TO THOSE WHO LOST THEIRS.""",
-    'NADIR': """THE FIRST KEEPER BUILT VESPER.
+    'THE BOTTOM': """FALENA THE MOTH TOOK LIGHT
+TO GIVE IT BACK
+TO THE KEEPERS.
+
+THE FIRST KEEPER WAITS BELOW.
 HE WOULD KILL THE SLEEPER
-SOONER THAN LET THE LIGHT
-GO OUT.""",
-    'THE HEART': """SHORT, SHORT, LONG.
-IT WAS NEVER A WARNING.
+TO KEEP THE LAMP BURNING.""",
+    'THE HEART': """IT IS NOT A WARNING.
+IT NEVER WAS.
 
 THE SLEEPER IS ASKING:
 IS ANYONE THERE?""",
-    '': """YOU PUT OUT THE LIGHT
+    '': """YOU PUT OUT THE LAST LIGHT
 WITH YOUR OWN HANDS.
 THE SLEEPER IS SAFE.
 
-AND FOR THE FIRST TIME
+FOR THE FIRST TIME,
 VESPER SEES THE DAWN."""
 }
 # the rooms with the sign of a boss over the door, letter S, and the mark that quiets it

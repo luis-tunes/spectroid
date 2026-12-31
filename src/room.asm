@@ -982,8 +982,9 @@ black:  ld hl,$5800
 
 ; Page A of the story, if there is one, on a black screen and before the room is
 ; unpacked, for it is read from BUF. A line is a row, a column, how many letters,
-; and the letters; 0 ends the page, 255 the last. Only a new push goes on, and not of
-; left or right, which she holds on her way in. The night does not count it.
+; and the letters; 0 ends the page, 255 the last. It is typed, a key heard for each letter: a
+; push shows all that is left, another goes on. Not left or right, which she holds on
+; her way in. The night does not count it.
 leaf:   ld c,a
         ld a,(bank)
         push af
@@ -1013,18 +1014,36 @@ leaf:   ld c,a
         ld bc,28
         ld (hl),b
         ldir
+        ld a,B_STORY
+        ld hl,T_STORY
+        call play
         pop hl
+        ld ixl,0                ; not 0 once she has pushed
 .line:  ld d,(hl)
         inc hl
         ld e,(hl)
         inc hl
         ld b,(hl)
         inc hl
-        ld c,$45
+.type:  push bc
+        ld a,ixl
+        cp 1
+        ld a,(hl)
+        jr nc,.now
+        cp " "
+        push hl
+        ld hl,sfxkey
+        call nz,sound
+        pop hl
+        ld b,4
+        call .hold
+.now:   ld bc,1<<8|$45
         call .put
-        ld b,12
-.wait:  halt
-        djnz .wait
+        inc e
+        pop bc
+        djnz .type
+        ld b,16
+        call .hold
         ld a,(hl)
         or a
         jr nz,.line
@@ -1032,15 +1051,32 @@ leaf:   ld c,a
         ld de,20<<8|13
         ld bc,5<<8|$05
         call .put
-.key:   halt
-        call input
-        ld a,(press)
-        and $FC
+.key:   call .ask
         jr z,.key
         xor a
         ld (ticks),a
 .done:  pop af
         jp setbank
+; B frames, or until she pushes.
+.hold:  ld a,ixl
+        or a
+        ret nz
+        call .ask
+        ld ixl,a
+        djnz .hold
+        ret
+; A frame. Zero flag clear if she pushed.
+.ask:   halt
+        push bc
+        push de
+        push hl
+        call input
+        pop hl
+        pop de
+        pop bc
+        ld a,(press)
+        and $FC
+        ret
 ; Print, and ink it in C.
 .put:   push bc
         push de

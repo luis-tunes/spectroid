@@ -27,42 +27,28 @@ hints:
  dw say2
  db 5,0,5,6
  dw say3
- db 6,0,44,31
- dw say3
  db 6,8,35,44
  dw say4
  db 7,4,7,47
  dw say5
- db 10,4,10,50
- dw say6
- db 14,4,14,53
- dw say5
  db 13,16,13,17
- dw say7
- db 14,16,14,17
- dw say7
- db 21,16,38,22
- dw say7
- db 24,4,24,38
  dw say6
- db 26,8,26,44
- dw say8
  db 28,8,28,44
- dw say8
+ dw say7
  db 11,8,35,44
- dw say9
+ dw say8
  db 32,0,41,63
- dw say10
+ dw say9
  db 32,8,32,62
- dw say11
- db 33,8,33,41
- dw say12
- db 33,0,41,63
  dw say10
+ db 33,8,33,41
+ dw say11
+ db 33,0,41,63
+ dw say9
  db 5,0,41,63
- dw say13
+ dw say12
  db 4,8,41,63
- dw say14
+ dw say13
  db 255
 say0:
  db "MOVE O P  JUMP M",0
@@ -77,26 +63,22 @@ say4:
 say5:
  db "BREAK IT: HOLD G",0
 say6:
- db "BURN THE WICK: G",0
-say7:
  db "HOT AIR: HOLD M ",0
+say7:
+ db "LAMP OUT: KEY F ",0
 say8:
- db "LAMP OUT: KEY F ",0
+ db "  BURN A LAMP   ",1
+ db "THEN HIDE YOURS ",0
 say9:
- db " BURN A LAMP: G ",1
- db "THEN YOURS OUT:F",0
-say10:
  db "BACK TO THE LIFT",0
-say11:
+say10:
  db "DARK SHOWS STEPS",0
+say11:
+ db "    IT ASKS     ",0
 say12:
- db "IT ASKS: ANSWER ",1
- db "YOUR LAMP: KEY F",0
-say13:
  db " TO THE LANTERN ",0
-say14:
- db "ONLY YOURS BURNS",1
- db "LAMP OUT: KEY F ",0
+say13:
+ db "ONLY YOURS BURNS",0
 kept:
  db 36,0,35
  db 51,12,12

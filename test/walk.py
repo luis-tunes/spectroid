@@ -159,7 +159,7 @@ def pages(w):
         g.r[12], g.r[24] = a, sym['enter']
         t = g.r[25]
         g.to('leaf.key')
-        assert (g.r[25] - t) / 70908 < 100, 'slow'
+        assert (g.r[25] - t) / 70908 < 25, 'a push does not show the rest'
         assert 5 in row(20) and any(69 in row(y) for y in range(20)), ('no words', name)
         assert not any(g.m[0x5800 + i] not in (0, 5, 69) for i in range(704)), 'something else is seen'
         g.to('main')
@@ -167,6 +167,20 @@ def pages(w):
         w.f('')
         g.call('enter')  # a second time: no page, or it would take a second at least
         assert g.b('ticks') < 30, ('told twice', name)
+    # nobody pushes: a letter every four frames
+    g.p.away = True
+    g.put('marks', 0)
+    g.r[12] -= 2
+    g.m[g.r[12]], g.m[g.r[12] + 1] = sym['main'] & 255, sym['main'] >> 8
+    g.put('where', 0)
+    g.r[24] = sym['enter']
+    t = g.r[25]
+    g.to('leaf.key')
+    n = len(world.pages['THE CLIFF'].replace('\n', ''))
+    assert 4 * n < (g.r[25] - t) / 70908 < 4 * n + 130, 'typed too fast or too slow'
+    assert g.b('playing') + 256 * g.b('playing', 1) == sym['T_STORY'], 'no tune under it'
+    g.p.away = False
+    g.to('main')
     print(len(world.pages), 'pages, each told once')
 
 def keepers(w):
@@ -1854,17 +1868,15 @@ def hints(w):
                      ('', "KEEPER'S HOUSE", 0), ('', "KEEPER'S HOUSE", 0, L, 'M_HOUSE'),
                      ('STEP ON THE LIFT', 'WEIGHT HOUSE', 0, L),
                      ('', 'WEIGHT HOUSE', 0, L, 'WEIGHT LANDING'), ('', 'GREAT COG', 0, L),
-                     ('BREAK IT: HOLD G', 'GREAT COG', 4, L), ('BURN THE WICK: G', 'WICKWORKS', 4),
-                     ('', 'WICKWORKS', 4, 'M_WICK'), ('BREAK IT: HOLD G', 'THE GALLERY', 4),
-                     ('HOT AIR: HOLD M', 'THE GALLERY', 20, 'M_SALT'), ('', 'SALT TREE', 4),
-                     ('LAMP OUT: KEY F', 'NO FLOOR', 8), ('LAMP OUT: KEY F', 'OIL CISTERN', 8),
-                     ('', 'OIL CISTERN', 0), ('', 'OIL CISTERN', 8, F),
+                     ('BREAK IT: HOLD G', 'GREAT COG', 4, L), ('', 'WICKWORKS', 4),
+                     ('', 'THE GALLERY', 20), ('HOT AIR: HOLD M', 'THE FALL', 20),
+                     ('LAMP OUT: KEY F', 'NO FLOOR', 8), ('', 'NO FLOOR', 8, F),
                      ('FALENA HOLDS IT', 'WEIGHT LANDING', 8, L, C, 'M_SNUFF'),
-                     ('STEP ON THE LIFT', 'WEIGHT LANDING', 8, L, C, F, 'M_SNUFF'),
-                     ('BURN A LAMP: G', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF'),
+                     ('', 'WEIGHT LANDING', 8, L, C, F, 'M_SNUFF'),
+                     ('BURN A LAMP', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF'),
                      ('', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF', F),
                      ('DARK SHOWS STEPS', 'NADIR', 14),
-                     ('IT ASKS: ANSWER', 'THE HEART', 8),
+                     ('IT ASKS', 'THE HEART', 8),
                      ('BACK TO THE LIFT', 'NADIR', 8, 'THE CLIFF', 'M_RISE'),
                      ('TO THE LANTERN', 'WEIGHT HOUSE', 8, 'WEIGHT LANDING', 'M_RISE'),
                      ('ONLY YOURS BURNS', 'THE LANTERN', 8, 'THE CLIFF', 'M_RISE')):
