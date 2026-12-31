@@ -219,7 +219,7 @@ rekindle:
         ld hl,44<<8|40
         jr daze1
 ; Gleaming she dazes those she goes through.
-gleam:  call kindle
+gleam:  call relume
         ret nz
         ld hl,16<<8|22
 ; Daze every foe closer to her than H by L.
