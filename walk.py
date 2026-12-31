@@ -805,7 +805,13 @@ def pictures(w):
         g.call('enter'); m=g.m; at=np.array([m[sym['ABASE']+i] for i in range(704)]).reshape(22,32)
         px=np.unpackbits(np.array([m[sym['BG']+i] for i in range(5632)],'u1')).reshape(176,256)
         want=np.where((np.array([list(r) for r in world.rooms[n][2]])=='^')&(n in world.blows),0,z[f'a{n}'])
-        assert (px==z[f'b{n}']).all() and (at==want).all(),('not as painted',n,int((px!=z[f'b{n}']).sum()))
+        see=np.ones((22,32),bool)                               # a statue that stands is painted in
+        for y,l in enumerate(world.rooms[n][2]):
+            for x,c in enumerate(l):
+                if c in'eg':
+                    see[y-2:y+3,x-1:x+3]=0
+                    if world.when.get((n,c),'!')[0]=='!': assert px[y*8-12:y*8+16,x*8-8:x*8+16].sum()>100 and (at[y-2:y+3,x-1:x+3]==5).sum()>=9 and not g.b('foe0') in(13,),('no statue',n)
+        assert (px==z[f'b{n}'])[np.kron(see,np.ones((8,8)))>0].all() and (at==want)[see].all(),('not as painted',n,int((px!=z[f'b{n}']).sum()))
     print('every room is as painted')
 def faults(w):
     """What fuzz.py once found, so that it does not come back."""

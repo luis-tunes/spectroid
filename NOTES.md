@@ -306,6 +306,9 @@ THE WATCH
 
 - Salt statues are moths like Alva, with nobody in the hood. Still on a plinth,
   then two steps. 24 by 28, in cyan. The small moth is 24 by 16, two frames.
+- A statue that only stands, e or g, is painted into the room on entry by plinth, and
+  its place is free for another. In THE GATE it was redrawn whenever someone was
+  near, 18000 T-states a frame: with random keys 38 frames in 100 came late, now 8.
 - They are in WATCH in actors.py. The plinth needs one shift and one side, the
   moth is its own mirror. e and g stand still and are harmless. The letter is
   the upper of two cells above the floor for all of them.

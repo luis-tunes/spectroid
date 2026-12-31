@@ -326,7 +326,9 @@ enter:  ld hl,hero+X            ; where to return after a fall
         or a
         ld hl,board
         call nz,afar
-        call reveal
+        call fresh
+        call plinth
+        call paintall
         ld hl,arrive            ; where are we?
         call afar
         ld hl,flight            ; and does something happen here?
@@ -400,12 +402,7 @@ play:   di
         ret
 
 ; The clean room to BUF, and on to the screen.
-reveal: ld hl,BG
-        ld de,BUF
-        ld a,176
-.line:  call copy32
-        dec a
-        jr nz,.line
+reveal: call fresh
 ; Whole room from BUF and ABASE to the screen.
 paintall:
         ld hl,BUF
@@ -426,6 +423,52 @@ paintall:
         ld de,$5800
         ld bc,704
         ldir
+        ret
+
+; The clean room to BUF.
+fresh:  ld hl,BG
+        ld de,BUF
+        ld a,176
+.line:  call copy32
+        dec a
+        jr nz,.line
+        ret
+
+; A statue that never moves becomes part of the room, and takes no time.
+plinth: ld ix,foe0
+        ld b,4
+.next:  push bc
+        ld a,(ix+ALIVE)
+        cp STATUE
+        jr nz,.no
+        ld (ix+INK),$05         ; dim: it does no harm
+        call draw
+        call colour.box
+        ld a,h
+        add a,high ABASE-$58
+        ld h,a
+        call colour.at
+        ld l,(ix+Y)
+        ld h,0
+        ld (ix+ALIVE),h
+        ld (ix+CUR+2),h
+        ld (ix+CUR+4),h
+        REPT 5
+        add hl,hl
+        ENDR
+        ld de,BG
+        add hl,de
+        ld d,h
+        ld e,l
+        ld a,h
+        add a,high BUF-high BG
+        ld h,a
+        ld bc,28*32
+        ldir
+.no:    ld de,OBJ
+        add ix,de
+        pop bc
+        djnz .next
         ret
 
 copy32: REPT 32
@@ -1353,11 +1396,8 @@ uncolour:
         pop bc
         ret
 
-colour: ld a,(ix+CUR+2)
-        ld h,(ix+CUR+1)
-        ld l,(ix+CUR+5)
-        call cellbox
-        ld a,(ix+CUR+4)
+colour: call .box
+.at:    ld a,(ix+CUR+4)
         ld b,(ix+CUR+6)
         ld de,32
 .row:   push hl
@@ -1371,6 +1411,11 @@ colour: ld a,(ix+CUR+2)
         dec c
         jr nz,.row
         ret
+
+.box:   ld a,(ix+CUR+2)
+        ld h,(ix+CUR+1)
+        ld l,(ix+CUR+5)
+        jp cellbox
 
 ; Erase every sprite that moved from BUF, then draw it again.
 render: ld ix,hero
