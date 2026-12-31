@@ -315,19 +315,25 @@ low.write(
 low.close()
 # a mark, or a room that has been seen, for that is a mark too
 known = lambda m: world.names.index(m) if m in world.names else mark(m)
-# where she is awaited, by what is not done yet
+# where she is awaited, by what is not done yet; what the rooms say; the keepers
 to = open('goals.inc', 'w')
 to.write('goals:\n')
 for m, r in world.story:
     to.write(f' db {255 if m is None else known(m)},{world.names.index(r)}\n')
-to.close()
-chart.write('hints:\n')
+to.write('hints:\n')
 words = {}
 for r, p, a, b, t in world.hints:
     at = words.setdefault(t, f'say{len(words)}')
-    chart.write(f' db {world.names.index(r)},{p},{known(a)},{known(b)}\n dw {at}\n')
-chart.write(' db 255\n')
-[chart.write(f'{at}: db "{t.center(16)}",0\n') for t, at in words.items()]
+    to.write(f' db {world.names.index(r)},{p},{known(a)},{known(b)}\n dw {at}\n')
+to.write(' db 255\n')
+[to.write(f'{at}: db "{t.center(16)}",0\n') for t, at in words.items()]
+# the keepers on the map: its mark, its room, and what must be there for it to be shown
+to.write('kept:\n')
+for n, r in enumerate(world.rooms):
+    if any('g' in l for l in r[2]):
+        to.write(f' db {mark(f"k{n}")},{n},{mark(world.when[n, "g"]) if (n, "g") in world.when else n}\n')
+to.write(' db 255\n')
+to.close()
 chart.close()
 # what falls: a room, how many, and for each where she must be, the frames of warning, its place and its width
 cue = open('events.inc', 'w')

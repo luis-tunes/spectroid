@@ -1582,6 +1582,41 @@ def story(w):
         if m is not None: g.put('marks', g.b('marks', m >> 3) | 1 << (m & 7), m >> 3)
     print('the map tells where she is awaited')
 
+def wardens(w):
+    """The map shows each keeper where she has been, grey, then yellow; the one at the cliff only once it is there."""
+    g = w.g
+
+    def put(*l):
+        for i in range(8):
+            g.put('marks', 0, i)
+        for m in l:
+            v = room(m) if m in world.names else sym['M_' + m.upper()]
+            g.put('marks', g.b('marks', v >> 3) | 1 << (v & 7), v >> 3)
+
+    def inks():
+        g.put('where', room('THE GATE'))
+        g.keys('E')
+        g.to('map.draw')
+        g.keys('')
+        g.to('map.draw')
+        got = [g.m[0x5800 + SEATS[n] + sym['BOXH'] // 2 * 32] for n in (0, 12, 15, 20, 28)]
+        g.keys('_')
+        g.to('main')
+        g.keys('')
+        w.f('')
+        return got
+
+    w.f('')
+    five = [world.names[n] for n in (0, 12, 15, 20, 28)]
+    put()
+    assert not any(k in (7, 0x46) for k in inks())
+    put(*five)
+    a = inks()
+    assert a[0] not in (7, 0x46) and a[1:] == [7] * 4, a
+    put(*five, 'snuff', 'k15', 'k20')
+    assert inks() == [7, 7, 0x46, 0x46, 7]
+    print('the keepers are on the map')
+
 def follow(w):
     """From now on, what the star asks for is what comes next."""
     g = w.g
@@ -1768,5 +1803,5 @@ if __name__ == '__main__':
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
                      'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints', 'life',
-                     'story'), 1)
+                     'story', 'wardens'), 1)
     print('ok')

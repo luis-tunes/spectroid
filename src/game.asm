@@ -936,6 +936,49 @@ goal:   ld hl,goals-1
         jr nz,.next
 .found: ld a,(hl)
         ret
+
+; A keeper on the map for each room that has one and has been seen: grey, and yellow
+; once it is lit. For the map only, whose bank must be in.
+wardens:
+        ld de,.keeper
+        ld hl,$5800+7*32+18     ; and one beside their number
+        ld c,$45
+        call stamp
+        ld hl,kept
+.next:  ld a,(hl)
+        inc a
+        ret z
+        inc hl
+        push hl
+        inc hl
+        ld a,(hl)
+        call marked
+        pop hl
+        jr z,.skip
+        dec hl
+        ld a,(hl)
+        inc hl
+        push hl
+        call marked
+        pop hl
+        ld c,$07
+        jr z,$+4
+        ld c,$46
+        ld a,(hl)
+        ld (count),a
+        push hl
+        push bc
+        call seat               ; its first pane: a lamp is in the middle one
+        pop bc
+        ld hl,BOXH/2*32
+        add hl,de
+        ld de,.keeper
+        call stamp
+        pop hl
+.skip:  inc hl
+        inc hl
+        jr .next
+.keeper: db $42,$24,$3C,$5A,$7E,$3C,$7E,$7E
         INCLUDE "goals.inc"
 
 random: push hl

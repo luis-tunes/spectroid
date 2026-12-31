@@ -141,6 +141,7 @@ map:    ld hl,sfxitem
         jr c,.lit
         call ink
 .lit:   call window
+        call wardens
         call goal               ; a star where she is awaited, dark while hers is lit
         ld (count),a
         call seat

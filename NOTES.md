@@ -130,6 +130,8 @@ slant and not up, and was stuck on the counterweight. All three were our doing.
 - The pause says what the 20 letters are for, and the keys. At its top right, where Vesper
   has no room, it counts the vials and the keepers found, of five each. The marks are
   listed by pack.py, in map.inc, so a code brings the count back too.
+- A keeper on the map is a small hooded figure in the first pane of its room, grey, and
+  yellow once lit. Only rooms that have been seen show theirs.
 - A star on the map, white while the beacon of her own room is dark, says where she is
   awaited. It shows the place, never the way. story in world.py has the order, and the
   journey in walk.py fails if it is not the order things are done in.
