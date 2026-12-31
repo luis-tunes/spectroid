@@ -140,7 +140,7 @@ def paint(n):
     img = skies.sky(back, th, xx, yy, R, an, img)
     lum = np.clip(key * 1.25 + .10 * rim + .05, 0, 1.4)
     lum = np.clip(lum + 1.1 * (lum - gaussian_filter(lum, 2.5)), 0, 1.5)
-    if one: body = ramp(lum * (3 if back == 'portrait' else 1.5), T['s'][:1])
+    if one: body = ramp(lum * (3 if back in ('portrait', 'stair', 'gaze', 'cage') else 1.5), T['s'][:1])
     else: body = ramp(lum * .62, T['s']) * np.clip((150 - yy) / 70, .25, 1)[..., None]
     img = np.where((binary_dilation(hit, iterations=2) & ~hit)[..., None], 0, img)
     img = np.where(hit[..., None], body, img)

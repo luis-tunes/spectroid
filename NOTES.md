@@ -262,9 +262,11 @@ and this text, in the same commit.
 - Room in memory: 32 columns of 176 bytes of pixels, then 704 colours,
   704 cells, and things as kind, x, y, ended by 255. Two zx0 streams.
 - Rock: rock.py, 16 by 8 cells of stone for each zone, and 16 cells of tops,
-  1152 bytes, packed, and unpacked in BUF when she comes in: 8 KB
-  became 5.6. Past its side the stone goes on 4 cells lower, so no floor repeats.
-  The room's own pixels have none: the machine lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
+  1160 bytes, packed, and unpacked in BUF when she comes in. The last 8 are the hem: how the last four lines of rock end where it is
+  open below, two cells wide, another in each zone: arches, teeth, bricks. It only takes
+  stone away: what hangs looks like it hurts. Past its side the stone goes on 4 cells
+  lower, so no floor repeats. The room's own pixels have none: the machine
+  lays it on entry over cells 1 and 8, starting elsewhere in each room, trims
   the edges and thins the dim cells. lay in rock.py does the same.
 - Colours: rock, ledges and hot air bright, scenery not, paper black. Hot air is
   drawn as thin threads that rise, in the ink of the scenery.
@@ -780,6 +782,9 @@ the place of shapes that were only shapes:
 - SALT CHIMNEY: a small moth shut in the crystal, beside the drawing of Falena giving light.
 - THE SKULL: a keeper's hood, all salt, and nobody in it. No bones: they are not dead.
 - THE TURBINE: the wheel has its ring of iron. Without it, it was one more flower.
+- THE GATE: three arches, one inside the other, and a fan of light: it is a way in.
+- THE RIBS: a whole rib cage, as tall as the room. MANY EYES: one eye, large, with a slit.
+  NO FLOOR: the stair breaks and its pieces fall.
 - GLASSWORKS: a bottle of oil with one eye shut in it. THE NEST says whose.
 
 THE WALLS

@@ -2,145 +2,145 @@ STONE EQU 52790
 B_STONE EQU 6
 rooms:
  db 1
- dw 50564
+ dw 50625
  db 3
- dw 54717
+ dw 55235
  db 1
  dw 49152
  db 3
- dw 55358
+ dw 56061
  db 3
- dw 53743
+ dw 54261
  db 3
- dw 58790
+ dw 59288
  db 3
- dw 51716
+ dw 52234
  db 3
- dw 59184
+ dw 59682
  db 1
- dw 56927
+ dw 57832
  db 3
- dw 59054
+ dw 59552
  db 3
- dw 54130
+ dw 54648
  db 3
- dw 58653
+ dw 59151
  db 1
- dw 62864
+ dw 63838
  db 3
- dw 56461
+ dw 56785
  db 1
- dw 58809
+ dw 60362
  db 3
- dw 56636
+ dw 57134
  db 1
- dw 61169
+ dw 62143
  db 3
- dw 58234
+ dw 58732
  db 1
- dw 62303
+ dw 63277
  db 3
- dw 58376
+ dw 58874
  db 3
- dw 52563
+ dw 53081
  db 3
- dw 54495
+ dw 55013
  db 1
- dw 53280
+ dw 54185
  db 3
- dw 57945
+ dw 58443
+ db 3
+ dw 50293
+ db 3
+ dw 56607
+ db 3
+ dw 53873
+ db 3
+ dw 55667
+ db 3
+ dw 52665
+ db 3
+ dw 57476
  db 1
- dw 64984
+ dw 54978
  db 3
- dw 56108
- db 3
- dw 53355
- db 3
- dw 55151
- db 3
- dw 52147
- db 3
- dw 56978
+ dw 57970
  db 1
- dw 54073
+ dw 62713
  db 3
- dw 57472
+ dw 60064
+ db 3
+ dw 51760
+ db 3
+ dw 60309
  db 1
- dw 61739
+ dw 51573
  db 3
- dw 59566
- db 3
- dw 51242
- db 3
- dw 59811
+ dw 57807
  db 1
- dw 51512
+ dw 59753
  db 3
- dw 57309
+ dw 59938
+ db 3
+ dw 53478
+ db 3
+ dw 59014
  db 1
- dw 58200
+ dw 55747
  db 3
- dw 59440
- db 3
- dw 52960
- db 3
- dw 58516
+ dw 58589
  db 1
- dw 54842
+ dw 52470
  db 3
- dw 58091
- db 1
- dw 52409
- db 3
- dw 56810
- db 1
- dw 64483
- db 3
- dw 59692
- db 1
- dw 63964
- db 3
- dw 55558
- db 1
- dw 60590
- db 3
- dw 56286
- db 1
- dw 59411
- db 3
- dw 55745
- db 1
- dw 56274
- db 3
- dw 57789
- db 3
- dw 50764
- db 3
- dw 54935
+ dw 57308
  db 3
  dw 49792
  db 3
- dw 57145
+ dw 60190
  db 1
- dw 55562
+ dw 64938
  db 3
- dw 55927
+ dw 55874
  db 1
- dw 57577
+ dw 53341
  db 3
- dw 57633
+ dw 57643
  db 1
- dw 60005
+ dw 60964
  db 3
- dw 58923
- db 3
- dw 50283
- db 3
- dw 59313
+ dw 56244
  db 1
- dw 63421
+ dw 57179
  db 3
- dw 59912
+ dw 58287
+ db 3
+ dw 50789
+ db 3
+ dw 55453
+ db 1
+ dw 58482
+ db 3
+ dw 56960
+ db 1
+ dw 56467
+ db 3
+ dw 56426
+ db 1
+ dw 59130
+ db 3
+ dw 58131
+ db 1
+ dw 61558
+ db 3
+ dw 59421
+ db 3
+ dw 51279
+ db 3
+ dw 59811
+ db 1
+ dw 64395
+ db 3
+ dw 60410
 names:
  db "   THE CLIFF    "
  db "    THE GATE    "

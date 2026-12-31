@@ -202,11 +202,27 @@ INKS = dict(watch=(1, 5),
             nadir=(3, 5))
 ROCK = '#Lp%&'  # cells that look like rock
 
+# How a ceiling ends in each zone: the last four lines of the stone, two cells wide. It only
+# takes stone away, so nothing hangs that could hurt.
+HEMS = {
+    'watch': '#####......##### ###..........### ##............## ##............##',  # arches
+    'pendulum': '################ ######..######.. ######..######.. ######..######..',  # a rack
+    'salt': '######.######### .####...#######. ..##.....####... ..#.......##....',  # broken
+    'press': '################ ########.####### ########........ ########........',  # bricks
+    'pitch': '################ #.####.########. #.##.#..#.####.. #..#....#..#....',  # drips
+    'nadir': '################ .######..######. ..####....####.. ...##......##...'  # waves
+}
+
+def hem(k):
+    return np.array([[c == '#' for c in l] for l in HEMS[k].split()])
+
 def pack(k):
-    """What the Spectrum keeps of a stone, a cell at a time: 16 by 8, then 16 tops."""
+    """What the Spectrum keeps of a stone, a cell at a time: 16 by 8, 16 tops, and the hem
+    of two cells, from the bottom up."""
+    h = np.packbits(hem(k)[::-1], axis=1)
     return b''.join(
         np.packbits(t[y:y + 8, x:x + 8], axis=1).tobytes() for t in (KINDS[k]() > B, cap(k))
-        for y in range(0, len(t), 8) for x in range(0, 128, 8))
+        for y in range(0, len(t), 8) for x in range(0, 128, 8)) + h.T.tobytes()
 
 def start(n):
     return n * 5 & 15, n * 3 & 7  # where room n begins in the picture
@@ -229,7 +245,7 @@ def lay(n, k, art, ink):
         Y = (y + oy + (x + ox) // 16 * 4) % 8 * 8
         t = (top[:, X:X + 8] if up[y, x] else T[Y:Y + 8, X:X + 8]).copy()
         if deep[y, x]: t &= np.indices((8, 8)).sum(0) % 2 == 0
-        if dn[y, x]: t[7] = 0
+        if dn[y, x]: t[4:] &= hem(k)[:, x % 2 * 8:x % 2 * 8 + 8]
         if lf[y, x]: t[:, 0] = 0
         if rt[y, x]: t[:, 7] = 0
         bits[y * 8:y * 8 + 8, x * 8:x * 8 + 8] = t

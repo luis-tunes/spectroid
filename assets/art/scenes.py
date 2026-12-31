@@ -60,15 +60,18 @@ def moon(p):
     return d
 
 def gate(p):
-    q = mir(p)
-    d = smax(tor(q, (0, -.4, 0), 1.55, .30), -q[..., 1] - 2.6, .01)
-    a = np.arctan2(q[..., 0], q[..., 1] + .4)
-    d = d - .05 * np.maximum(0, np.cos(a * 18))**4
-    d = np.minimum(d, box(q, (1.55, -1.5, 0), (.32, 1.2, .35)))
-    d = sm(d, ell(q, (0, 1.45, .3), (.34, .42, .25)), .1)
-    d = smax(d, -ell(q, (.13, 1.5, .55), (.08, .06, .1)), .02)
-    d = np.minimum(d, cap(q, (1.9, .6, 0), (3.4, 1.9, -.4), .16, .04))
-    return d * .85
+    """The way into Vesper: three arches, one inside the other, and light from below."""
+    x, y = at(p, 128, 78)
+    z = p[..., 2] * 42.6
+    x = np.abs(x)
+    d = np.full(x.shape, 99.)
+    for R, w, f in ((86, 9, 22), (68, 6, 8), (54, 4, -6)):
+        r = np.where(y < 0, np.hypot(x, y * 1.32), x)
+        b = np.maximum(np.abs(r - R) - w, np.maximum(np.abs(z - f) - 7, y - 66))
+        a = np.where(y < 0, np.arctan2(y * 1.32, x) * R, y)
+        if w > 5: b = np.maximum(b, 1.1 - np.abs((a + 8) % 17 - 8.5))  # its stones
+        d = np.minimum(d, b)
+    return d / 42.6 * .6
 
 def vesper(p):
     """The whole lighthouse: the lamp, the ground, and under it six floors, one a zone."""
@@ -368,22 +371,17 @@ def oven(p):
     return np.minimum(d, np.maximum(np.maximum(g, z - .06), np.maximum(r - .5, -2.2 - y))) * .8
 
 def cage(p):
-    """The ribs of something that swam: a spine and five pairs."""
-    x = np.abs(p[..., 0] + 1.6)
-    y = p[..., 1]
-    z = p[..., 2]
-    d = np.maximum(np.hypot(x, z) - .09 - .03 * np.cos(y * 21), np.maximum(y - 1.75,
-                                                                           -.45 - y)) * .7
-    for i in range(5):
-        w = .94 - .055 * (i - 1.5)**2
+    """The ribs of something that swam, as tall as the room: a spine and seven pairs."""
+    x, y = at(p, 144, 0)
+    x = np.abs(x)
+    z = p[..., 2] * 42.6
+    d = np.maximum(np.hypot(x, z) - 3.8 - 1.7 * np.cos(y * np.pi / 5), np.maximum(18 - y, y - 138))
+    for i in range(7):
+        w = 31 - 1.15 * (i - 2.5)**2
         t = np.clip(x / w, 0, 1)
-        h = 1.48 - .36 * i + .16 * np.sin(t * np.pi) - .62 * t**4
-        d = np.minimum(
-            d,
-            np.maximum(
-                np.hypot(
-                    (y - h) * .8, z - .3 * np.sin(t * 2.6)) - .085 * (1 - .6 * t), x - w) * .7)
-    return d
+        h = 24 + 15.5 * i - 8 * np.sin(t * np.pi) + 22 * t**3
+        d = np.minimum(d, np.maximum(np.hypot((y - h) * .75, z - 14 * np.sin(t * 2.6)) - 3.9 * (1 - .6 * t), x - w))
+    return d / 42.6 * .55
 
 def drop(p):
     """One drop of oil, about to fall."""
@@ -413,27 +411,29 @@ def broken(p):
     return cut(f, p[..., 2], .12) * .6
 
 def stair(p):
-    """A stair that goes down and ends."""
-    d = np.full(p.shape[:-1], 9.)
-    for i in range(5):
-        d = np.minimum(
-            d, box(p, (-2.42 + .37 * i, -.13 - .20 * i, 0), (.165, .24 - .03 * i, .2), .01))
-    return d * .9
+    """A stair seen from the side, step after step, until it breaks and falls."""
+    x, y = at(p, 18, 88)
+    d = np.full(x.shape, 99.)
+    q = [(0, 0), (13, 0), (13, 11), (26, 11), (26, 22), (39, 22), (39, 33), (47, 33)]
+    for a, b in zip(q, q[1:]):
+        d = np.minimum(d, np.maximum(np.maximum(min(a[0], b[0]) - 3 - x, x - max(a[0], b[0]) - 3),
+                                     np.maximum(min(a[1], b[1]) - 3 - y, y - max(a[1], b[1]) - 3)))
+    for a, b, g, w in ((61, 39, .45, 6.5), (75, 46, -.5, 5), (86, 51, .8, 3)):
+        c, s = np.cos(g), np.sin(g)
+        u, v = (x - a) * c + (y - b) * s, (y - b) * c - (x - a) * s
+        d = np.minimum(d, np.maximum(np.abs(u) - w, np.abs(v) - 2.8))
+    return cut(d, p[..., 2], .2) * .6
 
 def gaze(p):
-    """One eye, half shut."""
-    q = (p - np.array([1.72, -.12, 0])) / .52
-    x = q[..., 0]
-    y = q[..., 1]
-    z = np.abs(q[..., 2])
+    """One eye, wide open in the dark, its pupil a slit."""
+    x, y = at(p, 200, 76)
+    h = 28 * np.clip(1 - (x / 38)**2, 0, 1)
     r = np.hypot(x, y)
-    h = 1.02 * np.clip(1 - (x / 1.8)**2, 0, 1)
-    l = np.abs(np.abs(y) - h) - .11
-    d = np.maximum(np.maximum(l, np.abs(x) - 1.8), z - .12) * .55
-    m = np.maximum(np.minimum(np.abs(r - .68) - .11, r - .30),
-                   np.abs(y) - h + .2)
-    return np.minimum(d,
-                      np.maximum(m, z - .12) * .6) * .52
+    d = np.maximum(np.abs(np.abs(y) - h) - 2.6, np.abs(x) - 38)
+    i = np.maximum(r - 21, 1.3 - np.abs(r - 17))
+    i = np.maximum(i, 4.5 * np.sqrt(np.clip(1 - (y / 15)**2, 0, 1)) - np.abs(x))
+    i = np.maximum(np.maximum(i, 3.5 - np.hypot(x + 9, y + 9)), np.abs(y) - h + 5)
+    return cut(np.minimum(d, i), p[..., 2], .1) * .55
 
 def egg(p):
     """One egg, and what was in it is gone."""

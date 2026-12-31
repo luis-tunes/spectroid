@@ -26,9 +26,12 @@ def sky(back, th, xx, yy, R, an, img):
         st = np.random.default_rng(4).random(xx.shape) > .9975
         img[st & (q > 45) & (yy < 130)] = 1
         return img
-    if back == 'gate':
-        return f(fade**1.1 * (.12 + .88 * (np.cos(an * 24) > .1)) * .55 + .5 * ring(74, 1.6) +
-                 .4 * ring(80, 1))
+    if back == 'gate':  # the light in the gate, a fan that opens from the floor
+        x, y = xx - 127.5, yy - 142
+        t = np.arctan2(x, -y) * 20 / np.pi
+        q = np.hypot(x, np.minimum(yy - 78, 0) * 1.32)
+        v = (np.abs(t - np.round(t)) < .27) & (q < 45) & (np.hypot(x, y) > 26) & (yy < 144)
+        return f(v * np.clip(1.05 - np.hypot(x, y) / 150, 0, 1))
     if back == 'lens':  # cut in rings, finer and finer, with a bead in the middle
         q = np.hypot(xx - 127.5, yy - 63.5)
         v = q < 9.5
