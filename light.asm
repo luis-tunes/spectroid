@@ -168,40 +168,43 @@ gloom:  ld hl,$0146             ; H dusk, L shade
         or a
         jr z,$+5
         ld hl,$4601
-        ld (.now),hl
-        ld hl,CELL
-        ld de,ABASE
-        ld bc,704
-.cell:  ld a,(hl)
-        cp SHADE
-        ld a,(.now)
-        jr z,.set
-        ld a,(hl)
-        cp DUSK
-        jr nz,.no
-        ld a,(.now+1)
-.set:   ld (de),a
-.no:    inc de
-        cpi
-        jp pe,.cell
+        push hl
+        ld e,h
+        ld a,DUSK
+        call recolour.all
+        pop hl
+        push hl
+        ld e,l
+        ld a,SHADE
+        call recolour.all
+        pop hl
         ld bc,$0740             ; a drawing is black on black while the lamp burns
-        ld a,(.now)
-        dec a
+        dec l
         jr nz,recolour
         ld bc,$4007
-        jr recolour
-.now:   dw 0
 ; Every cell of colour B is of colour C.
 recolour:
+        ld a,b
+        ld e,c
         ld hl,ABASE
-.cell:  ld a,(hl)
-        cp b
-        jr nz,$+3
-        ld (hl),c
-        inc hl
+        ld d,0
+        jr .find
+.all:   ld hl,CELL
+        ld d,high ABASE-high CELL
+; Look for A in the 704 at HL, and D pages on there is E.
+.find:  ld bc,704
+.next:  cpir
+        ret nz
+        push af
+        push hl
+        dec hl
         ld a,h
-        cp high CELL
-        jr nz,.cell
+        add a,d
+        ld h,a
+        ld (hl),e
+        pop hl
+        pop af
+        jp pe,.next
         ret
 
 ; Light it. A lamp that has rested dazes who is near.
