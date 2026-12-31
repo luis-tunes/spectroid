@@ -132,6 +132,7 @@ SALT
   door is stone and opens when the Choir answers. Its hot air comes with the
   fight and is not in world.py.
 - THE SKULL lies behind glass: a tank for who comes back with the gleam.
+- The lamp of THE FALL is on the shelf one crosses to THE GALLERY.
 - SALT CHIMNEY goes up to THE FALL, a round trip, and east to THE PRESS.
 - One creature a room: the singer in THE GALLERY, the crab in SALT TREE, the
   urchin in SALT CHIMNEY. The statue of SALT TREE wakes in the light.
@@ -147,7 +148,7 @@ THE PRESS
 - THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is stone until
   falena2, the second is shade, rock while the lamp burns.
 - One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE
-  TURBINE, by the far wall, so they never blow over the hole.
+  TURBINE, by the far wall, so they never blow over the hole, and a drop beside the wick of THE FURNACE.
 - No lamp that keeps her place stands where anything reaches her: she wakes there. The
   lamp of the zone is in PIPEWORKS, away from the stove.
 
@@ -627,19 +628,27 @@ FAULTS
 
 BALANCE
 
-make people plays as far as the end of PENDULUM with three kinds of player: new, fair
-and good. They see the foes 20, 14 or 9 frames late, slip in 22, 10 or 3 choices of a
-hundred, and a fall makes them a little quicker. They know the way, so only danger is
-measured, not getting lost. The numbers are for comparing two versions, no more.
+make people plays three stretches with three kinds of player, new, fair and good: watch,
+to the end of Falena; salt, to the end of the Choir; press, to the gleam. They see the
+foes 20, 14 or 9 frames late, slip in 22, 10 or 3 choices of a hundred, and a fall makes
+them a little quicker. They know the way, so only danger is measured, not getting lost.
+The numbers are for comparing two versions, no more.
 
-- What is wanted: nobody falls before Falena. She beats a new player once or twice,
-  near the end of the fight. A fair one gets through with half a life, a good one
-  nearly whole.
-- What came out, eight games each, hurts on the way there and with her, and falls:
-  new 4.1, 8.8, 1.1; fair 1.7, 2.0, 0; good 0.3, 0.5, 0. All the falls are with her.
-- A lamp comes before each great danger, and on the way, not in a corner.
-- Two hurts are the price of a new thing, the first statue and the first spider. A
-  creature never waits where one lands without having seen it.
+- What is wanted: nobody falls in a room without a boss. A boss beats a new player once
+  or twice. A fair one gets through with half a life, a good one nearly whole.
+- What came out, eight games each. Hurts on the way, hurts with the boss, falls:
+    watch   new 4.2 11.5 1.6   fair 1.3 2.0 0   good 0.2 0.6 0
+    salt    new 0.5  8.0 1.0   fair 0.1 2.1 0   good 0   1.1 0
+    press   new 1.9      0     fair 0.5     0   good 0.2     0
+- Salt is a rest between two fights, and is left so. In THE FURNACE oil falls beside the
+  wick: close to it one is safe, a step away one is not.
+- The first low note of the Choir hits nearly everybody, for one stands beside the mouth.
+  It is the price of a new thing, once.
+- A lamp stands before each great danger, on the way and not in a corner. Those of WEIGHT
+  LANDING, WICKWORKS and THE FALL were passed without a touch, and a fall then cost
+  several rooms.
+- One or two hurts are the price of a new creature. None waits where one lands without
+  having seen it.
 - The first statue wakes 96 pixels away and bites 40 frames later, just as one who runs
   gets to it. That is on purpose: a lamp is in the next room.
 
