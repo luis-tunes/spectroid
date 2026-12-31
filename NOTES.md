@@ -84,6 +84,20 @@ DECIDED
 - "make check" must pass before new rooms go in: doors meet, colours obey,
   and from any place one can get to, with any set of powers, there is a way on.
 - Plain files, no frameworks, small commits.
+- src is the game, assets what it shows and plays, tools what makes them ready, test what
+  proves it. All that is made goes to build. No file lies loose but the tape, this, the
+  README and the Makefile.
+- A source is named for what it does, not for the bank it runs from: the end of
+  spectroid.asm says that.
+- assets/packed is kept in the repository, so the tape is made by the assembler alone, in
+  a second. After any change to assets, make assets; make test does it by itself.
+- Python never runs on the Spectrum and is not needed to make the tape. It draws, for the
+  pictures are sums over whole arrays and that is what numpy is for, and it tests, for
+  skoolkit is a whole 128K, contended memory and all, that a program can hold by the
+  hand. C would want both written again, some thousands of lines, for the same bytes; awk
+  and make have neither. Looked at on 2026-12-31. If one day it is to go, the packer is
+  the first: it only reads, sorts and calls zx0.
+- One statement a line, in Python as in assembler.
 
 THE WORLD
 
@@ -184,7 +198,7 @@ and this text, in the same commit.
 
 - Coordinates: pixels, origin top left. A room is 256 by 176, or 32 by 22
   cells of 8. X moves in steps of 2. Speeds are 8.8 fixed point a frame.
-- Rooms: world.py, text, 22 rows of 32. # rock, = ledge, R crust,
+- Rooms: assets/rooms, a text a room, 22 rows of 32, letters as in world.py. # rock, = ledge, R crust,
   B glass, ~ wick, lower case marks a thing. near gives
   each room its neighbours: north, south, west, east, or None. An opening
   must meet the one next door. at is its place on the map, on a grid of any
@@ -208,13 +222,13 @@ and this text, in the same commit.
   wider than drawn, four shifts of 2 pixels. Items have one shift. A shift
   whose outer column is empty is kept, and drawn, without it.
   NAME becomes S_NAME, and S_NAME_L looks left. Left is right drawn backwards,
-  through a table, a little slower. The names in TWICE in data.py keep both
+  through a table, a little slower. The names in TWICE in pack.py keep both
   sides: the ones on screen when a frame is short.
 - A sprite's entry is five bytes: bank, height, address, and flags. Bits 0 to 3
   a full four columns at that shift, 4 a small one, 7 drawn backwards.
 - Hero: pace is speed, 64 is two pixels a frame, part what is left of a step.
   Set pace to push. While stun counts down the keys do nothing. The numbers are
-  at the top of spectroid.asm and again in walk.py, which must move alike.
+  at the top of spectroid.asm and again in robot.py, which must move alike.
 - Objects: 30 bytes, 14 of them, offsets at the top of spectroid.asm.
 - Tunes: music.py, TUNES has a name, its bars and the bar to loop to. A bar is
   96 frames, 16 steps of 6. NAME becomes T_NAME and B_NAME, its bank.
@@ -244,13 +258,13 @@ and this text, in the same commit.
   all the scenery: its place has bit 0 of x set. k is a lamp
   to come back to. At most three of these a room. In memory they are kinds 9 k,
   10 m, 11 y and 12 lit.
-- Map: data.py writes map.inc, the end of far.asm: regions, 16 letters each,
+- Map: pack.py writes map.inc, the end of the far code: regions, 16 letters each,
   and plan, 3 bytes a room: its colour cell on the map, then bits 0 to 3 for the
   doors north, south, west and east and 16 for a lamp to come back to.
 - Code: marks, powers, maxhp, camp and a sum that starts at ROOMS, 12 bytes, five
   bits a letter, no I, O, 0 or 1. Changing what a mark means, or how many rooms
   there are, makes old codes useless. What must outlive the plug goes in there.
-- Words: tell in far.asm says the 16 letters at DE on the row under the room.
+- Words: tell in words.asm says the 16 letters at DE on the row under the room.
   skills there has a column, a length and the letters of each power.
 - Row 23: cls draws it once, flames to column 15, eyes to 23, sparks to 31, and
   status only gives them colour.
@@ -271,7 +285,7 @@ and this text, in the same commit.
 - The end: q is the last light, that asks. Kind 58, in THE LANTERN once she has answered,
   says that hers is now the one to put out. When she does, over is 3: the room loses its light row by row, and over becomes 1.
 - Bosses: kinds from 32 up, F is Falena, C the Choir, I the First. things puts the kind in lair and the boss
-  in foe0; boss sends it to far.asm or choir.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
+  in foe0; boss sends it to falena.asm, choir.asm or first.asm and creatures leaves it alone. A shot that hits lowers LIFE, no more.
 
 MEMORY
 
@@ -286,14 +300,14 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
-- swift.asm runs from bank 4, E900 up: the hero and what else runs every frame
+- signal.asm and hero.asm run from bank 4, E900 up: the hero and what else runs every frame
   but neither draws nor pages, for that bank is fast. Go there with swift.
-- foes.asm comes right after it: the creatures, once a frame.
+- foes.asm comes right after them: the creatures, once a frame.
 - light.asm comes right after that: what the lamp does. light goes there and back.
 - moves.asm runs from bank 3, right after first.asm: lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
-- far.asm runs from the end of bank 7, EA00 up: the words, the map, the endings,
-  the counterweight and Falena. Go there with afar. It may call anything but
+- The far code runs from the end of bank 7, EA00 up: end.asm, words.asm, map.asm,
+  weight.asm and falena.asm. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
@@ -420,7 +434,7 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
   and is gone. It sets the mark falena, which opens the silk on the door.
 - She needs columns 2 to 9 and 22 to 29 black in rows 2 to 9, the lens in 10 to 21,
   and no ledge in columns 8 to 23 above row 18.
-- make lens builds lens.tap, that room alone, and plays it three ways.
+- make lens builds build/lens/spectroid.tap, that room alone, and plays it three ways.
 - Her tune is cut in as the room opens, so its bars are the bars of the fight. Nothing
   may change it before she is gone.
 
@@ -431,7 +445,7 @@ The second meeting, in the same room. She is not beaten either: she gives it bac
 - She dives at the last light she saw, not at Alva: aimx, aimy. With the lamp out
   one walks away and she falls on an empty place. Dust goes there too.
 - h in world.py is a lamp that only she minds. Three of them, at places .lamps in
-  far.asm knows. An ember lights one for 200 frames, long enough for her next dive.
+  falena.asm knows. An ember lights one for 200 frames, long enough for her next dive.
 - In the dark she goes to the lamp that burns, sits on it and drinks. Any light that
   hits her then sends a third back to the lens, and that lamp is spent. If nobody
   does, it goes out and can be lit again. She has less patience each time: 112, 96
@@ -441,7 +455,7 @@ The second meeting, in the same room. She is not beaten either: she gives it bac
   falena2 brings all the light back, opens the stone, and the lamp answers.
 - F must wait for !falena2 where both meetings are in the game, and nobody may come
   back between them without EMBER and SNUFF.
-- make moth builds moth.tap, that room alone from the east, and plays it three ways.
+- make moth builds build/moth/spectroid.tap, that room alone from the east, and plays it three ways.
 
 THE CHOIR
 
@@ -467,7 +481,7 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
   frame, 72 lines. Only the third and the hot air are kept apart, 320 bytes.
 - It uses columns 3 to 6 and 25 to 28, 8 to 10, 21 to 23 and 11 to 20, on a
   flat floor at row 18, and black behind.
-- make bell builds bell.tap, that room alone, and plays it five ways.
+- make bell builds build/bell/spectroid.tap, that room alone, and plays it five ways.
 
 THE WAY UP
 
@@ -481,7 +495,7 @@ and in THE LANTERN she puts out the only light left. No danger, no clock, no tex
   time, to her feet. Nothing that bites is in any room from then on, nor bosses.
 - She walks back to the counterweight and holds up, as ever. The sea lifts it at half its
   pace, from THE BOTTOM to WEIGHT HOUSE without a stop: climb in world.py, a room or two a zone.
-- A room on the way with no shaft gets one for that time: gap in far.asm takes six columns
+- A room on the way with no shaft gets one for that time: gap in weight.asm takes six columns
   of stone away before it is laid. The scenery stays. Whatever is not a statue is left out.
 - The sea is blue paper, four rows under the top of the counterweight, over all there is.
   With the morning it is the only time the paper is not black.
@@ -523,7 +537,7 @@ into the dark. events.asm does it while flee is not 0; flight and falls in world
 - One stone moves a frame, for four cells cost a fifth of it.
 - A robot that knows the way takes 9 seconds, and 11 stopping to look. Nobody has
   played it by hand. If it is too easy, let the lamps go every half bar.
-- make flee builds flee.tap, which begins as she goes.
+- make flee builds build/flee/spectroid.tap, which begins as she goes.
 - The great lamp of THE LANTERN has no lens now. The first time she comes back it burns,
   goes out, says short, short, long once more with the notes A F D, and is out for good,
   with the mark dim. flee is 2 meanwhile. Who leaves before the end sees it again. No text.
@@ -585,7 +599,7 @@ Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws 
 - The face takes columns 6 to 25 of rows 2 to 15, the panes 8 and 23 of rows 11 to 17, the
   steps 4 to 6 and 25 to 27 of row 11, 7 to 9 and 22 to 24 of row 8. Ledges at row 14 in
   columns 2 to 7 and 24 to 29, floor at row 18, black behind.
-- She needs GLEAM and SNUFF. make nadir builds nadir.tap, that room alone.
+- She needs GLEAM and SNUFF. make nadir builds build/nadir/spectroid.tap, that room alone.
 
 SECRETS
 
@@ -608,7 +622,7 @@ SECRETS
 - How long the night has been is counted from the first frame to the last light, falls and
   loading of rooms included, the pause not. THE SUNDIAL tells it, once a second, and so
   does the morning. A code does not keep it, for it has no letter to spare: who comes by
-  one is told no hour, sooner than a false one. jiffy and digits, and hour in far.asm.
+  one is told no hour, sooner than a false one. jiffy and digits, and hour in words.asm.
 - make race walks the hidden ways and the open ones with a robot: from the gleam to the
   snuff 8 seconds and not 18, from the sail to THE ROPE 4 and not 7.
 
