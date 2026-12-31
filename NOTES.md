@@ -121,6 +121,9 @@ slant and not up, and was stuck on the counterweight. All three were our doing.
   presses another one that means something. Run it before a key is moved.
 - Move and act are in two hands, and each hand rests: no finger has two things to do at
   once but the one of J and U.
+- The arrows move and aim too, for who looks for them first. They are CAPS SHIFT with 5 6 7 8,
+  and while it is held the row of 6 to 0 is not a Sinclair stick. Z jumps and X shoots,
+  beside CAPS SHIFT: C would have pressed 8 with X and up on bare wires, and so walked.
 - A pad on The Spectrum gives one key a button, eleven of them, and the game wants eleven.
   README.md says which. As a joystick, with nothing set, all is as before.
 - What cannot be guessed is said, with its key: a power when it is found, the

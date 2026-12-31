@@ -181,11 +181,37 @@ input:  ld e,0
         rra
         jr c,$+4
         set 5,e                 ; H
-        ld b,$EF                ; Sinclair stick: 6 7 8 9 0
+        ld d,0
+        ld b,$FE
         in a,(c)
+        bit 1,a
+        jr nz,$+4
+        set 2,e                 ; Z
+        bit 2,a
+        jr nz,$+4
+        set 3,e                 ; X
+        ld b,$EF
+        rra
+        jr c,.stick
+        in a,(c)                ; the arrows are CAPS SHIFT and 5 6 7 8
+        bit 2,a
+        jr nz,$+4
+        set 1,e                 ; right
+        bit 3,a
+        jr nz,$+4
+        ld (hl),1               ; up
+        bit 4,a
+        jr nz,$+4
+        ld (hl),2               ; down
+        ld b,$F7
+        in a,(c)
+        bit 4,a
+        jr nz,.port
+        set 0,e                 ; left
+        jr .port
+.stick: in a,(c)                ; Sinclair stick: 6 7 8 9 0
         cpl
         and 31
-        ld d,0
         rra
         rl d                    ; fire
         rra
@@ -196,7 +222,7 @@ input:  ld e,0
         rl d                    ; right
         rra
         rl d                    ; left
-        ld a,(kempston)
+.port:  ld a,(kempston)
         or a
         jr z,.mix
         in a,(31)               ; right 0, left 1, down 2, up 3, fire 4

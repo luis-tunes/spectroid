@@ -317,7 +317,8 @@ tfail:  db "YOUR LIGHT FAILS",0
 tlamp:  db "LIT: RETURN HERE",0
 tshoot: db "  SHOOT: KEY J  ",1
         db "AIM: W UP S DOWN",1
-        db "E: AIM UP AHEAD ",0
+        db "E: AIM UP AHEAD ",1
+        db "OR ARROWS, Z, X ",0
 twings: db " WINGS: K TWICE ",0
 tember: db " EMBER: HOLD U  ",1
         db "LET GO: IT FLIES",0

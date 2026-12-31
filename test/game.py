@@ -12,7 +12,10 @@ sym = {n: int(v, 16) for n, v in re.findall(r'(\S+): EQU (\S+)', open('spectroid
 # Q jump, _ flame, A ember, S gleam, F the lamp, W up, D down, / up ahead, E the map
 KEY = {
     'O': (0xFD, 1), 'P': (0xFD, 4), 'Q': (0xBF, 4), 'A': (0xDF, 8), 'S': (0xBF, 16), 'W':
-    (0xFB, 2), 'D': (0xFD, 2), 'F': (0xDF, 1), '_': (0xBF, 8), '/': (0xFB, 4), 'E': (0xBF, 1)
+    (0xFB, 2), 'D': (0xFD, 2), 'F': (0xDF, 1), '_': (0xBF, 8), '/': (0xFB, 4), 'E': (0xBF, 1),
+    # the arrows, ^ with 5 6 7 8, and what the left hand does then: z jump, x flame
+    '^': (0xFE, 1), '5': (0xF7, 16), '6': (0xEF, 16), '7': (0xEF, 8), '8': (0xEF, 4),
+    'z': (0xFE, 2), 'x': (0xFE, 4)
 }
 # the whole keyboard
 TYPE = {

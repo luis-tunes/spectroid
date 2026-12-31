@@ -22,6 +22,9 @@ stick, with the model set to 128K.
     C       on the title, go on from a code
     T       on the map, quit to the title: it asks, Y goes and N stays
 
+The arrows move and aim as well, and then the left hand has Z to jump and X to shoot.
+On The Spectrum itself they are CAPS SHIFT with 5, 6, 7 and 8.
+
 Hold W or S while moving to aim at a slant, standing still to aim straight.
 S aims straight down only in the air. E aims up at a slant always.
 Hold U until five lights are lit, and let go: the ember flies in an arc, lies

@@ -1,4 +1,5 @@
 # Plays the journey, and then tries every part of the game alone.
+from itertools import chain, product
 from journey import *
 
 def gifts(w):
@@ -1684,19 +1685,30 @@ def ghosts(w):
     """On a keyboard of bare wires three keys at the corners of a square press the fourth. What is held together in play presses nothing else that means something."""
     cell = {k: (r, b) for k, (r, b) in KEY.items()} | {' ': (0x7F, 1)}
     n = 0
-    for way in ('', 'O', 'P'):
-        for aim in ('', 'W', 'D', '/'):
-            for hands in ('', 'Q', '_', 'A', 'S', 'F', 'Q_', 'QA', '_A', 'Q_A', ' ', 'Q ', 'QA '):
-                down = {cell[k] for k in way + aim + hands}
-                was = set()
-                while was != down:
-                    was = set(down)
-                    down |= {(r, b) for r, q in was for p, b in was if (r, b) not in was
-                             and (p, q) in was}
-                more = [k for k in cell if cell[k] in down and k not in way + aim + hands]
-                assert not more, (way + aim + hands, 'presses', more)
-                n += 1
+    letters = product(('', 'O', 'P'), ('', 'W', 'D', '/'),
+                      ('', 'Q', '_', 'A', 'S', 'F', 'Q_', 'QA', '_A', 'Q_A', ' ', 'Q ', 'QA '))
+    arrows = product(('^', '^5', '^8'), ('', '7', '6'), ('', 'z', 'x', 'zx', 'A', 'F', ' '))
+    for hand in map(''.join, chain(letters, arrows)):
+        down = {cell[k] for k in hand}
+        was = set()
+        while was != down:
+            was = set(down)
+            down |= {(r, b) for r, q in was for p, b in was if (r, b) not in was and (p, q) in was}
+        more = [k for k in cell if cell[k] in down and k not in hand]
+        assert not more, (hand, 'presses', more)
+        n += 1
     print(n, 'handfuls of keys press no other')
+    g = w.g
+
+    def does(k):
+        g.keys(k)
+        g.call('input')
+        return g.b('pad'), g.b('aim')
+
+    for a, b in (('^', ''), ('^5', 'O'), ('^8', 'P'), ('^7', 'W'), ('^6', 'D'), ('z', 'Q'),
+                 ('x', '_'), ('^87zx', 'PWQ_'), ('6', 'O')):
+        assert does(a) == does(b), (a, 'is not', b)
+    print('the arrows do what the letters do')
 
 def text(g, row, col, n):
     """The letters on the screen."""
