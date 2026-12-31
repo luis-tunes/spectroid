@@ -358,15 +358,26 @@ show:   ld b,$47
         cp 2
         jr nc,.still
         ld (hl),2
-.still: ld a,(aim)              ; the lamp up or down, unless running
+.still: ld a,(aim)              ; the lamp up or down
         or a
         jr z,.ahead
+        ld c,a
         ld a,(air)
         or a
         jr nz,.point
         ld a,(stride)
         or a
+        jr z,.point
+        bit 1,c                 ; running she carries it low as it is
         jr nz,.ahead
+        srl a                   ; legs apart twice a round, else together
+        srl a
+        jr z,$+4
+        cp 3
+        ld a,S_AIMR0
+        jp z,.show
+        ld a,S_AIMR1
+        jp .show
 .point: call aimed
         dec a
         ld c,a

@@ -29,7 +29,21 @@ lift:   ld ix,hero
         sub SHAFT*8-8
         cp 41
         ret nc
-        ld a,(pad)              ; no walking
+        ld a,(named)            ; which way it goes, while nothing else is said
+        or a
+        jr nz,.said
+        push bc
+        ld a,(weight)
+        and 3
+        ld b,a
+        ld hl,tlift-17
+        ld de,17
+.which: add hl,de
+        djnz .which
+        ex de,hl
+        call tell
+        pop bc
+.said:  ld a,(pad)              ; no walking
         and 3
         ld hl,gun               ; no shooting: then she only aims
         or (hl)

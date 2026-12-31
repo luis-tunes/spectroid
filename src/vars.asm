@@ -61,10 +61,11 @@ backx:  db 0
 backy:  db 0
 fanfare: db 0
 grip:   db 0                    ; how the stick's fire is held: see input
-aim:    db 0                    ; 0 ahead, 1 up, 2 down
+aim:    db 0                    ; 0 ahead, 1 up, 2 down, 4 up ahead
 named:  db 0
 known:  db 0                    ; the zone last named, and one
-soon:   db 0                    ; the room's name comes after the zone's
+soon:   db 0                    ; what is said next: 1 the room's name, 2 its hint, 3 more
+more:   dw 0
 count:  db 0
 sight:  dw 0
 bosshp: db 0

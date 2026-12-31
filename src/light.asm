@@ -2,7 +2,7 @@
 ; A shot is 1 a flame, 2 an ember in the air, 3 one that lies burning, 4 one that
 ; gathers in the lamp, 5 fire on a wick, 9 what is left of any.
 
-; The keys: SPACE a flame, A held and let go an ember, F the lamp itself.
+; The keys: J a flame, U held and let go an ember, P the lamp itself.
 trigger:
         ld a,(press)
         ld c,a

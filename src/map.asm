@@ -9,16 +9,30 @@ map:    ld hl,sfxitem
         ld (hl),0
         ldir
         call region
-        ld de,1<<8|8
+        ld de,8
         ld b,16
         call print
-        ld hl,$5800+32+8
+        ld hl,$5800+8
         ld c,$47
         call tone.on
+        ld hl,tcode
+        ld de,1<<8|4
+        ld b,TCODE
+        call print
+        ld hl,$5800+32+4
+        ld bc,TCODE<<8|$05
+        call tone.l
         call encode             ; what to write down before the plug is pulled
         ld d,2
         ld c,$05
         call write
+        ld hl,basics            ; the keys she always has
+        ld de,20<<8|1
+        ld b,BASICS
+        call print
+        ld hl,$5800+20*32+1
+        ld bc,BASICS<<8|$45
+        call tone.l
         ld ix,skills            ; what the hero can do, and its key
         ld a,(powers)
 .skill: rra
@@ -188,15 +202,70 @@ vert:   db $18,$18,$18,$18,$18,$18,$18,$18
 flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
-skills: db 0,8,"QQ WINGS",9,7,"S GLEAM",17,7,"A EMBER",25,7,"F SNUFF",0,8," Q SAIL ",255 ; over the wings
+skills: db 0,8,"KK WINGS",9,7,"H GLEAM",17,7,"U EMBER",25,7,"P SNUFF",0,8," K SAIL ",255 ; over the wings
+tcode:  db "CODE TO GO ON ANOTHER DAY"
+TCODE   EQU $-tcode
+basics: db "AD MOVE K JUMP J SHOOT WSE AIM"
+BASICS  EQU $-basics
 
 tend:   db "  IT IS MORNING "
-tfail:  db "YOUR LIGHT FAILS"
-tflee:  db "VESPER GOES DARK"
-tlamp:  db "LIT: RETURN HERE"
-twings: db " WINGS: Q TWICE "
-tember: db " EMBER: HOLD A  "
-tdash:  db "  GLEAM: KEY S  "
-tsail:  db "  SAIL: HOLD Q  "
-tsnuff: db "  SNUFF: KEY F  "
-ttank:  db "   MORE LIFE    "
+; What tell says: 16 letters, and 1 if the next line comes after.
+tfail:  db "YOUR LIGHT FAILS",0
+tflee:  db "VESPER GOES DARK",0
+tlamp:  db "LIT: RETURN HERE",0
+tshoot: db "  SHOOT: KEY J  ",1
+        db "AIM: W UP S DOWN",1
+        db "E: AIM UP AHEAD ",0
+twings: db " WINGS: K TWICE ",0
+tember: db " EMBER: HOLD U  ",1
+        db "LET GO: IT FLIES",0
+tdash:  db "  GLEAM: KEY H  ",1
+        db "PASSES THE GLASS",0
+tsail:  db "  SAIL: HOLD K  ",1
+        db "RISES IN HOT AIR",0
+tsnuff: db " LAMP OUT: KEY P",1
+        db "  P LIGHTS IT   ",0
+ttank:  db "   MORE LIFE    ",0
+tlift:  db "HOLD W: GO UP   ",0     ; by weight
+        db "HOLD S: GO DOWN ",0
+        db "HOLD W UP S DOWN",0
+
+; A room, the powers it takes, a mark there must be, one there must not, what to say.
+; The mark of a room is that she has been in it.
+hints:  db 0,0,0,SHOT
+        dw .move
+        db 1,0,1,SHOT
+        dw .map
+        db 2,0,SHOT,M_HOUSE
+        dw .up
+        db 5,0,5,6
+        dw .lift
+        db 6,0,M_FALENA2,31
+        dw .lift
+        db 7,4,7,M_CRUST
+        dw .crust
+        db 10,4,10,M_WICK
+        dw .wick
+        db 14,4,14,M_SALT
+        dw .crust
+        db 13,16,13,17
+        dw .air
+        db 14,16,14,17
+        dw .air
+        db 21,16,M_FURNACE,22
+        dw .air
+        db 24,4,24,M_FURNACE
+        dw .wick
+        db 28,8,28,M_FALENA2
+        dw tsnuff
+        db 33,8,33,M_RISE
+        dw .answer
+        db 255
+.move:  db "MOVE A D  JUMP K",0
+.map:   db "   MAP: ENTER   ",0
+.up:    db "HOLD W, SHOOT: J",0
+.lift:  db "STEP ON THE LIFT",0
+.crust: db "BREAK IT: HOLD U",0
+.air:   db "HOT AIR: HOLD K ",0
+.wick:  db "BURN THE WICK: U",0
+.answer: db "ANSWER IT: KEY P",0

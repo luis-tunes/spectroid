@@ -8,9 +8,11 @@ import world, os
 
 os.chdir(world.DIR)  # all it reads and writes is there
 sym = {n: int(v, 16) for n, v in re.findall(r'(\S+): EQU (\S+)', open('spectroid.sym').read())}
+# What the robot does, a letter each, and the key it presses for it: left and right,
+# Q jump, _ flame, A ember, S gleam, F the lamp, W up, D down, / up ahead, E the map
 KEY = {
-    'O': (0xDF, 2), 'P': (0xDF, 1), 'Q': (0xFB, 1), 'A': (0xFD, 1), 'S': (0xFD, 2), 'W':
-    (0xFB, 2), 'D': (0xFD, 4), 'F': (0xFD, 8), '_': (0x7F, 1), 'E': (0xBF, 1)
+    'O': (0xFD, 1), 'P': (0xFD, 4), 'Q': (0xBF, 4), 'A': (0xDF, 8), 'S': (0xBF, 16), 'W':
+    (0xFB, 2), 'D': (0xFD, 2), 'F': (0xDF, 1), '_': (0xBF, 8), '/': (0xFB, 4), 'E': (0xBF, 1)
 }
 # the whole keyboard
 TYPE = {

@@ -285,7 +285,8 @@ def aims(w):
     word = lambda n, o: s16(g.b(n, o) + 256 * g.b(n, o + 1))
     for keys, air, way in (('P', 0, (1, 0)), ('W', 0, (0, -1)), ('PW', 0, (1, -1)),
                            ('OW', 0, (-1, -1)), ('O', 0, (-1, 0)), ('D', 1, (0, 1)),
-                           ('PD', 1, (1, 1)), ('OD', 1, (-1, 1))):
+                           ('PD', 1, (1, 1)), ('OD', 1, (-1, 1)), ('/', 0, (1, -1)),
+                           ('O/', 0, (-1, -1)), ('/', 1, (1, -1))):
         for shoot in '_A':
             for _ in range(70):
                 w.f('')
@@ -293,7 +294,7 @@ def aims(w):
             g.put('shot2', 0)
             w.f('')
             assert g.b('air') == 0
-            if keys in ('W', 'D'): w.f('P')
+            if keys in ('W', 'D', '/'): w.f('P')
             if air: [w.f('Q') for _ in range(12)]
             w.f(keys)
             if shoot == '_':
@@ -1404,6 +1405,72 @@ def morning(w):
 
 SEATS = [int(v) - 0x5800 for v in re.findall(r'^ dw (\d+)', open('map.inc').read(), re.M)]
 
+def ghosts(w):
+    """On a keyboard of bare wires three keys at the corners of a square press the fourth. What is held together in play presses nothing else that means something."""
+    cell = {k: (r, b) for k, (r, b) in KEY.items()} | {' ': (0x7F, 1)}
+    n = 0
+    for way in ('', 'O', 'P'):
+        for aim in ('', 'W', 'D', '/'):
+            for hands in ('', 'Q', '_', 'A', 'S', 'F', 'Q_', 'QA', '_A', 'Q_A', ' ', 'Q ', 'QA '):
+                down = {cell[k] for k in way + aim + hands}
+                was = set()
+                while was != down:
+                    was = set(down)
+                    down |= {(r, b) for r, q in was for p, b in was if (r, b) not in was
+                             and (p, q) in was}
+                more = [k for k in cell if cell[k] in down and k not in way + aim + hands]
+                assert not more, (way + aim + hands, 'presses', more)
+                n += 1
+    print(n, 'handfuls of keys press no other')
+
+def said(g):
+    """What is on the row under the room, or nothing."""
+    s = ''
+    for c in range(8, 24):
+        b = [g.m[0x50C0 + 256 * k + c] for k in range(8)]
+        s += next((chr(i) for i in range(32, 128)
+                   if [(v := g.m[0x3C00 + i * 8 + k]) | v >> 1 for k in range(8)] == b), '?')
+    return s.strip() if g.m[0x5800 + 22 * 32 + 8] & 7 else ''
+
+def hints(w):
+    """Each room tells its key while there is something to do there, and only then."""
+    g = w.g
+
+    def at(name, powers, *marks, x=60, y=116):
+        for i in range(8):
+            g.put('marks', 0, i)
+        for m in marks:
+            v = room(m) if m in world.names else sym[m]
+            g.put('marks', g.b('marks', v >> 3) | 1 << (v & 7), v >> 3)
+        g.put('powers', powers)
+        g.put('known', 0)
+        g.visit(room(name), x, y)
+        for _ in range(230):
+            w.f('')
+        return said(g)
+
+    L, C, F = 'SHOT', 'M_CHOIR', 'M_FALENA2'
+    for want, *a in (('MOVE A D  JUMP K', 'THE CLIFF', 0), ('', 'THE CLIFF', 0, L),
+                     ('MAP: ENTER', 'THE GATE', 0), ('HOLD W, SHOOT: J', "KEEPER'S HOUSE", 0, L),
+                     ('', "KEEPER'S HOUSE", 0), ('', "KEEPER'S HOUSE", 0, L, 'M_HOUSE'),
+                     ('STEP ON THE LIFT', 'WEIGHT HOUSE', 0, L),
+                     ('', 'WEIGHT HOUSE', 0, L, 'WEIGHT LANDING'), ('', 'GREAT COG', 0, L),
+                     ('BREAK IT: HOLD U', 'GREAT COG', 4, L), ('BURN THE WICK: U', 'WICKWORKS', 4),
+                     ('', 'WICKWORKS', 4, 'M_WICK'), ('BREAK IT: HOLD U', 'THE GALLERY', 4),
+                     ('HOT AIR: HOLD K', 'THE GALLERY', 20, 'M_SALT'), ('', 'SALT TREE', 4),
+                     ('LAMP OUT: KEY P', 'NO FLOOR', 8), ('ANSWER IT: KEY P', 'THE HEART', 8)):
+        got = at(*a)
+        assert got == want, (a, got, want)
+    for want, name, *marks in (('HOLD S: GO DOWN', 'WEIGHT HOUSE', L, 'WEIGHT LANDING'),
+                               ('HOLD W: GO UP', 'WEIGHT LANDING', L),
+                               ('HOLD W UP S DOWN', 'WEIGHT LANDING', L, C, F, 'THE BOTTOM'),
+                               ('HOLD W: GO UP', 'THE BOTTOM', L, C, F)):
+        got = at(name, 8, *marks, x=124, y=100)
+        assert got == want, (name, got, want)
+    g.put('flee', 1)  # no time for it
+    assert at('WICKWORKS', 4) == ''
+    print('the rooms tell their keys')
+
 def pictures(w):
     """Every room on the machine is the room that was painted."""
     import numpy as np
@@ -1533,5 +1600,5 @@ if __name__ == '__main__':
         p.map(part, ('play', 'death', 'aims', 'tunes', 'light', 'feel', 'edges', 'marks',
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
-                     'walls', 'hollow', 'night', 'faults'), 1)
+                     'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints'), 1)
     print('ok')

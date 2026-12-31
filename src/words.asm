@@ -329,12 +329,13 @@ arrive: ld a,(lair)             ; Falena comes back only to who can put out her 
         ld (hl),a
         ex de,hl
         ld c,$45
+        ld a,1
         jr nz,.zone
 .room:  ld hl,names
         ld a,(where)
         call line
         ld c,$47
-        xor a
+        ld a,2
 .zone:  ld (soon),a
         ld a,100
 ; Say the 16 letters at HL for A frames in ink C.
@@ -351,10 +352,24 @@ tone:   ld hl,$5800+22*32+8
         djnz .l
         ret
 
-; Say what is at DE for four seconds.
-tell:   ex de,hl
+; Say what is at DE for five seconds: 16 letters, and 1 if the next 16 come after them.
+tell:   ld hl,16
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld (more),hl
+        ld hl,soon
+        dec a
+        jr nz,.last
+        ld (hl),3
+        jr .say
+.last:  ld a,(hl)               ; the room's name still comes
+        cp 3
+        jr nz,.say
+        ld (hl),0
+.say:   ex de,hl
         ld c,$46
-        ld a,200
+        ld a,250
         jr say
 
 ; The line fades, and the next one comes.
@@ -374,7 +389,53 @@ caption:
         ld a,(soon)
         or a
         jr z,tone
-        jr arrive.room
+        dec a
+        jr z,arrive.room
+        dec a
+        ld de,(more)
+        jr nz,tell
+; What to do in this room, if there is a key to know and it is not done yet.
+hint:   ld (soon),a
+        ld a,(flee)             ; no time for it on the way out after Falena
+        dec a
+        ld c,a
+        jp z,tone
+        ld hl,hints
+.next:  ld a,(hl)
+        inc a
+        ld c,a
+        jp z,tone
+        ld a,(where)
+        xor (hl)
+        ld c,a
+        inc hl
+        ld a,(powers)
+        cpl
+        and (hl)
+        or c
+        inc hl
+        jr nz,.skip
+        ld a,(hl)
+        push hl
+        call marked
+        pop hl
+        jr z,.skip
+        inc hl
+        ld a,(hl)
+        dec hl
+        push hl
+        call marked
+        pop hl
+        jr nz,.skip
+        inc hl
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        jp tell
+.skip:  ld de,4
+        add hl,de
+        jr .next
 
 ; A second has gone by. The sundial tells the hour.
 second: ld hl,digits

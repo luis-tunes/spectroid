@@ -621,7 +621,10 @@ touch:  ld a,(spot)             ; none in most rooms
         cp SAVE
         jr z,.save
         call happen
-        jp answer
+        call answer
+        ld de,tshoot            ; now she can
+        ld hl,tell
+        jp afar
 .save:  ld a,(air)              ; stand there first
         or a
         ret nz

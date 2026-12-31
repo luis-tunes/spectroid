@@ -322,8 +322,8 @@ spider: call tick
         call near
         jr nc,.up
         ld a,(aim)
-        dec a
-        jr nz,.down
+        and 5
+        jr z,.down
         ld hl,32<<8|176
         call near
         jr nc,.down

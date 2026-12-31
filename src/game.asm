@@ -136,34 +136,31 @@ input:  ld e,0
         in a,(c)
         rra
         jr c,$+4
-        set 1,e                 ; P
-        rra
-        jr c,$+4
-        set 0,e                 ; O
+        set 7,e                 ; P
+        bit 2,a
+        jr nz,$+4
+        set 4,e                 ; U
         ld hl,aim
         ld (hl),0
         ld b,$FB
         in a,(c)
-        rra
-        jr c,$+4
-        set 2,e                 ; Q
-        rra
-        jr c,$+4
+        bit 1,a
+        jr nz,$+4
         ld (hl),1               ; W
+        bit 2,a
+        jr nz,$+4
+        ld (hl),4               ; E
         ld b,$FD
         in a,(c)
         rra
         jr c,$+4
-        set 4,e                 ; A
+        set 0,e                 ; A
         rra
         jr c,$+4
-        set 5,e                 ; S
+        ld (hl),2               ; S
         rra
         jr c,$+4
-        ld (hl),2               ; D
-        rra
-        jr c,$+4
-        set 7,e                 ; F
+        set 1,e                 ; D
         ld b,$7F
         in a,(c)
         rra
@@ -174,6 +171,16 @@ input:  ld e,0
         rra
         jr c,$+4
         set 6,e                 ; ENTER
+        rra
+        rra
+        jr c,$+4
+        set 2,e                 ; K
+        rra
+        jr c,$+4
+        set 3,e                 ; J
+        rra
+        jr c,$+4
+        set 5,e                 ; H
         ld b,$EF                ; Sinclair stick: 6 7 8 9 0
         in a,(c)
         cpl
@@ -418,11 +425,15 @@ puff:   ld a,(foe1)
         ret
 
 ; Where the lamp points: A = 0 ahead, 1 up ahead, 2 up, 3 down ahead, 4 down.
-; Walking tilts it; standing still it points straight, but not into the floor.
+; Walking tilts it; standing still it points straight, but not into the floor. A key
+; of its own always tilts it up.
 aimed:  ld a,(aim)
         or a
         ret z
         ld c,a
+        bit 2,a
+        ld a,1
+        ret nz
         ld a,(pad)
         and 3
         ld a,c
