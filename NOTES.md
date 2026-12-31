@@ -27,7 +27,7 @@ DECIDED
   eight bars go round: beats on steps 0, 3 and 6, silence, her blow on step 10.
 - Taking an item plays a short tune of its own, then the zone's starts again.
 - A zone's tune comes in on the next pulse, every 48 frames, so no change is a
-  cut. The idol and a found item do cut in.
+  cut. A boss and a found item do cut in.
 - Tunes are kept as notes, not as registers: sixteen take less than two did.
 - Walking tops at one sprite step a frame, so it is smooth. Full speed takes
   five frames, a stop or a turn on the ground next to none.
@@ -49,7 +49,7 @@ DECIDED
   the hero is in follows the signal. A yellow thread is a door nobody tried, a
   flame a lamp to come back to. Below, the powers held and their keys.
 - In the room only life shows, as white flames; the last one beats red with the
-  signal. Sparks and the idol's eyes come when there are any.
+  signal.
 - A new zone is named before its room. A lamp says LIT: RETURN HERE.
 - The pause shows a code of 20 letters that brings the game back another day, at
   the last lamp. Nothing is written to tape. A wrong letter turns it red.
@@ -60,7 +60,7 @@ DECIDED
 - At the end every room seen lights up, then they go out one by one, the deepest
   first. Only the lamps one comes back to stay lit, until the day comes from
   below and Vesper is black against it: IT IS MORNING. It is one of the few
-  times the paper is not black. For now the idol leads there.
+  times the paper is not black. The last light, put out, leads there.
 - On a stick of one button the order counts. Fire held for eight frames, then
   up or down, aims, and each push shoots. The stick first is as ever: up jumps,
   down dashes, down and fire is the ember.
@@ -144,12 +144,35 @@ THE PRESS
   the whole zone and to THE GATE, where a tank has been out of reach from the start.
 - The gleam lies in GLASSWORKS, whose glass is the way back to THE FALL. It opens the
   flue of THE FURNACE too, and the keeper of PIPEWORKS.
-- THE RIBS and OIL CISTERN end in rock above until Pitch is drawn. The way on is, for
-  now, east out of the flue, to the old ENGINE.
+- THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is stone until
+  falena2, the second is shade, rock while the lamp burns.
 - One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE
   TURBINE, by the far wall, so they never blow over the hole.
 - No lamp that keeps her place stands where anything reaches her: she wakes there. The
   lamp of the zone is in PIPEWORKS, away from the stove.
+
+PITCH
+
+- Its first door is the glass of HOURGLASS, seen since the beginning: who has the gleam
+  walks in. No music, only the heart of the Sleeper.
+- Down is open as far as THE NEST, where SNUFF is. The way out asks for it: west of NO
+  FLOOR stands a wall of light, and it is gone when the lamp is.
+- That wall is the east door of THE LENS, so with the new power in hand the first one
+  she meets is Falena.
+- Falena stays away from THE LENS after the first meeting until who comes has SNUFF.
+  Without it nobody could win, and the room would be a trap.
+- falena2 takes the floor of THE LENS away: a short way down to THE PRESS.
+- The lamp to come back to is on the far side of NO FLOOR, where the eyes of PITCH DARK
+  do not reach. Creatures: eyes in PITCH DARK, eyes and blind moth in MANY EYES.
+
+NADIR
+
+- The counterweight of WEIGHT LANDING, the way she came in, goes to THE BOTTOM once
+  choir and falena2 are won: the two empty places on the wall over it say so.
+- Its shaft passes the whole world by, so the room below is not next door: shaft in
+  world.py.
+- Three rooms, no creature: a lamp, the First, the last light. In THE HEART nothing
+  can hurt her and there is one thing to do.
 
 FORMATS
 
@@ -233,7 +256,9 @@ and this text, in the same commit.
   Standing on it, D held for ten frames rides down and W up, not while she
   walks or shoots, 2 pixels a frame, through to the other
   room. It never moves alone and always waits at row 16. In memory it is kind 18
-  with 1 for up and 2 for down in x. holds names the marks it needs to go down. The rest of the room stands still meanwhile.
+  with 1 for up and 2 for down in x, and in y the room it goes to if that is not next
+  door, plus 128 if it is down: shaft in world.py. holds names the marks it needs to go
+  down. The rest of the room stands still meanwhile.
   What it hides is kept in the printer's buffer, 5B28 to 5BFF.
 - Hot air may wait for a mark: blows in world.py. Until then it is black and lifts
   nothing. In memory it is kind 62, after the lack of that mark, with the colour
@@ -311,16 +336,12 @@ THE WATCH
   disc leaves, dull blue. Only their colours change: whichever of the two is not
   there is dull blue, and whichever is there is bright.
 - THE BELL has the scene of the bosses, choir.
-- tree, hands, bell, skull, pipes, turbine, ribs, garden, eye, heart and idol stay
-  with the old rooms and leave with them.
+- The scenes of the old rooms left with them. No scene is used twice.
 - The Watch has its six rooms. No shot before the great lamp is lit; the small
   lamp then takes a shot and opens the floor of KEEPER'S HOUSE. A moth that comes
   with the great lamp circles the small one, to show where to shoot.
 - Winning the shot wakes nobody. A statue sleeps until Alva's own light is on it,
   one at a time, and that is so from the first room on.
-- The weight does not ride yet: its shaft is open and leads to the old RIB SHAFT,
-  where the wings now are. The vial of THE GATE can be had with the wings until
-  hot air is in the game. Keeper 5 waits for a mark nobody sets yet.
 - k and y are painted unlit, in dim yellow, for yellow answers to light. y hangs
   from the rock by a thread.
 - SHOT is an EQU, so the code asks IF and not IFDEF, which only sees DEFINE.
@@ -624,16 +645,15 @@ measured, not getting lost. The numbers are for comparing two versions, no more.
 
 KNOWN
 
+- One frame in a hundred and forty is late, from start to end. See make prof.
 - Difficulty is measured with made-up players, not yet with people. See BALANCE.
-- No room gives the wings any more. The code stays until the old rooms leave.
+- No room gives the wings any more, and none has the crawler or the hanging lamp
+  of before. Their code may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- One frame in a hundred is late, more than half of them with the idol: three shots, its
-  orbs and a blast at once. See make prof.
-- The banks have about 14 KB left, the fixed code 2.6 KB.
+- The banks have about 10 KB left, the fixed code 3 KB.
 
 NEXT
 
-- Pitch, in place of ENGINE, and then Nadir. The game stays
-  whole at every step: old rooms go as the zone that replaces them comes.
-- Then the other zones, one playable step at a time.
+- The 34 rooms are in and the game can be finished. What is left is to play it, by hand,
+  and to polish: difficulty from SALT down, the escape, the ear on the music.

@@ -3,8 +3,8 @@ SPECTROID
 A descent for the ZX Spectrum 128K, in Z80 assembly.
 An original game: hero, rooms, pictures and music are its own.
 
-You are Alva, a moth, small, hooded, with a lamp that shoots. Find the wings,
-the ember and the gleam, and three tanks of life. Then go down.
+You are Alva, a moth, small, hooded, with a lamp that shoots. Find the
+ember, the sail, the gleam and the dark, and five vials of life. Then go down.
 
 KEYS
 
