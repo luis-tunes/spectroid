@@ -38,7 +38,7 @@ E = [('V1', 'V2', '', ''), ('V2', 'V3', '', ''), ('V3', 'V4', '', ''), ('V4', 'V
      ('L5', 'L7', 'GLEAM', 'GLEAM'), ('S4', 'X1', 'FALENA1', 'FALENA1'),
      ('X1', 'P7', 'FALENA1', 'FALENA1'), ('L6', 'B3', 'FALENA1 GLEAM', 'FALENA1 GLEAM'),
      ('L7', 'B3', 'SNUFF SAIL', 'SNUFF'), ('P3', 'B1', 'GLEAM', 'GLEAM'),
-     ('B1', 'B2', '', 'SAIL'), ('B2', 'B3', '', 'SAIL'), ('B3', 'B4', '', ''),
+     ('B1', 'B2', '', 'SAIL'), ('B2', 'B3', '', 'SAIL'), ('B3', 'B4', '', 'SNUFF'),
      ('B2', 'P6', 'SNUFF', 'FALENA2'), ('P1', 'N1', 'CHOIR FALENA2', 'CHOIR FALENA2'),
      ('N1', 'N2', '', ''), ('N2', 'N3', 'FIRST', 'FIRST')]
 # where, what happens, needed, moved to

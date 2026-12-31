@@ -99,7 +99,13 @@ def journey(w, show=lambda: None):
     w.side('S', 'no floor')
     w.side('E', 'many eyes')
     w.item('SNUFF')
-    w.side('W', 'the nest')
+    assert at('THE NEST')
+    w.near(66, 'the flames')  # the way out goes with her own
+    w.f('F')
+    while at('THE NEST'):
+        w.f('O')
+        assert w.n < 30000, 'the flames hold'
+    w.f('F')
     w.side('N', 'up the shaft')
     assert at('NO FLOOR')
     w.near(40, 'the wall of light')

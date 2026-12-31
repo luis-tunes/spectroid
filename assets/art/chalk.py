@@ -81,9 +81,10 @@ def dawn():
     return d
 
 def body():
-    """All of the Sleeper, round the room: the tail to the west, the head over the pedestal."""
-    return bow(131, 120, 105, 98, 180, 360, 1.4) | bow(99, 122, 73, 74, 180, 360, 1.4) | bow(
-        204, 120, 32, 20, 0, 180, 1.4) | bow(204, 82, 16, 8, 0, 180, 1.4)
+    """All of the Sleeper, round the room: the tail to the west, the head over the pedestal.
+    Nothing behind what lies on it, whose colour would show it."""
+    return bow(131, 120, 105, 98, 180, 360, 1.4) | bow(99, 122, 73, 74, 180, 349, 1.4) | bow(
+        204, 120, 32, 20, 0, 148, 1.4) | bow(204, 82, 16, 8, 0, 180, 1.4)
 
 def eye():
     return bow(204, 82, 16, 9, 180, 360, 1.4) | disc(204, 81, 4.5)

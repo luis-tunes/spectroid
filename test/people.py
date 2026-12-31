@@ -340,7 +340,7 @@ class Player:
                          (('PITCH DARK', 'W'), 'gleam'), (('WICKWORKS', 'N'), 'sail'),
                          (('THE ROPE', 'N'), 'hatch'), (('COUNTERWEIGHT', 'N'), 'sail'),
                          (('THE FALL', 'N'), 'sail'), (('WEIGHT LANDING', 'D'), 'falena2'),
-                         (('NO FLOOR', 'W'), 'snuff'), (('THE LENS', 'E'), 'falena2'),
+                         (('NO FLOOR', 'W'), 'snuff'), (('THE NEST', 'W'), 'snuff'), (('THE LENS', 'E'), 'falena2'),
                          (('THE LENS', 'S'), 'falena2'), (('MANY EYES', 'S'), 'snuff'))
             if not s.done(m)
         }
