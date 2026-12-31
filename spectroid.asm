@@ -177,6 +177,22 @@ newgame:
         ld (hero+X),a
         ld a,116
         ld (hero+Y),a
+        IFDEF FLEE              ; begins as Falena goes: see make flee
+        ld a,FLIGHT
+        ld (where),a
+        ld a,200
+        ld (hero+X),a
+        ld a,4
+        ld (powers),a
+        ld a,SHOT
+        call mark
+        ld a,M_CRUST
+        call mark
+        ld a,M_WICK
+        call mark
+        ld a,M_FALENA
+        call mark
+        ENDIF
         ld hl,opening
         call afar
         call enter

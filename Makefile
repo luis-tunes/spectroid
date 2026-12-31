@@ -94,8 +94,16 @@ nadir.tap: spectroid.tap nadir.py
 	sjasmplus --nologo --msg=war -DLAB --sym=spectroid.sym spectroid.asm
 	cp nadir.d/spectroid.tap nadir.tap
 
-clean:
-	rm -rf lab.d lens.d moth.d bell.d nadir.d
-	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap nadir.tap spectroid.tap
+# The way out after Falena, alone: flee.tap, and what may happen on it
+flee: spectroid.tap
+	python3 flee.py
+	mkdir -p flee.d
+	cp *.asm *.inc *.bin title.scr flee.d
+	cd flee.d && sjasmplus --nologo --msg=war -DFLEE spectroid.asm
+	cp flee.d/spectroid.tap flee.tap
 
-.PHONY: test fuzz prof film lab lens moth bell nadir clean check mem look people
+clean:
+	rm -rf lab.d lens.d moth.d bell.d nadir.d flee.d
+	rm -f *.bin *.scr *.inc *.sym *.z80 *.wav *.png *.gif *.mp4 rooms.npz lab.tap lens.tap moth.tap bell.tap nadir.tap flee.tap spectroid.tap
+
+.PHONY: test fuzz prof film lab lens moth bell nadir flee clean check mem look people

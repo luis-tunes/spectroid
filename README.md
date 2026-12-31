@@ -45,6 +45,7 @@ BUILD
     make moth   moth.tap, her second meeting, the same way
     make bell   bell.tap, the Choir, the same way
     make nadir  nadir.tap, the First, the same way
+    make flee   flee.tap, the way out after Falena, the same way
 
 Needs sjasmplus, zx0 (https://github.com/einar-saukas/ZX0) and
 pip install numpy scipy pillow skoolkit. The film also needs ffmpeg.
@@ -56,6 +57,7 @@ FILES
     swift.asm       what runs every frame: the hero, mostly, in a fast bank
     light.asm       what the lamp does: the weapons, in another
     moves.asm       lamps, doors and hot air, in another
+    events.asm      what happens to the rooms: lamps that go, stones that fall
     dzx0.asm        unpacker, by Einar Saukas and Urusergi
     world.py        rooms, as text
     graph.py        the world to come, and proof that it can be finished
@@ -78,6 +80,7 @@ FILES
     bell.py choir.py    the same for the Choir
     first.py            the First, drawn
     nadir.py thefirst.py  its room alone, and a robot that plays it
+    flee.py         the test of the way out after Falena
     check.py        shape, doors, things and colours of the rooms
     way.py          walks every room with the real physics, looking for traps
     mem.py          the memory map
