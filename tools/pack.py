@@ -289,7 +289,6 @@ for label, c in (('vials', 't'), ('keepers', 'g')):
     chart.write(f'{label}: db ' + ','.join(map(str, found or [0])) + f'\n{label.upper()} EQU {len(found)}\n')
 # the last has a counterweight
 chart.write(f'climb: db {",".join(map(str,world.climb[1:]))}\nCLIMB EQU {len(world.climb)-2}\n')
-chart.close()
 f.write('around:\n')
 [f.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
 mark('falena')
@@ -308,6 +307,22 @@ low.write(
     f'GREAT EQU {world.great}\nDEEP EQU {world.climb[0]}\nFIRSTUP EQU {world.climb[1]}\nFLIGHT EQU {world.flight[0]}\nHAVEN EQU {world.near[world.flight[1]][1]}\n'
 )
 low.close()
+# a mark, or a room that has been seen, for that is a mark too
+known = lambda m: world.names.index(m) if m in world.names else mark(m)
+# where she is awaited, by what is not done yet
+to = open('goals.inc', 'w')
+to.write('goals:\n')
+for m, r in world.story:
+    to.write(f' db {255 if m is None else known(m)},{world.names.index(r)}\n')
+to.close()
+chart.write('hints:\n')
+words = {}
+for r, p, a, b, t in world.hints:
+    at = words.setdefault(t, f'say{len(words)}')
+    chart.write(f' db {world.names.index(r)},{p},{known(a)},{known(b)}\n dw {at}\n')
+chart.write(' db 255\n')
+[chart.write(f'{at}: db "{t.center(16)}",0\n') for t, at in words.items()]
+chart.close()
 # what falls: a room, how many, and for each where she must be, the frames of warning, its place and its width
 cue = open('events.inc', 'w')
 cue.write('cues:\n')

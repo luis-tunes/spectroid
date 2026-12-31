@@ -139,6 +139,33 @@ blows = {n: 'furnace' for n in (1, 21, 22, 24, 25, 26)}
 glows = {4: {'dim': (0x46, 1)}, 6: {'choir': (5, 0x46), 'falena2': (1, 0x46)}}
 # the marks, all of them, without which the counterweight of a room does not go down
 holds = {6: ('choir', 'falena2')}
+# the story in order, for the star on the map: until this mark is there, or this room has
+# been seen, she is awaited in that one. An item's mark is its letter and its room
+story = [('lamp', 'THE LANTERN'), ('house', "KEEPER'S HOUSE"), ('r8', 'HOURGLASS'),
+         ('crust', 'GREAT COG'), ('wick', 'WICKWORKS'), ('falena', 'THE LENS'),
+         ('fled', 'THE FALL'), ('salt', 'THE GALLERY'), ('v16', 'TWO HANDS'),
+         ('choir', 'THE BELL'), ('furnace', 'THE FURNACE'), ('d23', 'GLASSWORKS'),
+         ('snuff', 'THE NEST'), ('falena2', 'THE LENS'), ('THE BOTTOM', 'WEIGHT LANDING'),
+         ('first', 'NADIR'), ('rise', 'THE HEART'), (None, 'THE LANTERN')]
+# what to say in a room once it has been named: the powers it takes, what must be there and
+# what must not, each a mark or a room that has been seen, and the words. Several lines
+# are said one after the other. See skills in map.asm for the keys
+hints = [
+    ('THE CLIFF', 0, 'THE CLIFF', 'lamp', 'MOVE A D  JUMP K'),
+    ('THE GATE', 0, 'THE GATE', 'lamp', 'MAP: ENTER'),
+    ("KEEPER'S HOUSE", 0, 'lamp', 'house', 'HOLD W, SHOOT: J'),
+    ('WEIGHT HOUSE', 0, 'WEIGHT HOUSE', 'WEIGHT LANDING', 'STEP ON THE LIFT'),
+    ('WEIGHT LANDING', 0, 'falena2', 'THE BOTTOM', 'STEP ON THE LIFT'),
+    ('GREAT COG', 4, 'GREAT COG', 'crust', 'BREAK IT: HOLD U'),
+    ('WICKWORKS', 4, 'WICKWORKS', 'wick', 'BURN THE WICK: U'),
+    ('THE GALLERY', 4, 'THE GALLERY', 'salt', 'BREAK IT: HOLD U'),
+    ('THE FALL', 16, 'THE FALL', 'THE BELL', 'HOT AIR: HOLD K'),
+    ('THE GALLERY', 16, 'THE GALLERY', 'THE BELL', 'HOT AIR: HOLD K'),
+    ('SCREW PRESS', 16, 'furnace', 'THE TURBINE', 'HOT AIR: HOLD K'),
+    ('THE FURNACE', 4, 'THE FURNACE', 'furnace', 'BURN THE WICK: U'),
+    ('NO FLOOR', 8, 'NO FLOOR', 'falena2', 'LAMP OUT: KEY P'),
+    ('THE HEART', 8, 'THE HEART', 'rise', 'ANSWER IT: KEY P'),
+]
 # the rooms where a lamp lights all the scenery, as the great lamp does: the furnace
 whole = {24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
@@ -196,3 +223,6 @@ whole_world = list(rooms)
 alone = f'{TOP}/test/alone/{GAME}.py'
 if os.path.exists(alone): exec(open(alone).read())
 changed = [n for n, r in enumerate(rooms) if r is not whole_world[n]]
+if changed:  # they have no story
+    story = [(None, names[0])]
+    hints = []

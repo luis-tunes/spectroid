@@ -52,8 +52,9 @@ DECIDED
 - One screen for the map and the pause: windows of a tower by night. The room
   the hero is in follows the signal. A yellow thread is a door nobody tried, a
   flame a lamp to come back to. Below, the powers held and their keys.
-- In the room only life shows, as white flames; the last one beats red with the
-  signal.
+- In the room only life shows, as one large flame and a number, 7/9. A row of flames was
+  too long, and past ten ran into the eyes beside it. Under a half the flame burns low;
+  the last one beats red with the signal.
 - A new zone is named before its room. A lamp says LIT: RETURN HERE.
 - The pause shows a code of 20 letters that brings the game back another day, at
   the last lamp. Nothing is written to tape. A wrong letter turns it red.
@@ -125,6 +126,9 @@ slant and not up, and was stuck on the counterweight. All three were our doing.
 - The pause says what the 20 letters are for, and the keys. At its top right, where Vesper
   has no room, it counts the vials and the keepers found, of five each. The marks are
   listed by pack.py, in map.inc, so a code brings the count back too.
+- A star on the map, white while the beacon of her own room is dark, says where she is
+  awaited. It shows the place, never the way. story in world.py has the order, and the
+  journey in walk.py fails if it is not the order things are done in.
 - In SALT TREE the night comes in by the hole in the roof, so the way on is seen.
 
 THE WORLD
@@ -296,11 +300,11 @@ and this text, in the same commit.
   there are, makes old codes useless. What must outlive the plug goes in there.
 - Words: tell in words.asm says the 16 letters at DE on the row under the room for five
   seconds. After them comes a byte, 1 if the next line is to be said after this one.
-  hints in map.asm: a room, the powers it takes, a mark that must be there, one that
+  hints in world.py: a room, the powers it takes, a mark that must be there, one that
   must not, and the line to say once the room has been named.
   skills there has a column, a length and the letters of each power.
-- Row 23: cls draws it once, flames to column 15, eyes to 23, sparks to 31, and
-  status only gives them colour.
+- Row 23: cls draws it once, sparks from column 24, and status only gives them colour.
+  Life is columns 1 to 8 of rows 22 and 23: lives draws it when hp or maxhp change.
 - Counterweight: p in world.py, 6 by 2 cells at column 13, row 16, over a hole,
   in two rooms one above the other. ride in world.py finds which way it goes.
   Standing on it, S held for ten frames rides down and W up, not while she

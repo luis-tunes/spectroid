@@ -27,6 +27,7 @@ dark:   db 0                    ; the lamp is out
 daze:   ds 4                    ; foes that see nothing: frames left, foe3 first
 hp:     db 0
 maxhp:  db 0
+shown:  dw 0                    ; the life the screen tells
 safe:   db 0                    ; these count down
 gun:    db 0
 cool:   db 0

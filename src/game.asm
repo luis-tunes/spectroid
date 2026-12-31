@@ -804,8 +804,29 @@ status: ld a,(hp)
         call beacon
         jr c,.life
         ld c,$42
-.life:  ld hl,$5800+23*32+1
-        call .bar
+.life:  push de
+        push bc
+        ld hl,(hp)              ; and maxhp
+        ld de,(shown)
+        xor a
+        sbc hl,de
+        call nz,lives
+        pop bc
+        ld hl,$5800+23*32+4     ; the number
+        ld b,5
+        call .ink
+        ld l,low $5800+23*32+1  ; the flame, which has burned low under a half
+        ld b,2
+        call .ink
+        pop de
+        ld a,(maxhp)
+        srl a
+        cp d
+        jr c,$+4
+        ld c,1
+        ld hl,$5800+22*32+1
+        ld b,2
+        call .ink
         ld a,(powers)
         and 4
         ret z
@@ -830,6 +851,88 @@ status: ld a,(hp)
         inc hl
         djnz .bar
         ret
+
+.ink:   ld (hl),c
+        inc hl
+        djnz .ink
+        ret
+
+; Life is one large flame and a number: what she has, and what she may have.
+lives:  ld hl,(hp)
+        ld (shown),hl
+        ld de,.text
+        ld a,l
+        call .number
+        ld a,"/"
+        ld (de),a
+        inc de
+        ld a,h
+        call .number
+        ld a," "
+.blank: ld (de),a
+        inc de
+        bit 3,e                 ; to the end of the text
+        jr z,.blank
+        ld hl,.text
+        ld de,23<<8|4
+        ld b,5
+        call print
+        ld de,flare
+        ld hl,$4000+$1000+6*32+1
+        call .half
+        ld hl,$4000+$1000+7*32+1
+.half:  ld b,8
+.line:  ld a,(de)
+        ld (hl),a
+        inc de
+        inc l
+        ld a,(de)
+        ld (hl),a
+        inc de
+        dec l
+        inc h
+        djnz .line
+        ret
+; A in letters at DE, two if it takes two.
+.number:
+        ld b,"0"-1
+.ten:   inc b
+        sub 10
+        jr nc,.ten
+        add a,10+"0"
+        ld c,a
+        ld a,b
+        cp "0"
+        jr z,.one
+        ld (de),a
+        inc de
+.one:   ld a,c
+        ld (de),a
+        inc de
+        ret
+        ALIGN 8
+.text:  ds 8
+flare:
+        db $01,$80,$03,$80,$03,$C0,$07,$C0
+        db $0F,$E4,$0F,$E6,$1F,$F6,$3F,$FE
+        db $3F,$FE,$7E,$FE,$7C,$FE,$78,$7E
+        db $78,$3E,$3C,$3C,$1E,$78,$07,$E0
+
+; A = the room where the story waits for her: the first thing not done yet.
+goal:   ld hl,goals-1
+.next:  inc hl
+        ld a,(hl)
+        inc hl
+        inc a
+        jr z,.found
+        dec a
+        push hl
+        call marked
+        pop hl
+        jr nz,.next
+.found: ld a,(hl)
+        ret
+        INCLUDE "goals.inc"
 
 random: push hl
         ld hl,(seed)

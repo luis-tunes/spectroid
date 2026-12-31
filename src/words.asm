@@ -9,9 +9,6 @@ cls:    ld hl,$4000
         ld c,b
         ld hl,$5800+23*32
 .cell:  ld a,l
-        ld de,flame
-        cp $F0
-        jr c,.put
         ld de,lid
         cp $F8
         jr c,.put

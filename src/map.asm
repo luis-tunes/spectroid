@@ -16,10 +16,10 @@ map:    ld hl,sfxitem
         ld c,$47
         call tone.on
         ld hl,tcode
-        ld de,1<<8|4
+        ld de,1<<8
         ld b,TCODE
         call print
-        ld hl,$5800+32+4
+        ld hl,$5800+32
         ld bc,TCODE<<8|$05
         call tone.l
         call encode             ; what to write down before the plug is pulled
@@ -44,6 +44,9 @@ map:    ld hl,sfxitem
         ld de,tkeeps
         call tally
         ld de,7<<8|20
+        call .found
+        ld hl,there
+        ld de,3<<8|20
         call .found
         ld ix,skills            ; what the hero can do, and its key
         ld a,(powers)
@@ -138,6 +141,17 @@ map:    ld hl,sfxitem
         jr c,.lit
         call ink
 .lit:   call window
+        call goal               ; a star where she is awaited, dark while hers is lit
+        ld (count),a
+        call seat
+        ld hl,BOXH/2*32+BOXW/2
+        add hl,de
+        call beacon
+        ld c,$47
+        jr nc,$+4
+        ld c,0
+        ld de,$3C00+"*"*8
+        call stamp
         call input
         ld a,(press)
         or a
@@ -257,9 +271,10 @@ flat:   db $00,$00,$00,$FF,$FF,$00,$00,$00
 
 ; by bit of powers: column, letters
 skills: db 0,8,"KK WINGS",9,7,"H GLEAM",17,7,"U EMBER",25,7,"P SNUFF",0,8," K SAIL ",255 ; over the wings
+there:  db "* GO HERE  "
 tvials: db "VIALS   0/",VIALS+"0"
 tkeeps: db "KEEPERS 0/",KEEPERS+"0"
-tcode:  db "CODE TO GO ON ANOTHER DAY"
+tcode:  db "SAVE CODE: TYPE IT ON THE TITLE"
 TCODE   EQU $-tcode
 basics: db "AD MOVE K JUMP J SHOOT WSE AIM"
 BASICS  EQU $-basics
@@ -286,42 +301,3 @@ tlift:  db "HOLD W: GO UP   ",0     ; by weight
         db "HOLD S: GO DOWN ",0
         db "HOLD W UP S DOWN",0
 
-; A room, the powers it takes, a mark there must be, one there must not, what to say.
-; The mark of a room is that she has been in it.
-hints:  db 0,0,0,SHOT
-        dw .move
-        db 1,0,1,SHOT
-        dw .map
-        db 2,0,SHOT,M_HOUSE
-        dw .up
-        db 5,0,5,6
-        dw .lift
-        db 6,0,M_FALENA2,31
-        dw .lift
-        db 7,4,7,M_CRUST
-        dw .crust
-        db 10,4,10,M_WICK
-        dw .wick
-        db 14,4,14,M_SALT
-        dw .crust
-        db 13,16,13,17
-        dw .air
-        db 14,16,14,17
-        dw .air
-        db 21,16,M_FURNACE,22
-        dw .air
-        db 24,4,24,M_FURNACE
-        dw .wick
-        db 28,8,28,M_FALENA2
-        dw tsnuff
-        db 33,8,33,M_RISE
-        dw .answer
-        db 255
-.move:  db "MOVE A D  JUMP K",0
-.map:   db "   MAP: ENTER   ",0
-.up:    db "HOLD W, SHOOT: J",0
-.lift:  db "STEP ON THE LIFT",0
-.crust: db "BREAK IT: HOLD U",0
-.air:   db "HOT AIR: HOLD K ",0
-.wick:  db "BURN THE WICK: U",0
-.answer: db "ANSWER IT: KEY P",0

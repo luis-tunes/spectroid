@@ -1356,28 +1356,37 @@ def code(w):
         n = g.b('where')
         was[n >> 3] |= 1 << (n & 7)
         assert now == was and g.b('hp') == was[9] and n == max(was[10] - 1, 0), (s, was, now)
-    # one a player wrote down on v1.0.0, near the end: it must go on working
-    w.g = g = Game(False)
-    g.to('title')
-    g.to('title')
-    g.p.typed = 'C'
-    g.to('recall')
-    g.p.typed = None
-    g.to('recall.down')
-    type_(g, 'WPHUARSE9P4T8878999B')
-    assert g.b('powers') == 30 and g.b('maxhp') == 9 and all(
-        g.mark(n) for n in ('falena', 'choir', 'snuff')) and not g.mark('falena2')
-    g.keys('')
-    [w.f('') for _ in range(3)]
-    g.keys('E')
-    g.to('map.draw')
-    g.keys('')
-    assert globals()['text'](g, 5, 20, 11) == 'VIALS   2/5', 'the vials'
-    print('an old code still works, with', globals()['text'](g, 7, 20, 11).lower())
-    w.shown = g.scr()
-    g.keys('P')
-    g.to('main')
-    g.keys('')
+    # two that players wrote down on v1.0.0, near the end: they must go on working. Both
+    # were lost, and the star must send them to Falena
+    show = globals()['text']
+    mid = sym['BOXH'] // 2 * 32 + sym['BOXW'] // 2
+    for old, top in (('WPHUARSE9P4T8878999B', 9), ('4MF8AR6H9P4T8979999B', 15)):
+        w.g = g = Game(False)
+        g.to('title')
+        g.to('title')
+        g.p.typed = 'C'
+        g.to('recall')
+        g.p.typed = None
+        g.to('recall.down')
+        type_(g, old)
+        assert g.b('powers') == 30 and g.b('maxhp') == top and all(
+            g.mark(n) for n in ('falena', 'choir', 'snuff')) and not g.mark('falena2')
+        g.keys('')
+        [w.f('') for _ in range(4)]
+        assert show(g, 23, 4, 5).strip() == f'{top}/{top}'
+        g.keys('E')
+        g.to('map.draw')
+        g.keys('')
+        assert show(g, 5, 20, 11) == f'VIALS   {(top-5)//2}/5', 'the vials'
+        star = set()
+        for _ in range(100):
+            g.to('map.draw')
+            star.add(g.m[0x5800 + SEATS[room('THE LENS')] + mid])
+        assert 0x47 in star, 'no star over THE LENS'
+        print('an old code still works, with', show(g, 7, 20, 11).lower())
+        g.keys('P')
+        g.to('main')
+        g.keys('')
     at = sym['THINGS']
     g.put('where', 0)
     g.put('camp', 1)
@@ -1460,6 +1469,68 @@ def text(g, row, col, n):
 def said(g):
     """What is on the row under the room, or nothing."""
     return text(g, 22, 8, 16).strip() if g.m[0x5800 + 22 * 32 + 8] & 7 else ''
+
+def life(w):
+    """One flame and a number: it burns low under a half, and beats red at the last."""
+    g = w.g
+    w.god = False
+    ink = lambda r, c: g.m[0x5800 + r * 32 + c]
+    for hp, top, want in ((5, 5, '5/5'), (3, 5, '3/5'), (2, 5, '2/5'), (9, 15, '9/15'),
+                          (15, 15, '15/15'), (99, 99, '99/99'), (7, 9, '7/9')):
+        g.put('hp', hp)
+        g.put('maxhp', top)
+        [w.f('') for _ in range(4)]
+        assert text(g, 23, 4, 5).strip() == want, (text(g, 23, 4, 5), want)
+        assert ink(23, 1) == ink(23, 4) == 0x47 and ink(22, 1) == (0x47 if hp > top // 2 else 1)
+    g.put('hp', 1)
+    seen = {(w.f(''), ink(23, 1))[1] for _ in range(100)}
+    assert seen == {0x47, 0x42}, seen
+    print('life is told in a number')
+
+def story(w):
+    """The star on the map stands where the next thing is, and the journey does them in that order."""
+    g = w.g
+    marks = [room(m) if m in world.names else sym['M_' + m.upper()] for m, _ in world.story[:-1]]
+    there = lambda m: g.b('marks', m >> 3) >> (m & 7) & 1
+
+    def asked():
+        g.keys('E')
+        g.to('map.draw')
+        g.keys('')
+        star = set()
+        for _ in range(100):
+            g.to('map.draw')
+            star |= {i for i in range(96, 640) if g.m[0x5800 + i] == 0x47}
+        g.keys('_')
+        g.to('main')
+        g.keys('')
+        w.f('')
+        return star
+
+    for i in range(8):
+        g.put('marks', 0, i)
+    w.f('')
+    mid = sym['BOXH'] // 2 * 32 + sym['BOXW'] // 2
+    for m, (_, name) in zip(marks + [None], world.story):
+        n = room(name)
+        assert SEATS[n] + mid in asked(), ('no star', name)
+        if m is not None: g.put('marks', g.b('marks', m >> 3) | 1 << (m & 7), m >> 3)
+    print('the map tells where she is awaited')
+
+def follow(w):
+    """From now on, what the star asks for is what comes next."""
+    g = w.g
+    todo = [room(m) if m in world.names else sym['M_' + m.upper()] for m, _ in world.story[:-1]]
+    f = w.f
+
+    def g_(k=''):
+        f(k)
+        while todo and g.b('marks', todo[0] >> 3) >> (todo[0] & 7) & 1:
+            todo.pop(0)
+        assert not any(g.b('marks', m >> 3) >> (m & 7) & 1 for m in todo), ('out of order', todo)
+
+    w.f = g_
+    return todo
 
 def hints(w):
     """Each room tells its key while there is something to do there, and only then."""
@@ -1614,8 +1685,9 @@ def part(k):
         feel(w)
     elif k != 'play': globals()[k](w)
     else:
+        todo = follow(w)
         journey(w)
-        assert g.b('over') == 1
+        assert g.b('over') == 1 and not todo, todo
         morning(w)
         w.f('_')
         [w.f('') for _ in range(5)]
@@ -1629,5 +1701,6 @@ if __name__ == '__main__':
         p.map(part, ('play', 'death', 'aims', 'tunes', 'light', 'feel', 'edges', 'marks',
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
-                     'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints'), 1)
+                     'walls', 'hollow', 'night', 'faults', 'ghosts', 'hints', 'life',
+                     'story'), 1)
     print('ok')
