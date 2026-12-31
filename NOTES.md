@@ -133,8 +133,9 @@ slant and not up, and was stuck on the counterweight. All three were our doing.
 - A keeper on the map is a small hooded figure in the first pane of its room, grey, and
   yellow once lit. Only rooms that have been seen show theirs.
 - A star on the map, white while the beacon of her own room is dark, says where she is
-  awaited. It shows the place, never the way. story in world.py has the order, and the
-  journey in walk.py fails if it is not the order things are done in.
+  awaited. It shows the place, never the way. story in world.py has the order, passed
+  what SNUFF makes needless, and the journey in walk.py fails if it is not the order
+  things are done in.
 - T on the map quits to the title, and only after a question: Y goes, N or any key of the
   game stays. The title's picture is packed once more in a bank for that, 1277 bytes.
 - In SALT TREE the night comes in by the hole in the roof, so the way on is seen.
@@ -212,8 +213,12 @@ PITCH
 
 - Its first door is the glass of HOURGLASS, seen since the beginning: who has the gleam
   walks in. No music, only the heart of the Sleeper.
-- Down is open as far as THE NEST, where SNUFF is. The way out asks for it: west of NO
-  FLOOR stands a wall of light, and it is gone when the lamp is.
+- Down is open as far as THE NEST, where SNUFF is, and the only way out of there is made
+  of the flames SNUFF puts out: over the wall and in, but not back. There is no danger
+  and nothing else to do, so she learns it there, and knows it in MANY EYES, OIL CISTERN
+  and NO FLOOR, west of which it hides THE LENS.
+- When she takes SNUFF the game says FALENA IS BACK, and WEIGHT LANDING says that
+  FALENA HOLDS IT, the lift down. THE LENS says how she is fought. Before, nothing did.
 - That wall is the east door of THE LENS, so with the new power in hand the first one
   she meets is Falena.
 - Falena stays away from THE LENS after the first meeting until who comes has SNUFF.
@@ -312,7 +317,7 @@ and this text, in the same commit.
 - Words: tell in words.asm says the 16 letters at DE on the row under the room for five
   seconds. After them comes a byte, 1 if the next line is to be said after this one.
   hints in world.py: a room, the powers it takes, a mark that must be there, one that
-  must not, and the line to say once the room has been named.
+  must not, and what to say once the room has been named, | between lines.
   skills there has a column, a length and the letters of each power.
 - Row 23: cls draws it once, sparks from column 24, and status only gives them colour.
   Life is columns 1 to 8 of rows 22 and 23: lives draws it when hp or maxhp change.
@@ -397,12 +402,14 @@ THE WATCH
   stair 496, gaze 563, egg 329. Nadir: magenta rings, cyan tops, blue scenery,
   theme 8: tail 488, sleeper 494. The room of the First has void: black is his.
 - The tail in THE BOTTOM is the Sleeper's, seen before the Sleeper is.
+- NADIR says DARK SHOWS STEPS: the steps to its brow cannot be guessed.
 - The First is in first.py: a stone face, 160 by 112, for columns 6 to 25 and
   rows 2 to 15. Eyes 32 by 16 in three states, brow 16 by 16. No ray shares a
   cell with the face or another ray, and a pupil has two by two cells of its own.
-- N is rock of light, a disc, bright yellow. z is floor of dark, the crescent the
-  disc leaves, dull blue. Only their colours change: whichever of the two is not
-  there is dull blue, and whichever is there is bright.
+- N is rock of light, flames bright yellow, the same flame as life. They burn while hers
+  does, and when hers is out they are out: dull blue, and air. A disc said nothing of
+  that, and the first player never guessed. z is floor of dark, a new moon, dull blue
+  while her lamp burns and bright when it does not. Only their colours change.
 - THE BELL has the scene of the bosses, choir.
 - The scenes of the old rooms left with them. No scene is used twice.
 - The Watch has its six rooms. No shot before the great lamp is lit; the small
