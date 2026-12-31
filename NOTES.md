@@ -598,6 +598,9 @@ SECRETS
   0 or 4. x is 1 west or 31 east. One a room.
 - A secret may save a walk, never open what a power has not opened, and never be needed.
   make check proves the first two for every set of powers.
+- THE RIBS and MANY EYES share a wall, false on both sides with glass in it. Who has GLEAM
+  and the hot air of THE PRESS goes from GLASSWORKS to THE NEST by four doors, not ten:
+  Pendulum, HOURGLASS and PITCH DARK are left out. It is the fast way, and it may be missed.
 
 THE WALLS
 

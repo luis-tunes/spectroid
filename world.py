@@ -47,7 +47,7 @@ def mk(theme,back,floor=18,left=None,right=None,top=None,bottom=None,ceil=2,put=
             for j,c in enumerate(l):
                 if c!='.': g[y+i][x+j]=' ' if c=='_' else c
     return theme,back,[''.join(r) for r in g]
-D='RR|RR|RR|RR|RR'; B='BB|BB|BB|BB|BB'; S='####|####'; HOLE='______|______|______|______'; P='pppppp|pppppp'
+D='RR|RR|RR|RR|RR'; B='BB|BB|BB|BB|BB'; G='&&|&&|&&|&&|&&'; S='####|####'; HOLE='______|______|______|______'; P='pppppp|pppppp'
 air=lambda h,w=6:'|'.join(['^'*w]*h)
 def siphon(x):
     """A deck, and under it a hanging wall: only hot air and the sail lift her over the pillar behind, and so to the shaft."""
@@ -84,12 +84,12 @@ rooms=[
  mk(6,'flask',left=18,right=18,put=[(0,13,B),(13,16,S),(14,14,'d')]),
  mk(6,'oven', left=18,top=(23,29),put=[(4,2,'4'),(8,2,'|'.join(['#####']*11)),(7,7,'~~~~|~|~|~|~|~|~|~|~|~|~'),(10,8,'~|~'),(9,10,'_~_|_y_'),
   (20,2,'|'.join(['##']*11)),(20,13,B),(23,0,air(18))]),
- mk(6,'cage', put=[(22,18,HOLE),(8,0,'LLLLLL|LLLLLL'),(8,2,air(16)),(22,2,air(20)),(2,14,'====='),(4,12,'t')]),
+ mk(6,'cage', put=[(22,18,HOLE),(8,0,'LLLLLL|LLLLLL'),(8,2,air(16)),(22,2,air(20)),(2,14,'====='),(4,12,'t'),(30,13,G)]),
  mk(6,'drop', put=[(23,18,HOLE),(6,0,'NNNNNN|NNNNNN'),(6,2,air(16)),(23,2,air(20)),(14,16,S),(15,14,'t')]),
  # Pitch. In NO FLOOR a tunnel too low to jump in, and no floor in the middle but in the dark
  mk(7,'bloom',left=18,put=[(0,13,B),(22,18,HOLE),(22,2,air(20)),(16,10,'7')]),
  mk(7,'stair',left=18,top=(22,28),put=[(0,13,D.replace('R','N')),(13,18,HOLE),(13,2,air(20)),(22,0,air(18)),(2,2,'##########|##########'),(2,8,'==zzzzzz=='),(2,6,'g'),(20,17,'k')]),
- mk(7,'gaze', right=18,top=(13,19),put=[(6,18,'|'.join(['NNNNNN']*4)),(6,2,air(16)),(13,0,air(18)),(3,4,'7'),(24,8,'8')]),
+ mk(7,'gaze', right=18,top=(13,19),put=[(6,18,'|'.join(['NNNNNN']*4)),(6,2,air(16)),(13,0,air(18)),(3,4,'7'),(24,8,'8'),(0,13,G)]),
  mk(7,'egg',  left=18,put=[(21,16,S),(22,14,'u')]),
  # Nadir
  mk(8,'tail', right=18,top=(13,19),put=[(13,16,P),(24,17,'k')]),
@@ -116,8 +116,8 @@ regions=['THE WATCH','OVERGROWTH','THE FOUNDRY','THE DEEP','PENDULUM','SALT','TH
 near=[(None,None,None,1),(None,None,0,2),(None,5,1,3),(4,None,2,None),(None,3,None,None),(2,6,None,None),
  (5,9,None,7),(None,10,6,8),(None,None,7,27),(6,12,None,10),(7,None,9,11),(None,25,10,28),(9,13,None,None),
  (12,18,14,23),(None,17,15,13),(16,None,None,14),(None,15,None,None),(14,None,19,18),(13,None,17,20),(None,None,None,17),
- (None,None,18,21),(22,None,20,24),(25,21,23,None),(None,None,13,22),(26,None,21,None),(11,22,None,None),(29,24,None,None),
- (None,28,8,None),(27,29,11,None),(28,26,None,30),(None,None,29,None),(None,None,None,32),(None,None,31,33),(None,None,32,None)]
+ (None,None,18,21),(22,None,20,24),(25,21,23,None),(None,None,13,22),(26,None,21,None),(11,22,None,29),(29,24,None,None),
+ (None,28,8,None),(27,29,11,None),(28,26,25,30),(None,None,29,None),(None,None,None,32),(None,None,31,33),(None,None,32,None)]
 for n,r in enumerate(near):
     for side,m in enumerate(r): assert m is None or near[m][side^1]==n,('one way',n,m)
 def secret(n,side):

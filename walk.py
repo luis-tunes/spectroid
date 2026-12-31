@@ -256,6 +256,25 @@ def keepers(w):
             x=r.index('g'); lit=lambda:sum(g.m[sym['ABASE']+(y+j)*32+x+i]==0x46 for j in(0,1) for i in(0,1)); g.visit(n,x*8-8&254,y*8-12); assert lit()==0 and not g.mark(f'k{n}')
             [w.f('') for _ in range(60)]; assert g.mark(f'k{n}') and lit()==4,('it stays cold',n,lit()); g.visit(n,100,100); w.f(''); assert lit()==4 and 10 not in [g.b('places',4*i) for i in range(3)],('it went cold',n,lit()); found+=1
     assert found==5; print(found,'keepers light again')
+def hollow(w):
+    """False rock is rock until she is out of Pendulum. Then the light of the signal goes through it, and so does she; where glass
+    is behind, only with the gleam. The map does not tell."""
+    g=w.g; m=sym['M_FLED']; put=lambda v:g.put('marks',g.b('marks',m>>3)&~(1<<(m&7))|v<<(m&7),m>>3); found=0; w.god=True
+    for n,(_,_,art) in enumerate(world.rooms):
+        for col,side,k in((0,2,'O'),(31,3,'P')):
+            if art[15][col] not in'%&': continue
+            glass=art[15][col]=='&'; o=world.near[n][side]; x=40 if side==2 else 190; near=8 if side==2 else 222; cell=lambda y:g.m[0x5800+y*32+col]; g.put('powers',18)
+            def push(keys,frames=60):
+                g.visit(n,near,116); [w.f('') for _ in range(35)]; g.put('hero',near,3); w.f('')
+                for i in range(frames): w.f(k+(keys if i==2 else ''))
+                return g.b('where')
+            put(0); g.visit(n,near,116); assert push('')==n and push('S')==n,('no rock',n)
+            for i in range(480): w.f(''); assert cell(15)!=7,('it is given away too soon',n)
+            put(1); g.visit(n,near,116); lit=[]
+            for i in range(480): w.f(''); lit.append((cell(15)==7,cell(12)==7))
+            assert any(a for a,_ in lit) and not any(b for _,b in lit),('no light',n)
+            assert push('')==(n if glass else o) and push('S')==o,('she does not go through',n); assert not g.m[sym['plan']+3*n+2]>>side&1,'the map tells'; found+=1
+    print(found,'false walls')
 def answer(w):
     """The last light says short, short, long. Said back wrong it does nothing; said back right the sea comes in."""
     g=w.g; f=lambda n,k='':[w.f(k) for _ in range(n)]; f(60); assert g.b('flee')==8
@@ -896,6 +915,7 @@ def part(k):
     elif k=='gifts': gifts(w)
     elif k=='keepers': keepers(w)
     elif k=='walls': walls(w)
+    elif k=='hollow': hollow(w)
     elif k=='shapes': shapes(w)
     elif k=='stick': stick(w)
     elif k=='code': code(w)
@@ -909,5 +929,5 @@ def part(k):
 if __name__=='__main__':
     from multiprocessing import Pool
     Game()
-    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','keepers','walls','faults'),1)
+    with Pool(4) as p: p.map(part,('play','death','aims','tunes','light','feel','edges','marks','lamps','pictures','beings','chart','shapes','dusk','stick','code','rides','arms','gestures','air','gifts','shade','heart','keepers','walls','hollow','faults'),1)
     print('ok')

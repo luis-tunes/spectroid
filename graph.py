@@ -20,7 +20,7 @@ E=[
 ('S1','S2','',''),('S2','S3','EMBER','EMBER'),('S3','S4','',''),('S2','S5','SAIL',None),('S5','S6','CHOIR','CHOIR'),
 ('S5','S7','CHOIR GLEAM','CHOIR GLEAM'),('S1','S6','SAIL','SAIL'),('S6','L1','',''),
 ('L1','L2','',''),('L2','L5','',''),('L2','L3','SAIL FURNACE',''),('L3','L4','',''),('L4','S1','GLEAM','GLEAM'),
-('L3','L6','SAIL FURNACE',''),('L6','P6','FALENA2 SAIL','FALENA2'),('L5','L7','GLEAM','GLEAM'),('L7','B3','SNUFF SAIL','SNUFF'),
+('L3','L6','SAIL FURNACE',''),('L6','P6','FALENA2 SAIL','FALENA2'),('L5','L7','GLEAM','GLEAM'),('L6','B3','FALENA1 GLEAM','FALENA1 GLEAM'),('L7','B3','SNUFF SAIL','SNUFF'),
 ('P3','B1','GLEAM','GLEAM'),('B1','B2','','SAIL'),('B2','B3','','SAIL'),('B3','B4','',''),('B2','P6','SNUFF','FALENA2'),
 ('P1','N1','CHOIR FALENA2','CHOIR FALENA2'),('N1','N2','',''),('N2','N3','FIRST','FIRST')]
 # where, what happens, needed, moved to
@@ -85,7 +85,7 @@ def main():
     nx=explore(E,A); assert {r for r,_ in nx}==set(R)
     for r,o,x in O:
         g=back(nx,lambda s:s[0]==r and ok(x,s[1])); assert len(g)==len(nx),o
-    broken=[e for e in E if e[:2]!=('S1','P7') and e[:2]!=('P7','S1')]; assert stuck(broken,A)[1]    # the proof can fail
+    broken=[e for e in E if e[:2] not in(('P7','S1'),('L6','B3'))]; assert stuck(broken,A)[1]    # the proof can fail
     print('every optional find can be had from every state')
     m,bad=falls(E,A); print('with falls',m,'stuck',len(bad)); assert not bad
     # orders in which things can happen
