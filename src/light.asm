@@ -103,7 +103,10 @@ snuff:  ld a,50                 ; a second to rest
         ld (over),a
         ld a,HUSH
         ld (wait),a
-.no:    ld hl,sfxsnuff
+.no:    ld a,(flee)
+        and 8
+        ret nz
+        ld hl,sfxsnuff
         jp sound
 
 ; The lamp burns, unless her body is in the shade: it would be rock. Zero flag clear
@@ -208,6 +211,9 @@ hollow: ld e,a
 ; Light it. A lamp that has rested dazes who is near.
 rekindle:
         call relume
+        ret nz
+        ld a,(flee)             ; before the last light her lamp is a note: see asking
+        and 8
         ret nz
         ld a,(cool)
         or a

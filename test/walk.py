@@ -515,6 +515,21 @@ def heard(w):
     assert s == ['dash'] and not g.b('dark'), s
     s = after('Q', 60)[0]
     assert s.count('sail') == 1, s
+    g.put('safe', 200)
+    note = 0x5B00  # one made in memory, as the Choir's
+    for i in range(120):
+        g.m[note + i] = (126, 9 << 4, 255)[i % 3]
+    for at, bows in ((note, True), (sym['sfxtap'], False)):
+        top = 0
+        for i in range(60):
+            for k in 'sfx', 'sfxnow':
+                g.put(k, at & 255)
+                g.put(k, at >> 8, 1)
+            g.to('isr')
+            g.to('isr.quiet')
+            top = max(top, g.b('regs', 2), g.b('regs', 13))
+        assert (top <= 10) == bows, (bows, top)
+    g.to('main')
     print('every blow is heard')
 
 def marks(w):

@@ -581,6 +581,65 @@ for i in range(4):
 sing(song[32:], 'A4:3 E5:3 D5:6 -:4 E4:3 B4:3 C#5:6 -:4 A4:12 -:4 -:16', 12)
 rise = done()
 
+# ---- the last light and hers, in THE HEART. Nothing else is heard there: a note a tune, held
+# until the next is played, and then the dark. The light asks high, in glass; her lantern says
+# the same notes an octave lower, and fuller. Wrong is no note at all. Right goes on from the
+# question to its answer, C# A, and the sea is under it.
+def still():
+    b = bar()
+    for c in 0, 1, 2:
+        put(b, c, 0, 'off')
+    return b
+
+def one(f):
+    f()
+    still()
+    return done()
+
+def asks(m):
+    b = still()
+    put(b, 2, 0, 'bell', m, 15)
+    put(b, 1, 0, 'bell', m + 12, 13)
+
+def says(m):
+    b = still()
+    put(b, 0, 0, 'drone', m - 24, 10)
+    put(b, 1, 0, 'lead', m - 12, 11)
+    put(b, 2, 0, 'lead', m, 15)
+
+def no():
+    b = still()
+    put(b, 0, 0, 'buzz', 30)
+    put(b, 0, 2, 'buzz', 29)
+    put(b, 0, 5, 'off')
+    put(b, 1, 0, 'blow', None, 13)
+
+hush = one(lambda: None)
+ask1, ask2, ask3 = (one(lambda: asks(m)) for m in (76, 83, 84))
+say1, say2, say3 = (one(lambda: says(m)) for m in (64, 71, 72))
+wrong = one(no)
+b = bar()
+under(b, 33, 11)
+harp(b, ((2, 73), (4, 76), (6, 81), (10, 85), (14, 88)), 11)
+sing([b], 'C#5:4 A5:12', 15)
+b = bar()
+harp(b, ((0, 81), (4, 76), (8, 73), (12, 69)), 9)
+put(b, 2, 8, 'echo', 81, 13)
+for way in 'up', 'down':
+    b = bar()
+    under(b, 33, 9)
+    gust(b, 5, way)
+    if way == 'up': put(b, 2, 0, 'off')
+right = done()
+
+# ---- the sea, when it has been let in: swell and ebb, and the answer far off in the water
+for i, (r, m) in enumerate(((33, 69), (33, 73), (38, 74), (38, 69), (30, 66), (30, 73), (28, 71), (28, 68))):
+    b = bar()
+    under(b, r, 11)
+    gust(b, 11 if i % 4 < 2 else 9, 'down' if i % 2 else 'up')
+    harp(b, ((0, m), (10, m + 7 if m in (69, 71, 74) else m + 3)), 10, 2)
+sea = done()
+
 # ---- something found, or a lamp lit: the answer, in two bars, then the zone's music again
 for i in 0, 1:
     b = bar()
@@ -604,7 +663,17 @@ TUNES = dict(found=(found, 1),
              sleeper=(sleeper, 0),
              choir=(choir, 2),
              first=(first, 4),
-             rise=(rise, 35))
+             rise=(rise, 35),
+             hush=(hush, 0),
+             ask1=(ask1, 1),
+             ask2=(ask2, 1),
+             ask3=(ask3, 1),
+             say1=(say1, 1),
+             say2=(say2, 1),
+             say3=(say3, 1),
+             wrong=(wrong, 1),
+             right=(right, 2),
+             sea=(sea, 0))
 
 # ---- packing. A tune is a line a bar: where its three voices are written, and how far the
 # bass is moved; then 0 and the line to go on from. A voice is a run of: 0 to 95 a note,
@@ -675,6 +744,7 @@ def build(names, org):
     at = {}
     for n in names:
         at[n] = org + len(o)
+        assert TUNES[n][1] < len(lines[n]), (n, 'goes on from after its end')
         for l in lines[n]:
             o += b''.join(w(seen[v]) for v in l[:3]) + bytes([l[3]])
         o += w(0) + w(at[n] + 7 * TUNES[n][1])
@@ -785,12 +855,14 @@ def slide(a, b, n):
     return [a * (b / a) ** (i / max(n - 1, 1)) for i in range(n)]
 
 fx('land', [(2600 + i * 495, 11 - i * 3, 30) for i in range(4)])
+fx('step', [(330, 12, 9), (520, 10, 14), (760, 7, 20), (1000, 4, 26)])  # someone else's foot
+fx('drip', [(p, 12 - i, 255) for i, p in enumerate(slide(260, 90, 9))])
 fx('tap', [(150, 11, 6), (260, 9, 12), (420, 6, 20), (600, 3, 28)])  # a flame on rock
 fx('sail',
    [(900 - i * 40, (5, 8, 11, 12, 11, 9, 7, 5, 4, 3, 2, 1)[i], 26 - i * 2) for i in range(12)])
 fx('jump', [(520 - i * 34, 10 - i * .8, 255) for i in range(10)])
 fx('fire', [(90 + i * i * 6, 13 - i, 255 if i % 2 else 2) for i in range(11)])
-fx('spit', [(400 + (i % 2) * 90 - i * 8, 9 - i * .6, 255) for i in range(12)])
+fx('spit', [(p * (1, 1.12)[i % 2], 14 - i * .8, 255) for i, p in enumerate(slide(130, 300, 15))])
 fx('ready', [(p, 13 - i % 5 * 2, 255) for i, p in enumerate([168] * 5 + [112] * 5)])  # a fifth up
 fx('snuff', [(p, 13 - i * .8, 8 + i * 1.5) for i, p in enumerate(slide(180, 1700, 15))])
 fx('light', [(p, 14 - i * .9, 14 - i if i < 5 else 255) for i, p in enumerate(slide(900, 140, 14))])

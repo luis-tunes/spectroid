@@ -758,7 +758,7 @@ only B, so a shot never cuts the melody or the bass.
 
 What hurts, hers or theirs, was lost under the bass. So a hit, a break, a wound and all
 that is heavier are bright, begin with a crack, and the bass and the melody bow while they
-last: BOW in sound.asm. A flame on rock, the ember that is ready, that bursts, the lamp put
+last: BOW in sound.asm. They bow too under a note that is sung, as the Choir's. A flame on rock, the ember that is ready, that bursts, the lamp put
 out and lit, the sail, a flame won back and the last one lost have sounds of their own.
 
 - Dark, with weight below: the bass is the envelope used as a wave. The kick is on
@@ -781,6 +781,11 @@ out and lit, the sail, a flame won back and the last one lost have sounds of the
   for when the lamp is out.
 - rise: a voice more for each zone passed. It is answered at the top, and stops.
 - wind: wind and water only. The Watch has nothing else until its lamp is lit.
+- hush, ask1 to ask3, say1 to say3, wrong, right: THE HEART, where nothing else is heard.
+  The light asks E B C in glass, her lantern says them an octave lower. Each is held until
+  the next is played. right goes on to C# A, wrong is no note. The lamp makes no sound of
+  its own there.
+- sea: swell and ebb over a slow bass, for the rooms that are full.
 - found: the answer, for an item, a lamp lit and the end.
 
 FAULTS

@@ -191,7 +191,7 @@ walker: ld a,(ix+TIME)
         inc (ix+TIME)
         ld a,(ix+TIME)
         and 15
-        ld hl,sfxland
+        ld hl,sfxstep
         call z,sound
         call way
         jr z,.arm
@@ -292,7 +292,7 @@ spider: call tick
         call thread
         pop af
 .moved: ld (ix+Y),a
-        ld hl,sfxland
+        ld hl,sfxstep
         call sound
 .hang:  bit 3,(ix+Y)
         ld a,S_SPIN0
@@ -374,7 +374,7 @@ wheel:  ld (ix+SPR),S_WHEEL
         call reverse
         call .ahead
         jr nz,.done
-.go:    ld hl,sfxland
+.go:    ld hl,sfxstep
         call sound
 .roll:  ld a,(ix+X)
         add a,(ix+VX+1)
@@ -635,7 +635,7 @@ drip:   ld a,(ix+X)
         ld a,$42
         ret
 .splash:
-        ld hl,sfxland
+        ld hl,sfxdrip
         call sound
         ld a,(ix+VY)
         ld (ix+Y),a
@@ -878,7 +878,7 @@ flea:   ld a,(ix+SPR)
         call near
         jr nc,.dim
         ld (ix+TIME),71
-        ld hl,sfxland
+        ld hl,sfxstep
         call sound
 .dim:   ld a,$04
         ret
@@ -931,7 +931,7 @@ flea:   ld a,(ix+SPR)
         sub 16
         ld (ix+Y),a
         ld (ix+TIME),24
-        ld hl,sfxland
+        ld hl,sfxstep
         call sound
         call .still
         jp .dim

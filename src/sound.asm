@@ -279,17 +279,21 @@ voice:  ld a,(ix+WAIT)
         ret
 
 ; Effects borrow channel B. A frame is period low, volume and period high in
-; one byte, noise (255 none). 0 volume ends. From sfxhit up the bass and the
-; melody bow, or nobody would hear them.
+; one byte, noise (255 none). 0 volume ends. From sfxhit up, and
+; under a sung note, the bass and the melody bow, or nobody would hear them.
 effect: ld hl,(sfx)
         ld a,h
         or a
         ret z
         ld de,(sfxnow)
+        ld a,d                  ; a sung note, made in memory, not in this bank
+        cp $C0
+        jr c,.over
         ld hl,sfxhit-1
-        sbc hl,de               ; or a left no carry
+        or a
+        sbc hl,de
         jr nc,.light
-        ld hl,regs+2
+.over:  ld hl,regs+2
         call .bow
         ld hl,regs+13
         call .bow
