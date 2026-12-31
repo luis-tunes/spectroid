@@ -14,16 +14,13 @@ TABLES  EQU $7C00
 BUF     EQU $A000
 FAR     EQU $EE00               ; code in a bank: far.asm
 B_FAR   EQU 7
-SWIFT   EQU $E900               ; code in a fast bank, up to F200: swift.asm
-FOES    EQU $F200               ; and in another: foes.asm
-HYMN    EQU $F080               ; the Choir's and the First's: choir.asm, first.asm
+SWIFT   EQU $E900               ; code in a fast bank: swift.asm, foes.asm, light.asm
+HYMN    EQU $F080               ; and in a third: choir.asm, first.asm, moves.asm
 B_HYMN  EQU 3
 B_FOES  EQU 4
-MOVES   EQU $FC00               ; and in a third: moves.asm
 B_MOVES EQU 3
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
-LIGHT   EQU $FA00               ; and after them: light.asm
 B_LIGHT EQU 4
 GRAV    EQU $0040               ; rising
 FALL    EQU $0060               ; heavier on the way down
@@ -3281,30 +3278,17 @@ farend:
         ORG HYMN
         INCLUDE "choir.asm"
         INCLUDE "first.asm"
-choirend:
-        ASSERT choirend <= MOVES
+        INCLUDE "moves.asm"
+hymnend:
+        ASSERT hymnend <= $FFFF
 
         PAGE B_FOES
         ORG SWIFT
         INCLUDE "swift.asm"
-swiftend:
-        ASSERT swiftend <= $F200
-        ORG FOES
         INCLUDE "foes.asm"
-foesend:
-        ASSERT foesend <= LIGHT
-
-        PAGE B_LIGHT
-        ORG LIGHT
         INCLUDE "light.asm"
-lightend:
-        ASSERT lightend <= $FFFF
-
-        PAGE B_MOVES
-        ORG MOVES
-        INCLUDE "moves.asm"
-movesend:
-        ASSERT movesend <= $FFFF
+swiftend:
+        ASSERT swiftend <= $FFFF
 
         ORG $5D00
 basic:  db 0,10

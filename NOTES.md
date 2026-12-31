@@ -258,11 +258,11 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
-- swift.asm runs from bank 4, E900 to F1FF: the hero and what else runs every frame
+- swift.asm runs from bank 4, E900 up: the hero and what else runs every frame
   but neither draws nor pages, for that bank is fast. Go there with swift.
-- foes.asm runs after it, F200 to F9FF: the creatures, once a frame.
-- light.asm runs after it, FA00 up: what the lamp does. light goes there and back.
-- moves.asm runs from bank 3, FC00 up: lamps, doors and hot air.
+- foes.asm comes right after it: the creatures, once a frame.
+- light.asm comes right after that: what the lamp does. light goes there and back.
+- moves.asm runs from bank 3, right after first.asm: lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
 - far.asm runs from the end of bank 7, EE00 up: the words, the map, the endings,
   the counterweight and Falena. Go there with afar. It may call anything but
@@ -270,7 +270,7 @@ MEMORY
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
-- choir.asm runs from the end of bank 3, F080 to FBFF, in the same way, and first.asm after it.
+- choir.asm runs from the end of bank 3, F080 up, in the same way, and first.asm after it.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
 
@@ -443,7 +443,7 @@ quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
 
 THE LAMP
 
-All weapons are one lamp, and none runs out. light.asm holds them, from FA00 in
+All weapons are one lamp, and none runs out. light.asm holds them, in
 bank 4; light goes there and back, whatever bank is in. It must not draw.
 
 - FLAME, SPACE: straight, eight ways, three in the air. Lights lamps.
