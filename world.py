@@ -86,7 +86,7 @@ rooms=[
  # Pitch. In NO FLOOR a tunnel too low to jump in, and no floor in the middle but in the dark
  mk(7,'bloom',left=18,put=[(0,13,B),(22,18,HOLE),(22,2,air(20)),(16,10,'7')]),
  mk(7,'stair',left=18,top=(22,28),put=[(0,13,D.replace('R','N')),(13,18,HOLE),(13,2,air(20)),(22,0,air(18)),(2,2,'##########|##########'),(2,8,'==zzzzzz=='),(2,6,'g'),(20,17,'k')]),
- mk(7,'gaze', right=18,top=(13,19),put=[(6,18,'|'.join(['NNNNNN']*4)),(6,2,air(16)),(13,0,air(18)),(3,4,'7'),(21,15,'8')]),
+ mk(7,'gaze', right=18,top=(13,19),put=[(6,18,'|'.join(['NNNNNN']*4)),(6,2,air(16)),(13,0,air(18)),(3,4,'7'),(24,8,'8')]),
  mk(7,'egg',  left=18,put=[(21,16,S),(22,14,'u')]),
  # Nadir
  mk(8,'tail', right=18,top=(13,19),put=[(13,16,P),(24,17,'k')]),
