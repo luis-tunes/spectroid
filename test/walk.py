@@ -943,7 +943,49 @@ def deeper(w, put):
     run(2, '_')
     run(90)
     assert foe(3) < 140, 'it is deaf'
-    print('the deeper ones sing, float, follow, fall, blow, throw, stare and listen')
+    # the flea: glows, leaps over whoever walks on, hits whoever stays, sleeps in the dark
+    put(28, 120, 128, 56)
+    run(3)
+    n = 0
+    while foe(11) != 0x44:
+        run(1)
+        n += 1
+        assert n < 9, 'it does not wake'
+    x = foe(3)
+    run(8)
+    assert foe(5) == 128, 'no warning'
+    top = 128
+    for _ in range(90):
+        run(1)
+        top = min(top, foe(5))
+    assert 70 < top < 92 and foe(5) == 128 and foe(3) < 80, ('leap', top, foe(3), foe(5))
+    assert g.b('hp') == 4, 'it misses who stands'
+    put(28, 120, 128, 60)
+    run(90, 'P')
+    assert g.b('hp') == 5, 'it hits who runs under'
+    put(28, 120, 128, 56)
+    g.put('dark', 50)
+    run(60)
+    assert foe(3) == 120 and foe(5) == 128 and foe(11) == 4, 'it leaps in the dark'
+    # the echo: goes where she went, stands when she stands, hurts who turns back
+    put(29, 0, 0, 40)
+    run(30, 'P')
+    assert foe(1) == 255, 'too soon'
+    run(56, 'P')
+    x = foe(3)
+    assert foe(1) != 255 and foe(5) == 116 and 100 < g.b('hero', 3) - x < 140, (x, g.b('hero', 3))
+    run(60)
+    x = foe(3)
+    run(60)
+    assert foe(3) == x and g.b('hp') == 5, 'it does not stand'
+    n = 0
+    while g.b('hp') == 5:
+        run(1, 'O')
+        n += 1
+        assert n < 90, 'one walks through it'
+    run(3)
+    assert foe(1) == 255, 'it stays'
+    print('the deeper ones sing, float, follow, fall, blow, throw, stare, listen, leap and follow')
 
 def arms(w):
     """The ember is thrown, waits and bites; the gleam dazes; the dark hides; fire runs along a wick."""

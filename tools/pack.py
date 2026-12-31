@@ -34,7 +34,7 @@ STILL = ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt', 'spin0', 'sp
          'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1')
 # no mirror
 ONE = (*STILL, 'boom0', 'boom1', 'boom2', 'moth0', 'moth1', 'wheel', *FALENA, *CHOIR, 'crab',
-       'drop', 'eyes', 'blind')
+       'drop', 'eyes', 'blind', 'flea0', 'flea1')
 # drawn often: both sides kept, to save time
 TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'shot', 'jump', 'fall', 'aimx')
 
@@ -102,7 +102,7 @@ SMALL = ('shot0', 'wave', 'orb0', 'flash', 'spark', 'ember0', 'ember1', 'dust0',
 RARE = ('flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
 for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', 'moth1', 'spin0',
           'spin1', 'wheel', 'sing', 'urch0', 'urch1', 'crab', 'drop', 'bell0', 'bell1', 'stove',
-          'eyes', 'blind', *FALENA, *CHOIR, *RARE):
+          'eyes', 'blind', 'flea0', 'flea1', *FALENA, *CHOIR, *RARE):
     v, m = (A | WATCH | FALENA | CHOIR)[k]
     if k in SMALL: spr(k, v[:, 8:16], m[:, 8:16], 1)
     else:
@@ -164,6 +164,7 @@ kinds |= dict(v=61,
               I=BOSS + 2,
               **{str(i): 18 + i
                  for i in range(1, 9)})
+kinds |= {'0': 28, '9': 29}
 low = open('rooms.inc', 'w')
 marks = {}
 

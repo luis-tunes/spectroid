@@ -626,6 +626,24 @@ def wave():
 
 CHOIR = {'wave': wave()}
 
+def flea(k):
+    """A flea of the deep: all hind legs, folded high, then stretched below it."""
+    f = Fig()
+    y = (9.6, 5.4)[k]
+    for s in (-1, 1):
+        if k:
+            f.limb([(12 + s * 2.6, y + 1.6), (12 + s * 7.0, y + 3.6), (12 + s * 5.0, y + 7.0),
+                    (12 + s * 9.0, y + 10.0)], 1.2, .5, 1, .8)
+        else:
+            f.limb([(12 + s * 3.0, y + 1.0), (12 + s * 9.4, y - 7.6), (12 + s * 7.6, y + 3.0),
+                    (12 + s * 10.6, y + 5.6)], 1.3, .6, 1, .8)
+        f.limb([(12 + s * 2.0, y + 3.0), (12 + s * 3.4, y + 5.8 - k)], .6, .4, 1, .4)
+        f.limb([(12 + s * 1.0, y - 3.4), (12 + s * 3.0, y - 5.4)], .4, .3, 1, .4)
+    f.ell((12, y), (4.6, 4.0))
+    f.limb([(8.4, y + 1.4), (12, y + 2.6), (15.6, y + 1.4)], .35, .35, 0, 0)
+    f.ell((12, y - 1.0), (1.6, 1.4), 0, 0)
+    return tuple(q[:16] for q in f.out())
+
 def lamp(lit):
     """The lamp that keeps your place: a round glass on a foot, hung or stood."""
     f = Fig()
@@ -651,7 +669,7 @@ WATCH = {
     'lamp0': lamp(0), 'lamp1': lamp(1), 'spin0': spin(0), 'spin1': spin(1), 'wheel': cog(0),
     'sing': sing(), 'urch0': urchin(0), 'urch1': urchin(1), 'crab': crab(0), 'drop': drop(),
     'bell0': bellows(0), 'bell1': bellows(1), 'stove': stove(0), 'eyes': eyes(), 'blind':
-    blind(0)
+    blind(0), 'flea0': flea(0), 'flea1': flea(1)
 }
 # each of their four places is a step
 TURN = dict(wheel=cog, crab=crab, stove=stove, blind=blind)

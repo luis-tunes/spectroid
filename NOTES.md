@@ -456,6 +456,16 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   not hear steps, so one walks past it.
 - What stays bright and what stays dark: the lamp out saves one from all but the
   crab and the moth that hears.
+- 0, the flea, waits on the floor, dim. A burning lamp within 80 pixels makes it
+  glow for a tick, then it leaps 45 pixels high at where Alva stood, lands and is
+  spent for 48 frames. Run under it, or hit it when it is spent. Two shots. In the
+  dark it sleeps.
+- 9, the echo, is Alva in red, doing again what she did 32 steps before. It stands
+  when she stands, so it never comes to who waits: it bars the way back. It needs
+  a burning lamp: put it out and the echo is gone and begins anew. Flames pass
+  through it, an ember ends it, the gleam holds it. After a touch it is gone too.
+  One a room, for the steps are kept in one place. Its letter can be anywhere.
+- A flea and an echo in one room, with shots, make one frame in eight late: not both.
 - A tick is 12 frames, an eighth of a bar, so all clockwork keeps the tune.
 - The wheel, the crab, the stove and the blind moth are one picture each: its four
   shifts are four steps, so they move their legs because they move. The

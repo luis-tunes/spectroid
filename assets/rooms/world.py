@@ -18,6 +18,7 @@
 #   1 the singer, 2 salt urchin, 3 crab: the floor is two rows down
 #   4 oil drop, under a ceiling, 5 bellows, 6 stove, also with the floor two down
 #   7 eyes, 8 blind moth
+#   9 the echo of Alva, anywhere, 0 flea, on the floor two rows down
 #   k m y lamps to light: see gives; h one that only Falena minds
 import os
 # which game: this one, or a few rooms alone, of test/alone

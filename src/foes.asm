@@ -12,7 +12,9 @@
 ;   the bellows blow the lamp out,
 ;   the stove throws coals at a lamp that burns,
 ;   the eyes come to a lamp that burns, and are not there without one,
-;   the blind moth goes to what it hears.
+;   the blind moth goes to what it hears,
+;   the flea leaps at a lamp that burns,
+;   the echo is what a lamp that burns throws behind her.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
 creatures:
@@ -78,12 +80,12 @@ peep:   ld a,(cool)
 acts:   dw lamp,crawler,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
         dw drip,bellows,stove
-        dw glare,blind
+        dw glare,blind,0,flea,echo
 ; by kind, from 6: what an ember takes, and a flame
 weak:   db $21,$31,0,0,0,0,0,0,0,$41,$31,$11,0
         db $21,$30,$21
         db 0,$30,$01
-        db $11,$21
+        db $11,$21,0,$21,$30
 KINDS   EQU $-weak+6
 
 stands: ld a,$05                ; dim: it does no harm
@@ -872,3 +874,203 @@ blind:  ld a,(ix+SPR)
         call bite
         ld a,$44
         ret
+
+; A flea waits, folded and dim. A lamp that burns near it makes it glow for a
+; tick, then it leaps at where she is, and lands, and is spent for a while: under
+; it is the way. TIME: 0 it waits, up to 24 it is spent, 65 to 71 it will leap,
+; 128 it flies.
+flea:   ld a,(ix+SPR)
+        ld (ix+SPR),S_FLEA0
+        inc a
+        jr nz,.old
+        ld (ix+TIME),a          ; 0
+        call .still
+.old:   ld a,(ix+TIME)
+        or a
+        jr z,.wait
+        jp m,.fly
+        dec a
+        ld (ix+TIME),a
+        cp 64
+        jr z,.leap
+        jr c,.dim
+        call bite
+        ld a,$44
+        ret
+.wait:  ld a,(dark)
+        or a
+        jr nz,.dim
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        ld c,a
+        call herod
+        ld hl,80<<8|56
+        call near
+        jr nc,.dim
+        ld (ix+TIME),71
+        ld hl,sfxland
+        call sound
+.dim:   ld a,$04
+        ret
+.leap:  ld (ix+TIME),128
+        ld (ix+VY+1),-6         ; 45 up, 30 acts
+        ld a,(hero+X)
+        sub (ix+X)
+        ld l,a                  ; carry: to the left
+        sbc a,a
+        ld h,a
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld (ix+VX),l
+        ld (ix+VX+1),h
+        ld hl,sfxjump
+        call sound
+.fly:   ld (ix+SPR),S_FLEA1
+        ld l,(ix+VY)
+        ld h,(ix+VY+1)
+        ld de,$0066
+        add hl,de
+        ld (ix+VY),l
+        ld (ix+VY+1),h
+        ld a,(ix+X)             ; a wall before it, and it drops
+        add a,22
+        bit 7,(ix+VX+1)
+        jr z,$+4
+        sub 20
+        ld b,a
+        ld a,(ix+Y)
+        add a,8
+        ld c,a
+        call firm
+        call nz,.stop
+        call move
+        call nc,.stop
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        bit 7,(ix+VY+1)
+        jr nz,.up
+        add a,16
+        ld c,a
+        call firm
+        jr z,.air
+        ld a,c
+        and $F8
+        sub 16
+        ld (ix+Y),a
+        ld (ix+TIME),24
+        ld hl,sfxland
+        call sound
+        call .still
+        jp .dim
+.still: xor a
+        ld (ix+VY),a
+        ld (ix+VY+1),a
+.stop:  xor a
+        ld (ix+VX),a
+        ld (ix+VX+1),a
+        ret
+.up:    ld c,a
+        call firm
+        jr z,.air
+        ld (ix+VY),0            ; its head
+        ld (ix+VY+1),0
+.air:   call bite
+        ld a,$44
+        ret
+
+; Zero flag set if one can pass at B,C: air, hot air, wicks.
+firm:   call cellat
+        cp 5
+        jr c,.is
+        cp 8
+        jr nc,.is
+        xor a
+.is:    or a
+        ret
+
+; An echo of Alva, a step in red for each of hers, STEPS of them later. It stands
+; when she does. Without a lamp there is none, and it begins again. TIME is the
+; next place in trail, VX how many are filled, VY the last place.
+STEPS   EQU 32
+echo:   ld a,(dark)
+        or a
+        jp nz,.none
+        bit 0,(ix+VX+1)         ; she has just come in
+        jr nz,.none
+        ld de,(hero+X-1)        ; D = X
+        ld a,(hero+Y)
+        ld e,a
+        ld a,d
+        cp (ix+VY)
+        jr nz,.step
+        ld a,e
+        cp (ix+VY+1)
+        jr z,.here
+.step:  ld (ix+VY),d
+        ld (ix+VY+1),e
+        ld a,(ix+TIME)
+        ld c,a
+        inc a
+        and STEPS-1
+        ld (ix+TIME),a
+        ld b,0
+        ld hl,trail
+        add hl,bc
+        add hl,bc
+        add hl,bc
+        ld a,(ix+VX)
+        cp STEPS
+        jr nz,.fills
+        ld a,(hl)               ; she was here
+        ld (ix+X),a
+        inc hl
+        ld a,(hl)
+        ld (ix+Y),a
+        inc hl
+        ld a,(hl)
+        ld (ix+SPR),a
+        dec hl
+        dec hl
+        jr .new
+.fills: inc (ix+VX)
+.new:   ld (hl),d
+        inc hl
+        ld (hl),e
+        inc hl
+        ld a,(hero+SPR)         ; 255 when she blinks
+        inc a
+        jr nz,$+4
+        ld a,S_IDLE+1
+        dec a
+        ld (hl),a
+.here:  ld a,(ix+VX)
+        cp STEPS
+        jr nz,.done
+        ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,15
+        ld c,a
+        call herod
+        ld hl,9<<8|18
+        call near
+        jr nc,.done
+        ld a,(safe)
+        or a
+        jr nz,.done
+        call wound              ; and it is gone, as if the lamp had been out
+.none:  xor a
+        ld (ix+VX),a
+        ld (ix+VX+1),a
+        ld (ix+TIME),a
+        ld (ix+SPR),255
+.done:  ld a,$42
+        ret
+trail:  ds STEPS*3

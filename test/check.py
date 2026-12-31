@@ -5,7 +5,7 @@ import world, os
 W, H = 32, 22
 CELLS = ' #=RBLHXZ^~pNz%&'
 ITEMS = 'wrdtvu'
-FOES = 'lcegnfaoFCI12345678'
+FOES = 'lcegnfaoFCI1234567890'
 THINGS = 'sikmyhq' + ITEMS + FOES
 OPEN = {'moon'}  # backdrops allowed to be bright
 
@@ -34,7 +34,7 @@ def shape(n):
                 yield f'{c} at {x},{y} is off the edge'
             elif c == '~' and not (0 < x < W - 1 and 0 < y < H - 1):
                 yield f'wick at {x},{y} is on the edge'
-            elif c in '1356' and not (y + 2 < H and a[y + 2][x] in '#='):
+            elif c in '13560' and not (y + 2 < H and a[y + 2][x] in '#='):
                 yield f'{c} at {x},{y} has no floor two rows down'
             elif c == 'c' and not any(a[k][x] in '#=' for k in range(y + 1, min(y + 3, H))):
                 yield f'crawler at {x},{y} has no floor'
