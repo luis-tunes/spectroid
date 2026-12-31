@@ -744,13 +744,13 @@ once and never slips. What hurts it nobody can avoid, and nothing does in PITCH 
 
 KNOWN
 
-- One frame in a hundred and sixty is late, from start to end. See make prof.
+- One frame in a hundred and fifty is late, from start to end. See make prof.
 - Difficulty is measured with made-up players, not yet with people. See BALANCE.
 - No room gives the wings any more, and none has the crawler or the hanging lamp
   of before. Their code may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 8 KB left, the fixed code 3 KB.
+- The banks have about 7.4 KB left, the fixed code 2.9 KB.
 
 NEXT
 
