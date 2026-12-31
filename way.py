@@ -51,7 +51,7 @@ class Room(Plan):
             left-=1
             for _ in range(3):
                 fx=x+(18 if d>0 else 5)
-                if any(s.at(fx,y+k) in(1,3) for k in(3,15,27)): return x,yy,0,1,st[4],64*d,0,0,0
+                if any(s.at(fx,y+k) in(1,3) for k in range(3,28,6)): return x,yy,0,1,st[4],64*d,0,0,0
                 if 0<=x+2*d<231: x+=2*d
             if x==0 or x>=230: break
             if not left and 4 in(s.at(x+8,y+14),s.at(x+16,y+14)): left=3

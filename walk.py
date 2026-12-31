@@ -16,7 +16,7 @@ class Plan:
             if s.at(bx,fy)==2 and (not air or ((was+27)^fy)&0xF8): return True
         return False
     def step(s,x,y,d):
-        if any(s.hard(x+2*d+(16 if d>0 else 7),y+k) for k in(3,15,27)): return None
+        if any(s.hard(x+2*d+(16 if d>0 else 7),y+k) for k in range(3,28,6)): return None
         n=x+2*d; return n if 0<=n<231 else x
     def tick(s,st,d,hold,press):
         x,yy,vy,air,was,pace,part,want,edge=st

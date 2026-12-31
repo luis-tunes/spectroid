@@ -2277,18 +2277,14 @@ step:   ld a,(ix+X)
         ld a,(ix+Y)
         add a,3
         ld c,a
-        call hard
+.row:   call hard               ; closer than a cell: a lip may be that thin
         ret nz
         ld a,c
-        add a,12
+        add a,6
         ld c,a
-        call hard
-        ret nz
-        ld a,c
-        add a,12
-        ld c,a
-        call hard
-        ret nz
+        sub (ix+Y)
+        cp 28
+        jr c,.row
         ld a,(ix+X)
         add a,d
         cp 231
