@@ -75,7 +75,6 @@ def journey(w, show=lambda: None):
     w.side('E', 'under the screw')
     assert at('THE FURNACE')
     burn(w, 32, 'furnace')
-    assert g.m[sym['ABASE'] + 10 * 32 + 16] == 0x46, 'the oven stays cold'
     w.side('W', 'the furnace')
     w.side('N', 'up the screw')
     w.side('W', 'the turbine')

@@ -1,7 +1,7 @@
 # Paints every room and packs it: pixels, colours, cells, things.
 import numpy as np, sys, os
 from PIL import Image
-import chalk, rock, scenes, world
+import rock, scenes, world
 from actors import WATCH
 
 S = 2
@@ -81,7 +81,7 @@ def paint(n):
     body, tops = THEME[th]
     a = np.array([list(r) for r in art])
     yy, xx = np.mgrid[0:PH, 0:PW]
-    d = getattr(scenes, back)()
+    d = getattr(scenes, back)() if back else np.zeros((PH, PW), bool)
     if back not in BOSSES:
         d &= np.kron(clear(a), np.ones((8, 8))) == 0
         c, k = d.reshape(22, 8, 32, 8).any((1, 3)).sum(), d.sum()
@@ -162,13 +162,6 @@ def paint(n):
         return [(BLUE, 0, dim)]
 
     bits, at = fit(img, allow)
-    # what is drawn on the wall has cells of its own, and goes behind the rest
-    free = (at == 0x47) & ~s & (a == ' ')
-    for d, i in chalk.draw(back):
-        c = d.reshape(22, 8, 32, 8).any((1, 3)) & free
-        at[c] = i
-        free &= ~c
-        bits |= d & (np.kron(c, np.ones((8, 8))) > 0)
     # the counterweight: a board on a frame, a round weight in it, and chains all the way. The
     # slots on both sides of the weight are for its arrows: see points in weight.asm
     if (a == 'p').any():

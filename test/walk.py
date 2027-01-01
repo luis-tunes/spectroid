@@ -95,44 +95,17 @@ def shade(w):
     print('the shade opens in the dark, and the dusk holds')
 
 def walls(w):
-    """What is drawn on the walls is seen while the lamp is out, and only then. The two places fill by their marks."""
+    """The wall behind is black, but in the four rooms where it takes part, and a mark changes its colour."""
     import numpy as np
     g = w.g
     z = np.load('rooms.npz')
-    g.put('powers', 31)
-    A, S = sym['ABASE'], 0x5800
-    seen = 0
+    A = sym['ABASE']
     n40 = lambda b, v: sum(g.m[b + i] == v for i in range(704))
-    for n in range(len(world.rooms)):
-        k = int((z[f'a{n}'] == 0x40).sum())
-        if not k: continue
-        g.visit(n, 100, 100)
-        [w.f('') for _ in range(9)]
-        assert n40(A, 0x40) == k and not any(
-            g.m[S + i] == 7 and g.m[A + i] == 0x40 for i in range(704)), ('seen by lamplight', n)
-        w.f('F')
-        w.f('')
-        assert g.b('dark') and n40(A, 7) == k and n40(S, 7) > k * .6, ('not seen in the dark',
-                                                                       n)
-        g.call('enter')
-        assert n40(A, 7) == k, ('not seen on the way in', n)
-        w.f('F')
-        w.f('')
-        assert not g.b('dark') and n40(A, 0x40) == k and not n40(A, 7), ('it stays', n)
-        seen += 1
-    # an eye, for a moment
-    c = next(i for i in range(704) if g.m[A + i] == 0x47 and i < 200)
-    g.m[A + c] = 0
-    for i, v in enumerate((60, 1, 0, 255)):
-        g.m[sym['THINGS'] + i] = v
-    g.call('things')
-    w.f('F')
-    t = []
-    for _ in range(60):
-        w.f('')
-        t.append(g.m[A + c])
-    assert t[0] == 0 and t[25] == 6 and t[-1] == 0, t
-    w.f('F')
+    drawn = {n for n, r in enumerate(world.rooms) if r[1]}
+    full = {n for n, r in enumerate(world.rooms)
+            if any(r[2][y][x] == ' ' and z[f'a{n}'][y, x] & 7 == 1 for y in range(22) for x in range(32))}
+    assert full - drawn <= {2, 10, 11, 24}, full - drawn
+    assert drawn <= full, drawn
     for n, q in world.glows.items():
         for m, (a, b) in q.items():
             k = sym['M_' + m.upper()]
@@ -145,7 +118,7 @@ def walls(w):
             g.put('marks', old | 1 << (k & 7), k >> 3)
             g.visit(n, 100, 100)
             assert not n40(A, a) and n40(A, b) == e + p, ('still empty', n, m)
-    print(seen, 'drawings in the dark, and an eye that opens;', w.late, 'late frames of', w.n)
+    print(len(drawn), 'rooms have a wall, the rest is black;', w.late, 'late frames of', w.n)
 
 def pages(w):
     """The story in words: a page the first time in a room, and never again. It is typed, cannot be hurried, and then
@@ -468,7 +441,9 @@ def aims(w):
 def light(w):
     """The signal lights the scenery, never the rock, and leaves nothing behind."""
     g = w.g
-    w.side('E', 'cliff')
+    k = sym['M_LAMP']  # not lit yet: blue
+    g.put('marks', g.b('marks', k >> 3) & ~(1 << (k & 7)), k >> 3)
+    g.visit(world.names.index('THE LANTERN'), 180, FLOOR)
     lit = dark = rest = 0
     for i in range(600):
         w.f('')

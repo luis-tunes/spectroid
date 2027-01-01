@@ -147,7 +147,7 @@ def falls(_):
     return 'stones fall, hurt and leave no trace'
 
 def goes(_):
-    """Each room goes its own way: what is left of its scenery, second by second."""
+    """Each room goes its own way: what is left of the colour of its rock, second by second."""
     out = []
     for r, x, y in ((11, 200, FLOOR), (10, 226, FLOOR), (9, 226, FLOOR), (12, 80, 4)):
         w = begin()
@@ -155,7 +155,7 @@ def goes(_):
         g.visit(r, x, y)
         ink = lambda: {
             i for i in range(64, 576)
-            if g.m[sym['CELL'] + i] == 0 and g.m[sym['ABASE'] + i] & 7 == 1
+            if g.m[sym['CELL'] + i] == 1 and g.m[sym['ABASE'] + i] != 0x41
         }
         all = ink()
         n = 0

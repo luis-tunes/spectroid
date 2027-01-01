@@ -170,15 +170,9 @@ gloom:  ld hl,$0146             ; H dusk, L shade
         ld a,DUSK
         call recolour.all
         pop hl
-        push hl
         ld e,l
         ld a,SHADE
-        call recolour.all
-        pop hl
-        ld bc,$0740             ; a drawing is black on black while the lamp burns
-        dec l
-        jr nz,recolour
-        ld bc,$4007
+        jr recolour.all
 ; Every cell of colour B is of colour C.
 recolour:
         ld a,b

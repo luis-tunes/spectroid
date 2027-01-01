@@ -80,7 +80,7 @@ FALSE   EQU 13                  ; looks like rock, and is until she is out of Pe
 SIGIL   EQU 55                  ; a thing: a boss is behind a door here, and it says so at the colours xy
 SHAM    EQU 56                  ; a thing: the false rock is only y, and x is where, 1 west or 31 east
 GLOW    EQU 57                  ; a thing: the cells of colour x are of colour y
-GLOOM   EQU 60                  ; a thing: there is shade, dusk or a drawing; x is 1 if an eye opens
+GLOOM   EQU 60                  ; a thing: there is shade or dusk
 HEART   EQU 58                  ; a thing: the light to put out in the end
 SNUFF   EQU 59                  ; a thing: the snuff to take
 SAIL    EQU 61                  ; a thing: the sail to take

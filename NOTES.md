@@ -84,7 +84,7 @@ DECIDED
   something is found or lit she holds up the lantern.
 - Dust is for quiet rooms: with two foes or an orb about there is none.
 - A lamp takes the signal to light, frames 0, 18 and 36: one cell, five, nine.
-  The great one then lights the scenery a row a frame, up and down from it.
+  The great one then lights its own picture a row a frame, up and down from it.
   What a lamp opens waits for the nine, then goes from the top, a row each four
   frames.
 - Hot air is seen to rise: every eighth row is dim, and that climbs two pixels a
@@ -248,8 +248,6 @@ THE PRESS
 - Cold when she comes: no hot air anywhere, so nothing goes up. THE FURNACE has the
   case and wick of WICKWORKS once more, and its mark, furnace, brings the air to
   the whole zone and to THE GATE, where a tank has been out of reach from the start.
-  The lamp lights the oven too, up and down from it, and it burns ever after: whole
-  in world.py.
 - The gleam lies in GLASSWORKS, whose glass is the way back to THE FALL. It opens the
   flue of THE FURNACE too, and the keeper of PIPEWORKS.
 - THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is stone until
@@ -444,26 +442,13 @@ THE WATCH
 - They are in WATCH in actors.py. The plinth needs one shift and one side, the
   moth is its own mirror. e and g stand still and are harmless. The letter is
   the upper of two cells above the floor for all of them.
-- Scenes chair, lantern and chain are for KEEPER'S HOUSE, THE LANTERN and
-  WEIGHT HOUSE. The lantern is lit by colours alone.
-- A calm room shows one thing: one shape, one ink, black behind. No clutter.
-- The house has one empty chair, not a table for six. The chain hangs its open
-  links between the ledges, so they never cut one in half.
+- The lantern of THE LANTERN is lit by colours alone.
 - Less is more, asked after 1.2.0. The black is the picture, and what is not black matters.
-  The wall behind has one thing a room, in outline, one dot wide, dull blue in every zone:
-  48 cells and 500 dots at most, never in the three cells over a floor or a ledge, nor where
-  a lamp, a door or an item is. paint.py cuts it there, and stops if it is still too much.
-  Only THE BELL and NADIR have more: those are bosses.
-  In THE HEART nothing hangs where the last light and she talk.
+  See THE WALL BEHIND.
 - Zones are told apart by how the ceiling ends and by the line of the floor, not by filling:
   stone and floor are blue and cyan in the Watch, magenta twice in Pendulum, cyan twice in
   Salt, blue and magenta in the Press, green twice in Pitch, magenta and cyan in Nadir.
   Red is no longer the stone of the Press: red is what hurts or what EMBER breaks.
-- glass and helix stay with the old rooms. HOURGLASS has sand, THE ROPE has rope.
-- The candle of WICKWORKS stands on the ledge at (5,15).
-- In Salt, bright cyan is left to the edges and the statues, never to the wall behind.
-- THE FALL has nothing behind: three columns of hot air are enough.
-- The tail in THE BOTTOM is the Sleeper's, seen before the Sleeper is.
 - NADIR says DARK SHOWS STEPS: the steps to its brow cannot be guessed.
 - The First is in first.py: a stone face, 160 by 112, for columns 6 to 25 and
   rows 2 to 15. Eyes 32 by 16 in three states, brow 16 by 16. No ray shares a
@@ -473,7 +458,6 @@ THE WATCH
   that, and the first player never guessed. z is floor of dark, a new moon, dull blue
   while her lamp burns and bright when it does not. Only their colours change.
 - THE BELL has the scene of the bosses, choir.
-- The scenes of the old rooms left with them. No scene is used twice.
 - The Watch has its six rooms. No shot before the great lamp is lit; the small
   lamp then takes a shot and opens the floor of KEEPER'S HOUSE. A moth that comes
   with the great lamp circles the small one, to show where to shoot.
@@ -832,7 +816,7 @@ SECRETS
 - THE SUNDIAL, the 35th room, lies between TWO HANDS and COUNTERWEIGHT, behind false rock
   on both sides. A sundial where there was never a sun: nothing to take, nothing that
   bites, nothing to need it for. It also saves two rooms on the way up with the sail.
-  On the map it is a window with no thread. dial in scenes.py.
+  On the map it is a window with no thread.
 - How long the night has been is counted from the first frame to the last light, falls and
   loading of rooms included, the pause not. THE SUNDIAL tells it, once a second, and so
   does the morning. A code does not keep it, for it has no letter to spare: who comes by
@@ -840,51 +824,26 @@ SECRETS
 - make race walks the hidden ways and the open ones with a robot: from the gleam to the
   snuff 8 seconds and not 18, from the sail to THE ROPE 4 and not 7.
 
-THE SCENERY
+THE WALL BEHIND
 
-Every scene says something of Vesper, or goes. One strong shape, in outline, one ink. These took
-the place of shapes that were only shapes:
+It is black. It had a picture a room, then an outline a room, and each time they were asked to
+go: a shape that only hangs there takes the eye and says nothing.
 
-- THE STAIR: the whole lighthouse, the lamp, the ground, and six floors under it, one a zone.
-- There were six keepers and one has light, Alva. The other five lanterns are out: four
-  hang from the SALT TREE, the fifth lies broken in PITCH DARK, where a flower was.
-- THE GALLERY: the portrait of who built Vesper, a face with rays, seen again at the end.
-- SALT CHIMNEY: a small moth shut in the crystal, beside the drawing of Falena giving light.
-- THE SKULL: a keeper's hood, all salt, and nobody in it. No bones: they are not dead.
-- THE TURBINE: the wheel has its ring of iron. Without it, it was one more flower.
-- THE GATE: one arch as tall as the room, and marks round it: it is a way in.
-- THE RIBS: a rib cage. MANY EYES: one eye, large, with a slit.
-  NO FLOOR: the stair breaks and its pieces fall.
-- GLASSWORKS: a bottle of oil with one eye shut in it. THE NEST says whose.
-
-THE WALLS
-
-The keepers drew on the walls, in chalk, what they could not say aloud. chalk.py.
-
-- It is seen only while the lamp is out. So who has SNUFF goes back through every
-  zone and reads it; until then a jump or a flame across it shows a stroke or two.
-- One drawing a zone, each of one idea, no words. In any order they make sense; from
-  the top down they say it all:
-  KEEPER'S HOUSE, there were six, and one still has light. HOURGLASS, an eye says
-  short, short, long. SALT CHIMNEY, the great moth gives light to the small. SCREW
-  PRESS, the lamp drinks from an eye. THE NEST, the Sleeper is all round the
-  room. THE BOTTOM, Vesper with no light, and the sun.
-- They go with the scene, not with the number of the room: chair, sand, prism,
-  screw, egg, tail. A room that takes the scene has the drawing.
-- In THE NEST the Sleeper opens an eye half a second after the lamp goes out,
-  and shuts it again.
-- WEIGHT LANDING has two empty places on the wall, a clapper in the cyan of SALT
-  and a moth in the blue of Falena's wings. The marks choir and falena2 turn them
-  yellow. It is the only list of things to do in the game.
-- In the room their cells are 40 hex, black on black, and 7 in the dark: no other
-  scenery may be 7 there. An eye is 0, and 6 while open. A thing of kind 60 says
-  the room has some, with 1 in x if there is an eye. Kind 57 turns the cells of
-  colour x into colour y: glows in world.py.
+- Four rooms have something, for there it takes part: the lamp of THE LANTERN, that lights and
+  goes out, the lens in THE LENS, that is Falena's clock, and the bosses of THE BELL and NADIR.
+  behind in world.py, scenes.py.
+- The drawings in chalk, that only the dark showed, went too, with the two empty places of
+  WEIGHT LANDING. No room needs them: the pages tell the story.
+- So the light of the signal falls where there is false rock, hot air aside, and in THE LANTERN.
+- In the escape there is no scenery to go first: the rock loses its colour from the start, and
+  in THE LENS once the glass has broken.
+- Kind 57 turns the cells of colour x into colour y: glows in world.py. It puts out the great lamp.
+- It gave back 6 KB.
 
 THE STORY IN WORDS
 
-The first person who finished the game did not know what it was about. The walls
-and the scenery were not enough, so it is told as well. Eight pages felt like loose
+The first person who finished the game did not know what it was about. What the walls
+showed was not enough, so it is told. Eight pages felt like loose
 bits of text, and the first of them is now a scene that moves.
 
 - The beginning, prologue.asm: 2304 frames, 46 seconds, that no key cuts short, for he
@@ -912,7 +871,7 @@ bits of text, and the first of them is now a scene that moves.
 
 STONE
 
-A room keeps only its scenery. The machine lays the stone on entry, from the
+A room keeps only what is on its wall. The machine lays the stone on entry, from the
 cells, in 4 to 6 frames of the 16 to 20 a room takes. make test checks every room
 against rock.py, pixel by pixel.
 
@@ -1043,7 +1002,7 @@ once and never slips. What hurts it nobody can avoid, and nothing does in PITCH 
   three heights a lip of it slipped between them. Plan.step and Room.dash say the same.
 - Nothing thrown may leave by the top: y wraps to 248, and a picture drawn there falls on
   the interrupt table and the stack.
-- Lighting or putting out the lamp in a room with shade or drawings takes two frames, not
+- Lighting or putting out the lamp in a room with shade takes two frames, not
   three. It is still seen as one change.
 - Known and left: when a spider climbs behind her, a dot of its thread may stay on the
   screen until she moves.

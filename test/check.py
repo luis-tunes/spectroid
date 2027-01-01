@@ -8,7 +8,6 @@ ITEMS = 'wrdtvu'
 FOES = 'egnfaoFCI1234567890'
 THINGS = 'sikmyhq' + ITEMS + FOES
 ROWS = (world.TALL + 7) // 8  # cells she needs to stand
-OPEN = {'moon'}  # backdrops allowed to be bright
 
 def near(n):
     """The rooms next door."""
@@ -67,18 +66,15 @@ def show(s):
 
 def colours(n, bits, at):
     a = world.rooms[n][2]
-    back = world.rooms[n][1]
     for y in range(H):
         for x in range(W):
             v = int(at[y, x])
             ink, paper, lit, c = v & 7, v >> 3 & 7, v >> 6 & 1, a[y][x]
             any_ = bits[y * 8:y * 8 + 8, x * 8:x * 8 + 8].any()
             if v >> 7: yield f'flash at {x},{y}'
-            # drawn on the wall, black on black until the lamp is out
-            if v in (0, 0x40): continue
             if any_ and ink == paper: yield f'ink is paper at {x},{y}'
             if paper: yield f'paper {paper} at {x},{y}'
-            if any_ and lit and back not in OPEN and c not in '#=RBLHXZ^~pNz%&S' and not any(
+            if any_ and lit and c not in '#=RBLHXZ^~pNz%&S' and not any(
                     'q' in r[max(x - 1, 0):x + 2] for r in a[y:y + 2]):
                 yield f'bright scenery at {x},{y}'
 

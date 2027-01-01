@@ -19,9 +19,6 @@
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
 creatures:
-        ld a,(shade)
-        cp GLOOM+1
-        call z,peep
         ld a,M_CHOIR
         call marked
         ld (wild),a
@@ -76,17 +73,6 @@ creatures:
         ld h,(hl)
         ld l,a
         jp (hl)
-; When she has just put her lamp out an eye opens, and shuts again.
-peep:   ld a,(cool)
-        ld bc,$0006
-        cp 40
-        jr z,.look
-        ld bc,$0600
-        cp 12
-        ret nz
-.look:  call recolour
-        jp dim.show
-
 ; What there is to know of a kind, from STATUE: 1 it hurts, 2 a blow sends it back along the
 ; floor, 4 or through the air, 8 it stops a flame that does nothing to it.
 traits: db 0,8,3,1,3,0,0,9,3,0,8,3,5,5,0,1,8

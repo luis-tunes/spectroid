@@ -27,50 +27,50 @@ TOP = os.path.abspath(__file__ + '/../../..')
 DIR = f'{TOP}/build/{GAME}'  # where it is made
 W, H = 32, 22
 TALL = 20  # how high she is in dots, and every statue. rooms.inc takes it to the machine
-# a room: the line of zones it follows, the scene behind it, its name
+# a room: the line of zones it follows, its name
 ROOMS = [
     # the Watch
-    (0, 'moon', 'THE CLIFF'),
-    (0, 'gate', 'THE GATE'),
-    (0, 'chair', "KEEPER'S HOUSE"),
-    (0, 'vesper', 'THE STAIR'),
-    (0, 'lantern', 'THE LANTERN'),
-    (0, 'chain', 'WEIGHT HOUSE'),
+    (0, 'THE CLIFF'),
+    (0, 'THE GATE'),
+    (0, "KEEPER'S HOUSE"),
+    (0, 'THE STAIR'),
+    (0, 'THE LANTERN'),
+    (0, 'WEIGHT HOUSE'),
     # Pendulum
-    (4, 'landing', 'WEIGHT LANDING'),
-    (4, 'cog', 'GREAT COG'),
-    (4, 'sand', 'HOURGLASS'),
-    (4, 'rope', 'THE ROPE'),
-    (4, 'wicks', 'WICKWORKS'),
-    (4, 'lens', 'THE LENS'),
-    (4, 'counter', 'COUNTERWEIGHT'),
+    (4, 'WEIGHT LANDING'),
+    (4, 'GREAT COG'),
+    (4, 'HOURGLASS'),
+    (4, 'THE ROPE'),
+    (4, 'WICKWORKS'),
+    (4, 'THE LENS'),
+    (4, 'COUNTERWEIGHT'),
     # Salt
-    (5, 'void', 'THE FALL'),
-    (5, 'portrait', 'THE GALLERY'),
-    (5, 'coral', 'SALT TREE'),
-    (5, 'palms', 'TWO HANDS'),
-    (5, 'choir', 'THE BELL'),
-    (5, 'prism', 'SALT CHIMNEY'),
-    (5, 'husk', 'THE SKULL'),
+    (5, 'THE FALL'),
+    (5, 'THE GALLERY'),
+    (5, 'SALT TREE'),
+    (5, 'TWO HANDS'),
+    (5, 'THE BELL'),
+    (5, 'SALT CHIMNEY'),
+    (5, 'THE SKULL'),
     # the Press
-    (6, 'elbow', 'PIPEWORKS'),
-    (6, 'screw', 'SCREW PRESS'),
-    (6, 'fan', 'THE TURBINE'),
-    (6, 'flask', 'GLASSWORKS'),
-    (6, 'oven', 'THE FURNACE'),
-    (6, 'cage', 'THE RIBS'),
-    (6, 'drop', 'OIL CISTERN'),
+    (6, 'PIPEWORKS'),
+    (6, 'SCREW PRESS'),
+    (6, 'THE TURBINE'),
+    (6, 'GLASSWORKS'),
+    (6, 'THE FURNACE'),
+    (6, 'THE RIBS'),
+    (6, 'OIL CISTERN'),
     # Pitch
-    (7, 'broken', 'PITCH DARK'),
-    (7, 'stair', 'NO FLOOR'),
-    (7, 'gaze', 'MANY EYES'),
-    (7, 'egg', 'THE NEST'),
+    (7, 'PITCH DARK'),
+    (7, 'NO FLOOR'),
+    (7, 'MANY EYES'),
+    (7, 'THE NEST'),
     # Nadir
-    (8, 'tail', 'THE BOTTOM'),
-    (8, 'face', 'NADIR'),
-    (8, 'sleeper', 'THE HEART'),
+    (8, 'THE BOTTOM'),
+    (8, 'NADIR'),
+    (8, 'THE HEART'),
     # the secret one
-    (4, 'dial', 'THE SUNDIAL'),
+    (4, 'THE SUNDIAL'),
 ]
 
 def load(n, name):
@@ -80,8 +80,10 @@ def load(n, name):
     assert len(a) == H and all(len(l) == W for l in a), (f, 'is not 32 by 22')
     return a
 
-names = [r[2] for r in ROOMS]
-rooms = [(theme, scene, load(n, name)) for n, (theme, scene, name) in enumerate(ROOMS)]
+# the wall behind is black, but where what is there takes part: scenes.py
+behind = {'THE LANTERN': 'lantern', 'THE LENS': 'lens', 'THE BELL': 'choir', 'NADIR': 'face'}
+names = [r[1] for r in ROOMS]
+rooms = [(theme, behind.get(name), load(n, name)) for n, (theme, name) in enumerate(ROOMS)]
 # where each room stands on the map, across and down
 at = [(0, 1), (1, 1), (2, 1), (3, 1), (3, 0), (2, 2), (2, 3), (3, 3), (4, 3), (2, 4), (3, 4),
       (4, 4), (2, 5), (2, 6), (1, 6), (0, 6), (0, 5), (1, 7), (2, 7), (0, 7), (3, 7), (4, 7),
@@ -141,9 +143,8 @@ shot = 'lamp'
 marks = ('snuff k0 t1 furnace lamp house rise dim choir falena2 hatch t7 crust r8 falena wick k12 fled salt k15 v16 t19 k20 d23 t25 t26 k28 first').split()
 # the mark without which there is no hot air in a room
 blows = {n: 'furnace' for n in (1, 21, 22, 24, 25, 26)}
-# the colours that a mark changes in a room, from and to: the two places over the
-# way down, empty until the bell and the moth fill them
-glows = {4: {'dim': (0x46, 1)}, 6: {'choir': (5, 0x46), 'falena2': (1, 0x46)}}
+# the colours that a mark changes in a room, from and to
+glows = {4: {'dim': (0x46, 1)}}
 # the marks, all of them, without which the counterweight of a room does not go down
 holds = {6: ('choir', 'falena2')}
 # the story in order, for the star on the map: until this mark is there, or this room has
@@ -192,8 +193,6 @@ VESPER SEES THE DAWN."""
 }
 # the rooms with the sign of a boss over the door, letter S, and the mark that quiets it
 signs = {10: 'falena2', 14: 'choir', 28: 'falena2', 31: 'first'}
-# the rooms where a lamp lights all the scenery, as the great lamp does: the furnace
-whole = {24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
 great = 4
 # the room that tells how long the night has been, once a second

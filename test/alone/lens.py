@@ -1,7 +1,7 @@
 # Falena's room, and one with a lamp before it. See make lens.
 from mk import *
 
-rooms[0] = mk(0, 'chain', right=18, put=[(6, 15, 's'), (12, 16, 'k')])
+rooms[0] = mk(0, None, right=18, put=[(6, 15, 's'), (12, 16, 'k')])
 rooms[1] = mk(0,
               'lens',
               left=18,

@@ -235,8 +235,7 @@ for n in range(len(world.rooms)):
                 if c == 'q':
                     th += need('rise') + bytes((LIT, x * 8 + 1, y * 8))
                     continue
-                # bit 0: it lights the whole scene
-                px = x * 8 + (c in 'mh' or c == 'y' and n in world.whole)
+                px = x * 8 + (c in 'mh')  # bit 0: it lights the whole scene
                 if c in 'my':
                     m = world.gives[n, c]
                     th += need(m) + bytes((LIT, px, y * 8)) + need('!' + m)
@@ -253,9 +252,9 @@ for n in range(len(world.rooms)):
         # the last that holds wins
         for m in world.holds.get(n, ()):
             th += need('!' + m) + bytes((18, ways & 1, 0))
-    # shade, dusk and drawings follow the lamp
-    if any(c in r for r in art for c in 'Nz') or (at == 0x40).any():
-        th += bytes((60, int((at == 0).any()), 0))
+    # shade and dusk follow the lamp
+    if any(c in r for r in art for c in 'Nz'):
+        th += bytes((60, 0, 0))
     if s := [(x, c) for r in art for x, c in enumerate(r) if c in '%&']:
         x, c = s[0]
         th += need('fled') + bytes((56, 31 if x else 1, 4 if c == '&' else 0))
@@ -271,7 +270,6 @@ for n in range(len(world.rooms)):
     for m, (i, j) in world.glows.get(n, {}).items():
         assert i == 0x46 or (at == i).any()
         th += need(m) + bytes((57, i, j))
-    assert not ((at == 0x40).any() and (at == 7).any()), ('drawings are shown in 7', n)
     for c, m in world.opens.get(n, {}).items():
         assert any(c in r for r in art)
         th += need(m) + bytes((OPEN, cells[c], 0))

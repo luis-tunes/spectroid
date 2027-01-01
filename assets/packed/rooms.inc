@@ -4,145 +4,145 @@ B_STONE EQU 6
 STORY EQU 1
 rooms:
  db 1
- dw 59647
+ dw 58800
  db 1
- dw 63876
+ dw 57832
  db 1
- dw 56405
+ dw 56811
  db 1
- dw 62459
+ dw 56248
  db 1
- dw 58164
+ dw 58609
  db 1
- dw 63747
+ dw 57236
  db 1
- dw 61982
+ dw 58694
  db 1
- dw 64258
+ dw 57545
  db 1
- dw 57943
+ dw 51844
  db 1
- dw 64381
+ dw 55888
  db 1
- dw 61311
+ dw 57027
  db 1
- dw 63616
+ dw 56701
  db 1
- dw 51373
+ dw 55761
  db 1
- dw 61484
+ dw 56129
  db 1
- dw 55525
+ dw 58374
  db 1
- dw 62615
+ dw 55634
  db 1
- dw 55210
+ dw 58446
  db 1
- dw 64621
+ dw 58301
  db 1
- dw 56949
+ dw 53822
  db 1
- dw 63206
+ dw 55251
  db 1
- dw 59022
+ dw 54140
  db 1
- dw 58812
+ dw 52909
  db 1
- dw 56116
+ dw 50848
  db 1
- dw 62916
+ dw 54438
  db 1
- dw 56678
+ dw 53292
  db 1
- dw 61651
+ dw 55507
  db 1
- dw 54889
+ dw 50228
  db 1
- dw 58600
+ dw 52278
  db 1
- dw 57220
+ dw 53476
  db 1
- dw 62303
+ dw 54290
  db 1
- dw 59232
+ dw 58655
  db 1
- dw 62769
+ dw 56010
  db 1
- dw 60034
+ dw 58783
  db 1
- dw 64950
- db 1
- dw 50878
- db 1
- dw 64846
+ dw 57995
  db 1
  dw 49733
  db 1
- dw 61817
+ dw 57132
  db 1
- dw 57718
+ dw 53989
  db 1
- dw 64737
+ dw 56590
  db 1
- dw 60223
+ dw 58762
  db 1
- dw 64131
+ dw 58075
  db 1
- dw 54211
+ dw 56477
  db 1
- dw 63480
+ dw 56920
  db 1
- dw 51858
+ dw 56363
  db 1
- dw 60959
+ dw 57740
  db 1
- dw 58385
+ dw 52490
  db 1
- dw 65052
+ dw 54720
  db 1
- dw 55824
+ dw 57915
  db 1
- dw 59844
+ dw 58152
  db 1
- dw 54555
+ dw 51385
  db 1
- dw 60781
+ dw 53650
  db 1
- dw 53102
+ dw 51616
  db 1
- dw 61137
+ dw 54585
  db 1
- dw 53482
+ dw 51137
  db 1
- dw 63344
+ dw 55121
  db 1
- dw 53851
+ dw 52065
  db 1
- dw 59441
+ dw 57340
  db 1
- dw 52716
+ dw 50549
  db 1
- dw 62143
+ dw 53104
  db 1
- dw 50312
+ dw 52700
  db 1
- dw 60596
+ dw 54988
  db 1
- dw 52303
+ dw 58732
  db 1
- dw 63063
+ dw 57646
+ db 1
+ dw 54855
+ db 1
+ dw 57443
  db 1
  dw 49152
  db 1
- dw 64004
+ dw 55380
  db 1
- dw 57473
+ dw 58514
  db 1
- dw 64503
+ dw 58228
  db 1
- dw 60410
+ dw 58817
  db 1
- dw 65153
+ dw 58562
 names:
  db "   THE CLIFF    "
  db "    THE GATE    "

@@ -1,7 +1,7 @@
 # Falena's room the second time, and one with a lamp before it. See make moth.
 from mk import *
 
-rooms[0] = mk(4, 'chain', left=18, put=[(6, 15, 's'), (3, 16, 'k')])
+rooms[0] = mk(4, None, left=18, put=[(6, 15, 's'), (3, 16, 'k')])
 rooms[1] = mk(4,
               'lens',
               right=18,

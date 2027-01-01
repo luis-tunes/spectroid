@@ -905,7 +905,6 @@ fleeing:
 signs:  xor a
         ld (bangs),a
         ld (stay),a
-        ld (gone1),a
         ld (shard+1),a
         ld (named),a            ; the last row is for this
         dec a
@@ -915,6 +914,10 @@ signs:  xor a
         call sign
         ld a,(hl)
         ld (kind),a
+        or a
+        jr z,$+4                ; the lens breaks first
+        ld a,17
+        ld (gone1),a
         call point
         jp alarm
 ; The arrows of this room, if it has any.
@@ -1959,8 +1962,8 @@ dot:    call ring.row
         ld a,d
         jr ring.cell
 
-; The scenery goes, in each room its own way.
-; Then the rock itself loses its colour, row by row, and the floor is left.
+; The rock loses its colour, row by row, in each room its own way, and the floor is left.
+; In THE LENS the glass goes first.
 decay:  ld a,(kind)
         or a
         jr nz,.rows
@@ -1982,18 +1985,13 @@ decay:  ld a,(kind)
         cp 34
         ret nc
         inc (hl)
-        ld c,0
-        cp 17
-        jr c,$+4
-        ld c,$41
         push af
         call .row
+        ld c,$41
         call .paint
         pop af
         inc a
-        cp 17                   ; the next one burns
-        ret z
-        cp 34
+        cp 34                   ; the next one burns
         ret z
         call .row
         ld c,$46
@@ -2012,9 +2010,7 @@ decay:  ld a,(kind)
         pop bc
         ret
 ; B = the row that goes in turn A.
-.row:   cp 17
-        jr c,$+4
-        sub 17
+.row:   sub 17
         ld b,a
         ld a,(kind)
         cp ROPE
@@ -2038,7 +2034,7 @@ decay:  ld a,(kind)
         add a,b
         ld b,a
         ret
-; The cell at HL in ABASE in colour C, if it is scenery.
+; The cell at HL in ABASE in colour C, if it is rock.
 .one:   ld a,(hl)
         cp $47
         ret z
@@ -2049,12 +2045,8 @@ decay:  ld a,(kind)
         ld a,h
         add a,high CELL-high ABASE
         ld d,a
-        ld a,(gone1)
-        cp 18
         ld a,(de)
-        jr c,.free
         dec a                   ; ROCK
-.free:  or a
         ret nz
         ld a,d
         sub high CELL-$58
