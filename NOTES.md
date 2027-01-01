@@ -21,8 +21,8 @@ DECIDED
 - No two rooms share a backdrop or a sky.
 - Scenery is dim, and dimmer where the hero can stand. Rock and ledges are
   bright. Alva is white in a pocket of dark, so nothing behind is lit.
-- She is 16 wide and lights two columns, not three: at 24 the black block about
-  her showed more than she did. What is left out of the two, four dots at her
+- She is 12 by 20, in a picture 16 wide, and lights two columns, not three: at 24 the black
+  block about her showed more than she did. What is left out of the two, four dots at her
   back or two in front, takes the scenery's ink, with a dark edge. Her box, her
   walk and what she touches are as before. The dive and the sail stay wide.
 - Each zone has its own tune, and each boss. See MUSIC.
@@ -107,6 +107,28 @@ DECIDED
   and make have neither. Looked at on 2026-12-31. If one day it is to go, the packer is
   the first: it only reads, sorts and calls zx0.
 - One statement a line, in Python as in assembler.
+
+THE BODY
+
+Less is more: all that moves was made smaller and thinner, so that the room is black and what
+matters is seen at once.
+
+- Her height is TALL, in world.py, 20 where it was 28, and every place that needs it asks for
+  it: the machine through rooms.inc, the tests through robot.py. Y is the top of her head, so
+  what depends on the floor is written from her feet: on most floors Y is 144-TALL.
+- Her feet, her width of 8 to the rock, her step, her jump of 48 by 74, her glide and her keys
+  did not change, so neither did the rooms. make check finds the same doors open with the same
+  powers as before: no passage of three cells lets her in too early.
+- Rock meets her at 4, 9, 14 and 19 rows from the top: no gap is wider than a cell, and the
+  last is her lowest row.
+- Everything small is drawn a dot at a time in actors.py, a row a word; only what turns or is
+  round is posed large and reduced. A picture of hers is 520 bytes, was 728; the banks got
+  10 KB back.
+- A creature stands on the floor of its picture, and extent in game.asm says half its size.
+  Touch is where the two boxes meet, hers 8 by 20, with nothing added. Her dart has two dots
+  more, in her favour; an orb is 4 by 4. Bosses keep their own measures.
+- What is found is 8 by 8 on a cell of its own, so its colour stays in it.
+- A note of the Choir runs at the height of her middle, or it would pass over her.
 
 CONTACT
 
@@ -296,7 +318,7 @@ and this text, in the same commit.
 - Colours: rock, ledges and hot air bright, scenery not, paper black. Hot air is
   drawn as two thin threads that rise, in bright blue.
 - Sprites: actors.py, a name and two bitmaps, picture and mask, 24 wide or 8.
-  28 rows for the hero, 16 for foes and items, 24 for blasts, 9 for shots.
+  20 rows for the hero and the statues, 16 for foes and blasts, 9 for shots, 8 for items.
   In memory each row is keep-mask, pixels, a byte at a time, one column
   wider than drawn, four shifts of 2 pixels. Items have one shift. A shift
   whose outer column is empty is kept, and drawn, without it.
@@ -415,7 +437,7 @@ MEMORY
 THE WATCH
 
 - Salt statues are moths like Alva, with nobody in the hood. Still on a plinth,
-  then two steps. 24 by 28, in cyan. The small moth is 24 by 16, two frames.
+  then two steps. 12 by 20, in cyan. The small moth is 16 by 11, two frames.
 - A statue that only stands, e or g, is painted into the room on entry by plinth, and
   its place is free for another. In THE GATE it was redrawn whenever someone was
   near, 18000 T-states a frame: with random keys 38 frames in 100 came late, now 8.
@@ -754,7 +776,7 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 - SNUFF is powers bit 3. Its item is u in world.py, kind 59 in memory, an eye that
   closed. Taking it sets the mark snuff, which wakes the statue at the cliff.
 - A flame leaves as a glare for two frames and flies as a dart that lies the way it goes,
-  dart0 to dart3, white and yellow in turn. It ends as a star, hit0 and hit1; an ember, and
+  dart0 and dart1, 6 by 2, white and yellow in turn. It ends as a star, hit0 and hit1; an ember, and
   who falls, as a star, a crown, the crown torn, and motes, boom0 to boom3. These stand on
   whole columns, one shift each: 1536 bytes less, and up to four dots off, which nobody
   sees. All fire that is an ember's flickers between two pictures: in the lamp when ready,
@@ -1031,7 +1053,7 @@ KNOWN
 - No room gives the wings any more. Their code, twings and the first of skills may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 3 KB left, the fixed code 770 bytes.
+- The banks have about 20 KB left, the fixed code 1070 bytes.
 - In THE HEART one cell may keep the wrong colour for a second.
 
 NEXT

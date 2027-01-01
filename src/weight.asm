@@ -114,6 +114,7 @@ lift:   ld ix,hero
         ld (ix+VY+1),a          ; leave asks which way
         add a,(ix+Y)
         ld (ix+Y),a
+        cp 28-TALL
         jp z,leave
         cp 176-TALL
         jp z,leave

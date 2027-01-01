@@ -518,15 +518,20 @@ light:  ld c,a
 ; on whole columns, so they have one shift.
 burst:  ld a,(ix+ALIVE)
         dec a
+        jr nz,blast
         ld hl,sfxtap            ; not heard over what it hit
-        ld de,$0805
-        ld a,S_HIT0
-        jr z,blast.put
+        ld de,S_HIT0<<8|5
+        ld a,b
+        and $F8
+        cp 240                  ; two columns are put back
+        jr c,$+4
+        ld a,240
+        ld b,a
+        ld a,c
+        sub 4
+        jr blast.put
 blast:  ld hl,sfxburn
-        ld de,$0C0C
-        ld a,S_BOOM0
-.put:   ld (ix+SPR),a
-        ld (ix+TIME),e
+        ld de,S_BOOM0<<8|12
         ld a,b
         sub 8
         jr nc,$+3
@@ -535,15 +540,19 @@ blast:  ld hl,sfxburn
         cp 224                  ; four columns are put back, so four must fit
         jr c,$+4
         ld a,224
-        ld (ix+X),a
+        ld b,a
         ld a,c
-        sub d
+        sub 8
+.put:
         jr nc,$+3
         xor a
-        cp 152
+        cp 160
         jr c,$+4
-        ld a,152
+        ld a,160
         ld (ix+Y),a
+        ld (ix+X),b
+        ld (ix+SPR),d
+        ld (ix+TIME),e
         ld (ix+ALIVE),9
         ld (ix+INK),$47
         jp sound
@@ -583,7 +592,7 @@ herod:  ld a,(hero+X)
         add a,12
         ld d,a
         ld a,(hero+Y)
-        add a,TALL/2+1
+        add a,TALL/2
         ld e,a
         ret
 
@@ -659,14 +668,50 @@ wound:  ld a,(safe)
         ret
 ; Carry if she touches IX. BC = its middle.
 touched:
+        ld a,(ix+ALIVE)
+        call extent
+        add a,(ix+Y)
+        ld c,a
         ld a,(ix+X)
         add a,12
         ld b,a
-        call waist
-        ld c,a
+        ld de,4<<8|TALL/2       ; and half of her: they touch, or they do not
+        add hl,de
         call herod
-        ld hl,12<<8|TALL/2+4
         jp near
+
+; Half the size of what is of kind A: H across, L down. A = how far down its middle is,
+; for all stand on the floor of their picture. Keeps BC.
+extent: cp WALKER
+        jr z,.tall
+        cp SINGER
+        jr z,.tall
+        sub MOTH
+        ld hl,8<<8|8            ; a boss sees to it itself
+        cp EMBERS-MOTH+2
+        jr nc,.mid
+        ld hl,.sizes
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+        ld h,0
+        ld l,a
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        and 15
+        ld l,a
+.mid:   ld a,16
+        sub l
+        ret
+.tall:  ld hl,6<<8|TALL/2
+        ld a,l
+        ret
+.sizes: db $86,0,$64,$88,0,0    ; moth, spider, wheel
+        db $55,$86,$23,$77,$88,$63,$85,$23,$65 ; urchin, crab, drop, bellows, stove, eyes, blind, embers, flea
 
 ; An orb leaves BC for the hero and takes 64 frames.
 spit:   ld a,(dark)             ; nor at what it cannot see
@@ -737,7 +782,11 @@ orb:    ld a,(ix+ALIVE)
         cp LOCK
         jr nc,.gone
         call herod
-        ld hl,8<<8|TALL/2
+        ld hl,6<<8|TALL/2+2
+        ld a,(ix+SPR)
+        cp S_WAVE               ; a wave stands twice as high
+        jr nz,$+5
+        ld hl,8<<8|TALL/2+6
         call near
         ret nc
         call wound
@@ -799,13 +848,13 @@ pickup: ld ix,item
         or a
         ret z
         ld a,(ix+X)
-        add a,12
+        add a,4
         ld b,a
         ld a,(ix+Y)
-        add a,8
+        add a,4
         ld c,a
         call herod
-        ld hl,14<<8|TALL/2+6
+        ld hl,12<<8|TALL/2+6
         call near
         ret nc
         ld a,(ix+LIFE)

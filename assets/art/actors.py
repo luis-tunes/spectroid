@@ -1,12 +1,34 @@
-# The hero is a posed skeleton, drawn large and reduced to 1 bit.
+# All that moves, a dot at a time; what turns or is round is posed large and reduced to 1 bit.
 import numpy as np
 from PIL import Image
+from world import TALL
 
 K = 8
-W, H = 24, 28
+W, H = 24, 16
 yy, xx = np.mgrid[0:H * K, 0:W * K]
 X = (xx + .5) / K
 Y = (yy + .5) / K
+
+def edge(v):
+    """The dark round a shape."""
+    m = v.copy()
+    m[1:] |= v[:-1]
+    m[:-1] |= v[1:]
+    m[:, 1:] |= v[:, :-1]
+    m[:, :-1] |= v[:, 1:]
+    return m
+
+def stamp(v, t, x, y):
+    for j, l in enumerate(t.split('|')):
+        for i, c in enumerate(l):
+            if c == '#': v[y + j, x + i] = 1
+
+def draw(t, h=16, both=False):
+    """A picture written out, a row a word, on the floor of its frame. both: the left half, and the right is its mirror."""
+    v = np.zeros((h, 24), bool)
+    t = [l + l[::-1] if both else l for l in t.split()]
+    stamp(v, '|'.join(t), 12 - len(t[0]) // 2, h - len(t))
+    return v, edge(v)
 
 class Fig:
     def __init__(s):
@@ -51,300 +73,192 @@ class Fig:
 def P(o, a, l):
     return (o[0] + np.sin(np.radians(a)) * l, o[1] + np.cos(np.radians(a)) * l)
 
-def hero(hip, lean, legs, arm, hem, ears=(150, -150), swing=0, blink=0, hang=1, far=16):
-    """Alva: a moth in a round hood, two feelers, a short cape wide at the hem, a lantern hung from its handle.
-    legs: (thigh,shin) near, far; arm: (upper,fore); angles from straight down, forward positive.
-    hem: how far back and forward the cape reaches, and how much each end lifts. swing: of the lantern, which hangs or is held up."""
-    f = Fig()
-    hx, hy = hip
-    at = lambda l: P((hx, hy), 180 - lean, l)
-    sh = at(5.0)
-    h = at(9.6)
-    h = (h[0] + .4, h[1])
-    for (t, sn), x, r in ((legs[1], -1.3, .85), (legs[0], 1.3, 1.05)):
-        k = P((hx + x, hy), t, 4.6)
-        an = P(k, sn, 4.3)
-        f.limb([(hx + x, hy), k, an], r + .1, r)
-        f.limb([an, (an[0] + 1.7, an[1] + .4)], r, .75)
-    b0, b1, u0, u1 = hem
-    n = at(7.0)
-    y = hy + 3.6
-    q = [(n[0] - 1.6, n[1]), (n[0] + 1.7, n[1]), (hx + b1, y - u1),
-         (hx + (b1 - b0) * .5, y + .7 - (u0 + u1) * .5), (hx - b0, y - u0)]
-    f.poly(q)
-    m = lambda k, l: (n[0] + (q[4][0] + (q[2][0] - q[4][0]) * k - n[0]) * l, n[1] +
-                      (q[4][1] + (q[2][1] - q[4][1]) * k - n[1]) * l)
-    for k in (.3, .62):
-        f.limb([m(k, .55), m(k, 1.05)], .32, .4, 0, 0)  # folds
-    c = (h[0] - .6, h[1] - 3.0)
-    for a_ in ears:
-        m1 = P(c, a_, 5.0)
-        f.limb([c, m1, P(m1, a_ * .56, 3.0)], .55, .72, 1, .75)
-    e = P(sh, arm[0], 3.1)
-    w = P(e, arm[1], 3.3)
-    f.limb([sh, e, w], .95, .85)
-    f.limb([(h[0] - 2.6, h[1] - 1.2), (h[0] - 4.4, h[1] + 1.6)], 2.2, .9)
-    f.ell(h, (4.3, 4.0))
-    f.ell((h[0] + 1.4, h[1] + .5), (2.75, 2.35), 0, 0)
-    for x in (.5, 2.5):  # two eyes, on whole dots
-        f.ell((np.floor(h[0] + .35) + x, np.round(h[1] + .5) - .5 * blink),
-              (.62, .55 if blink else 1.05), 1, 0)
-    # the lantern, a dot at a time
-    v, m = f.out()
-    x = int(round(w[0] + swing))
-    y = int(round(w[1])) + (1 if hang else -8)
-    x = min(max(x, 3), far)
-    y = min(max(y, 0), H - 9)
-    for j, l in enumerate(LAMP if hang else LAMP[1:] + LAMP[:1]):
-        for i, c in enumerate(l):
-            X_, Y_ = x - 3 + i, y + j
-            if c != ' ':
-                m[Y_, X_] = 1
-                v[Y_, X_] = c == '#'
+# ALVA: a moth in a round hood, two feelers, a short cape, a lantern on its handle. 12 by 20.
+HOOD = '..####..|.######.|###...##|##.#.#.#|##.#.#.#|###...##|.######.'
+BLINK = '..####..|.######.|###...##|##.....#|##.#.#.#|###...##|.######.'
+LAMP = '.##.|#..#|####|#..#|#..#|####'
+FEEL = {
+    'up': '#.....#|.#...#.', 'low': '.......|##...##', 'back': '##.##...|..#..#..|...#..#.',
+    'bend': '........|###.##..|...#..#.', 'swept': '##......|..#.##..|...#..#.',
+    'high': '#..#...|.#..#..', 'wild': '#......#|.##..##.', 'dive': '##.#####..|..#...####'
+}
+CAPE = {
+    'still': '..####...|..#####..|.######..|.###.###.|.###.###.|########.',
+    'breath': '..####...|..#####..|.######..|.###.###.|####.####|########.',
+    'run0': '...####..|..######.|.#######.|####.###.|###.####.|#...###..',
+    'run1': '...####..|..######.|..######.|.###.###.|####.###.|##.####..',
+    'run2': '...####..|..######.|.#######.|.###.###.|###.####.|##..###..',
+    'jump': '..####...|..#####..|.######..|.###.###.|.###.###.|.######..|..#..#...',
+    'fall': '...####...|..######..|.########.|####..####|##......##',
+    'shot': '..####...|..#####..|.######..|.###.###.|###.####.|########.',
+    'dash': '.........###|......#######|...#########.|#######.####.|..####.#####.|#####.#####..|'
+            '..########...|.....####....',
+    'hurt': '...###....|..#####...|..######..|..###.###.|.####.####|.########.'
+}
+LEGS = {
+    'stand': '.#...#..|.#...#..|.##..##.', 'run0': '..#...#...|.#.....#..|#.......##',
+    'run1': '...#..#..|##...#...|.....##..', 'run2': '...##...|.###....|...##...',
+    'run4': '...#.#...|##...#...|.....##..', 'run5': '...##...|.##.#...|....##..',
+    'jump': '..#..##|.#...#.|#......', 'fall': '..#..#..|.#...#..|.#....#.|......#.',
+    'shot': '..#...#..|.#.....#.|.##....##', 'dash': '......###.|..#####...|##........',
+    'hurt': '..#...#..|.#.....#.|.#......#'
+}
+
+def alva(hood, feel, cape, legs, arm, lamp, face=HOOD):
+    """Each part and where it goes; arm is dots."""
+    v = np.zeros((TALL, 24), bool)
+    for t, (k, x, y) in ((LEGS, legs), (CAPE, cape), (FEEL, feel)):
+        stamp(v, t[k], x, y)
+    x, y = hood
+    v[y:y + 7, x:x + 8] = 0
+    stamp(v, face, x, y)
+    a, b = lamp
+    dark = np.zeros_like(v)
+    dark[b:b + 6, a + 1:a + 3] = dark[b + 1:b + 6, a:a + 4] = 1
+    v &= ~edge(dark)
+    for i, j in arm:
+        v[j, i] = 1
+    stamp(v, LAMP, a, b)
+    m = edge(v) | edge(dark)
+    m[y:y + 7, x + 1:x + 7] = m[y + 1:y + 6, x:x + 8] = 1
     return v, m
 
-LAMP = '  .#.  | .###. |.#####.|.#...#.|.#.#.#.|.#.#.#.|.#...#.|.#####.| ..... '.split('|')
-UP = (160, -160)
-BK = (-108, -138)
-LO = (-138, -168)
-BR = (-116, -142)
-AI = (-150, -174)
-STAND = ((8, -4), (-8, -6))
 # She keeps to 16 columns, 4 to 19, but where she dives or flies: see spr in pack.py
 A = {
-    'idle': hero((11.4, 19.0), 2, STAND, (48, 78), (4.6, 4.4, 0, 0), UP),
-    'idle2': hero((11.4, 19.4), 3, STAND, (44, 74), (4.9, 4.6, -.1, -.1), (150, -166), 0, 1),
-    'run0': hero((11.7, 18.2), 12, ((46, 6), (-30, -62)), (30, 72), (6.2, 3.0, 2.6, .4), BK, -2),
-    'run1': hero((11.7, 18.9), 12, ((26, -2), (-8, -80)), (36, 78), (5.8, 3.0, 1.8, .2), BR, -1),
-    'run2': hero((11.7, 18.0), 12, ((-6, -22), (30, -50)), (46, 88), (6.0, 3.2, 2.2, .6), BR, 0),
-    'run3': hero((11.7, 18.2), 12, ((-30, -62), (44, 6)), (52, 94), (6.2, 3.4, 2.8, .8), BK, 1),
-    'run4': hero((11.7, 18.9), 12, ((-10, -80), (26, -4)), (44, 86), (5.8, 3.2, 2.0, .4), BR, 1),
-    'run5': hero((11.7, 18.0), 12, ((32, -50), (-8, -24)), (36, 78), (6.0, 3.0, 2.2, .4), BR, -1),
-    'jump': hero((11.6, 17.4), 8, ((58, -20), (-14, -58)), (66, 104), (5.0, 3.6, -1.4, -.6), LO, -1),
-    'fall': hero((11.4, 17.6), 2, ((32, -8), (-24, -34)), (80, 108), (6.6, 6.0, 4.6, 3.8), UP, 1),
-    'dash': hero((12.4, 19.4), 40, ((-44, -60), (-64, -78)), (70, 86), (9.6, 1.0, 5.6, 1.0),
-                 (-92, -106), 0, far=20),
-    'shot': hero((11.2, 19.0), -2, ((18, 0), (-20, -14)), (104, 104), (5.4, 4.0, .8, 0), LO, 0),
-    'aimu': hero((9.8, 19.0), -3, ((14, 0), (-16, -10)), (98, 158), (4.6, 4.6, .2, 0), AI, 4, 0, 0, 17),
-    'hurt': hero((13.2, 18.8), -14, ((28, 10), (4, -18)), (78, 112), (3.6, 6.0, 0, 3.4),
-                 (-124, 140), 1),
+    'idle': alva((7, 3), ('up', 8, 1), ('still', 7, 10), ('stand', 8, 16), ((14, 11), (15, 10), (16, 10)), (15, 11)),
+    'idle2': alva((7, 4), ('low', 8, 2), ('breath', 7, 10), ('stand', 8, 16), ((14, 12), (15, 11), (16, 11)), (15, 12), BLINK),
+    'run0': alva((9, 3), ('back', 5, 1), ('run0', 5, 10), ('run0', 7, 16), ((14, 10), (15, 10)), (14, 11)),
+    'run1': alva((9, 4), ('bend', 5, 1), ('run1', 5, 11), ('run1', 7, 17), ((15, 10), (16, 10)), (15, 11)),
+    'run2': alva((9, 3), ('bend', 5, 0), ('run2', 5, 10), ('run2', 7, 16), ((15, 10), (16, 10)), (16, 10)),
+    'run3': alva((9, 3), ('back', 5, 1), ('run0', 5, 10), ('run0', 7, 16), ((15, 10), (16, 10)), (16, 10)),
+    'run4': alva((9, 4), ('bend', 5, 1), ('run1', 5, 11), ('run4', 7, 17), ((15, 10), (16, 10)), (16, 11)),
+    'run5': alva((9, 3), ('bend', 5, 0), ('run2', 5, 10), ('run5', 7, 16), ((14, 10), (15, 10)), (15, 11)),
+    'jump': alva((8, 2), ('swept', 4, 0), ('jump', 7, 9), ('jump', 8, 16), ((14, 10), (15, 10)), (15, 10)),
+    'fall': alva((8, 3), ('up', 9, 0), ('fall', 7, 10), ('fall', 8, 15), ((15, 10), (16, 9), (17, 8)), (16, 7)),
+    'dash': alva((13, 4), ('dive', 5, 3), ('dash', 2, 9), ('dash', 3, 16), ((16, 12), (17, 11), (18, 10)), (18, 10)),
+    'shot': alva((7, 3), ('swept', 4, 0), ('shot', 7, 10), ('shot', 7, 16), ((14, 11), (15, 11), (16, 12), (17, 12)), (16, 7)),
+    'aimu': alva((7, 4), ('high', 6, 2), ('still', 7, 11), ('stand', 8, 17), ((14, 11), (15, 10), (16, 9), (16, 8)), (15, 2)),
+    'hurt': alva((9, 4), ('wild', 9, 2), ('hurt', 7, 11), ('hurt', 7, 17), ((15, 11), (16, 11)), (16, 12)),
 }
+
 for k in A:
     if k != 'dash':
         for q in A[k]:
             q[:, :4] = q[:, 20:] = 0
 
 def sail():
-    """The cape held open at both sides: the wings of a moth, and her legs below."""
-    f = Fig()
-    h = (12, 7.8)
-    for x, t in ((-1.3, -8), (1.2, 10)):
-        k = P((12 + x, 19), t, 4.0)
-        e = P(k, t - 28, 3.4)
-        f.limb([(12 + x, 19), k, e], 1.0, .85)
-        f.limb([e, (e[0] + 1.4, e[1] + .4)], .85, .7)
-    for s in (-1, 1):
-        q = [(12, 9.4), (12 + s * 9.4, 5.2), (12 + s * 9.2, 11.6), (12 + s * 6.4, 16.6),
-             (12, 20)]
-        f.poly(q if s > 0 else q[::-1])
-        for x, y in ((8.6, 11.2), (5.8, 16.0)):
-            f.limb([(12 + s * 2.6, 11.2), (12 + s * x, y)], .3, .35, 0, 0)
-    f.poly([(10, 12), (14, 12), (14.6, 20.6), (9.4, 20.6)])
-    for t in (152, -152):
-        k = P((12, 4.6), t, 3.6)
-        f.limb([(12, 4.6), k, P(k, t * .6, 2.6)], .55, .72, 1, .75)
-    f.ell(h, (4.3, 4.0))
-    f.ell((h[0] + 1.2, h[1] + .5), (2.75, 2.35), 0, 0)
-    for x in (.15, 2.55):
-        f.ell((h[0] + x, h[1] + .5), (.62, 1.05), 1, 0)
-    v, m = f.out()
-    for j, l in enumerate(LAMP):
-        for i, c in enumerate(l):
-            if c != ' ':
-                m[17 + j, 14 + i] = 1
-                v[17 + j, 14 + i] = c == '#'
+    """The cape held open at both sides: the wings of a moth. The lantern hangs below."""
+    v, _ = draw("""#......... ###....... #####..... ########## .######### .####.#### ..##..#### ......####
+        .......### ........#. ........#. ........##""", TALL, True)
+    v[3:10, 8:16] = 0
+    stamp(v, FEEL['up'], 9, 1)
+    stamp(v, HOOD, 8, 3)
+    v[13:, 13:20] = 0
+    stamp(v, '.#|.#', 14, 12)
+    stamp(v, LAMP, 14, 14)
+    m = edge(v)
+    m[4:9, 8:16] = m[14:, 13:19] = 1
     return v, m
 
 A['sail'] = sail()
 
-def ball(r, h=9, ring=False):
-    f = Fig()
-    f.ell((12, 4.5), (r, r))
-    if ring:
-        f.ell((12, 4.5), (r - 1.3, r - 1.3), 0, 0)
-        f.ell((12, 4.5), (1.1, 1.1), 1, 0)
-    return tuple(q[:h] for q in f.out())
-
-def dots(*q, h=9):
-    """Discs at x,y,r from the middle of a small picture; r below 0 cuts."""
-    f = Fig()
-    for x, y, r in q:
-        f.ell((12 + x, 4.5 + y), (abs(r), abs(r)), r > 0, .95 if r > 0 else 0)
-    return tuple(q[:h] for q in f.out())
-
 def tile(rows):
-    """A small picture written out, with a dark edge."""
+    """A small picture, 8 wide, its middle at row 4."""
     v = np.zeros((9, 24), bool)
-    v[:, 8:16] = [[c == '#' for c in l] for l in rows.split()]
-    m = v.copy()
-    for y, x in np.argwhere(v):
-        m[max(y - 1, 0):y + 2, x - 1:x + 2] = 1
+    stamp(v, '|'.join(rows.split()), 8, 0)
+    m = edge(v)
     m[:, :8] = m[:, 16:] = 0
     return v, m
 
 # her flame: how it leaves the lamp, and a dart of light along and up
-A['flash'] = tile("""...##... #..##..# .##..##. .######. ##.##.## .######. .##..##. #..##..# ...##...""")
-A['dart0'] = tile("""........ ........ ..####.. .######. ######## .######. ..####.. ........ ........""")
-A['dart1'] = tile("""...##... ..####.. ..####.. .######. .######. .######. ..####.. ..####.. ...##...""")
+A['flash'] = tile('........ ...#.... .#.#.#.. ..###... .#####.. ..###... .#.#.#.. ...#....')
+A['dart0'] = tile('........ ........ ........ .######. .######.')
+A['dart1'] = tile('........ ...##... ...##... ...##... ...##... ...##... ...##...')
 # an ember gathers, and burns
-A['spark'] = tile("""#......# ........ ...##... ..#..#.. .#.##.#. ..#..#.. ...##... ........ #......#""")
-A['ember0'] = tile("""....#... ...#.... ...##..# .#.###.. ..####.. .######. .##..##. .##..##. ..####..""")
-A['ember1'] = tile("""...#.... ....#... #..##... ..###.#. ..####.. .######. .##..##. .##..##. ..####..""")
-A['dust0'] = dots((-1, 3.2, 2.5), (2.2, 3.4, 1.3))
-A['dust1'] = dots((-2.4, 1.2, 1.3), (0, 2.8, 1.2), (2.5, .4, 1.1))
-A['dust2'] = dots((-2.6, -1.4, .7), (.4, .6, .7), (2.7, -2.4, .6))
-A['life'] = dots((0, 1.2, 2.8), (.5, -1.4, 1.7), (.7, -3.3, .8))
-A['orb0'] = ball(3.4, ring=True)
+A['spark'] = tile('........ .#...#.. ........ ...#.... ..#.#... ...#.... ........ .#...#..')
+A['ember0'] = tile('........ ........ ........ ........ ...#.... ..##.... ..###... .##.##.. ..###...')
+A['ember1'] = tile('........ ........ ........ ........ ....#... ...##... ..###... .##.##.. ..###...')
+A['dust0'] = tile('........ ........ ........ ........ ........ ..#..... .###.#.. .######. ..####..')
+A['dust1'] = tile('........ ........ ........ ......#. .#....#. .##..... ..#.#... ....#... ........')
+A['dust2'] = tile('........ ......#. ........ .#...... ........ ....#... ........ ........ ........')
+A['life'] = tile('........ ....#... ...##... ...##... ..####.. ..#.##.. ..#.##.. ...##...')
+A['orb0'] = tile('........ ........ ...##... ..#..#.. ..#..#.. ...##...')
+# a flame that hits: a thin star, then its points alone
+A['hit0'] = tile('...#.... .#.#.#.. ..###... ######## ..###... .#.#.#.. ...#....')
+A['hit1'] = tile('...#.... .#...#.. ........ #.....#. ........ .#...#.. ...#....')
 
-def burst(k, h=24):
-    """What fire does, picture by picture: a star, a crown of tongues, the crown torn, motes."""
-    y, x = np.mgrid[0:h, 0:24] + .5
-    x, y = x - 12, y - h / 2
+def boom(k):
+    """What fire does: a star, a crown of tongues, the crown torn, motes. 16 by 16."""
+    x, y = X[::K, ::K] + .5 - .5 / K - 12, Y[::K, ::K] + .5 - .5 / K - 8
     r = np.hypot(x, y)
     a = np.arctan2(y, x)
     t = np.abs((a * 4 / np.pi + .5) % 1 - .5) * 2  # 0 on each of eight rays, 1 between
     odd = np.round(a * 4 / np.pi) % 2
-    if h < 24:  # a flame that hits: a thin star, then its points alone
-        v = r < 1.5 + (6.4 - 2.4 * odd) * (1 - t)**2
-        if k: v = (t * r < 1.6) & (r > 5.2 - odd) & (r < 7.8 - odd)
-    else:
-        v = [
-            r < 5 + (6 - 2 * odd) * (1 - t)**1.5,
-            (r < 7.5 + 4 * (1 - t)) & (r > 4 + 2.5 * (1 - t)),
-            (r < 11.9 - odd) & (r > 7.2 + 3.4 * t) & (t < .72),
-            (t * r < 1.7) & (r > 10.2 - 2 * odd) & (r < 12 - 2 * odd)][k]
-    m = v.copy()
-    m[1:] |= v[:-1]
-    m[:-1] |= v[1:]
-    m[:, 1:] |= v[:, :-1]
-    m[:, :-1] |= v[:, 1:]
-    return v, m
+    v = [
+        r < 3 + (5 - 1.6 * odd) * (1 - t)**1.5,
+        (r < 5 + 3 * (1 - t)) & (r > 2.6 + 1.8 * (1 - t)),
+        (r < 8 - odd) & (r > 5 + 2.4 * t) & (t < .72),
+        (t * r < 1.3) & (r > 6.8 - 1.4 * odd) & (r < 8 - 1.4 * odd)][k]
+    return v, edge(v)
 
 for k in range(4):
-    A[f'boom{k}'] = burst(k)
-for k in range(2):
-    A[f'hit{k}'] = burst(k, 16)
+    A[f'boom{k}'] = boom(k)
 
-def item(kind):
-    f = Fig()
-    c = (12, 8)
-    f.ell(c, (7.4, 7.4))
-    f.ell(c, (6.3, 6.3), 0, 0)
-    if kind == 'wing':
-        for s in (-1, 1):
-            for j in range(3):
-                f.limb([(12 + s * .6, 10.5), (12 + s * (4.6 - j * 1.1), 4.2 + j * 2.2)], .8, .6,
-                       1, .1)
-    if kind == 'ember':
-        f.ell((12, 9.6), (3.1, 2.7))
-        f.limb([(11.4, 8.4), (12.8, 5.8), (11.9, 3.9)], 1.9, .4)
-        f.ell((12, 10), (1.2, 1.1), 0, 0)
-    if kind == 'haste':
-        for x in (8.4, 12):
-            f.limb([(x, 4.6), (x + 3.2, 8), (x, 11.4)], .75, .75)
-    if kind == 'tank':
-        f.ell((12, 8.2), (3.9, 3.9))
-        f.ell((10.7, 7), (1, 1), 0, 0)
-    v, m = (q[:16].copy() for q in f.out())
-    # a cape open to the wind, held by its cords
-    marks = {
-        'cape':
-        '..#####..|.#######.|##.###.##|#...#...#|.#..#..#.|..#.#.#..|...###...|....#....',
-        'snuff':
-        '.........|#.......#|##.....##|.##...##.|..#####..|.#..#..#.|#...#...#|.........'
-    }  # an eye that closed
-    if kind in marks:
-        for y, l in enumerate(marks[kind].split('|')):
-            for x, c in enumerate(l):
-                v[4 + y, 8 + x] |= c == '#'
+# what is found: eight by eight, on a cell of its own, and its colour stays in it
+for k, t in dict(
+        wing='#......# ##....## ###..### ######## .######. ..####.. ..#..#.. ........',
+        ember='...#.... ...##... ..####.. .###.##. .##..##. .#....#. .##..##. ..####..',
+        haste='#..#.... ##.##... .##.##.. ..##.##. ..##.##. .##.##.. ##.##... #..#....',
+        tank='..####.. ...##... ...##... ..#..#.. .#....#. .####.#. .######. ..####..',
+        cape='..####.. .######. ######## #.#..#.# .#.#..#. ..#..#.. ...##... ...##...',
+        snuff='........ #......# ##....## .######. ..####.. .#.##.#. #..##..# ........').items():
+    v, m = tile(t)
+    A[k] = v[:8], m[:8] | (v[:8] | True) & (np.abs(np.arange(24) - 11.5) < 4)
+
+# One of the moths, turned to salt: Alva's shape with nobody in the hood, a feeler broken, a crack down the cape
+SALT = """...#........ ....#..#.... ...######... ..########.. ..##....##.. ..#......#.. ..#......#..
+    ..##....##.. ...######... ....####.... ...######... ..###.####.. ..###.####.. ..####.###.. .#####.####.
+    .####.#####. .##########. """
+STEPS = {
+    -1: '............ ############ .##########.',
+    0: '..###..###.. ..##....##.. .###....###.', 1: '...######... ....####.... ...#####....'
+}
+
+def salt(step):
+    """-1 stands on its plinth. The others feel their way."""
+    v, m = draw(SALT + STEPS[step], TALL)
+    if step >= 0:
+        v[11:14, 15:20] = 0
+        stamp(v, ('.####.#|######.|.....##', '....#.#|######.|###...#')[step], 14, 11)
+        m = edge(v)
+    m[3:9, 8:16] = 1
     return v, m
 
-for k in ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff'):
-    A[k] = item(k)
+def sing():
+    """The statue on its plinth, its whole face one open mouth, its hands held out."""
+    v, m = draw("""#..... .#.... ..#### .##### .##... ##.... ##.... ##.... .##... .##### ..#### ...### #.#### ##.###
+        .##### ..#### ..#### .##### ...... ######""", TALL, True)
+    m[4:9, 8:16] = 1
+    return v, m
 
-def salt(step, bow=0):
-    """One of the moths, turned to salt: Alva's shape with nobody in the hood. step -1 stands on its plinth."""
-    f = Fig()
-    w = step >= 0
-    x = 12 + w * (.6 - 1.2 * step)
-    hy = 8.4 + w * .6 + bow
-    # one feeler is broken
-    for s in (-1, 1):
-        f.limb([(x + s * 1.5, hy - 3),
-                (x + s * 2.4, hy - 5.6)] + ([(x + s * 4.6, hy - 6.4)] if s < 0 else []), .6, .6,
-               1, .8)
-    f.poly([(x - 2.4, hy + 3.2), (x + 2.6, hy + 3.2), (x + 4.6 + w * (1 - step) * 1.4, 24.4),
-            (x - 4.8 - w * step * 1.4, 24.4)])
-    if w:
-        for a, l in ((-1, step), (1, 1 - step)):
-            f.limb([(12 + a * 2.6, 24.6), (12 + a * 3.0 + l * 2.2 - 1, 26.6 - l * .8)], 1.5,
-                   1.2)
-        # it feels its way
-        f.limb([(x + 1.5, hy + 6), (x + 5.2, hy + 6.4 + step), (x + 8.6, hy + 5.4 - step)], 1.1,
-               .9)
-        for k in (-1.1, 0, 1.1):
-            f.limb([(x + 8.4, hy + 5.4 - step + k), (x + 10.0, hy + 5.2 - step + k * 1.7)], .42,
-                   .35, 1, .5)
-    else:
-        f.limb([(x - 2.6, hy + 6), (x + .6, hy + 9.4), (x + 2.6, hy + 6)], 1.0, 1.0)
-        f.poly([(5, 24), (19, 24), (20.4, 27.6), (3.6, 27.6)])
-        f.limb([(5, 25.9), (19, 25.9)], .3, .3, 0, 0)
-    f.ell((x, hy), (4.4, 4.1))
-    f.ell((x + 1.0, hy + .6), (2.7, 2.4), 0, 0)
-    # cracks
-    for q in ([(x - 3, hy - 2), (x - 1.8, hy - .2), (x - 2.8, hy + 1.6)], [(x - 1.4, hy + 7.5),
-                                                                           (x + .2, hy + 10),
-                                                                           (x - 1.0, hy + 12.5),
-                                                                           (x + .4, hy + 15)]):
-        f.limb(q, .34, .34, 0, 0)
-    return f.out()
-
-def moth(k):
-    """A small moth: wings up, wings down, a ring on each."""
-    f = Fig()
-    for s in (-1, 1):
-        if k:
-            f.ell((12 + s * 6.0, 9.4), (4.6, 3.0), 1, .95, s * .45)
-            f.ell((12 + s * 4.0, 12.2), (2.5, 2.1), 1, .8)
-            c = (12 + s * 6.8, 9.8)
-        else:
-            f.ell((12 + s * 5.8, 5.0), (4.9, 3.6), 1, .95, -s * .75)
-            f.ell((12 + s * 4.6, 10.0), (3.1, 2.3), 1, .8, s * .4)
-            c = (12 + s * 6.4, 4.6)
-        f.ell(c, (1.75, 1.75), 0, 0)
-        f.ell(c, (.75, .75), 1, 0)
-        f.limb([(12 + s * .6, 5.6 + k), (12 + s * 2.4, 2.6 + k)], .4, .4, 1, .6)
-    f.limb([(12, 6.4 + k), (12, 12.6)], 1.6, .8)
-    f.ell((12, 6 + k), (1.6, 1.5))
-    for x in (-.6, .6):
-        f.ell((12 + x * 1.1, 5.8 + k), (.45, .6), 0, 0)
-    return tuple(q[:16] for q in f.out())
+# The creatures that only change place or beat
+SMALL = {
+    'moth0': '##....#. ###..#.. ####..#. ##.##.## #.#.#### ####.### .####### ..####.# ...##..# ....#..# .......#',
+    'moth1': '......#. .....#.. ......## ..###### .#####.# ###.#### ##.#.### ####.#.# .###...# ..#....#',
+    'urch0': '....# #..#. .#.## .#### ##### .###. ##### .#### .#.## #..#.',
+    'urch1': '...#. #.### .#### ###.. .##.# .###. #.### ...#.',
+    'flea0': '..#... .#.... .#..## ##.### #.##.# #.#### .#.### ##.#.. #..#..',
+    'flea1': '....## ...### ..##.# ...### ..#### .#..#. .#.#.. ..#... .#.... ##....'
+}
 
 def spin(k):
-    """The clockwork spider: a key on its back, one eye below, legs that open and close."""
-    f = Fig()
-    f.limb([(12, 0), (12, 3)], .5, .5, 1, .6)
-    y = 8.2
-    for s in (-1, 1):
-        for a, b, c in (((5.4, -3.4), (9.6, -1.4 + k * 1.4), (10.4, 3.4 - k * 1.2)),
-                        ((4.6, 2.8), (7.6, 3.6 + k * .6), (6.6 - k * 1.6, 7.0))):
-            f.limb([(12 + s * 2, y), *((12 + s * p[0], y + p[1]) for p in (a, b, c))], .75, .45,
-                   1, .7)
-        f.ell((12 + s * (1.9 - k * 1.0), 2.6), (1.7 - k * .6, 1.4), 1, .7)  # the key turns
-    f.ell((12, y), (4.4, 4.0))
-    f.ell((12, y + .9), (2.3, 2.0), 0, 0)
-    f.ell((12, y + 1.1), (1.0, 1.0), 1, 0)
-    return tuple(q[:16] for q in f.out())
+    """The clockwork spider on its thread: a key on its back, one eye, legs that open and close."""
+    v, _ = draw(('.#..## #.#### #.##.. .###.. ..##.. .#.### #..### .#..#.',
+                 '..#.## .##### #.##.. #.##.. .###.. ..#### .#.### ..#.#.')[k], 16, True)
+    v[:8, 12] = 1
+    v[6, 10:15] = v[5, 10 + k] = v[5, 14 - k] = 1
+    v[12, 11 + k] = 1
+    return v, edge(v)
 
 def cog(s):
     """A wheel of seven teeth, turned by a quarter of a tooth for each of its four places."""
@@ -353,10 +267,70 @@ def cog(s):
     n = 7
     for i in range(n):
         a = 360 / n * (i - s / 4)
-        f.limb([P(c, a, 4.5), P(c, a, 7.1)], 1.35, 1.1)
-    f.ell(c, (5.7, 5.7), 1, .3)
+        f.limb([P(c, a, 4.5), P(c, a, 6.7)], 1.3, 1.1)
+    f.ell(c, (5.4, 5.4), 1, .3)
     f.ell(c, (2.6, 2.6), 0, 0)
+    return f.out()
+
+def crab(s):
+    """A crab in a shell of salt, wider than tall. Its four places are its steps."""
+    v, _ = draw('.#.#.... .###.... ..#..... ..#..### ...##### .####### #.##.### #.###.## ..###### ........ ........',
+                16, True)
+    for q in (0, 1):
+        t = ('..#.#.#.|.#..#...', '..#.#.#.|..#.#.#.', '...#.##.|..#..#..', '..#.#.#.|.#.#.#..')[(s + 2 * q) % 4]
+        stamp(v, '|'.join(l[::-1] for l in t.split('|')) if q else t, 4 + 8 * q, 14)
+    return v, edge(v)
+
+def drop():
+    """Oil: a point above, a belly below. 4 by 6."""
+    return tile('........ ........ ...#.... ...#.... ..###... ..####.. ..####.. ...##...')
+
+def bellows(k):
+    """A bellows on the floor, full or pressed flat, a mouth on each side."""
+    f = Fig()
+    top = 2.2 + k * 6.6
+    n = 4
+    h = (13.4 - top) / n
+    for i in range(n):
+        y = top + h * i
+        f.poly([(6.9, y + h * .5), (8.6, y), (15.4, y), (17.1, y + h * .5), (15.4, y + h),
+                (8.6, y + h)], 1, .5)
+    for i in range(1, n):
+        f.limb([(8.0, top + h * i), (16.0, top + h * i)], .3, .3, 0, 0)
+    f.limb([(6.4, top), (17.6, top)], .9, .9)
+    f.limb([(5.2, 14.8), (18.8, 14.8)], .9, .9)
+    for s in (-1, 1):
+        f.limb([(12 + s * 5.5, 12.8), (12 + s * 7.4, 12.4)], .8, 1)
     return tuple(q[:16] for q in f.out())
+
+def stove(s):
+    """A stove on two legs, its door a grate, its chimney tall and bent. It strides."""
+    f = Fig()
+    t = np.sin((s / 4) * 2 * np.pi)
+    y = .5 * abs(t)
+    for q in (-1, 1):
+        f.limb([(11 + q * 3, 10.5), (11 + q * 3.4 + q * t * 2.2, 14.6)], 1.0, .8)
+        f.limb([(11 + q * 3.4 + q * t * 2.2, 15), (13 + q * 3.4 + q * t * 2.2, 15)], .7, .7, 1,
+               .6)
+    f.limb([(7.6, 5), (7.6, 1.4), (4.2, 1.2)], 1.1, 1.1, 1, .7)
+    f.poly([(5, 4.4 + y), (17, 4.4 + y), (18, 11.4 + y), (4, 11.4 + y)])
+    f.limb([(4.2, 4.6 + y), (17.8, 4.6 + y)], .7, .7, 1, 0)
+    f.poly([(9.6, 6.4 + y), (16, 6.4 + y), (16.4, 10.4 + y), (9.6, 10.4 + y)], 0, 0)
+    for i in (0, 2.4):
+        f.limb([(11.8 + i, 6.6 + y), (11.8 + i, 10.2 + y)], .4, .4, 1, 0)
+    return tuple(q[:16] for q in f.out())
+
+def eyes():
+    """Two eyes and nothing else. 12 by 5."""
+    return draw('#..... ###... ##..#. .#..## ..####', 16, True)
+
+def blind(s):
+    """The pale moth: no eyes, long combs to hear with, narrow wings that beat as it goes."""
+    return draw('.....#.. ......#. ' + (
+        '##....## .###..## ..###### ....#### .......# ......## .......# .......#',
+        '......## ......## ######## .####### .......# ......## .......# .......#',
+        '......## ......## ...##### .####### ###....# ##....## .......# .......#',
+        '......## ......## ######## .####### .......# ......## .......# .......#')[s], 16, True)
 
 def falena(w, h, scale=1, fold=1, lift=0, down=0):
     """Falena, who eats light: her left half, w by h, and the axis is on its right. A ring in
@@ -408,124 +382,6 @@ def falena(w, h, scale=1, fold=1, lift=0, down=0):
 WINGS = falena(32, 64, 1, .62, 9), falena(32, 64)
 FLIES = [np.hstack([v, v[:, ::-1]]) for v in (falena(24, 40, .68), falena(24, 40, .68, .68, 14, 4),
                                               falena(24, 40, .68, .9, -12, -2))]
-
-def sing():
-    """The statue on its plinth, head back, its whole face one open mouth."""
-    f = Fig()
-    x, y = 12, 8.0
-    for s in (-1, 1):
-        f.limb([(x + s * 2.4, y - 2.4), (x + s * 4.6, y - 4.6),
-                (x + s * (7.4 + (s < 0)), y - 5.0)], .6, .6, 1, .8)
-    f.poly([(x - 2.6, y + 3.2), (x + 2.6, y + 3.2), (x + 4.6, 24.4), (x - 4.6, 24.4)])
-    # hands held out, open
-    for s in (-1, 1):
-        f.limb([(x + s * 2.4, y + 6), (x + s * 6.2, y + 8.6), (x + s * 7.6, y + 5.0)], 1.0, .9)
-    f.poly([(5, 24), (19, 24), (20.4, 27.6), (3.6, 27.6)])
-    f.limb([(5, 25.9), (19, 25.9)], .3, .3, 0, 0)
-    f.ell((x, y), (4.6, 4.4))
-    f.ell((x, y + .6), (2.5, 3.0), 0, 0)
-    f.limb([(x - 1.4, y + 8), (x + .2, y + 10.5), (x - 1.0, y + 13), (x + .4, y + 15)], .34,
-           .34, 0, 0)
-    return f.out()
-
-def urchin(k):
-    """A knot of salt all points, long and then short."""
-    f = Fig()
-    c = (12, 8)
-    for i in range(12):
-        a = i * 30 + 15
-        r = (7.6, 5.9)[k] + (i % 2) * (0, 1.0)[k]
-        e = P(c, a, r)
-        e = (12 + (e[0] - 12) * 1.42, e[1])
-        f.limb([c, e], 1.7, .3, 1, .5)
-    f.ell(c, (5.4, 4.2))
-    f.poly([(12, 5.4), (14.6, 8), (12, 10.6), (9.4, 8)], 0, 0)
-    f.poly([(12, 6.8), (13.2, 8), (12, 9.2), (10.8, 8)], 1, 0)
-    return tuple(q[:16] for q in f.out())
-
-def crab(s):
-    """A crab in a shell of salt, wider than tall. Its four places are its steps."""
-    f = Fig()
-    y = 9.4
-    for q in (-1, 1):
-        for i in range(3):
-            o = np.sin((s / 4 + i / 3 + (q > 0) * .5) * 2 * np.pi)
-            f.limb([(12 + q * (3 + i), y + 1), (12 + q * (6.2 + i * 1.5), y + .4 + i * .5),
-                    (12 + q * (6.6 + i * 1.7) + o * 1.1, 15.2)], .7, .45, 1, .5)
-        # claws up
-        f.limb([(12 + q * 5, y - 1), (12 + q * 8.6, y - 3.0), (12 + q * 7.8, y - 5.6)], .9, .8)
-        f.ell((12 + q * 8.0, 2.9), (2.4, 2.2), 1, .7)
-        f.limb([(12 + q * 7.4, .2), (12 + q * 7.8, 3.0)], .55, .4, 0, 0)
-    f.poly([(12 - 6.4, y + 1.6), (12 - 4.2, y - 3.4), (12, y - 4.6), (12 + 4.2, y - 3.4),
-            (12 + 6.4, y + 1.6), (12, y + 3.6)])
-    f.limb([(12, y - 4), (12, y + 1)], .35, .35, 0, 0)
-    for q in (-1, 1):
-        f.limb([(12 + q * .4, y - 1), (12 + q * 4.4, y + .6)], .35, .35, 0, 0)
-    return tuple(q[:16] for q in f.out())
-
-def drop():
-    """Oil: a point above, a belly below, one glint."""
-    f = Fig()
-    f.limb([(12, .6), (12, 3.4)], .5, 1.6)
-    f.ell((12, 5.4), (2.7, 2.7))
-    f.ell((11.1, 5.2), (.6, 1.0), 0, 0)
-    return tuple(q[:9] for q in f.out())
-
-def bellows(k):
-    """A bellows on the floor, full or pressed flat, a mouth on each side."""
-    f = Fig()
-    top = 2.2 + k * 6.6
-    n = 4
-    h = (13.4 - top) / n
-    for i in range(n):
-        y = top + h * i
-        f.poly([(6.4, y + h * .5), (8.4, y), (15.6, y), (17.6, y + h * .5), (15.6, y + h),
-                (8.4, y + h)], 1, .5)
-    for i in range(1, n):
-        f.limb([(8.0, top + h * i), (16.0, top + h * i)], .3, .3, 0, 0)
-    f.limb([(6.4, top), (17.6, top)], .9, .9)
-    f.limb([(4, 14.8), (20, 14.8)], .9, .9)
-    for s in (-1, 1):
-        f.limb([(12 + s * 7, 12.8), (12 + s * 10.6, 12.2)], .9, 1.3)
-    return tuple(q[:16] for q in f.out())
-
-def stove(s):
-    """A stove on two legs, its door a grate, its chimney tall and bent. It strides."""
-    f = Fig()
-    t = np.sin((s / 4) * 2 * np.pi)
-    y = .5 * abs(t)
-    for q in (-1, 1):
-        f.limb([(11 + q * 3, 10.5), (11 + q * 3.4 + q * t * 2.2, 14.6)], 1.0, .8)
-        f.limb([(11 + q * 3.4 + q * t * 2.2, 15), (13 + q * 3.4 + q * t * 2.2, 15)], .7, .7, 1,
-               .6)
-    f.limb([(7.6, 5), (7.6, 1.4), (4.2, 1.2)], 1.1, 1.1, 1, .7)
-    f.poly([(5, 4.4 + y), (17, 4.4 + y), (18, 11.4 + y), (4, 11.4 + y)])
-    f.limb([(4.2, 4.6 + y), (17.8, 4.6 + y)], .7, .7, 1, 0)
-    f.poly([(9.6, 6.4 + y), (16, 6.4 + y), (16.4, 10.4 + y), (9.6, 10.4 + y)], 0, 0)
-    for i in (0, 2.4):
-        f.limb([(11.8 + i, 6.6 + y), (11.8 + i, 10.2 + y)], .4, .4, 1, 0)
-    return tuple(q[:16] for q in f.out())
-
-def eyes():
-    """Two eyes and nothing else."""
-    f = Fig()
-    for s in (-1, 1):
-        f.limb([(12 + s * 2.6, 4.8), (12 + s * 6.0, 4.0), (12 + s * 9.6, 2.0)], 1.9, .5)
-        f.ell((12 + s * 5.4, 4.0), (.75, 1.7), 0, 0)
-    return tuple(q[:8] for q in f.out())
-
-def blind(s):
-    """The pale moth: no eyes, long combs to hear with, narrow wings that beat as it goes."""
-    f = Fig()
-    h = (3.2, 7.0, 12.6, 8.6)[s]
-    for q in (-1, 1):
-        f.poly([(12 + q * 1.0, 7.2), (12 + q * 10.8, h), (12 + q * 9.0, h + 2.6),
-                (12 + q * 1.0, 11.0)][::q], 1, .7)
-        f.limb([(12 + q * .6, 5.4), (12 + q * 2.2, 2.0), (12 + q * 4.4, .6)], .5, .4, 1, .6)
-    f.limb([(12, 6.0), (12, 13.6)], 1.8, .7)
-    f.limb([(10.6, 9.4), (13.4, 9.4)], .3, .3, 0, 0)
-    f.limb([(11, 11.4), (13, 11.4)], .3, .3, 0, 0)
-    return tuple(q[:16] for q in f.out())
 
 # The Choir: two of salt by the walls, the third behind the bell. A mouth fills two cells by two, so it can be lit alone.
 def singer(k):
@@ -595,24 +451,6 @@ def wave():
 
 CHOIR = {'wave': wave()}
 
-def flea(k):
-    """A flea of the deep: all hind legs, folded high, then stretched below it."""
-    f = Fig()
-    y = (9.6, 5.4)[k]
-    for s in (-1, 1):
-        if k:
-            f.limb([(12 + s * 2.6, y + 1.6), (12 + s * 7.0, y + 3.6), (12 + s * 5.0, y + 7.0),
-                    (12 + s * 9.0, y + 10.0)], 1.2, .5, 1, .8)
-        else:
-            f.limb([(12 + s * 3.0, y + 1.0), (12 + s * 9.4, y - 7.6), (12 + s * 7.6, y + 3.0),
-                    (12 + s * 10.6, y + 5.6)], 1.3, .6, 1, .8)
-        f.limb([(12 + s * 2.0, y + 3.0), (12 + s * 3.4, y + 5.8 - k)], .6, .4, 1, .4)
-        f.limb([(12 + s * 1.0, y - 3.4), (12 + s * 3.0, y - 5.4)], .4, .3, 1, .4)
-    f.ell((12, y), (4.6, 4.0))
-    f.limb([(8.4, y + 1.4), (12, y + 2.6), (15.6, y + 1.4)], .35, .35, 0, 0)
-    f.ell((12, y - 1.0), (1.6, 1.4), 0, 0)
-    return tuple(q[:16] for q in f.out())
-
 def lamp(lit):
     """The lamp that keeps your place: a round glass on a foot, hung or stood."""
     f = Fig()
@@ -633,12 +471,10 @@ def lamp(lit):
     return tuple(q[:16] for q in f.out())
 
 # The creatures, and the lamps that keep your place or set a mark.
-WATCH = {
-    'salt': salt(-1), 'salt0': salt(0), 'salt1': salt(1), 'moth0': moth(0), 'moth1': moth(1),
-    'lamp0': lamp(0), 'lamp1': lamp(1), 'spin0': spin(0), 'spin1': spin(1), 'wheel': cog(0),
-    'sing': sing(), 'urch0': urchin(0), 'urch1': urchin(1), 'crab': crab(0), 'drop': drop(),
-    'bell0': bellows(0), 'bell1': bellows(1), 'stove': stove(0), 'eyes': eyes(), 'blind':
-    blind(0), 'flea0': flea(0), 'flea1': flea(1)
+WATCH = {k: draw(t, 16, True) for k, t in SMALL.items()} | {
+    'salt': salt(-1), 'salt0': salt(0), 'salt1': salt(1), 'lamp0': lamp(0), 'lamp1': lamp(1), 'spin0': spin(0),
+    'spin1': spin(1), 'wheel': cog(0), 'sing': sing(), 'crab': crab(0), 'drop': drop(), 'bell0': bellows(0),
+    'bell1': bellows(1), 'stove': stove(0), 'eyes': eyes(), 'blind': blind(0)
 }
 # each of their four places is a step
 TURN = dict(wheel=cog, crab=crab, stove=stove, blind=blind)

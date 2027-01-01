@@ -7,7 +7,7 @@ KICK, FAST, RUN, STEER, STOP, DRIFT = 32, 64, 8, 12, 16, 8
 HOVER = 0x40
 TALL = world.TALL
 FLOOR, LIFT = 144 - TALL, 128 - TALL  # her Y on most floors, and on the counterweight
-MID = TALL // 2 + 1
+MID = TALL // 2
 RIBS = range(sym['SIDE'], TALL, sym['RIB'])  # where a wall meets her
 
 def s8(v):
@@ -255,11 +255,11 @@ class Walker:
 
     def item(s, name):
         i = sym['item']
-        ix, iy = s.g.m[i + 3] + 12, s.g.m[i + 5] + 8
+        ix, iy = s.g.m[i + 3] + 4, s.g.m[i + 5] + 4
         assert s.g.m[i], 'no item'
         s.go(
-            lambda t: abs(t[0] + 12 - ix) < 12 and abs(
-                (t[1] >> 8) + MID - iy) < MID + 3 and t[3] == 0, name)
+            lambda t: abs(t[0] + 12 - ix) < 10 and abs(
+                (t[1] >> 8) + MID - iy) < MID + 4 and t[3] == 0, name)
         for _ in range(3):
             s.f('')
         assert s.g.m[i] == 0, ('not taken', s.g.pos)

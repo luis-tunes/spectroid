@@ -660,17 +660,15 @@ target: ld a,(spot)
 .felt:
         ld a,(iy+ALIVE)
         cp BOSS
-        jr nc,.high
-        cp WALKER
-        jr nz,.try
-.high:  ld a,(iy+Y)
-        add a,TALL/2
-        ld hl,12<<8|TALL/2+3
-        jr .tall
-.try:   ld a,(iy+Y)
-        add a,8
-        ld hl,12<<8|11
-.tall:  ld e,a
+        ld hl,12<<8|17
+        ld a,14
+        jr nc,.boss
+        ld a,(iy+ALIVE)
+        call extent
+        ld de,5<<8|4            ; the dart, and two dots for her
+        add hl,de
+.boss:  add a,(iy+Y)
+        ld e,a
         ld a,(iy+X)
         add a,12
         ld d,a

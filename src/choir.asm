@@ -15,6 +15,7 @@ wants   EQU strip               ; lights each still wants
 breath  EQU strip+3             ; the row its hot air has reached
 note    EQU strip+4             ; an effect of two frames, made as it goes
 LOWY    EQU 120                 ; their mouths
+ALONG   EQU 144-TALL/2-4        ; where a note runs: at the height of her middle
 MIDY    EQU 80                  ; notes leave four lines lower
 TOPY    EQU 32
 lowc    EQU fcol                ; where the low one is, a column, and the high one, a row
@@ -238,9 +239,9 @@ choir:  ld a,(lair)
         or (iy+VY+1)
         ret z
         ld a,(iy+Y)
-        cp LOWY-6
+        cp ALONG-2
         ret c
-        ld (iy+Y),LOWY-4
+        ld (iy+Y),ALONG
         ld (iy+VY+1),0
         ld a,(hero+X)
         add a,8

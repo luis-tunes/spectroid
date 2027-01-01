@@ -169,12 +169,16 @@ blit:   ld b,a
         ret
 
 ; HL = colour cell of a box, C = cell rows. In: H row, L col, A height.
-; The hero lights only the cells it mostly fills.
+; The hero lights only the cells it mostly fills, so a ledge over her keeps its colour.
 cellbox:
         cp TALL
         jr nz,.all
-        ld a,h
-        add a,4
+        ld a,ixl                ; a statue, four lines of a cell; she, one more
+        cp low hero
+        ld a,3
+        jr nz,$+3
+        inc a
+        add a,h
         and $F8
         ld c,a
         ld a,h

@@ -196,7 +196,7 @@ embers: dec (ix+TIME)
         jr nz,$+5
         inc (ix+Y)
         call herod
-        ld hl,14<<8|TALL/2+4
+        ld hl,10<<8|TALL/2+4
         call near
         jr nc,.burns
         ld a,(maxhp)
@@ -620,7 +620,7 @@ singer: ld a,(ix+SPR)
         add a,8
         ld b,a
         ld a,(ix+Y)
-        add a,6
+        add a,2
         ld c,a
         call spit
 .hush:  ld (ix+TIME),0
@@ -747,7 +747,7 @@ drip:   ld a,(ix+X)
         sub 4
         ld c,a
         call herod
-        ld hl,8<<8|TALL/2+1
+        ld hl,6<<8|TALL/2+3
         call near
         call c,wound
         ld (ix+SPR),S_DROP
@@ -883,7 +883,7 @@ glare:  ld a,(ix+LIFE)
         sub 12
         ld d,a
         ld a,e
-        sub 8
+        sub 13
         ld e,a
         call seek
         ld a,(clock)
@@ -939,7 +939,7 @@ blind:  ld a,(ix+SPR)
         sub 12
         ld (ix+VX),a
         ld a,e
-        sub 8
+        sub 11
         jr nc,$+3
         xor a
         ld (ix+VY),a
@@ -1144,10 +1144,10 @@ echo:   ld a,(dark)
         add a,12
         ld b,a
         ld a,(ix+Y)
-        add a,TALL/2+1
+        add a,TALL/2
         ld c,a
         call herod
-        ld hl,9<<8|TALL/2+4
+        ld hl,8<<8|TALL
         call near
         jr nc,.done
         ld a,(safe)

@@ -711,7 +711,7 @@ touch:  ld a,(spot)             ; none in most rooms
         add a,4
         ld c,a
         call herod
-        ld hl,14<<8|TALL/2+6
+        ld hl,12<<8|TALL/2+6
         call near
         jr c,.yes
 .no:    ld de,4
@@ -947,10 +947,10 @@ things: ld hl,0                 ; nobody is dazed here
 .item:  ld iy,item
         ld (iy+ALIVE),a
         ld (iy+SPR),e
-        ld a,b
-        sub 8
-        ld (iy+X),a
-        ld (iy+Y),c
+        ld (iy+X),b
+        ld a,c
+        add a,8
+        ld (iy+Y),a
         ld (iy+INK),$46
         ld a,(last)             ; to mark when taken
         ld (iy+LIFE),a

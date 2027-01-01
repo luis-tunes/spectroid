@@ -398,8 +398,8 @@ class Player:
 
     def item(s):
         i = sym['item']
-        x, y = s.g.m[i + 3] + 12, s.g.m[i + 5] + 8
-        s.go(lambda t: abs(t[0] + 12 - x) < 12 and abs((t[1] >> 8) + MID - y) < MID + 3 and t[3] == 0)
+        x, y = s.g.m[i + 3] + 4, s.g.m[i + 5] + 4
+        s.go(lambda t: abs(t[0] + 12 - x) < 10 and abs((t[1] >> 8) + MID - y) < MID + 4 and t[3] == 0)
         s.f('')
 
     def throw(s, x, y=FLOOR, k='P'):

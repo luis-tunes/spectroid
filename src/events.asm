@@ -1407,10 +1407,11 @@ stance:   ld a,(basex)
         ld (hero+SPR),a
 ; The thing is over her head, as far as it has risen.
 held:   ld a,(hero+X)
-        add a,4                 ; it is drawn on whole cells only
+        add a,12                ; it is drawn on whole cells only
         and $F8
         ld (item+X),a
         ld a,(hero+Y)
+        add a,6                 ; it ends on a whole row
         ld hl,lifted
         sub (hl)
         jr nc,$+3
@@ -1564,7 +1565,7 @@ gesture:
 
 ; Letters of two by two cells: the rows are off those she is in. HL = column, how many, letters.
 large:  ld a,(basey)
-        cp 96
+        cp 124-TALL
         ld a,1
         jr nc,$+4
         ld a,16

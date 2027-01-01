@@ -96,7 +96,7 @@ for n in music.TUNES:
     f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU 7\n')
 BOSS = 32  # as in spectroid.asm
 SMALL = ('dart0', 'dart1', 'wave', 'orb0', 'flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1',
-         'dust2', 'drop', 'life')
+         'dust2', 'drop', 'life', 'hit0', 'hit1', 'wing', 'ember', 'haste', 'tank', 'cape', 'snuff')
 # last, for the last bank is a slow one
 RARE = ('flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
 for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', 'moth1', 'spin0',

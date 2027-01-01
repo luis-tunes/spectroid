@@ -386,7 +386,7 @@ def feasts(w):
     g = w.g
     g.visit(room('GREAT COG'), 60, FLOOR)
     w.f('')
-    x, y = g.b('item', 3), g.b('item', 5) + 20 - TALL
+    x, y = g.b('item', 3) - 8, g.b('item', 5) + 12 - TALL
     g.visit(room('GREAT COG'), x, y)
     n = 0
     while not g.b('fest'):
@@ -863,9 +863,9 @@ def lamps(w):
         w.f('')
     assert g.b('marks', 6) & 8 and g.m[cell] == 0 and lit(x + 48, y), 'a shot does not light it'
     x = g.b('hero', 3) & 0xF8
-    put(9, x, y)
+    put(9, x + 8, y)
     [w.f('') for _ in range(130)]
-    assert g.b('camp') == g.b('where') + 1 and lit(x, y), 'the lamp does not save'
+    assert g.b('camp') == g.b('where') + 1 and lit(x + 8, y), 'the lamp does not save'
     old, w.god = w.god, False
     g.put('hp', 1)
     [w.f('') for _ in range(9)]
@@ -1554,7 +1554,7 @@ def shapes(w):
                                       for i in range(32 * (H + 2))], 'u1')).reshape(H +
                                                                                     2, 256) > 0)
                 a, b = got
-                small = H == 9
+                small = H < 10
                 o, W = (8, 8) if small else (0, 24)
                 q = slice(x, x + W)
                 want = np.zeros((H + 2, 256), bool)
@@ -2053,7 +2053,7 @@ def pictures(w):
                     if world.when.get((n, c), '!')[0] == '!':
                         assert px[y * 8 + 16 - TALL:y * 8 + 16, x * 8 - 8:x * 8 + 16].sum() > 100 and (
                             at[y - 2:y + 3, x - 1:x + 3]
-                            == 1).sum() >= 9 and not g.b('foe0') in (13, ), ('no statue', n)
+                            == 1).sum() >= 6 and not g.b('foe0') in (13, ), ('no statue', n)
         if n == room('THE HEART'):  # what is said there is written on the wall
             see[[10, 12], 13:23] = 0
         assert (px == z[f'b{n}'])[np.kron(see, np.ones((8, 8))) > 0].all() and (

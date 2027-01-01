@@ -41,9 +41,9 @@ STEER   EQU 12                  ; and in the air
 STOP    EQU 16                  ; lost with no key held
 DRIFT   EQU 8
 ; TALL, her height and a statue's, is in world.py. Y is the top of it
-SIDE    EQU 3                   ; the first row that meets a wall, and how far to the next
-RIB     EQU 6
-KNEES   EQU 21                  ; the row where the hero folds
+SIDE    EQU 4                   ; the first row that meets a wall, and how far to the next
+RIB     EQU 5
+KNEES   EQU 14                  ; the row where the hero folds
 
 EMPTY   EQU 0                   ; cells
 ROCK    EQU 1
@@ -59,6 +59,7 @@ MOTH    EQU 14                  ; drifts
 WALKER  EQU 15                  ; a statue that walks, and does
 SPIDER  EQU 16                  ; comes down a thread
 WHEEL   EQU 17                  ; rolls
+SINGER  EQU 19                  ; the statue that sings
 EMBERS  EQU 27                  ; what a foe leaves
 BOSS    EQU 32                  ; and above: each has its own code. in falena.asm
 CHOIR   EQU BOSS+1              ; in choir.asm

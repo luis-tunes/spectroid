@@ -178,7 +178,7 @@ def sail(w):
 def thrown(w):
     """A foe throws the hero away from it, and only so far."""
     g = w.g
-    for side, way in ((-10, 1), (10, -1)):
+    for side, way in ((-8, 1), (8, -1)):
         for _ in range(60):
             w.f('')
         place(w, 60, FLOOR)

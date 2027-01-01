@@ -27,7 +27,7 @@ def gains(n):
                 for i, j in w:
                     yield '~', g, i * 8 + 4, j * 8 + 4
             elif g:
-                yield c, g, x * 8 + 4, y * 8 + 8
+                yield c, g, x * 8 + 4, y * 8 + (12 if c in check.ITEMS else 8)
 
 def cord(a, x, y):
     """The cells of the wick that ends beside x,y."""
@@ -164,7 +164,7 @@ def flood(p, seeds):
             elif c == 'H':
                 if dx < 5 and 0 <= (s0[1] >> 8) + 2 - iy < 6:
                     hit.setdefault((g, n), set()).add(i)
-            elif dx < 12 and dy < MID + 3 or c in 'y~' and (
+            elif dx < 10 and dy < MID + 4 or c in 'y~' and (
                     dy < 8 or dx < 8 and (c == '~' or iy < s0[1] >> 8)):
                 hit.setdefault((g, n), set()).add(i)
         r = rooms.get((n, dark)) or rooms.setdefault((n, dark), Room(n, p, dark))
