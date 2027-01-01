@@ -169,6 +169,20 @@ def paint(n):
         at[c] = i
         free &= ~c
         bits |= d & (np.kron(c, np.ones((8, 8))) > 0)
+    # the counterweight: a board on a frame, a round weight in it, and chains all the way. The
+    # slots on both sides of the weight are for its arrows: see points in weight.asm
+    if (a == 'p').any():
+        for c, x in ((13, 2), (18, 4)):
+            k = (a[:, c] == ' ') & (at[:, c] == 0x47)
+            at[k, c] = 4
+            bits[:, c * 8:c * 8 + 8] |= (np.repeat(k, 8) & (np.arange(PH) % 4 < 3))[:, None] & (
+                np.arange(8) // 2 == x // 2)
+        y, x = np.mgrid[0:16, 0:48]
+        r = np.hypot(x - 23.5, y - 9.5)
+        side = np.minimum(x, 47 - x)
+        bits[128:144, 104:152] = ((y < 3) | (y == 15) | (side < 4) & (side != 2) |
+                                  (r < 5.6) & (r > 1.5) | (side == 23) & (y < 5))
+        at[16:18, 13:19] = 0x44
     return np.where(m, rb, bits), np.where(s, ra, at), a
 
 def show(bits, at):

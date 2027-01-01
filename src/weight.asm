@@ -15,6 +15,8 @@ lift:   ld ix,hero
         ld a,(ride)
         or a
         jp nz,.on
+        call points
+        xor a
         ld hl,lean
         ld b,(hl)
         ld (hl),a
@@ -23,21 +25,7 @@ lift:   ld ix,hero
         ret nz
         call aboard
         ret nz
-        ld a,(named)            ; which way it goes, while nothing else is said
-        or a
-        jr nz,.said
-        push bc
-        ld a,(weight)
-        and 3
-        ld b,a
-        ld hl,tlift-17
-        ld de,17
-.which: add hl,de
-        djnz .which
-        ex de,hl
-        call tell
-        pop bc
-.said:  ld a,(pad)              ; no walking
+        ld a,(pad)              ; no walking
         and 3
         ld hl,gun               ; no shooting: then she only aims
         or (hl)
@@ -97,7 +85,7 @@ lift:   ld ix,hero
         ld (ix+VY+1),a
         ld a,REST/8
         call acell
-        ld a,ROCK
+        ld a,LIFTED
         call cells
         ld a,(ix+X)
         ld (backx),a
@@ -152,6 +140,9 @@ lift:   ld ix,hero
         ld a,(deck)             ; and the colours, a row at a time
         call middle
         ld b,a
+        ld a,(deck)
+        and 7
+        call z,links
         ld a,(deck)
         ld hl,ride
         sub (hl)
@@ -233,6 +224,154 @@ lift:   ld ix,hero
 .hero:  ld a,(ix+CUR+4)
         or a
         jp nz,colour
+        ret
+
+; What its arrows say: where it goes from here, and while she stands on it, by turns, the key.
+points: ld a,(clock)
+        and 15
+        ret nz
+        call aboard
+        ld a,0
+        jr nz,$+7
+        ld a,(clock)            ; 16: the key
+        and 16
+        ld c,a
+        ld a,(weight)
+        ld b,a
+        ld de,$5800+17*32+SHAFT+1
+        ld hl,.up
+        rr b
+        call .put
+        ld e,low ($5800+17*32+SHAFT+4)
+        ld hl,.down
+        rr b
+.put:   push bc
+        ld a,c
+        jr c,.goes
+        ld hl,.none
+        xor a
+.goes:  rrca                    ; the letter comes eight bytes after
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,c                  ; the key in white
+        or a
+        ld c,$44
+        jr z,$+4
+        ld c,$47
+        push de
+        ex de,hl
+        call stamp
+        ex de,hl
+        ld de,-8                ; and where the block is copied from
+        add hl,de
+        pop de
+        push de
+        ld a,e
+        ex de,hl
+        ld hl,BG+17*256
+        ld l,a
+        sub low ($5800+17*32)
+        ld l,a
+        ld b,8
+.l:     ld a,(de)
+        ld (hl),a
+        set 7,h
+        res 6,h
+        ASSERT BG = $6000 && BUF = $A000
+        ld (hl),a
+        res 7,h
+        set 6,h
+        inc de
+        ld a,l
+        add a,32
+        ld l,a
+        djnz .l
+        ld a,c
+        pop de
+        ld hl,ABASE-$5800
+        add hl,de
+        ld (hl),a
+        pop bc
+        ret
+.up:    db $18,$3C,$7E,$FF,$18,$18,$18,$FF
+        db $3C,$42,$42,$42,$52,$4A,$3C,$FF
+.down:  db $18,$18,$18,$FF,$7E,$3C,$18,$FF
+        db $18,$24,$42,$42,$7E,$42,$42,$FF
+.none:  db 0,0,0,0,0,0,0,$FF   ; the frame goes on under them
+
+; The chains run with it: of three links one shines, and it keeps its place by the block.
+links:  ld a,(deck)
+        and 8                   ; a tooth of the wheel
+        ld hl,sfxwinch
+        call z,winch
+        push bc
+        ld a,(deck)
+        rrca
+        rrca
+        rrca
+        and 31
+        ld c,a                  ; 3 by 3 from there to row 0
+.three: sub 3
+        jr nc,.three
+        add a,3
+        ld c,a
+        ld b,22
+        ld hl,ABASE+SHAFT
+.row:   call .link
+        ld a,l
+        add a,5
+        ld l,a
+        call .link
+        ld de,27
+        add hl,de
+        dec c
+        jp p,$+5
+        ld c,2
+        djnz .row
+        pop bc
+        ret
+.link:  ld a,(hl)
+        and $3F
+        cp 4
+        ret nz
+        push hl
+        ld de,CELL-ABASE
+        add hl,de
+        ld a,(hl)
+        pop hl
+        or a
+        ret nz
+        ld a,c
+        or a
+        ld a,$04
+        jr nz,$+4
+        ld a,$44
+        ld (hl),a
+        push hl
+        ld de,$5800-ABASE
+        add hl,de
+        ld (hl),a
+        pop hl
+        ret
+winch:  ld a,(flee)             ; the sea needs none
+        and 4
+        jp z,sound
+        ret
+; Six bytes of line A, but for the block: two chains. HL goes past them.
+chains: and 3
+        cp 3
+        ld a,0
+        jp z,six
+        call six
+        push hl
+        dec hl
+        ld (hl),$0C
+        ld de,-5
+        add hl,de
+        ld (hl),$30
+        pop hl
         ret
 
 ; The sea is in row A.
@@ -353,9 +492,10 @@ board:  call take
         ld a,REST
 .wipe:  push af
         push bc
+        push af
         call lineat
-        xor a
-        call six
+        pop af
+        call chains
         pop bc
         pop af
         inc a
@@ -363,7 +503,10 @@ board:  call take
         ld a,REST/8
         call acolour
         ld a,$47
+        push hl
         call cells
+        pop hl
+        call linked
 .in:    ld ix,hero
         xor a
         ld (ix+VY),a
@@ -451,10 +594,11 @@ take:   ld a,REST
         pop af
         inc a
         djnz .line
-        ld hl,UNDER
-        ld bc,96*256
-.zero:  ld (hl),c
-        inc hl
+        ld hl,UNDER             ; but the chains
+        ld b,16
+.zero:  ld a,b
+        neg
+        call chains
         djnz .zero
         ld a,REST/8
         call acolour
@@ -469,6 +613,9 @@ take:   ld a,REST
         ld a,$47
         call six
         call six
+        ld hl,UNDERC
+        ld de,6
+        call linked.at
         ld a,REST/8
         call acell
         xor a
@@ -480,6 +627,19 @@ six:    REPT 6
         ld (hl),a
         inc hl
         ENDR
+        ret
+
+; The colour of the chains in the two rows from HL.
+linked: ld de,32
+.at:    push hl
+        call .two
+        pop hl
+        add hl,de
+.two:   ld (hl),$04
+        REPT 5
+        inc hl
+        ENDR
+        ld (hl),$04
         ret
 
 ; Line B gets back what was hidden there, line C is hidden. Beyond the room is black.

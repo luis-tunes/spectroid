@@ -23,7 +23,7 @@ HYMN    EQU $ED80               ; and in a third
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
-EVENTS  EQU $EE00               ; and in a fourth
+EVENTS  EQU $E000               ; and in a fourth
 B_EVENTS EQU 6
 PACK    EQU $5B00               ; the state as 12 bytes, and a spare one before
 TEXT    EQU PACK+16             ; and as 20 letters in fours of five
@@ -40,6 +40,7 @@ RUN     EQU 8                   ; gained a frame on the ground
 STEER   EQU 12                  ; and in the air
 STOP    EQU 16                  ; lost with no key held
 DRIFT   EQU 8
+TALL    EQU 28                  ; her height
 KNEES   EQU 21                  ; the row where the hero folds
 
 EMPTY   EQU 0                   ; cells
@@ -70,6 +71,7 @@ DUSK    EQU 7                   ; a ledge, but only in the dark
 WICK    EQU 6                   ; only an ember minds it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 SEAL    EQU 14                  ; the silk that shuts a room until its boss is done: see shut
+LIFTED  EQU 15                  ; the counterweight: rock, but with a picture of its own
 FALSE   EQU 13                  ; looks like rock, and is until she is out of Pendulum
 
 SIGIL   EQU 55                  ; a thing: a boss is behind a door here, and it says so at the colours xy
@@ -157,11 +159,17 @@ title:  halt                    ; the loading picture waits for a key
         ld (seed),hl
 
 newgame:
-        ld hl,vars
-        ld de,vars+1
-        ld bc,varsend-vars-1
-        ld (hl),0
-        ldir
+        call forget
+        IFNDEF FLEE
+        ld a,(told)             ; a code has been here before
+        dec a
+        ld hl,prologue
+        ld a,B_EVENTS
+.story: IF STORY
+        call z,afar.to
+        ENDIF
+        call forget
+        ENDIF
         xor a
         ld (ticks),a
         ld a,5
@@ -227,13 +235,30 @@ main:   ld hl,ticks             ; one game frame per interrupt, or late
         call afar
         jr main
 
-; Leave the game for the title, as it was when the tape stopped.
-quit:   ld sp,$C000
+forget: ld hl,vars
+        ld de,vars+1
+        ld bc,varsend-vars-1
+        ld (hl),0
+        ldir
+        ret
+
+; The picture of the title, to DE.
+picture:
         ld a,B_PICTURE
         call setbank
         ld hl,PICTURE
+        jp dzx0_standard
+
+; Call HL, which may change the bank, for who lives with events.asm.
+abroad:  call .to
+        ld a,B_EVENTS
+        jp setbank
+.to:    jp (hl)
+
+; Leave the game for the title, as it was when the tape stopped.
+quit:   ld sp,$C000
         ld de,$4000
-        call dzx0_standard
+        call picture
         xor a
         ld (told),a
         jp hush
@@ -388,6 +413,7 @@ swiftend:
         PAGE B_EVENTS
         ORG EVENTS
         INCLUDE "events.asm"
+        INCLUDE "prologue.asm"
 eventsend:
         ASSERT eventsend <= $FFFF
 

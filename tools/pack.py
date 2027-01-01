@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2700, 4: 0x2900, 3: 0x2D80, 6: 0x2E00}.get(b, 16384)
+full = lambda b: {7: 0x2700, 4: 0x2900, 3: 0x2D80, 6: 0x2000}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -162,7 +162,7 @@ rays.close()
 f.write('sprites:\n')
 [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b, a, h, w in tab]
 cells = {
-    ' ': 0, '#': 1, '=': 2, 'R': 3, 'B': 4, '^': 5, '~': 6, 'p': 1, 'L': 8, 'H': 9, 'X': 10,
+    ' ': 0, '#': 1, '=': 2, 'R': 3, 'B': 4, '^': 5, '~': 6, 'p': 15, 'L': 8, 'H': 9, 'X': 10,
     'Z': 11, 'N': 12, 'z': 7, '%': 13, '&': 13, 'S': 15
 }
 kinds = {c: i + 1
@@ -293,6 +293,7 @@ for _, n, i in jobs:
 bank, at = put(zx0(title.scr), (1, 3, 7, 6, 4, 0))
 f.write(f'PICTURE EQU {at}\nB_PICTURE EQU {bank}\n')
 # the story in words: see leaf in room.asm
+low.write(f'STORY EQU {int(bool(world.pages))}\n')
 book = b''
 for r, t in world.pages.items():
     l = t.split('\n')

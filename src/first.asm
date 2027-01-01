@@ -181,8 +181,6 @@ first:  ld hl,sight
         jr z,.same
         ld a,255
         ld (stair),a
-        ld hl,tlure
-        call choir.says
 .same:  ld a,1
 .acts:  ld e,a                  ; by what is left
         ld d,0

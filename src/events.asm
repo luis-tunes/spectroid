@@ -1186,11 +1186,13 @@ chance: push hl
         pop hl
         ret
 
-; Something is found. All is dark but her and what she holds up; then the light goes out
-; from her in rings, and the room has its colours again. Nothing moves meanwhile.
+; Something is found: see FEASTS in NOTES.md. Silence, and all is dark but her and what rises out of
+; her hands; the great chord, and its name; the key, and what it does, twice; and the light
+; goes back over the room from where she stands. Nothing moves meanwhile.
 party:  ld a,(mend)
         or a
         jp nz,heal
+        call hidden
         ld a,(clock)
         rra
         jr c,.ring
@@ -1199,39 +1201,116 @@ party:  ld a,(mend)
         inc (hl)
         or a
         jr z,.dark
-        cp 24                   ; the great chord
-        jr z,.burst
+        cp 12
+        jr z,.chord
         cp 36
         jr z,.burst
         cp 47
-        call z,.light
-.count: ld hl,fest
-        dec (hl)
-        jr z,.over
+        jr z,.name
+        cp 108
+        jp z,.clear
+        cp 119
+        jp z,.light
+        cp 132
+        jp z,.over
+        cp 50
+        jp nc,.key
+        cp 13
+        jr c,.ring
+        rra                     ; it rises
+        jr c,.ring
+        ld hl,lifted
+        ld a,(hl)
+        cp 18
+        jp nc,.ring
+        add a,2
+        ld (hl),a
+.hold:  call held
 .ring:  ld a,(bangs)
         or a
         jp nz,bang.on
         ret
-.burst: ld a,1
-        ld (bangs),a
-        jr .count
-.dark:  call here1
+.chord: call answer
         ld a,S_AIMU
         ld (hero+SPR),a
-        call status
-        ld hl,$5800
-        ld de,$5801
-        ld bc,703
-        ld (hl),1
-        ldir
-        jr .count
-.light: ld hl,ABASE
-        ld de,$5800
-        ld bc,704
-        ldir
-        ret
-.over:  call .light
-        ld ix,item              ; it is hers
+        jp .ring
+.clear: xor a                   ; the words go, and the light comes
+        ld (veil),a
+        ld a,(textrow)
+        ld l,a
+        add a,a
+        add a,a
+        add a,a
+        ld c,a
+        ld b,6*8
+.back:  push bc
+        ld a,c
+        call lineof
+        pop bc
+        inc c
+        djnz .back
+        ld a,l
+        call ring.row
+        ld a,h
+        add a,$58-high ABASE
+        ld h,a
+        ld b,6*32
+.wipe:  ld (hl),0
+        inc hl
+        djnz .wipe
+        call standing
+.burst: ld a,1
+        ld (bangs),a
+        jp .ring
+.dark:  call begins
+        ld a,(item+ALIVE)       ; what she has more than one of is short
+        cp 5
+        jr nz,.hold
+        ld a,12
+        ld (paces),a
+        jr .hold
+.name:  call gift
+        ld de,5
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ex de,hl
+        call large
+        jp .ring
+.light: call paintall
+        jp .ring
+.key:   cp 104
+        jp nc,.ring
+        sub 50
+        call gift
+        ld e,a
+        inc hl
+        ld a,(hl)               ; no key: no need to wait for one
+        or a
+        ld a,e
+        jr nz,.does
+        ld hl,paces
+        ld a,(hl)
+        cp 80
+        jp nc,.ring
+        ld (hl),80
+        jp .ring
+.does:  ld b,0                  ; six of these for each of four, twice
+.six:   sub 6
+        jr c,.part
+        inc b
+        jr .six
+.part:  cp -6
+        jp nz,.ring
+        ld a,b
+        cp 8
+        jp nc,.ring
+        and 3
+        ld b,a
+        call gesture
+        jp .ring
+.over:  ld ix,item              ; it is hers
         ld a,(ix+ALIVE)
         or a
         ld a,(ix+LIFE)
@@ -1241,6 +1320,369 @@ party:  ld a,(mend)
         ld a,1                  ; and the tune of the zone
         ld (fanfare),a
         jp heal.end
+
+; Line A of BUF to the screen. Keeps HL.
+lineof: push hl
+        ld l,a
+        ld h,0
+        REPT 5
+        add hl,hl
+        ENDR
+        ld de,BUF
+        add hl,de
+        ld a,c
+        push hl
+        call scraddr
+        ex de,hl
+        pop hl
+        call copy32
+        pop hl
+        ret
+
+; HL = what is said of the thing she holds: see gifts. Keeps A.
+gift:   push af
+        push bc
+        ld a,(item+ALIVE)
+        ld b,a
+        ld hl,gifts-GIFT
+        ld de,GIFT
+.find:  add hl,de
+        ld a,(hl)
+        inc a
+        jr z,.got               ; no item: the shot
+        dec a
+        cp b
+        jr nz,.find
+.got:   pop bc
+        pop af
+        ret
+
+; All is dark, and she alone in it.
+begins: call status
+        ld a,S_IDLE
+        ld (hero+SPR),a
+        ld hl,T_HUSH
+        ld a,B_HUSH
+        call play
+.heal:  xor a
+        ld (lifted),a
+        ld (bangs),a
+        inc a
+        ld (veil),a
+        call here1
+        ld a,(hero+X)
+        ld (basex),a
+        ld a,(hero+Y)
+        ld (basey),a
+        ld hl,shot0+ALIVE       ; what flew is gone, and nobody is seen
+        ld de,OBJ
+        ld b,3
+.shot:  ld (hl),0
+        add hl,de
+        djnz .shot
+        ld hl,foe0+INK
+        ld b,7
+.foe:   ld (hl),0
+        add hl,de
+        djnz .foe
+        ld hl,$5800
+        ld de,$5801
+        ld bc,703
+        ld (hl),0
+        ldir
+        ret
+
+; She is where she was, and as she was.
+standing:
+        ld bc,0
+        ld e,S_IDLE
+; C right and B down of there, as picture E.
+stance:   ld a,(basex)
+        add a,c
+        ld (hero+X),a
+        ld a,(basey)
+        add a,b
+        ld (hero+Y),a
+        ld a,e
+        ld (hero+SPR),a
+; The thing is over her head, as far as it has risen.
+held:   ld a,(hero+X)
+        add a,4                 ; it is drawn on whole cells only
+        and $F8
+        ld (item+X),a
+        ld a,(hero+Y)
+        ld hl,lifted
+        sub (hl)
+        jr nc,$+3
+        xor a
+        ld (item+Y),a
+        ld a,$46
+        ld (item+INK),a
+        ret
+
+; Where a sprite was the room has its colours back: not yet.
+hidden:  ld a,(veil)
+        or a
+        ret z
+        ld a,(by)
+        sub 6
+        jr nc,$+3
+        xor a
+        ld b,11
+.row:   cp 22
+        ret nc
+        push af
+        push bc
+        call ring.row
+        ld a,(bx)
+        sub 4
+        jr nc,$+3
+        xor a
+        or l
+        ld l,a
+        ld b,9
+.cell:  ld c,(hl)
+        ld a,c
+        cp $47
+        jr z,.next
+        push hl
+        ld a,h
+        sub high ABASE-$58
+        ld h,a
+        ld a,(hl)
+        cp c
+        jr nz,$+4
+        ld (hl),0
+        pop hl
+.next:  inc l
+        ld a,l
+        and 31
+        jr z,.edge
+        djnz .cell
+.edge:  pop bc
+        pop af
+        inc a
+        djnz .row
+        ret
+
+; Part B of the gesture of the thing: what she does, and which of its keys are down.
+gesture:
+        call gift
+        inc hl
+        ld c,(hl)               ; the keys
+        inc hl
+        push hl
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld a,b
+        add a,a
+        add a,a
+        ld e,a
+        ld d,0
+        add hl,de
+        ld a,c
+        ld e,(hl)               ; picture, right, down, keys down
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        ld d,(hl)
+        push af
+        push de
+        call stance
+        pop de
+        pop af
+        ld hl,hero+INK
+        ld (hl),$47
+        bit 7,d
+        jr z,$+4
+        ld (hl),$41
+        pop hl
+        ld b,(hl)               ; the column of the first
+        ld c,a
+        ld a,d
+        and 1
+        ld a,c
+        call .cap
+        ld a,(hl)
+        add a,4
+        ld b,a
+        bit 7,c                 ; the other, if there is one
+        ret z
+        ld a,d
+        and 2
+        ld a,"M"+128
+; The key A in column B, held down if the zero flag is clear. SPACE is long.
+.cap:   push bc
+        push de
+        push hl
+        ld e,b
+        ld c,$78
+        jr z,$+4
+        ld c,$70
+        and 127
+        ld b,3
+        ld hl,.text
+        ld (.text+1),a
+        cp "_"
+        jr nz,$+7
+        ld b,7
+        ld hl,.space
+        ld a,(textrow)
+        add a,3
+        ld d,a
+        push de
+        push bc
+        call .void
+        inc d
+        call leaf.put
+        pop bc
+        pop de
+        inc d
+        inc d
+        call .void
+        pop hl
+        pop de
+        pop bc
+        ret
+.void:  push hl
+        push de
+        push bc
+        ld hl,.blank
+        call leaf.put
+        pop bc
+        pop de
+        pop hl
+        ret
+.text:  db "   "
+.space: db " SPACE "
+.blank: db "       "
+
+; Letters of two by two cells: the rows are off those she is in. HL = column, how many, letters.
+large:  ld a,(basey)
+        cp 96
+        ld a,1
+        jr nc,$+4
+        ld a,16
+        ld (textrow),a
+        ld d,a
+        ld e,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+.at:    push bc
+        ld a,(hl)
+        inc hl
+        push hl
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld bc,$3C00
+        add hl,bc
+        push de
+        call .half
+        pop de
+        push de
+        inc d
+        call .half
+        pop de
+        inc e
+        inc e
+        pop hl
+        pop bc
+        djnz .at
+        ret
+; Four lines of the letter HL, in the two cells of row D, column E.
+.half:  ld a,d
+        and $18
+        or $40
+        ld b,a
+        ld a,d
+        rrca
+        rrca
+        rrca
+        ld c,a
+        and $E0
+        or e
+        ld e,a
+        ld a,c
+        and 3
+        or $58
+        ld d,a
+        ld a,$47
+        ld (de),a
+        inc e
+        ld (de),a
+        dec e
+        ld d,b
+        ld b,4
+.line:  push bc
+        ld a,(hl)
+        inc hl
+        ld c,a
+        srl a
+        or c                    ; heavier
+        push hl
+        ld c,a
+        ld b,8
+.wide:  rl c                    ; every bit twice
+        push af
+        adc hl,hl
+        pop af
+        adc hl,hl
+        djnz .wide
+        ld a,h
+        ld (de),a
+        inc d
+        ld (de),a
+        inc e
+        ld a,l
+        ld (de),a
+        dec d
+        ld (de),a
+        dec e
+        inc d
+        inc d
+        pop hl
+        pop bc
+        djnz .line
+        ret
+
+; What can be found: its kind, its key, where that is drawn, what she does, its name.
+; 128 on a key: it is held, and M pressed.
+GIFT    EQU 7
+gifts:  db 3,"_",12
+        dw .ember,.nember
+        db 4,"A"+128,12
+        dw .gleam,.ngleam
+        db SAIL,"M",14
+        dw .sail,.nsail
+        db SNUFF,"F",14
+        dw .snuff,.nsnuff
+        db 5,0,0
+        dw 0,.nvial
+        db 255,"_",12
+        dw .shot,.nshot
+.nember: db 11,5,"EMBER"
+.ngleam: db 11,5,"GLEAM"
+.nsail: db 12,4,"SAIL"
+.nsnuff: db 11,5,"SNUFF"
+.nvial: db 7,9,"MORE LIFE"
+.nshot: db 11,5,"FLAME"
+.nkept: db 6,10,"LIGHT KEPT"
+; picture, right, down, 1 or 2 for the key that is down, 128 for a lamp that is out
+.ember: db S_IDLE,0,0,1, S_IDLE2,0,0,1, S_SHOT,0,0,0, S_IDLE,0,0,0
+.gleam: db S_IDLE,0,0,1, S_DASH,8,0,3, S_DASH,16,0,3, S_IDLE,0,0,0
+.sail:  db S_JUMP,0,-12,1, S_SAIL,0,-22,1, S_SAIL,0,-12,1, S_IDLE,0,0,0
+.snuff: db S_IDLE,0,0,129, S_IDLE,0,0,128, S_IDLE,0,0,1, S_IDLE,0,0,0
+.shot:  db S_SHOT,0,0,1, S_IDLE,0,0,0, S_SHOT,0,0,1, S_IDLE,0,0,0
+
 ; The rings are around her.
 here1:  ld a,(hero+X)
         add a,12
@@ -1250,7 +1692,7 @@ here1:  ld a,(hero+X)
         and 31
         ld (bx),a
         ld a,(hero+Y)
-        add a,14
+        add a,TALL/2
         rrca
         rrca
         rrca
@@ -1258,49 +1700,112 @@ here1:  ld a,(hero+X)
         ld (by),a
         ret
 
-; A lamp to come back to gives her life again, a flame at a time.
-heal:   ld hl,paces
+; A lamp to come back to, in the same way but shorter: its flame grows, and gives her life again,
+; a flame at a time.
+heal:   call hidden
+        ld a,(clock)
+        rra
+        jp c,party.ring
+        ld hl,paces
         ld a,(hl)
         inc (hl)
         or a
-        jr nz,.on
-        call here1
-        jr .shine
-.on:    cp 6
-        jp c,party.ring
-        ld (hl),1
+        jr z,.dark
+        ld de,.small
+        cp 4
+        jr z,.grow
+        cp 8
+        jr z,.burns
+        cp 20
+        jr z,.kept
+        cp 50
+        jr z,.done
+        cp 12
+        jr c,.ring
+        ld hl,lifted            ; every third pace
+        inc (hl)
+        ld a,(hl)
+        cp 3
+        jr c,.ring
+        ld (hl),0
         ld hl,(hp)              ; and maxhp
         ld a,l
         cp h
         jr nc,.full
         inc a
         ld (hp),a
-        call lives
+        call status
         ld hl,sfxfill
         call sound
-        jp party.ring
+.ring:  jp party.ring
 .full:  ld hl,mend
         bit 1,(hl)
-        jr nz,.done
+        jr nz,.ring
         ld (hl),2
         ld hl,sfxitem
         call sound
-.shine: ld a,(bangs)
-        or a
-        jp nz,party.ring
-        inc a
-        ld (bangs),a
-        jp party.ring
-.done:  ld a,(bangs)
-        or a
-        jp nz,party.ring
+        jr .ring
+.dark:  call begins.heal
+        ld de,.spark
+.grow:  call .stamp
+        jr .ring
+.burns: ld hl,(hearth)          ; as large as the one of her life
+        ld bc,$5800-ABASE-64
+        add hl,bc
+        ld de,flare
+        call .half
+        ld bc,32
+        add hl,bc
+        call .half
+        jp party.burst
+.kept:  ld hl,gifts.nkept
+        call large
+        jr .ring
+.done:  ld a,(maxhp)
+        ld (hp),a
+        call paintall
 .end:   xor a
         ld (paces),a
         ld (bangs),a
+        ld (veil),a
         ld (mend),a
         ld (fest),a
         out ($FE),a
         ret
+; The flame DE on the lamp: only on the screen.
+.half:  push hl
+        ld (hl),$46
+        inc l
+        ld (hl),$46
+        dec l
+        call .pixels
+        call lives.half
+        pop hl
+        ret
+.stamp: ld hl,(hearth)
+        ld bc,$5800-ABASE-32
+        add hl,bc
+        ld (hl),$46
+        call .pixels
+        ld b,8
+.line:  ld a,(de)
+        ld (hl),a
+        inc de
+        inc h
+        djnz .line
+        ret
+; From the colour of a cell to its pixels.
+.pixels:
+        ld a,h
+        and 3
+        add a,a
+        add a,a
+        add a,a
+        or $40
+        ld h,a
+        ret
+.spark: db 0,0,0,0,0,$10,$18,0
+.small: db 0,0,$08,$18,$18,$3C,$18,0
 
 ; Now here, now there, a ring of light. Sooner and sooner. It hurts nobody.
 bang:  ld a,(bangs)
@@ -1423,12 +1928,15 @@ ring:   push af
         ld a,(hl)
         cp b
         jr z,.ours
-        dec a                   ; the dark of party
+        or a                    ; the dark of party
         jr z,.ours
-        inc a
         and $38                 ; light from before
         jr z,.no
-.ours:  ld a,c
+.ours:  ld a,(veil)             ; it leaves the dark behind it
+        or a
+        jr z,$+4
+        ld b,0
+        ld a,c
         or a
         jr nz,$+3
         ld a,b
@@ -1621,7 +2129,7 @@ decay:  ld a,(kind)
 ; flicker: some eyes must not see that.
 finale: dec a
         ld (doom),a
-        jr z,.over
+        jp z,.over
         rra
         ret c
         rra
@@ -2230,6 +2738,11 @@ lull:   db 0                    ; frames of the verse, or of the sea
 said:   db 0                    ; how much of it she has said
 brim:   db 0                    ; the row where the sea stands, 0 none
 paces:  db 0                    ; of party and heal
+veil:   db 0                    ; 1 while the room is hidden
+lifted: db 0                    ; how far over her head the thing is; of heal, paces to the next flame
+basex:  db 0                    ; where she stood
+basey:  db 0
+textrow: db 0                   ; of the large letters
 fails:  db 0                    ; twice wrong, and it is written what is asked
 spoken: db 0                    ; the word it says, 0 none
 oops:   db 0                    ; frames her mistake is still seen

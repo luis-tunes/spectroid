@@ -65,6 +65,7 @@ backy:  db 0
 fanfare: db 0
 fest:   db 0                    ; the world waits while something found is held up, or a lamp heals
 mend:   db 0                    ; 1 it heals, 2 it is done
+hearth: dw 0                    ; the colour of the lamp that does
 aim:    db 0                    ; 0 ahead, 1 up, 2 the down key: the lift, and the gleam
 named:  db 0
 known:  db 0                    ; the zone last named, and one

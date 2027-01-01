@@ -724,15 +724,12 @@ touch:  ld a,(spot)             ; none in most rooms
         cp SAVE
         jr z,.save
         call happen
-        call answer
         ld a,(where)            ; the great lamp gives her the shot
         cp GREAT
-        ld a,FEAST
-        jr nz,$+5
+        jp nz,answer
+        ld a,1
         ld (fest),a
-        ld de,tshoot            ; now she can
-        ld hl,tell
-        jp afar
+        ret
 .save:  ld a,(air)              ; stand there first
         or a
         ret nz
@@ -756,12 +753,11 @@ touch:  ld a,(spot)             ; none in most rooms
         ld b,(iy+1)
         ld c,(iy+2)
         call blaze
-        call .heal
-        ld de,tlamp
-        ld hl,tell
-        jp afar
-
-.heal:  ld a,1
+.heal:  ld b,(iy+1)
+        ld c,(iy+2)
+        call nine
+        ld (hearth),hl
+        ld a,1
         ld (fest),a
         ld (mend),a
         ret
@@ -1002,9 +998,9 @@ black:  ld hl,$5800
 
 ; Page A of the story, if there is one, on a black screen and before the room is
 ; unpacked, for it is read from BUF. A line is a row, a column, how many letters,
-; and the letters; 0 ends the page, 255 the last. It is typed, a key heard for each letter: a
-; push shows all that is left, another goes on. Not left or right, which she holds on
-; her way in. The night does not count it.
+; and the letters; 0 ends the page, 255 the last. It is typed, a key heard for each letter, and
+; cannot be hurried: at the end a push goes on. Not left or right, which she holds on
+; her way in. The night does not count it. The very first is no page: see prologue.asm.
 leaf:   ld c,a
         ld a,(bank)
         push af
@@ -1038,7 +1034,6 @@ leaf:   ld c,a
         ld hl,T_STORY
         call play
         pop hl
-        ld ixl,0                ; not 0 once she has pushed
 .line:  ld d,(hl)
         inc hl
         ld e,(hl)
@@ -1046,23 +1041,22 @@ leaf:   ld c,a
         ld b,(hl)
         inc hl
 .type:  push bc
-        ld a,ixl
-        cp 1
         ld a,(hl)
-        jr nc,.now
         cp " "
         push hl
         ld hl,sfxkey
         call nz,sound
         pop hl
-        ld b,4
+.letter EQU $+1
+        ld b,5
         call .hold
-.now:   ld bc,1<<8|$45
+        ld bc,1<<8|$45
         call .put
         inc e
         pop bc
         djnz .type
-        ld b,16
+.pause  EQU $+1
+        ld b,50
         call .hold
         ld a,(hl)
         or a
@@ -1077,12 +1071,8 @@ leaf:   ld c,a
         ld (ticks),a
 .done:  pop af
         jp setbank
-; B frames, or until she pushes.
-.hold:  ld a,ixl
-        or a
-        ret nz
-        call .ask
-        ld ixl,a
+; B frames.
+.hold:  halt
         djnz .hold
         ret
 ; A frame. Zero flag clear if she pushed.

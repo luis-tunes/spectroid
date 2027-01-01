@@ -409,10 +409,6 @@ falena: ld ix,foe0
         jr z,.sips
         ld a,2
         ld (sip),a
-        ld a,(bosshp)
-        or a
-        ld de,tsips
-        call z,tell
         ld a,(bosshp)           ; less time each time
         add a,a
         neg
@@ -616,12 +612,6 @@ falena: ld ix,foe0
         ld (foe1+Y),a
         ld a,$46
         ld (foe1+INK),a
-        push de
-        ld a,(bosshp)
-        or a
-        ld de,tlure
-        call z,tell
-        pop de
         ld hl,sfxburn
         call sound
         ld a,$46
@@ -632,12 +622,6 @@ falena: ld ix,foe0
         ld a,24
         ld (glint),a
         ld (wisp),de
-        push de
-        ld de,twisp
-        ld a,(burn+1)
-        or a
-        call z,tell
-        pop de
         ld hl,sfxlight
         call sound
         ld a,$47

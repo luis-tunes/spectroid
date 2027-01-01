@@ -70,7 +70,7 @@ class Port(PagingTracer):
             if s.outfffd == 13: s.env = v
 
 class Game:
-    def __init__(s, load=True):
+    def __init__(s, load=True, story=False):
         if load:
             subprocess.run([
                 'tap2sna.py', '-c', 'machine=128', '--start',
@@ -83,6 +83,11 @@ class Game:
         s.z.set_tracer(s.p)
         s.m = s.z.memory
         s.r = s.z.registers
+        if not story:  # no prologue, and the pages are typed at once
+            if 'prologue' in sym:
+                for i in range(3):
+                    s.m[sym['newgame.story'] + i] = 0
+            s.m[sym['leaf.letter']] = s.m[sym['leaf.pause']] = 1
 
     def to(s, n):
         s.z.run(stop=sym[n], interrupts=True)

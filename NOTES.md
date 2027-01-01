@@ -153,10 +153,8 @@ that a key does, not a key more.
 - A pad on The Spectrum gives one key a button. README.md says which. As a joystick, with
   nothing set: up jumps, down gleams, fire is SPACE, and while it is held up aims. On the
   counterweight up and down are its own.
-- What cannot be guessed is said, with its key: a power when it is found, the
-  counterweight for as long as she stands on it, and in some rooms the thing to do, after
-  the name and only until it is done. Where to go is not said. On the way out after
-  Falena nothing is.
+- A key is shown in two places: with a power when it is found, and on the counterweight
+  while she stands on it. No room says what to do but the last: see THE STORY IN WORDS.
 - The pause says what the 20 letters are for, and the keys. At its top right, where Vesper
   has no room, it counts the vials and the keepers found, of five each. The marks are
   listed by pack.py, in map.inc, so a code brings the count back too.
@@ -358,9 +356,13 @@ and this text, in the same commit.
   skills there has a column, a length and the letters of each power.
 - Row 23: cls draws it once, sparks from column 24, and status only gives them colour.
   Life is columns 1 to 8 of rows 22 and 23: lives draws it when hp or maxhp change.
-- Counterweight: p in world.py, 6 by 2 cells at column 13, row 16, over a hole,
+- Counterweight: a lift, and it looks like one: bright green, which nothing else is, a board
+  and a round weight in a frame, chains from top to bottom that run with it, and arrows
+  only for the ways it goes, each by turns with its key. paint.py draws it, points and
+  links in weight.asm move it. Its cells are LIFTED, not ROCK, or the stone would cover it.
+  p in world.py, 6 by 2 cells at column 13, row 16, over a hole,
   in two rooms one above the other. ride in world.py finds which way it goes.
-  Standing on it, S held for ten frames rides down and W up, not while she
+  Standing on it, A held for ten frames rides down and Q up, not while she
   walks or shoots, 2 pixels a frame, through to the other
   room. It never moves alone and always waits at row 16. In memory it is kind 18
   with 1 for up and 2 for down in x, and in y the room it goes to if that is not next
@@ -405,7 +407,7 @@ MEMORY
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
 - choir.asm runs from the end of bank 3, ED80 up, in the same way, and first.asm after it.
-- events.asm runs from the end of bank 6, EE00 up, its variables too. Go there with
+- events.asm runs from the end of bank 6, E000 up, and prologue.asm after it, their variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages
   the tune's bank and puts back what is in (bank).
@@ -638,8 +640,8 @@ and in THE LANTERN she puts out the only light left. No danger, no clock.
   to row 5 under WEIGHT HOUSE, to its floor there, and dry above. Whoever is in it has blue
   paper: tide, in screen.asm. Nothing that bites is in any room from then on, nor bosses.
 - Signs show the way back to the counterweight, and from WEIGHT HOUSE to THE LANTERN. The
-  last row says it too. hints in world.py may have several lines, and None for the mark
-  that ends them: 63, which nothing may set.
+  hints in world.py may have several lines, and None for the mark that ends them: 63,
+  which nothing may set.
 - It was too plain then: he was told everything. Now only the notes and the light ask, and
   what she says is written. What is asked is written after two mistakes.
 - The sounds are tunes of one word: utter in events.asm.
@@ -657,11 +659,17 @@ and in THE LANTERN she puts out the only light left. No danger, no clock.
 
 FEASTS
 
-- Something found stops the world: party, in events.asm, run by think while fest is not 0.
-  All goes dull but her and what she holds up; at the great chord the light goes out from
-  her in rings and brings the colours back. FEAST is half the frames of the tune, SIP the
-  shorter one of a vial.
-- A lamp to come back to stops it too: a ring, a flame of life every six frames, a ring.
+- Something found stops the world for 264 frames: party, in events.asm, run by think while
+  fest is not 0. Half a second of silence and black, but for her and what rises out of her
+  hands; at the great chord a ring, and its name in letters of two by two cells; then its
+  key, drawn as a key, goes down while she shows what it does, twice; and a ring gives the
+  room its light back. gifts in events.asm has a line for each: kind, key, column, gesture,
+  name. A vial has no key, and is shorter.
+- The screen alone is black: BG, BUF and ABASE keep the room, and hidden puts out what a
+  sprite uncovers. Who else is in the room has no ink meanwhile.
+- A lamp to come back to speaks the same language in 100 frames: its flame grows in three
+  pictures, LIGHT KEPT, and her life fills a flame at a time. Once a visit, and only if
+  there is something to fill or to keep.
 - The morning tells the night and its medal: gold under 10 minutes, silver under 20,
   bronze under 30. The clock is not in a code, so who came by one has no time and no medal.
 
@@ -855,25 +863,30 @@ THE STORY IN WORDS
 
 The first person who finished the game did not know what it was about. The walls
 and the scenery were not enough, so it is told as well. Eight pages felt like loose
-bits of text, so now there are five.
+bits of text, and the first of them is now a scene that moves.
 
-- pages in world.py: one the first time she comes to a room, and one after the last
-  light, before the morning. The first is THE CLIFF, so it is the beginning too.
-  Who comes back by a code has seen her rooms, and is not told again.
-- THE CLIFF, who she is and why she goes in. THE NEST, the Sleeper and the oil. THE
-  BOTTOM, what Falena did with the light, and the First. THE HEART, what the signal
-  asks. The end, what putting it out did.
-- Black screen, cyan letters, typed: one every four frames, each with a key heard but
-  for the spaces, and a tune of their own under them, T_STORY. The tune of the room
-  comes back after.
-- A push shows the rest of the page, another goes on. Left and right do not count, for
-  she holds them as she comes in. The night does not count it, and the room is unpacked
-  only after.
+- The beginning, prologue.asm: 2304 frames, 46 seconds, that no key cuts short, for he
+  wants it read. Vesper under the ground, whose lamp says the signal and goes out; three
+  keepers that turn to salt; the dark, and a light in it; she walks to where the ground
+  ends, and the name of the game. times says what comes at which frame, counted from the
+  tune, T_OPENING: a late frame moves nothing.
+- It costs no picture: the tower is that of the title. The sprites are the game's, with BG
+  and BUF to themselves. A new night has it each time; a code goes straight in, and so does
+  the escape alone. The night does not count it.
+- pages in world.py: one the first time she comes to a room, and one after the last light.
+  THE NEST, the Sleeper and the oil. THE BOTTOM, what Falena did with the light, and the
+  First. THE HEART, what the signal asks. The end, what putting it out did.
+- Black screen, cyan letters, one every five frames, each with a key heard but for the
+  spaces, a second at the end of a line, and a tune under them, T_STORY. They cannot be
+  hurried either; at the end a push goes on. Left and right do not count, for she holds
+  them as she comes in.
 - No mark is spent: a room that was seen is a mark already. The text is one packed
-  piece, read from BUF: leaf in room.asm. The tests turn the pages by themselves.
-- A page says what happened and why. What to do is said by hints, in the room, and each
-  key once, in the first room that wants it: what she finds says its own key, and the
-  pause has them all. In the last rooms no key is said.
+  piece, read from BUF: leaf in room.asm. The tests skip the beginning, and make the
+  pages fast, by writing over newgame.story, leaf.letter and leaf.pause.
+- A page says what happened and why. No room says what to do: a game should be understood
+  by playing it. The keys are in the map and with what she finds, and the lift shows its
+  own. Two lines are left: the way out after Falena, and ONLY YOURS BURNS in THE LANTERN,
+  for there is nothing to see there that says it.
 
 STONE
 

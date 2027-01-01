@@ -148,21 +148,22 @@ def walls(w):
     print(seen, 'drawings in the dark, and an eye that opens;', w.late, 'late frames of', w.n)
 
 def pages(w):
-    """The story in words: a page the first time in a room, and never again. It waits for the reader, and not for who
-    only holds a key; the night does not count it."""
+    """The story in words: a page the first time in a room, and never again. It is typed, cannot be hurried, and then
+    waits for a push; the night does not count it."""
     g = w.g
     w.f('')
     row = lambda y: [g.m[0x5800 + y * 32 + i] for i in range(32)]
-    for name in filter(None, world.pages):
-        n = world.names.index(name)
+
+    def enter(n):
         g.put('marks', 0, n >> 3)
         g.put('where', n)
         a = g.r[12] - 2
         g.m[a], g.m[a + 1] = sym['main'] & 255, sym['main'] >> 8
         g.r[12], g.r[24] = a, sym['enter']
-        t = g.r[25]
+
+    for name in filter(None, world.pages):
+        enter(world.names.index(name))
         g.to('leaf.key')
-        assert (g.r[25] - t) / 70908 < 25, 'a push does not show the rest'
         assert 5 in row(20) and any(69 in row(y) for y in range(20)), ('no words', name)
         assert not any(g.m[0x5800 + i] not in (0, 5, 69) for i in range(704)), 'something else is seen'
         g.to('main')
@@ -170,21 +171,83 @@ def pages(w):
         w.f('')
         g.call('enter')  # a second time: no page, or it would take a second at least
         assert g.b('ticks') < 30, ('told twice', name)
-    # nobody pushes: a letter every four frames
-    g.p.away = True
-    g.put('marks', 0)
-    g.r[12] -= 2
-    g.m[g.r[12]], g.m[g.r[12] + 1] = sym['main'] & 255, sym['main'] >> 8
-    g.put('where', 0)
-    g.r[24] = sym['enter']
+    # as it is for who plays: a letter every five frames, whatever is pushed
+    g.m[sym['leaf.letter']], g.m[sym['leaf.pause']] = 5, 50
+    enter(world.names.index('THE HEART'))
     t = g.r[25]
     g.to('leaf.key')
-    n = len(world.pages['THE CLIFF'].replace('\n', ''))
-    assert 4 * n < (g.r[25] - t) / 70908 < 4 * n + 130, 'typed too fast or too slow'
+    l = world.pages['THE HEART'].replace('\n\n', '\n').split('\n')
+    n = 5 * sum(map(len, l)) + 50 * len(l)
+    assert n < (g.r[25] - t) / 70908 < n + 30, 'typed too fast or too slow'
     assert g.b('playing') + 256 * g.b('playing', 1) == sym['T_STORY'], 'no tune under it'
-    g.p.away = False
     g.to('main')
     print(len(world.pages), 'pages, each told once')
+
+def prologue(w):
+    """How it begins: 46 seconds by the tune, that no key cuts short, and then the night begins at nothing."""
+    g = Game(False, story=True)
+    for _ in range(8):
+        g.to('title')
+    g.keys('_')
+    g.to('prologue.frame')
+    a = g.r[25]
+    now = lambda: g.b('now') + 256 * g.b('now', 1)
+    ink = lambda y, x=0, n=32: {g.m[0x5800 + y * 32 + i] for i in range(x, x + n)}
+    hero = lambda: (g.b('hero'), g.b('hero', 3), g.b('hero', 5))
+    seen = {}
+    last = 0
+    while now() < 2300:
+        g.to('prologue.frame')
+        assert now() - last < 20, ('it stops', last, now())
+        last = now()
+        seen[last // 10] = (ink(1), ink(9, 12, 8), ink(18), [g.b(f'foe{i}', 11) for i in range(3)], hero())
+    g.to('main')
+    assert 2300 < (g.r[25] - a) / 70908 < 2360
+    assert 0x45 in seen[30][0] and 0x41 in seen[30][1] and seen[60][1] <= {0, 1, 0x47}, 'the tower'
+    assert seen[85][3] == [0x46] * 3 and seen[92][3] == [0x46, 5, 0x46] and seen[110][3] == [5] * 3, 'salt'
+    assert not seen[120][4][0] and seen[130][4][0] and 0x45 in seen[145][2], 'who carries the light'
+    assert seen[178][4][1] > 130 and not seen[190][4][0], 'she does not go down'
+    assert {0x47, 0x45} & seen[200][0], 'no name'
+    assert hero() == (1, 48, 116) and g.b('where') == 0 and g.b('jiffy') < 50 and not any(g.b('digits', i) for i in range(6))
+    print('it begins as it should')
+
+def chains(w):
+    """The counterweight looks like a lift: chains up and down, an arrow for each way it goes, and the key by turns while she
+    stands on it. The chains run with it, and it leaves them as they were."""
+    g = w.g
+    L, C, F = 'SHOT', 'M_CHOIR', 'M_FALENA2'
+    bits = lambda c, y=136: [g.m[sym['BG'] + (y + i) * 32 + c] for i in range(8)]
+    for name, up, down, *marks in (('WEIGHT HOUSE', 0, 1, L, 'WEIGHT LANDING'), ('WEIGHT LANDING', 1, 0, L),
+                                   ('WEIGHT LANDING', 1, 1, L, C, F, 'THE BOTTOM'), ('THE BOTTOM', 1, 0, L, C, F)):
+        for i in range(8):
+            g.put('marks', 0, i)
+        for m in marks:
+            v = room(m) if m in world.names else sym[m]
+            g.put('marks', g.b('marks', v >> 3) | 1 << (v & 7), v >> 3)
+        g.visit(room(name), 124, 100)
+        for _ in range(60): w.f('')
+        for c, on in ((14, up), (17, down)):
+            got = set()
+            none = (*(0,) * 7, 255)
+            for _ in range(40):
+                w.f('')
+                got.add(tuple(bits(c)))
+            assert len(got) == 2 and none not in got if on else got == {none}, (name, c, got)
+    col = lambda c: [g.m[sym['ABASE'] + y * 32 + c] for y in range(22)]
+    g.visit(room('WEIGHT HOUSE'), 124, 100)
+    for _ in range(40): w.f('')
+    pix = [g.m[sym['BG'] + y * 32 + 13] for y in range(176)]
+    runs = set()
+    for _ in range(40):
+        w.f('D')
+        runs.add(tuple(col(13)))
+        if g.b('where') != room('WEIGHT HOUSE'): break
+    assert len(runs) > 3, 'the chains hang still'
+    for _ in range(200): w.f('')
+    assert g.b('where') == room('WEIGHT LANDING') and not g.b('ride')
+    below = [g.m[sym['BG'] + y * 32 + 13] for y in range(150, 176)]
+    assert below == pix[150:] and 0x30 in below, 'the chain is broken'
+    print('the lift looks like one')
 
 def keepers(w):
     """Her touch lights a keeper, and it burns ever after. The one at the cliff is not there before the snuff."""
@@ -335,9 +398,9 @@ def feasts(w):
     while g.b('fest'):
         w.f('O')
         n += 1
-        assert g.pos == at and n < 200
+        assert n < 300
     w.f('')
-    assert 90 < n and not g.b('item') and g.b('maxhp') == 6
+    assert 150 < n and g.pos == at and not g.b('item') and g.b('maxhp') == 6
     base = [g.m[sym['ABASE'] + i] for i in range(704)]
     assert sum(g.m[0x5800 + i] != b for i, b in enumerate(base)) < 60, 'the dark stays'
     w.god = False
@@ -707,10 +770,15 @@ def marks(w):
 def rides(w):
     """The counterweight takes her down and back, and leaves both rooms as they were."""
     g = w.g
-    room = lambda: [
-        bytes(g.m[sym[a] + i] for i in range(n))
-        for a, n in (('BG', 5632), ('ABASE', 704), ('CELL', 704))
-    ]
+
+    def room():
+        b, a, c = (bytearray(g.m[sym[a] + i] for i in range(n)) for a, n in (('BG', 5632), ('ABASE', 704), ('CELL', 704)))
+        for x in (14, 17):  # the arrows take turns with the keys, and the chains run: see chains
+            a[17 * 32 + x] = 0
+            b[136 * 32 + x:144 * 32 + x:32] = bytes(8)
+        for x in (13, 18):
+            a[x::32] = bytes(v & 63 for v in a[x::32])
+        return b, a, c
 
     def ride(key, to):
         [w.f(key) for _ in range(6)]
@@ -747,9 +815,11 @@ def rides(w):
             w.f('')
             top = room()
             ride('D', m)
-            assert room() == low
+            now = room()
+            assert now == low, [(k, i, a[i], b[i]) for k, (a, b) in enumerate(zip(now, low)) for i in range(len(a)) if a[i] != b[i]][:9]
             ride('W', n)
-            assert room() == top
+            now = room()
+            assert now == top, [(k, i, a[i], b[i]) for k, (a, b) in enumerate(zip(now, top)) for i in range(len(a)) if a[i] != b[i]][:9]
             print('the counterweight goes down and up', n)
 
 def lamps(w):
@@ -794,14 +864,14 @@ def lamps(w):
     assert g.b('marks', 6) & 8 and g.m[cell] == 0 and lit(x + 48, y), 'a shot does not light it'
     x = g.b('hero', 3) & 0xF8
     put(9, x, y)
-    [w.f('') for _ in range(90)]
+    [w.f('') for _ in range(130)]
     assert g.b('camp') == g.b('where') + 1 and lit(x, y), 'the lamp does not save'
     old, w.god = w.god, False
     g.put('hp', 1)
     [w.f('') for _ in range(9)]
     assert g.b('hp') == 1, 'a lamp mends more than once a visit'
     g.call('things')
-    [w.f('') for _ in range(60)]
+    [w.f('') for _ in range(130)]
     assert g.b('hp') == g.b('maxhp'), 'a lamp does not mend who comes back'
     w.god = old
     here = g.b('where')
@@ -821,7 +891,7 @@ def lamps(w):
     old = [g.m[sym['ABASE'] + i] for i in range(704)]
     g.m[sym['hero'] + 3] = X * 8 - 8
     g.m[sym['hero'] + 5] = Y * 8 - 8
-    [w.f('') for _ in range(310)]
+    [w.f('') for _ in range(420)]
     for i in range(704):
         by = abs(i % 32 - X) < 2 and abs(i // 32 - Y) < 2  # the lamp itself, and what is about it
         assert g.m[sym['ABASE'] + i] == (0x46 if g.m[sym['CELL'] + i] == 0 and
@@ -1932,7 +2002,7 @@ def follow(w):
     return todo
 
 def hints(w):
-    """Each room tells its key while there is something to do there, and only then."""
+    """No room tells a key. Only the last says what is left to do."""
     g = w.g
 
     def at(name, powers, *marks, x=60, y=116):
@@ -1948,35 +2018,13 @@ def hints(w):
             w.f('')
         return said(g)
 
-    L, C, F = 'SHOT', 'M_CHOIR', 'M_FALENA2'
-    for want, *a in (('MOVE O P  JUMP M', 'THE CLIFF', 0), ('', 'THE CLIFF', 0, L),
-                     ('MAP: ENTER', 'THE GATE', 0), ('HOLD Q AND SPACE', "KEEPER'S HOUSE", 0, L),
-                     ('', "KEEPER'S HOUSE", 0), ('', "KEEPER'S HOUSE", 0, L, 'M_HOUSE'),
-                     ('STEP ON THE LIFT', 'WEIGHT HOUSE', 0, L),
-                     ('', 'WEIGHT HOUSE', 0, L, 'WEIGHT LANDING'), ('', 'GREAT COG', 0, L),
-                     ('HOLD SPACE', 'GREAT COG', 4, L), ('', 'WICKWORKS', 4),
-                     ('', 'THE GALLERY', 20), ('HOT AIR: HOLD M', 'THE FALL', 20),
-                     ('LAMP OUT: KEY F', 'NO FLOOR', 8), ('', 'NO FLOOR', 8, F),
-                     ('FALENA HOLDS IT', 'WEIGHT LANDING', 8, L, C, 'M_SNUFF'),
-                     ('', 'WEIGHT LANDING', 8, L, C, F, 'M_SNUFF'),
-                     ('BURN A LAMP', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF'),
-                     ('', 'THE LENS', 12, 'M_FALENA', 'M_FLED', 'M_SNUFF', F),
-                     ('DARK SHOWS STEPS', 'NADIR', 14),
-                     ('IT ASKS', 'THE HEART', 8),
-                     ('BACK TO THE LIFT', 'NADIR', 8, 'THE CLIFF', 'M_RISE'),
-                     ('TO THE LANTERN', 'WEIGHT HOUSE', 8, 'WEIGHT LANDING', 'M_RISE'),
+    for want, *a in (('', 'THE CLIFF', 0), ('', "KEEPER'S HOUSE", 0, 'SHOT'), ('', 'THE HEART', 8),
                      ('ONLY YOURS BURNS', 'THE LANTERN', 8, 'THE CLIFF', 'M_RISE')):
         got = at(*a)
         assert got == want, (a, got, want)
-    for want, name, *marks in (('HOLD A: GO DOWN', 'WEIGHT HOUSE', L, 'WEIGHT LANDING'),
-                               ('HOLD Q: GO UP', 'WEIGHT LANDING', L),
-                               ('HOLD Q UP A DOWN', 'WEIGHT LANDING', L, C, F, 'THE BOTTOM'),
-                               ('HOLD Q: GO UP', 'THE BOTTOM', L, C, F)):
-        got = at(name, 8, *marks, x=124, y=100)
-        assert got == want, (name, got, want)
     g.put('flee', 1)  # no time for it
     assert at('WICKWORKS', 4).startswith('RUN WEST')
-    print('the rooms tell their keys')
+    print('the rooms keep quiet')
 
 def pictures(w):
     """Every room on the machine is the room that was painted."""
@@ -2156,6 +2204,6 @@ if __name__ == '__main__':
         p.map(part, ('play', 'death', 'aims', 'tunes', 'light', 'feel', 'edges', 'marks',
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
-                     'walls', 'hollow', 'night', 'medals', 'feasts', 'faults', 'ghosts', 'hints', 'life',
+                     'walls', 'hollow', 'night', 'medals', 'feasts', 'faults', 'ghosts', 'hints', 'prologue', 'chains', 'life',
                      'story', 'pages', 'wardens', 'leave', 'lairs'), 1)
     print('ok')

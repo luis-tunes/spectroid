@@ -315,24 +315,4 @@ BASICS  EQU $-basics
 tend:   db "  IT IS MORNING "
 ; What tell says: 16 letters, and 1 if the next line comes after.
 tfail:  db "YOUR LIGHT FAILS",0
-tlamp:  db "LIT: RETURN HERE",0
-tshoot: db "  SHOOT: SPACE  ",1
-        db "  AIM UP: Q     ",0
-twings: db " WINGS: M TWICE ",0
-tember: db "  HOLD SPACE:   ",1
-        db "LET GO: AN EMBER",0
-tdash:  db " GLEAM: A AND M ",1
-        db "PASSES THE GLASS",0
-tsail:  db "  SAIL: HOLD M  ",1
-        db "RISES IN HOT AIR",0
-tsnuff: db " LAMP OUT: KEY F",1
-        db "  F LIGHTS IT   ",1
-        db " FALENA IS BACK ",0
-twisp:  db " HOLD: AN EMBER ",0
-tlure:  db "PUT OUT YOURS: F",0
-tsips:  db "NOW SHOOT: SPACE",0
-ttank:  db "   MORE LIFE    ",0
-tlift:  db "HOLD Q: GO UP   ",0     ; by weight
-        db "HOLD A: GO DOWN ",0
-        db "HOLD Q UP A DOWN",0
 

@@ -793,8 +793,6 @@ answer: ld a,B_FOUND            ; the tune that answers
         ld a,228                ; five pulses, a little early
         ld (fanfare),a
         ret
-FEAST   EQU 120                 ; twice this many frames, as long as the tune
-SIP     EQU 48                  ; and for a vial
 
 pickup: ld ix,item
         ld a,(ix+ALIVE)
@@ -812,53 +810,36 @@ pickup: ld ix,item
         ret nc
         ld a,(ix+LIFE)
         call mark
-        call answer
-        ld a,FEAST
+        ld a,1                  ; see party
         ld (fest),a
-        ld a,(hero+X)           ; over her head: see party
-        ld (ix+X),a
-        ld a,(hero+Y)
-        sub 18
-        jr nc,$+3
-        xor a
-        ld (ix+Y),a
         ld a,(ix+ALIVE)
         ld hl,powers
-        ld de,twings
         cp 2
         jr nz,.pod
         set 0,(hl)
-        jr .tell
-.pod:   ld de,tember
-        cp 3
+        ret
+.pod:   cp 3
         jr nz,.haste
         set 2,(hl)
-        jr .tell
-.haste: ld de,tdash
-        cp 4
+        ret
+.haste: cp 4
         jr nz,.tank
         set 1,(hl)
-        jr .tell
-.tank:  ld de,tsail
-        cp SAIL
+        ret
+.tank:  cp SAIL
         jr nz,.snuff
         set 4,(hl)
-        jr .tell
-.snuff: ld de,tsnuff
-        cp SNUFF
+        ret
+.snuff: cp SNUFF
         jr nz,.vial
         set 3,(hl)
-        jr .tell
-.vial:  ld de,ttank
-        ld a,SIP
-        ld (fest),a
-        ld a,(maxhp)            ; 5 to 10; an old code may bring more
+        ret
+.vial:  ld a,(maxhp)            ; 5 to 10; an old code may bring more
         cp 10
         adc a,0
         ld (maxhp),a
         ld (hp),a
-.tell:  ld hl,tell
-        jp afar
+        ret
 
 ; Each boss lives in a bank.
 boss:   cp BOSS

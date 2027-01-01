@@ -182,7 +182,7 @@ INKS = dict(watch=(1, 5),
             press=(1, 3),
             pitch=(4, 4),
             nadir=(3, 5))
-ROCK = '#Lp%&'  # cells that look like rock
+ROCK = '#L%&'  # cells that look like rock
 
 # How a ceiling ends in each zone: the last four lines of the stone, two cells wide. It only
 # takes stone away, so nothing hangs that could hurt.

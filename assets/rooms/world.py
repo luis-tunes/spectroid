@@ -159,33 +159,11 @@ passed = {'PITCH DARK'}
 # what must not, each a mark or a room that has been seen, and the words, 16 letters
 # a line, with | between lines. A key is told once, in the first room that wants it. See skills in map.asm for the keys
 hints = [
-    ('THE CLIFF', 0, 'THE CLIFF', 'lamp', 'MOVE O P  JUMP M'),
-    ('THE GATE', 0, 'THE GATE', 'lamp', 'MAP: ENTER'),
-    ("KEEPER'S HOUSE", 0, 'lamp', 'house', 'HOLD Q AND SPACE'),
-    ('WEIGHT HOUSE', 0, 'WEIGHT HOUSE', 'WEIGHT LANDING', 'STEP ON THE LIFT'),
-    ('WEIGHT LANDING', 8, 'snuff', 'falena2', 'FALENA HOLDS IT'),
-    ('GREAT COG', 4, 'GREAT COG', 'crust', 'HOLD SPACE'),
-    ('THE FALL', 16, 'THE FALL', 'THE BELL', 'HOT AIR: HOLD M'),
-    ('NO FLOOR', 8, 'NO FLOOR', 'falena2', 'LAMP OUT: KEY F'),
-    ('THE LENS', 8, 'snuff', 'falena2', 'BURN A LAMP', 'THEN HIDE YOURS'),
-    ('NADIR', 0, 'rise', None, 'BACK TO THE LIFT'),
-    ('NADIR', 8, 'NADIR', 'first', 'DARK SHOWS STEPS'),
-    ('THE HEART', 8, 'THE HEART', 'rise', 'IT ASKS'),
-    ('THE HEART', 0, 'rise', None, 'BACK TO THE LIFT'),
-    ('WEIGHT HOUSE', 0, 'rise', None, 'TO THE LANTERN'),
     ('THE LANTERN', 8, 'rise', None, 'ONLY YOURS BURNS'),
 ]
 # the story in words, a page the first time she comes to a room, and '' when it is over.
 # It says what happened and why, never what to do: hints do that
 pages = {
-    'THE CLIFF': """VESPER, THE LIGHTHOUSE
-DUG DOWN INTO THE CLIFF,
-WENT DARK TONIGHT.
-
-ITS KEEPERS ARE SALT NOW.
-YOU ARE ALVA, THE LAST ONE.
-
-BRING BACK THE LIGHT.""",
     'THE NEST': """THE SLEEPER LIVES
 UNDER VESPER.
 
