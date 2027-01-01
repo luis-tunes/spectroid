@@ -8,7 +8,7 @@ def gifts(w):
     for k, bit in ((61, 16), (59, 8)):
         w.f('')
         g.put('named', 0)
-        for i, v in enumerate((k, g.b('hero', 3), g.b('hero', 5) + 8, 255)):
+        for i, v in enumerate((k, g.b('hero', 3), g.b('hero', 5) + TALL - 20, 255)):
             g.m[sym['THINGS'] + i] = v
         g.call('things')
         assert g.b('item') == k
@@ -57,7 +57,7 @@ def shade(w):
     g = w.g
     g.put('powers', 31)
     w.f('')
-    x, y = g.b('hero', 3) // 8, (g.b('hero', 5) + 28) // 8
+    x, y = g.b('hero', 3) // 8, (g.b('hero', 5) + TALL) // 8
     g.put('named', 0)
     C, A = sym['CELL'], sym['ABASE']
     for r in range(4):
@@ -208,7 +208,7 @@ def prologue(w):
     assert not seen[120][4][0] and seen[130][4][0] and 0x45 in seen[145][2], 'who carries the light'
     assert seen[178][4][1] > 130 and not seen[190][4][0], 'she does not go down'
     assert {0x47, 0x45} & seen[200][0], 'no name'
-    assert hero() == (1, 48, 116) and g.b('where') == 0 and g.b('jiffy') < 50 and not any(g.b('digits', i) for i in range(6))
+    assert hero() == (1, 48, FLOOR) and g.b('where') == 0 and g.b('jiffy') < 50 and not any(g.b('digits', i) for i in range(6))
     print('it begins as it should')
 
 def chains(w):
@@ -257,7 +257,7 @@ def keepers(w):
                               g.b('marks', k >> 3) & ~(1 << (k & 7)) | v << (k & 7), k >> 3))
     found = 0
     put('snuff', 0)
-    g.visit(0, 200, 116)
+    g.visit(0, 200, FLOOR)
     w.f('')
     assert not g.b('places'), 'too soon'
     put('snuff', 1)
@@ -268,7 +268,7 @@ def keepers(w):
             x = r.index('g')
             lit = lambda: sum(g.m[sym['ABASE'] + (y + j) * 32 + x + i] == 0x46 for j in (0, 1)
                               for i in (0, 1))
-            g.visit(n, x * 8 - 8 & 254, y * 8 - 12)
+            g.visit(n, x * 8 - 8 & 254, y * 8 + 16 - TALL)
             assert lit() == 0 and not g.mark(f'k{n}')
             [w.f('') for _ in range(60)]
             assert g.mark(f'k{n}') and lit() == 4, ('it stays cold', n, lit())
@@ -299,7 +299,7 @@ def hollow(w):
             g.put('powers', 18)
 
             def push(keys, frames=60):
-                g.visit(n, near, 116)
+                g.visit(n, near, FLOOR)
                 [w.f('') for _ in range(35)]
                 g.put('hero', near, 3)
                 w.f('')
@@ -308,13 +308,13 @@ def hollow(w):
                 return g.b('where')
 
             put(0)
-            g.visit(n, near, 116)
+            g.visit(n, near, FLOOR)
             assert push('') == n and push('S') == n, ('no rock', n)
             for i in range(480):
                 w.f('')
                 assert cell(15) != 7, ('it is given away too soon', n)
             put(1)
-            g.visit(n, near, 116)
+            g.visit(n, near, FLOOR)
             lit = []
             for i in range(480):
                 w.f('')
@@ -352,17 +352,17 @@ def night(w):
     assert time() - a < 20, 'it runs in the pause'
     for i, v in enumerate((8, 5, 9, 5, 9, 0)):
         g.put('digits', v, i)
-    g.visit(world.dial, 40, 116)
+    g.visit(world.dial, 40, FLOOR)
     assert told() == '    00:00:00    '
     [w.f('') for _ in range(260)]
     line = lambda: any(g.m[0x4000 + 0x1000 + 6 * 32 + 256 * k + 12] for k in range(8))
     assert told()[4:9] == '10:00' and g.b('named') >= 40 and line(), (told(), g.b('named'))
     was = told()
-    g.visit(0, 60, 116)
+    g.visit(0, 60, FLOOR)
     [w.f('') for _ in range(120)]
     assert told() == was
     g.put('coded', 1)
-    g.visit(world.dial, 40, 116)
+    g.visit(world.dial, 40, FLOOR)
     [w.f('') for _ in range(300)]
     assert told() == was and not g.b('named'), 'it tells what it does not know'
     print('the night is told:', was.strip())
@@ -384,9 +384,9 @@ def medals(w):
 def feasts(w):
     """The world waits while she holds up what she found; a lamp fills her life a flame at a time."""
     g = w.g
-    g.visit(room('GREAT COG'), 60, 116)
+    g.visit(room('GREAT COG'), 60, FLOOR)
     w.f('')
-    x, y = g.b('item', 3), g.b('item', 5) - 8
+    x, y = g.b('item', 3), g.b('item', 5) + 20 - TALL
     g.visit(room('GREAT COG'), x, y)
     n = 0
     while not g.b('fest'):
@@ -405,7 +405,7 @@ def feasts(w):
     assert sum(g.m[0x5800 + i] != b for i, b in enumerate(base)) < 60, 'the dark stays'
     w.god = False
     g.put('hp', 1)
-    g.visit(room("KEEPER'S HOUSE"), 40, 116)
+    g.visit(room("KEEPER'S HOUSE"), 40, FLOOR)
     seen = [1]
     for i in range(120):
         w.f('')
@@ -500,13 +500,13 @@ def edges(w):
     """Rock stops a dash that starts inside a barrier; nobody jumps out over the edge."""
     g = w.g
     g.put('powers', 7)
-    g.visit(room('THE FALL'), 226, 100)
+    g.visit(room('THE FALL'), 226, LIFT)
     [w.f('') for _ in range(6)]
     w.f('P')
     w.f('PS')
     [w.f('') for _ in range(40)]
     assert g.b('dash') == 0, ('frozen', g.pos)
-    g.visit(room('THE CLIFF'), 170, 84)
+    g.visit(room('THE CLIFF'), 170, 112 - TALL)
     [w.f('') for _ in range(20)]
     for i in range(60):
         w.f('' if i == 17 else 'Q')
@@ -592,7 +592,7 @@ def weight(w):
     g.put('foe0', 21)
     g.put('foe0', g.b('hero', 3), 3)
     g.put('foe0',
-          g.b('hero', 5) + 8, 5)
+          g.b('hero', 5) + TALL - 20, 5)
     g.put('foe0', 9, 28)
     for _ in range(3):
         w.f('Q')
@@ -636,10 +636,10 @@ def heard(w):
             g.put(f'foe{i}', 0)
             g.put('daze', 0, i)
         x, y = g.b('hero', 3), g.b('hero', 5)
-        for o, v in ((0, kind), (3, x + dx), (5, y + 12), (7, 1), (28, life)):
+        for o, v in ((0, kind), (3, x + dx), (5, y + TALL - 16), (7, 1), (28, life)):
             g.put('foe0', v, o)
 
-    g.visit(room('THE GATE'), 100, 116)
+    g.visit(room('THE GATE'), 100, FLOOR)
     g.put('hp', 3)
     for c in range(3, 30):  # an empty floor
         for r in range(18):
@@ -798,8 +798,8 @@ def rides(w):
             w.f('')
             n += 1
             assert n < 120 and (not g.b('ride')
-                                or g.b('hero', 5) + 28 == g.b('deck')), (n, g.pos, g.b('deck'))
-        assert g.pos == (to, 112, 100), g.pos
+                                or g.b('hero', 5) + TALL == g.b('deck')), (n, g.pos, g.b('deck'))
+        assert g.pos == (to, 112, LIFT), g.pos
         assert g.b('squat') and g.b('ghost0') == 11, 'it stops without weight'
 
     for n in range(len(world.rooms)):
@@ -808,10 +808,10 @@ def rides(w):
                 i = sym['M_' + h.upper()]
                 g.m[sym['marks'] + (i >> 3)] |= 1 << (i & 7)
             m = world.lift(n, 2)
-            g.visit(m, 112, 100)
+            g.visit(m, 112, LIFT)
             w.f('')
             low = room()
-            g.visit(n, 112, 100)
+            g.visit(n, 112, LIFT)
             w.f('')
             top = room()
             ride('D', m)
@@ -830,7 +830,7 @@ def lamps(w):
     [w.f('') for _ in range(20)]
     at = sym['THINGS']
     cell = sym['CELL'] + 5 * 32 + 9
-    x, y = g.b('hero', 3) & 0xF8, g.b('hero', 5) + 8 & 0xF8
+    x, y = g.b('hero', 3) & 0xF8, g.b('hero', 5) + TALL - 20 & 0xF8
     lit = lambda a, b: g.m[sym['ABASE'] + (b // 8) * 32 + a // 8] == 0x46
 
     def put(*b):
@@ -890,7 +890,7 @@ def lamps(w):
     Y, X = next((i, r.index('m')) for i, r in enumerate(art) if 'm' in r)
     old = [g.m[sym['ABASE'] + i] for i in range(704)]
     g.m[sym['hero'] + 3] = X * 8 - 8
-    g.m[sym['hero'] + 5] = Y * 8 - 8
+    g.m[sym['hero'] + 5] = Y * 8 + 6 - TALL // 2
     [w.f('') for _ in range(420)]
     for i in range(704):
         by = abs(i % 32 - X) < 2 and abs(i // 32 - Y) < 2  # the lamp itself, and what is about it
@@ -921,13 +921,13 @@ def beings(w):
         for v in ('safe', 'nipped', 'stun', 'pace', 'air', 'dark', 'cool', 'gun', 'orb0', 'orb1', 'orb2'):
             g.put(v, 0)
         g.put('hero', hx, 3)
-        g.put('hero', 116, 5)
+        g.put('hero', FLOOR, 5)
         g.put('hp', 5)
         w.god = False
         g.call('things')
 
     put(13, 60, 128, 60)
-    assert foe(5) == 116, 'not on its feet'
+    assert foe(5) == FLOOR, 'not on its feet'
     run(30)
     put(14, 60, 100, 60)
     run(60)
@@ -1068,7 +1068,7 @@ def contact(w, put):
         at = [(g.b(f'foe{i}', 3), g.b(f'foe{i}', 5)) for i in range(4) if g.b(f'foe{i}') in (15, 17, 21, 24)]
         for x, y in at[:1]:
             g.put('safe', 0)
-            g.visit(n, x, y - 12)
+            g.visit(n, x, y + 16 - TALL)
             assert g.b('safe') == 25, ('hurt at the door', world.names[n])
             seen += 1
     assert seen > 2
@@ -1087,7 +1087,7 @@ def deeper(w, put):
         run(1)
         a |= orbs()
         seen |= foe(11) == 0x45
-    assert foe(5) == 116 and a and seen, 'she does not sing'
+    assert foe(5) == FLOOR and a and seen, 'she does not sing'
     put(19, 140, 128, 60)
     run(70)
     a = 0
@@ -1227,7 +1227,7 @@ def deeper(w, put):
     assert foe(1) == 255, 'too soon'
     run(56, 'P')
     x = foe(3)
-    assert foe(1) != 255 and foe(5) == 116 and 100 < g.b('hero', 3) - x < 140, (x, g.b('hero', 3))
+    assert foe(1) != 255 and foe(5) == FLOOR and 100 < g.b('hero', 3) - x < 140, (x, g.b('hero', 3))
     run(60)
     x = foe(3)
     run(60)
@@ -1266,7 +1266,7 @@ def arms(w):
     g = w.g
     w.f('')
     g.put('powers', 15)
-    X, Y = 60, 116
+    X, Y = 60, FLOOR
     for c in range(3, 30):  # an empty floor
         for r in range(18):
             g.m[sym['CELL'] + r * 32 + c] = 0
@@ -1564,12 +1564,13 @@ def shapes(w):
                 ) and b[-1].all() and b[:, :max(0, x - 8)].all() and b[:, x + W + 8:].all(), (
                     k, left, x, 'mask')
                 n += 1
+    K = sym['KNEES']
     for k, (v, m) in A.items():  # on bent knees it loses the rows under the fold
-        if v.shape[0] != 28: continue
+        if v.shape[0] != TALL: continue
         for left in (0, 1):
             for x in (98, 100, 102, 104):
                 for low in (1, 3, 5):
-                    for i in range(32 * 30):
+                    for i in range(32 * (TALL + 2)):
                         g.m[buf + 32 * 39 + i] = 0
                     g.put('squat', low)
                     g.m[h + 1] = sym_of('S_' + k.upper() + '_L' * left)
@@ -1579,12 +1580,12 @@ def shapes(w):
                     g.r[9] = h & 255
                     g.call('draw')
                     a = np.unpackbits(
-                        np.array([g.m[buf + 32 * 40 + i] for i in range(32 * 28)],
-                                 'u1')).reshape(28, 256) > 0
+                        np.array([g.m[buf + 32 * 40 + i] for i in range(32 * TALL)],
+                                 'u1')).reshape(TALL, 256) > 0
                     V = v[:, ::-1] if left else v
-                    want = np.zeros((28, 256), bool)
-                    want[low:21 + low, x:x + 24] = V[:21]
-                    want[21 + low:, x:x + 24] = V[21 + low:]
+                    want = np.zeros((TALL, 256), bool)
+                    want[low:K + low, x:x + 24] = V[:K]
+                    want[K + low:, x:x + 24] = V[K + low:]
                     assert (a == want).all(), (k, left, x, low, 'knees')
     g.put('squat', 0)
     print(n, 'shapes drawn as they are')
@@ -1653,7 +1654,7 @@ def stick(w):
     for i in range(40):
         w.f('u*' if 5 < i < 20 else 'u')
         top.append(Y())
-    assert 46 <= 116 - min(top) <= 50, ('a shot cuts the jump', 116 - min(top))
+    assert 46 <= FLOOR - min(top) <= 50, ('a shot cuts the jump', FLOOR - min(top))
     rest()
     g.put('powers', 4)
     [w.f('*') for _ in range(22)]
@@ -1812,7 +1813,7 @@ def code(w):
     g.call('setbank', sym['B_FAR'])
     g.call('stand')
     [w.f('') for _ in range(12)]
-    assert g.pos == (0, 32, 116) and g.b('air') == 0, g.pos
+    assert g.pos == (0, 32, FLOOR) and g.b('air') == 0, g.pos
     print('a code brings it back:', s)
 
 def dusk(w):
@@ -1829,7 +1830,7 @@ def dusk(w):
         n = sum(g.m[0x5800 + i] != 0 for i in range(704))
         assert n <= was + 15, (n, was)
         was = min(n, was)
-    x, y = g.b('hero', 3) // 8 + 1, (g.b('hero', 5) + 14) // 8
+    x, y = g.b('hero', 3) // 8 + 1, (g.b('hero', 5) + TALL // 2) // 8
     far = [i for i in range(704) if g.m[0x5800 + i] and abs(i % 32 - x) + abs(i // 32 - y) > 5]
     assert was < 60 and not far, (was, far)
     print('the dark closes, and leaves', was, 'cells')
@@ -2005,7 +2006,7 @@ def hints(w):
     """No room tells a key. Only the last says what is left to do."""
     g = w.g
 
-    def at(name, powers, *marks, x=60, y=116):
+    def at(name, powers, *marks, x=60, y=FLOOR):
         for i in range(8):
             g.put('marks', 0, i)
         for m in marks:
@@ -2050,7 +2051,7 @@ def pictures(w):
                 if c in 'eg':
                     see[y - 2:y + 3, x - 1:x + 3] = 0
                     if world.when.get((n, c), '!')[0] == '!':
-                        assert px[y * 8 - 12:y * 8 + 16, x * 8 - 8:x * 8 + 16].sum() > 100 and (
+                        assert px[y * 8 + 16 - TALL:y * 8 + 16, x * 8 - 8:x * 8 + 16].sum() > 100 and (
                             at[y - 2:y + 3, x - 1:x + 3]
                             == 1).sum() >= 9 and not g.b('foe0') in (13, ), ('no statue', n)
         if n == room('THE HEART'):  # what is said there is written on the wall
@@ -2068,7 +2069,7 @@ def faults(w):
         w.f('Q' if 30 < i < 50 else '')
         look(g)
     # a shot on the run left her a frame behind
-    g.visit(room('THE LANTERN'), 60, 116)
+    g.visit(room('THE LANTERN'), 60, FLOOR)
     [w.f('P') for _ in range(20)]
     for i in range(60):
         g.keys('P_' if i % 8 == 0 else 'P')
@@ -2079,23 +2080,23 @@ def faults(w):
     # through the hatch, and it stayed shut
     g.put('marks', 0, sym['M_HATCH'] >> 3)
     g.visit(room('THE ROPE'), 190, 40)
-    g.put('hero', 2, 5)
+    g.put('hero', 30 - TALL, 5)
     g.put('hero', 0xFB, 9)
     w.f('')
     assert g.b('where') == room('WEIGHT LANDING') and g.mark(
         'hatch'), 'the hatch does not open from below'
-    g.visit(room('THE GATE'), 60, 116)
+    g.visit(room('THE GATE'), 60, FLOOR)
     [w.f('') for _ in range(5)]
     g.put('stun', 9)
     g.put('pace', 64)
     g.put('over', 2)
     g.put('wait', 0)
-    for v, n in zip((room('THE GATE') + 1, 60, 116), ('camp', 'campx', 'campy')):
+    for v, n in zip((room('THE GATE') + 1, 60, FLOOR), ('camp', 'campx', 'campy')):
         g.put(n, v)
     [w.f('') for _ in range(20)]
-    assert g.pos == (room('THE GATE'), 60, 116), ('she wakes and slides', g.pos)
+    assert g.pos == (room('THE GATE'), 60, FLOOR), ('she wakes and slides', g.pos)
     # one corner was safe
-    g.visit(room('THE LENS'), 224, 116)
+    g.visit(room('THE LENS'), 224, FLOOR)
     w.god = False
     g.put('maxhp', 15)
     g.put('hp', 15)
@@ -2107,7 +2108,7 @@ def faults(w):
     assert g.b('hp') < 12, ('she can sleep in the corner', g.b('hp'))
     w.god = True
     # a green stain for a frame at every door
-    g.visit(room('THE CLIFF'), 48, 116)
+    g.visit(room('THE CLIFF'), 48, FLOOR)
     g.to('main.go')
     g.to('think')
     screen(g)
@@ -2117,7 +2118,7 @@ def faults(w):
         w.f('P')
         body(g)
     # an ember over the top of the room fell on the stack
-    g.visit(room('WICKWORKS'), 60, 116)
+    g.visit(room('WICKWORKS'), 60, FLOOR)
     o = sym['shot2']
     for a, v in ((0, 2), (3, 146), (4, 0), (5, 1), (6, 0), (7, 3), (8, 0), (9, 1), (10, 60)):
         g.m[o + a] = v
@@ -2151,19 +2152,19 @@ def lairs(w):
 
     for name, x, key, powers, marks in (('THE LENS', 40, 'O', 12, ('FALENA', 'FLED')),
                                         ('NADIR', 40, 'O', 10, ('FALENA', 'FLED', 'CHOIR'))):
-        go(name, x, 116, powers, *marks)
+        go(name, x, FLOOR, powers, *marks)
         assert g.b('lair') and not out(key), (name, 'lets her out')
-        go(name, x, 116, 0, *marks)
+        go(name, x, FLOOR, 0, *marks)
         assert out(key), (name, 'keeps who cannot win')
-    go('THE BELL', 40, 116, 18)
+    go('THE BELL', 40, FLOOR, 18)
     assert [g.m[sym['CELL'] + i] for i in (2, 7, 32 * 13)] == [14] * 3, 'the bell is open'
-    go('THE BELL', 40, 116, 18, 'CHOIR')
+    go('THE BELL', 40, FLOOR, 18, 'CHOIR')
     assert g.m[sym['CELL'] + 2] == 0, 'shut for nothing'
     for name, x, col, mark in (('WICKWORKS', 40, 30, 'FALENA2'), ('NO FLOOR', 200, 0, 'FALENA2'),
                                ('THE GALLERY', 200, 8, 'CHOIR'), ('THE BOTTOM', 40, 30, 'FIRST')):
         row = 18 if col == 8 else 11
         for done in 0, 1:
-            go(name, x, 116, 0, 'FALENA', 'FLED', *[mark] * done)
+            go(name, x, FLOOR, 0, 'FALENA', 'FLED', *[mark] * done)
             seen = set()
             for _ in range(96):
                 w.f('')

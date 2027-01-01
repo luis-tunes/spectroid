@@ -452,7 +452,7 @@ falena: ld ix,foe0
         ld b,(hl)
         jr .goes
 .her:   ld a,(aimy)
-        cp 100
+        cp 128-TALL
         ld a,(aimx)
         jr nc,.goes
         ld b,21

@@ -73,7 +73,7 @@ class Fight:
             s.f('')
         assert g.b('lair') == 0 and g.b('where') == 1 and g.b('foe0') == 0, 'she is still here'
         while g.b('where') == 1:
-            s.f('P' if g.b('hero', 5) < 116 and not g.b('air') else 'O')
+            s.f('P' if g.b('hero', 5) < FLOOR and not g.b('air') else 'O')
             assert s.n < 5000, 'the silk holds'
         while g.b('where') == 0:
             s.f('P')

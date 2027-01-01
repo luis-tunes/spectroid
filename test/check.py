@@ -7,6 +7,7 @@ CELLS = ' #=RBLHXZ^~pNz%&S'
 ITEMS = 'wrdtvu'
 FOES = 'egnfaoFCI1234567890'
 THINGS = 'sikmyhq' + ITEMS + FOES
+ROWS = (world.TALL + 7) // 8  # cells she needs to stand
 OPEN = {'moon'}  # backdrops allowed to be bright
 
 def near(n):
@@ -84,10 +85,10 @@ def colours(n, bits, at):
 def stands(n):
     """Cells of floor with room for the hero above."""
     a = world.rooms[n][2]
-    for y in range(4, H):
+    for y in range(ROWS, H):
         for x in range(1, W - 2):
             if any(a[y][k] in '#=' for k in (x, x + 1)) and not any(a[j][k] in '#RBLHXZS'
-                                                                    for j in range(y - 4, y)
+                                                                    for j in range(y - ROWS, y)
                                                                     for k in (x, x + 1)):
                 yield x, y
 
@@ -97,7 +98,7 @@ def behind(n, bits, at):
     lum = bits * np.kron(np.where(at & 7, np.where(at & 64, 1, .6), 0), np.ones(
         (8, 8))) * np.kron(~np.isin(a, ('#', '=', 'S')), np.ones((8, 8)))
     return max(
-        ((lum[y * 8 - 28:y * 8, x * 8 - 4:x * 8 + 20].mean(), x, y) for x, y in stands(n)),
+        ((lum[y * 8 - world.TALL:y * 8, x * 8 - 4:x * 8 + 20].mean(), x, y) for x, y in stands(n)),
         default=(0, 0, 0))
 
 if __name__ == '__main__':

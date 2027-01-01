@@ -50,7 +50,7 @@ def name(n):
     assert len(tab) < 191
 
 # the hero, but where she dives or flies: 16 wide, and her light two columns
-SLIM = [k for k in A if A[k][0].shape == (28, 24) and k not in ('dash', 'sail')]
+SLIM = [k for k in A if A[k][0].shape == (world.TALL, 24) and k not in ('dash', 'sail')]
 
 def spr(k, v, m, w, turn=None):
     h = v.shape[0]
@@ -65,7 +65,7 @@ def spr(k, v, m, w, turn=None):
         V[:, s * 2:s * 2 + w * 8] = v
         M[:, s * 2:s * 2 + w * 8] = m | v
         # the hero stands in the dark
-        if h == 28:
+        if h == world.TALL:
             c = np.zeros_like(M)
             if slim: c[:, 0 if left and s == 0 else 8:][:, :16] = 1
             else: c[:, (s > 1) * 8:(s > 1) * 8 + 24] = 1
@@ -146,7 +146,7 @@ f.write(
 )
 # renew tells pictures apart by the low six bits of their number: whoever wears two must
 # not have them 64 apart
-for worn in ((*(k for k in A if A[k][0].shape == (28, 24)), 'idle_l'),
+for worn in ((*(k for k in A if A[k][0].shape == (world.TALL, 24)), 'idle_l'),
              ('flash', 'dart0', 'dart1', 'spark', 'ember0', 'ember1', 'hit0', 'hit1',
               'boom0', 'boom1', 'boom2', 'boom3'),
              ('dash', 'dust0', 'dust1', 'dust2')):
@@ -186,6 +186,7 @@ kinds |= dict(v=61,
                  for i in range(1, 9)})
 kinds |= {'0': 28, '9': 29}
 low = open('rooms.inc', 'w')
+low.write(f'TALL EQU {world.TALL}\n')
 marks = {}
 if world.GAME == 'spectroid':
     marks = {m: len(world.rooms) + i for i, m in enumerate(world.marks)}

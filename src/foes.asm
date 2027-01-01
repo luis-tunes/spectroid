@@ -196,7 +196,7 @@ embers: dec (ix+TIME)
         jr nz,$+5
         inc (ix+Y)
         call herod
-        ld hl,14<<8|18
+        ld hl,14<<8|TALL/2+4
         call near
         jr nc,.burns
         ld a,(maxhp)
@@ -595,7 +595,7 @@ singer: ld a,(ix+SPR)
         inc a
         jr nz,.old
         ld a,(ix+Y)             ; her feet where shorter ones have theirs
-        sub 12
+        sub TALL-16
         ld (ix+Y),a
 .old:   call shone
         jr c,.hush
@@ -747,7 +747,7 @@ drip:   ld a,(ix+X)
         sub 4
         ld c,a
         call herod
-        ld hl,8<<8|15
+        ld hl,8<<8|TALL/2+1
         call near
         call c,wound
         ld (ix+SPR),S_DROP
@@ -1144,10 +1144,10 @@ echo:   ld a,(dark)
         add a,12
         ld b,a
         ld a,(ix+Y)
-        add a,15
+        add a,TALL/2+1
         ld c,a
         call herod
-        ld hl,9<<8|18
+        ld hl,9<<8|TALL/2+4
         call near
         jr nc,.done
         ld a,(safe)

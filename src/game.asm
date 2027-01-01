@@ -78,10 +78,10 @@ leave:  ld ix,hero
         jr nc,.out              ; east
         ld c,1
         ld a,(ix+Y)
-        cp 148
+        cp 176-TALL
         jr nc,.out              ; south
         dec c
-        cp 2
+        cp 30-TALL
         ret nc
         bit 7,(ix+VY+1)
         ret z                   ; north
@@ -120,16 +120,16 @@ leave:  ld ix,hero
         ld a,4
         ld (ix+X),a
         jp enter
-.south: ld (ix+Y),2
+.south: ld (ix+Y),30-TALL
         jp enter
-.north: ld (ix+Y),146
+.north: ld (ix+Y),174-TALL
         ld hl,LEAP
         ld (hero+VY),hl
         call enter
         ld a,(hero+X)           ; her head is in it already
         add a,12
         ld b,a
-        ld c,146
+        ld c,174-TALL
         call cellat
         cp HATCH
         ret nz
@@ -276,7 +276,7 @@ aboard: ld a,(weight)
         or a
         ret nz
         ld a,(hero+Y)
-        cp REST-28
+        cp REST-TALL
         ret nz
         ld a,(hero+X)
         sub SHAFT*8-8
@@ -360,15 +360,15 @@ step:   ld a,(ix+X)
         add a,d
         ld b,a
         ld a,(ix+Y)
-        add a,3
+        add a,SIDE
         ld c,a
 .row:   call hard               ; closer than a cell: a lip may be that thin
         ret nz
         ld a,c
-        add a,6
+        add a,RIB
         ld c,a
         sub (ix+Y)
-        cp 28
+        cp TALL
         jr c,.row
         ld a,(ix+X)
         add a,d
@@ -381,7 +381,7 @@ step:   ld a,(ix+X)
 
 ; Zero flag clear if there is ground under the hero's feet, or at height C.
 floor:  ld a,(ix+Y)
-        add a,28
+        add a,TALL
         ld c,a
 .under: ld a,(ix+X)
         add a,8
@@ -407,7 +407,7 @@ floor:  ld a,(ix+Y)
         or a
         jr z,.yes
         ld a,(wasy)
-        add a,27
+        add a,TALL-1
         xor c
         and $F8
         ret
@@ -435,7 +435,7 @@ puff:   ld a,(foe1)
 .one:   and $F8
         ld (iy+X),a
         ld a,(ix+Y)
-        add a,19
+        add a,TALL-9
         ld (iy+Y),a
         ld (iy+ALIVE),11
         ld (iy+TIME),9
@@ -583,7 +583,7 @@ herod:  ld a,(hero+X)
         add a,12
         ld d,a
         ld a,(hero+Y)
-        add a,15
+        add a,TALL/2+1
         ld e,a
         ret
 
@@ -592,7 +592,7 @@ waist:  ld a,(ix+ALIVE)
         cp WALKER
         ld a,(ix+Y)
         jr nz,$+4
-        add a,12
+        add a,TALL-16
         add a,8
         ret
 
@@ -627,7 +627,7 @@ wound:  ld a,(safe)
         call hard
         jr nz,.back
         ld a,c
-        add a,10
+        add a,TALL/2-4
         dec d
         jr nz,.rock
         ld a,e
@@ -665,7 +665,7 @@ touched:
         call waist
         ld c,a
         call herod
-        ld hl,12<<8|18
+        ld hl,12<<8|TALL/2+4
         jp near
 
 ; An orb leaves BC for the hero and takes 64 frames.
@@ -737,7 +737,7 @@ orb:    ld a,(ix+ALIVE)
         cp LOCK
         jr nc,.gone
         call herod
-        ld hl,8<<8|14
+        ld hl,8<<8|TALL/2
         call near
         ret nc
         call wound
@@ -805,7 +805,7 @@ pickup: ld ix,item
         add a,8
         ld c,a
         call herod
-        ld hl,14<<8|20
+        ld hl,14<<8|TALL/2+6
         call near
         ret nc
         ld a,(ix+LIFE)

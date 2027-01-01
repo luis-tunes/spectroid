@@ -27,7 +27,7 @@ def plain(n):
 def visit(g, n):
     """Put the hero on the floor of room n and let the machine draw it."""
     x, y = min(check.stands(n), key=lambda q: (-q[1], abs(q[0] - 8)))
-    g.visit(n, x * 8 - 8 & 254, y * 8 - 28)
+    g.visit(n, x * 8 - 8 & 254, y * 8 - world.TALL)
     for _ in range(3):
         g.frame()
     g.put('named', 0)

@@ -2307,7 +2307,7 @@ here:   ld a,(hero+X)
         inc hl
         ld d,a
         ld a,(hero+Y)
-        add a,28
+        add a,TALL
         rrca
         rrca
         rrca
@@ -2467,7 +2467,7 @@ stone:  dec (ix+0)
         neg
         add a,c
         add a,4
-        cp 32
+        cp TALL+4
         jr nc,.down
         ld a,(ix+1)
         add a,a

@@ -148,9 +148,9 @@ player: ld ix,hero
         jr c,.stop
         ld e,(ix+Y)
         ld a,e
-        add a,27
+        add a,TALL-1
         and $F8
-        sub 28
+        sub TALL
         ld c,a
         ld a,e
         sub c
@@ -193,7 +193,7 @@ player: ld ix,hero
         ld c,a
         add a,a
         add a,c
-        add a,28
+        add a,TALL
         add a,(ix+Y)
         ld c,a
         call floor.under
@@ -317,9 +317,9 @@ player: ld ix,hero
         call floor
         jr z,.pose
         ld a,(ix+Y)             ; stand on the top of the cell
-        add a,28
+        add a,TALL
         and $F8
-        sub 28
+        sub TALL
         ld h,a
         ld l,0
         ld (hero+4),hl
@@ -389,7 +389,7 @@ show:   ld b,$47
         add a,12
         ld b,a
         ld a,(ix+Y)
-        add a,27
+        add a,TALL-1
         ld c,a
         call cellat
         cp HOT
@@ -521,7 +521,7 @@ dashing:
         add a,8
         ld b,a
         ld a,(ix+Y)
-        add a,14
+        add a,TALL/2
         ld c,a
         call cellat
         cp WALL
@@ -550,7 +550,7 @@ sail:   ld a,(want)             ; a jump asked for just above the ground: stay s
         push hl
         ld d,8                  ; a cell further each time
 .look:  ld a,(ix+Y)
-        add a,28
+        add a,TALL
         add a,d
         ld c,a
         call floor.under
@@ -569,7 +569,7 @@ sail:   ld a,(want)             ; a jump asked for just above the ground: stay s
         add a,12
         ld b,a
         ld a,(ix+Y)
-        add a,27
+        add a,TALL-1
         ld c,a
         call cellat
         ex de,hl

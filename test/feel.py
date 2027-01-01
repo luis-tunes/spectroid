@@ -25,7 +25,7 @@ def meter(w):
     X = lambda: g.b('hero', 3)
     Y = lambda: g.b('hero', 5)
     r = {}
-    place(w, 40, 116)
+    place(w, 40, FLOOR)
     w.f('P')
     r['first step'] = X() - 40
     n = 1
@@ -53,12 +53,12 @@ def meter(w):
     for i in range(18 * 32):
         g.m[cell + i] = 0
     for name, hold in (('tap', 2), ('held', 60)):
-        place(w, 60, 116)
+        place(w, 60, FLOOR)
         y = []
         while not y or g.b('air'):
             w.f('PQ' if len(y) < hold else 'P')
             y.append(Y())
-        r[name] = (116 - min(y), len(y), X() - 60)
+        r[name] = (FLOOR - min(y), len(y), X() - 60)
     for i, v in enumerate(old):
         g.m[cell + i] = v
     return r
@@ -67,20 +67,20 @@ def windows(w):
     """Frames before landing and after an edge when a jump still counts."""
     g = w.g
     early = late = 0
-    place(w, 40, 116)
+    place(w, 40, FLOOR)
     n = 0
     w.f('Q')
     while g.b('air'):
         w.f('Q')
         n += 1
     for k in range(1, 12):
-        place(w, 40, 116)
+        place(w, 40, FLOOR)
         w.f('Q')
         for i in range(n + 2):
             w.f('Q' if i < n - k - 1 or i >= n - k else '')
         early += g.b('air')
     for k in range(1, 12):
-        place(w, 178, 84)  # the ledge in the first room
+        place(w, 178, 112 - TALL)  # the ledge in the first room
         while not g.b('air'):
             w.f('P')
         for _ in range(k - 1):
@@ -94,9 +94,9 @@ def wings(w):
     g = w.g
     g.put('powers', 1)
     for hold, want in ((3, 1), (30, 2)):
-        place(w, 40, 116)
+        place(w, 40, FLOOR)
         [w.f('Q') for _ in range(25)]
-        while g.b('hero', 5) < 116 - hold or s16(g.b('hero', 8) + 256 * g.b('hero', 9)) < 0:
+        while g.b('hero', 5) < FLOOR - hold or s16(g.b('hero', 8) + 256 * g.b('hero', 9)) < 0:
             w.f('')
         while g.b('air') == 1 and s16(g.b('hero', 8) + 256 * g.b('hero', 9)) > 0:
             w.f('Q')
@@ -111,7 +111,7 @@ def sail(w):
     Y = lambda: g.b('hero', 5)
     g.put('powers', 16)
     r = {}
-    place(w, 40, 116)
+    place(w, 40, FLOOR)
     [w.f('PQ') for _ in range(19)]
     y = Y()
     while g.b('air'):
@@ -119,13 +119,13 @@ def sail(w):
     r['glide'] = X() - 40
     assert r['glide'] > 110, r
     for k in range(1, 6):  # a jump asked k frames before the ground opens no sail
-        place(w, 40, 116)
+        place(w, 40, FLOOR)
         [w.f('Q') for _ in range(20)]
         n = 0
         while g.b('air'):
             w.f('')
             n += 1
-        place(w, 40, 116)
+        place(w, 40, FLOOR)
         [w.f('Q') for _ in range(20)]
         [w.f('') for _ in range(n - k)]
         [w.f('Q') for _ in range(k + 1)]
@@ -134,7 +134,7 @@ def sail(w):
     for row in range(8, 18):
         for c in range(9, 15):
             g.m[sym['CELL'] + row * 32 + c] = 5
-    place(w, 88, 116)
+    place(w, 88, FLOOR)
     [w.f('Q') for _ in range(90)]
     y = set()
     for _ in range(60):
@@ -144,7 +144,7 @@ def sail(w):
     for row in range(2, 18):
         for c in range(9, 15):
             g.m[sym['CELL'] + row * 32 + c] = 5
-    place(w, 88, 116)
+    place(w, 88, FLOOR)
     n = 0
     while Y() > 16:
         w.f('Q')
@@ -160,7 +160,7 @@ def sail(w):
     old = 0
     for i in range(900):
         if i % 90 == 0:
-            place(w, q.choice((40, 88, 130)), 116)
+            place(w, q.choice((40, 88, 130)), FLOOR)
             st = w.state()
             old = 0
         if i % 9 == 0:
@@ -181,7 +181,7 @@ def thrown(w):
     for side, way in ((-10, 1), (10, -1)):
         for _ in range(60):
             w.f('')
-        place(w, 60, 116)
+        place(w, 60, FLOOR)
         g.put('hp', 5)
         g.put('foe0', 20)
         g.put('foe0', 60 + side, 3)
@@ -209,7 +209,7 @@ def visit(w, n):
         g.put('hero', 0, 3)
     elif north is not None:
         g.put('where', north)
-        g.put('hero', 148, 5)
+        g.put('hero', 176 - TALL, 5)
     else:
         g.visit(south, 60, 60)
         g.put('hero',
@@ -221,9 +221,9 @@ def visit(w, n):
     p = Plan(g)
     place(
         w,
-        *next((x, y) for x in range(60, 200, 8) for y in range(4, 146)
-              if p.floor(x, y + 28, 0, 0) and not any(
-                  p.hard(x + i, y + k) for i in (7, 16) for k in (3, 15, 27))))
+        *next((x, y) for x in range(60, 200, 8) for y in range(4, 174 - TALL)
+              if p.floor(x, y + TALL, 0, 0) and not any(
+                  p.hard(x + i, y + k) for i in (7, 16) for k in (3, TALL // 2 + 1, TALL - 1))))
 
 def same(w, n, frames=500):
     """Any keys at all, in room n: the plan's physics and the machine's never part."""

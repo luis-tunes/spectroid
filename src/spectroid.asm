@@ -40,7 +40,9 @@ RUN     EQU 8                   ; gained a frame on the ground
 STEER   EQU 12                  ; and in the air
 STOP    EQU 16                  ; lost with no key held
 DRIFT   EQU 8
-TALL    EQU 28                  ; her height
+; TALL, her height and a statue's, is in world.py. Y is the top of it
+SIDE    EQU 3                   ; the first row that meets a wall, and how far to the next
+RIB     EQU 6
 KNEES   EQU 21                  ; the row where the hero folds
 
 EMPTY   EQU 0                   ; cells
@@ -190,7 +192,7 @@ newgame:
         ld (hero+INK),a
         ld a,48
         ld (hero+X),a
-        ld a,116
+        ld a,144-TALL
         ld (hero+Y),a
         IFDEF FLEE              ; begins as Falena goes: see make flee
         ld a,FLIGHT

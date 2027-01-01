@@ -461,7 +461,7 @@ first:  ld hl,sight
         or a
         ret nz
         ld a,(hero+Y)
-        cp 116
+        cp 144-TALL
         ret nz
         ld a,(hero+X)
         add a,12
@@ -614,7 +614,7 @@ first:  ld hl,sight
         cp 200
         jr nc,.shows
         ld a,(hero+Y)
-        cp 72
+        cp 100-TALL
         jr nc,.shows
         ld a,5
         ld (mood),a

@@ -5,7 +5,7 @@ from journey import *
 
 HAS = 'lamp house crust wick falena fled hatch salt choir furnace'.split()
 LEGS = {
-    'from the gleam to the snuff': (('GLASSWORKS', 150, 116),
+    'from the gleam to the snuff': (('GLASSWORKS', 150, FLOOR),
                                     dict(open='glassW N N N E E glassE S S E SNUFF',
                                          hidden='E N glassE E SNUFF')),
     'from the sail to the rope': (('TWO HANDS', 150, 100), dict(open='S E E N N',

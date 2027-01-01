@@ -38,7 +38,7 @@ ending: ld ix,hero
         inc a
         ld e,a                  ; E, D the cell of the hero
         ld a,(hero+Y)
-        add a,14
+        add a,TALL/2
         rrca
         rrca
         rrca

@@ -135,7 +135,7 @@ relume: ld a,(dark)
         ret
 .side:  ld a,(hero+Y)
         add a,3
-        ld d,4
+        ld d,(TALL+4)/8
 .at:    ld c,a
         call cellat
         cp SHADE
@@ -376,7 +376,7 @@ aims:   ld a,(face)
         add hl,hl
         ret
 ; down, along, speed along, speed down
-ways:   db 13,18,80,0
+ways:   db TALL-15,18,80,0
         db -4,14,0,-80
 
 ; All that flies, a frame.
@@ -664,8 +664,8 @@ target: ld a,(spot)
         cp WALKER
         jr nz,.try
 .high:  ld a,(iy+Y)
-        add a,14
-        ld hl,12<<8|17
+        add a,TALL/2
+        ld hl,12<<8|TALL/2+3
         jr .tall
 .try:   ld a,(iy+Y)
         add a,8

@@ -26,6 +26,7 @@ GAME = os.environ.get('GAME', 'spectroid')
 TOP = os.path.abspath(__file__ + '/../../..')
 DIR = f'{TOP}/build/{GAME}'  # where it is made
 W, H = 32, 22
+TALL = 28  # how high she is in dots, and every statue. rooms.inc takes it to the machine
 # a room: the line of zones it follows, the scene behind it, its name
 ROOMS = [
     # the Watch

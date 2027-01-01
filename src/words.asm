@@ -298,7 +298,7 @@ stand:  ld a,(camp)
         ld (campx),a
         inc hl
         ld a,(hl)
-        sub 20
+        sub TALL-8
         ld (hero+Y),a
         ld (campy),a
         ld a,1                  ; and come down on the floor

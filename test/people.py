@@ -8,7 +8,7 @@ from collections import Counter, deque
 from multiprocessing import Pool
 import world
 import journey
-from robot import Plan, s16, sym
+from robot import Plan, s16, sym, TALL, FLOOR, LIFT, MID
 from game import Game
 # frames late, slips a hundred choices, how far ahead, detours a room, pulses between shots
 # best is a machine: what hurts it nobody can avoid
@@ -27,12 +27,12 @@ GOALS = [('lamp', 'THE LANTERN'), ('house', "KEEPER'S HOUSE"), ('ember', 'HOURGL
          ('first', 'NADIR'), ('t19', 'THE SKULL'), ('t25', 'THE RIBS'), ('t26', 'OIL CISTERN')]
 # a stretch: its goals, the lamp to come back to, where it begins, the powers held
 ZONES = dict(watch=(0, 6, None, None, 0),
-             flee=(6, 7, ('WICKWORKS', 206), ('THE LENS', 200, 116), 4),
+             flee=(6, 7, ('WICKWORKS', 206), ('THE LENS', 200, FLOOR), 4),
              salt=(7, 10, ('WICKWORKS', 206), ('THE FALL', 170, 8), 4),
              press=(10, 12, ('SALT CHIMNEY', 188), ('SALT CHIMNEY', 188, 100), 20),
              pitch=(12, 14, ('SALT CHIMNEY', 188), ('THE FALL', 200, 100), 22),
              moth=(14, 15, ('NO FLOOR', 156), ('THE NEST', 176, 90), 30),
-             nadir=(15, 16, ('NO FLOOR', 156), ('THE LENS', 40, 116), 30),
+             nadir=(15, 16, ('NO FLOOR', 156), ('THE LENS', 40, FLOOR), 30),
              vials=(16, 19, ('SALT CHIMNEY', 188), ('SALT CHIMNEY', 188, 100), 30))
 GIFT = dict(ember=4, sail=16, gleam=2, snuff=8)
 LIMIT = 30000
@@ -69,7 +69,7 @@ class Player:
             g.put('powers', p)
             g.put('camp', room(lamp[0]) + 1)
             g.put('campx', lamp[1])
-            g.put('campy', 116)
+            g.put('campy', FLOOR)
             g.visit(room(start[0]), *start[1:])
             if zone == 'flee': g.put('hp', 3)  # what Falena leaves
             s.first[g.b('where')] = (0, g.b('hp'))
@@ -117,7 +117,7 @@ class Player:
             if m[a + 1] == 255: continue  # it is not to be seen
             if k == 22: L.append((i, k, m[a + 3] + 4, m[a + 5] + 4, 8, 15))
             elif k in HARM and (k != 15 or m[a + 11] & 64):
-                L.append((i, k, m[a + 3] + 12, m[a + 5] + (20 if k == 15 else 8), 12, 18))
+                L.append((i, k, m[a + 3] + 12, m[a + 5] + (TALL - 8 if k == 15 else 8), 12, 18))
             elif k in SHOOT and k != 15:
                 L.append((i, k, m[a + 3] + 12, m[a + 5] + 14, -9, 0))
         if s.g.b('flee') == 1:  # stones: red first, then they fall
@@ -166,21 +166,21 @@ class Player:
     def safe(s, p, st, keys, foes):
         """Frames until these keys lead into a foe."""
         old = 0
-        x, y = st[0] + 12, (st[1] >> 8) + 15
+        x, y = st[0] + 12, (st[1] >> 8) + MID
         to = lambda v, w, n: v + max(-n, min(n, w - v))
         hunt = [(to(f[0], x, s.late), to(f[1], y, s.late), *f[4:6]) for f in foes if f[6] < 0]
         foes = [f for f in foes if f[6] >= 0]
         for t, (d, j) in enumerate(keys):
             st = p.tick(st, d, j, j and not old)
             old = j
-            x, y = st[0] + 12, (st[1] >> 8) + 15
+            x, y = st[0] + 12, (st[1] >> 8) + MID
             a = t + s.late
             hunt = [(to(fx, x, 1), to(fy, y, 1), w, h) for fx, fy, w, h in hunt]
             if any(abs(x - fx) < w and abs(y - fy) < h for fx, fy, w, h in hunt): return t
             for fx, fy, vx, vy, w, h, rest in foes:
                 if abs(x - fx - vx * a) < w and abs(y - fy - vy * max(a - rest, 0)) < h:
                     return t
-            if st[0] == 0 or st[0] >= 230 or st[1] >> 8 >= 148: break
+            if st[0] == 0 or st[0] >= 230 or st[1] >> 8 >= 176 - TALL: break
         return 99
 
     def keys(s, d, j):
@@ -264,7 +264,7 @@ class Player:
     def shoot(s):
         """At what is level, near enough, and can be broken or turned."""
         g = s.g
-        x, y = g.b('hero', 3) + 12, g.b('hero', 5) + 15
+        x, y = g.b('hero', 3) + 12, g.b('hero', 5) + MID
         if not g.mark('lamp') or len(s.seen) <= s.late or g.b('air'): return False
         L = [(abs(o[2] - x), o[2], o[1], up) for o in s.seen[-s.late - 1] for up in (0, 1)
              if o[1] in SHOOT and abs(o[3] - y + up * abs(o[2] - x)) < 14
@@ -307,13 +307,13 @@ class Player:
     def side(s, w):
         return s.go({
             'E': lambda t: t[0] >= 230, 'W': lambda t: t[0] == 0, 'S':
-            lambda t: t[1] >> 8 >= 148, 'N': lambda t: t[1] >> 8 < 2 and t[2] < 0
+            lambda t: t[1] >> 8 >= 176 - TALL, 'N': lambda t: t[1] >> 8 < 30 - TALL and t[2] < 0
         }[w])
 
     def spot(s):
         """Somewhere on a floor, to see what is there."""
         a = world.rooms[s.g.b('where')][2]
-        L = [(x * 8, y * 8 - 28) for y in range(5, 19) for x in range(3, 26)
+        L = [(x * 8, y * 8 - TALL) for y in range(5, 19) for x in range(3, 26)
              if all(a[y][x + i] in '=#'
                     for i in range(3)) and all(a[y - k][x + i] not in '=#RLHXp'
                                                for k in (1, 2, 3) for i in range(3))]
@@ -368,7 +368,7 @@ class Player:
             if r != room(n):
                 w = s.way(room(n))
                 if world.ride(r) & 2 and w in 'SD':
-                    if s.go(lambda t: t[3] == 0 and t[1] >> 8 == 100 and 100 <= t[0] <= 130):
+                    if s.go(lambda t: t[3] == 0 and t[1] >> 8 == LIFT and 100 <= t[0] <= 130):
                         for _ in range(40):
                             s.f('D')
                             if g.b('where') != r: break
@@ -386,12 +386,12 @@ class Player:
                 getattr(s, 'do_' + m)()
 
     def do_lamp(s):
-        s.go(lambda t: s.g.mark('lamp') or t[3] == 0 and 66 <= t[0] <= 82 and t[1] >> 8 == 100)
+        s.go(lambda t: s.g.mark('lamp') or t[3] == 0 and 66 <= t[0] <= 82 and t[1] >> 8 == LIFT)
         s.f('')
 
     def do_house(s):
         r = s.g.b('where')
-        s.go(lambda t: t[3] == 0 and abs(t[0] - 98) < 3 and t[1] >> 8 == 116)
+        s.go(lambda t: t[3] == 0 and abs(t[0] - 98) < 3 and t[1] >> 8 == FLOOR)
         for i in range(40):
             if s.g.b('where') == r: s.f('W_' if i == 20 else 'P' if i < 2 else 'W')
         if s.g.mark('house'): s.stay(90)
@@ -399,10 +399,10 @@ class Player:
     def item(s):
         i = sym['item']
         x, y = s.g.m[i + 3] + 12, s.g.m[i + 5] + 8
-        s.go(lambda t: abs(t[0] + 12 - x) < 12 and abs((t[1] >> 8) + 15 - y) < 18 and t[3] == 0)
+        s.go(lambda t: abs(t[0] + 12 - x) < 12 and abs((t[1] >> 8) + MID - y) < MID + 3 and t[3] == 0)
         s.f('')
 
-    def throw(s, x, y=116, k='P'):
+    def throw(s, x, y=FLOOR, k='P'):
         r = s.g.b('where')
         s.go(lambda t: t[3] == 0 and abs(t[0] - x) < 3 and t[1] >> 8 == y)
         for i in range(4 + 22):
@@ -414,7 +414,7 @@ class Player:
     do_ember = do_sail = do_gleam = do_snuff = do_t19 = do_t25 = do_t26 = item
 
     def level(s, x):
-        return s.go(lambda t: t[3] == 0 and abs(t[0] - x) < 4 and t[1] >> 8 == 116)
+        return s.go(lambda t: t[3] == 0 and abs(t[0] - x) < 4 and t[1] >> 8 == FLOOR)
 
     def dash(s, k):
         r = s.g.b('where')
@@ -435,13 +435,13 @@ class Player:
         s.f('F' if s.g.b('dark') else '')
 
     def do_hatch(s):
-        s.go(lambda t: t[3] == 0 and t[1] >> 8 == 116 and 182 <= t[0] <= 194)
+        s.go(lambda t: t[3] == 0 and t[1] >> 8 == FLOOR and 182 <= t[0] <= 194)
         for _ in range(60):
             if not s.g.mark('hatch'): s.f('Q')
         s.stay(90)
 
     def do_salt(s):
-        s.throw(72, 28, 'O')
+        s.throw(72, 56 - TALL, 'O')
 
     def do_furnace(s):
         s.throw(32)

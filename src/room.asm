@@ -236,7 +236,7 @@ plinth: ld ix,foe0
         ld a,h
         add a,high BUF-high BG
         ld h,a
-        ld bc,28*32
+        ld bc,TALL*32
         ldir
 .no:    ld de,OBJ
         add ix,de
@@ -711,7 +711,7 @@ touch:  ld a,(spot)             ; none in most rooms
         add a,4
         ld c,a
         call herod
-        ld hl,14<<8|20
+        ld hl,14<<8|TALL/2+6
         call near
         jr c,.yes
 .no:    ld de,4
@@ -976,7 +976,7 @@ things: ld hl,0                 ; nobody is dazed here
         ld (ix+VX+1),1
         ld (ix+SPR),S_SALT
         ld a,c                  ; its feet where shorter ones have theirs
-        sub 12
+        sub TALL-16
         ld (ix+Y),a
 .on:    ld de,OBJ
         add ix,de

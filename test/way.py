@@ -6,7 +6,8 @@
 import sys, time, gc, numpy as np
 from multiprocessing import Pool
 import world, check
-from robot import Plan, LEAP
+from robot import Plan, LEAP, RIBS, MID, LIFT
+from world import TALL
 
 POWER = {'w': 'wings', 'r': 'ember', 'd': 'gleam', 'v': 'sail', 'u': 'snuff', 'C': 'choir'}
 
@@ -77,7 +78,7 @@ class Room(Plan):
     def within(s, st):
         """Is she in the shade? Then the lamp stays out."""
         return any(((st[1] >> 8) + k >> 3) * 32 + (st[0] + i >> 3) in s.shade for i in (8, 15)
-                   for k in (3, 11, 19, 27))
+                   for k in range(3, TALL, 8))
 
     def hard(s, x, y):
         return s.rock[(y & 255) << 8 | x & 255]
@@ -91,24 +92,24 @@ class Room(Plan):
             left -= 1
             for _ in range(3):
                 fx = x + (18 if d > 0 else 5)
-                if any(s.at(fx, y + k) in (1, 3) for k in range(3, 28, 6)):
+                if any(s.at(fx, y + k) in (1, 3) for k in RIBS):
                     return x, yy, 0, 1, st[4], 64 * d, 0, 0, 0
                 if 0 <= x + 2 * d < 231: x += 2 * d
             if x == 0 or x >= 230: break
-            if not left and 4 in (s.at(x + 8, y + 14), s.at(x + 16, y + 14)): left = 3
+            if not left and 4 in (s.at(x + 8, y + TALL // 2), s.at(x + 16, y + TALL // 2)): left = 3
         return x, yy, 0, 1, st[4], 64 * d, 0, 0, 0
 
 def out(st):
     x, yy, vy = st[:3]
     y = yy >> 8
-    return 'W' if x == 0 else 'E' if x >= 230 else 'S' if y >= 148 else 'N' if y < 2 and vy < 0 else None
+    return 'W' if x == 0 else 'E' if x >= 230 else 'S' if y >= 176 - TALL else 'N' if y < 30 - TALL and vy < 0 else None
 
 def into(side, st):
     x, yy, vy, air, was = st[:5]
     t = st[5:]
     return {
         'W': (226, yy, vy, air, was, *t), 'E': (4, yy, vy, air, was, *t), 'S':
-        (x, 2 << 8, vy, air, was, *t), 'N': (x, 146 << 8, LEAP, air, was, *t)
+        (x, 30 - TALL << 8, vy, air, was, *t), 'N': (x, 174 - TALL << 8, LEAP, air, was, *t)
     }[side]
 
 def key(n, st, held, spent):
@@ -158,22 +159,22 @@ def flood(p, seeds):
         dark = held & 2
         if n == END and (not quiet or 'snuff' in p): hit.setdefault(('end', n), set()).add(i)
         for c, g, ix, iy in spots[n]:
-            dx, dy = abs(s0[0] + 12 - ix), abs((s0[1] >> 8) + 15 - iy)
+            dx, dy = abs(s0[0] + 12 - ix), abs((s0[1] >> 8) + MID - iy)
             if c in 'FCI': hit.setdefault((g, n), set()).add(i)
             elif c == 'H':
                 if dx < 5 and 0 <= (s0[1] >> 8) + 2 - iy < 6:
                     hit.setdefault((g, n), set()).add(i)
-            elif dx < 12 and dy < 18 or c in 'y~' and (
+            elif dx < 12 and dy < MID + 3 or c in 'y~' and (
                     dy < 8 or dx < 8 and (c == '~' or iy < s0[1] >> 8)):
                 hit.setdefault((g, n), set()).add(i)
         r = rooms.get((n, dark)) or rooms.setdefault((n, dark), Room(n, p, dark))
         near = check.near(n)
         # the counterweight takes her
-        if world.ride(n) and s0[3] == 0 and s0[1] >> 8 == 100 and 96 <= s0[0] <= 136:
+        if world.ride(n) and s0[3] == 0 and s0[1] >> 8 == LIFT and 96 <= s0[0] <= 136:
             for way, side in ((1, 'N'), (2, 'S')):
                 if world.ride(n) & way and (way == 1 or set(world.holds.get(n, ())) <= p):
                     world.lift(n, way) == near[side] and used.add((n, side))
-                    add(world.lift(n, way), (s0[0], 100 << 8, 0, 0, 100, 0, 0, 0, 0), False,
+                    add(world.lift(n, way), (s0[0], LIFT << 8, 0, 0, LIFT, 0, 0, 0, 0), False,
                         False, i)
         # the lamp, out or lit again
         if n in murk and not (dark and r.within(s0)): add(n, s0, held ^ 2, spent, i)
@@ -242,7 +243,7 @@ def one(p):
     if not goals: bad.append(f'{label} there is nowhere left to go')
     else:
         ok = back(pred, goals)
-        lost = {(f[0], f[1][0] >> 3, (f[1][1] >> 8) + 27 >> 3)
+        lost = {(f[0], f[1][0] >> 3, (f[1][1] >> 8) + TALL - 1 >> 3)
                 for i, f in enumerate(full) if i not in ok and f[1][3] == 0}
         for m in sorted({l[0] for l in lost}):
             bad.append(

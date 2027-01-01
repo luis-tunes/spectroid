@@ -18,10 +18,10 @@ def doors(n):
     for side, m in check.near(n).items():
         c = sorted(gap[side])
         if m is None or not c: continue
-        if side in 'WE': yield side, 4 if side == 'W' else 226, (max(c) + 1) * 8 - 28, 0, 0
+        if side in 'WE': yield side, 4 if side == 'W' else 226, (max(c) + 1) * 8 - TALL, 0, 0
         else:
             yield side, (min(c) + max(
-                c) + 1) * 4 - 12 & 254, 2 if side == 'N' else 146, 1, 0 if side == 'N' else LEAP
+                c) + 1) * 4 - 12 & 254, 30 - TALL if side == 'N' else 174 - TALL, 1, 0 if side == 'N' else LEAP
 
 def enter(g, n, x, y, air, vy):
     g.put('hero', vy & 255, 8)
@@ -102,9 +102,9 @@ def body(g):
     hard = lambda px, py: py < 176 and (v := c[
         (py >> 3) * 32 + (px >> 3)]) and (v in
                                           (1, 3) or v > 7 and not (v == 12 and g.b('dark')))
-    if x > 231 or y > 160: raise Bad(f'she is outside at {x},{y}')
+    if x > 231 or y > 188 - TALL: raise Bad(f'she is outside at {x},{y}')
     if g.b('ride') or g.b('over') or g.b('dash'): return
-    if any(hard(x + a, y + b) for a in (8, 15) for b in (3, 9, 15, 21, 26)):
+    if any(hard(x + a, y + b) for a in (8, 15) for b in (*RIBS[:-1], TALL - 2)):
         raise Bad(f'she is inside the rock at {x},{y}')
 
 def bot(r):
@@ -186,7 +186,7 @@ def play(seed):
                 # a door still shut: she could not have come this way
                 if not free or g.b('lair') and not 15 < g.b('hero', 3) < 216 or came and (
                         g.b('hero', 3) in (4, 226) or at == room('GREAT COG')
-                                         and g.b('hero', 5) > 140 and not g.mark('crust')):
+                                         and g.b('hero', 5) > 168 - TALL and not g.mark('crust')):
                     break
                 if deep > 25: raise
             if i % 8 == 0 and not g.b('over'): look(g)

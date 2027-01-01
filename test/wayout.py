@@ -18,7 +18,7 @@ def begin(g=None):
         m = sym['M_' + n.upper()]
         g.put('marks', g.b('marks', m >> 3) | 1 << (m & 7), m >> 3)
     g.put('powers', 4)
-    g.visit(START, 200, 116)
+    g.visit(START, 200, FLOOR)
     w = Walker(g)
     w.god = False
     assert g.b('flee') == 1, 'it does not begin'
@@ -66,7 +66,7 @@ def run(pause):
         assert w.n < n + 200
     w.f('')
     assert g.b('flee') == 0 and word('playing') != sym['T_WIND'], 'no music where she lands'
-    g.visit(START, 200, 116)
+    g.visit(START, 200, FLOOR)
     w.f('')
     assert g.b('flee') == 0, 'it begins again'
     return f'{"looking" if pause else "running"}: {n} frames, {left} lamps left, life {g.b("hp")} of 5, late {w.late}'
@@ -114,7 +114,7 @@ def falls(_):
     """A stone hurts who is under it, is gone, and leaves the room as it was; the pause costs nothing."""
     w = begin()
     g = w.g
-    g.visit(10, 226, 116)
+    g.visit(10, 226, FLOOR)
     w.f('')
     room = lambda: [
         bytes(g.m[sym[a] + i] for i in range(n))
@@ -149,7 +149,7 @@ def falls(_):
 def goes(_):
     """Each room goes its own way: what is left of its scenery, second by second."""
     out = []
-    for r, x, y in ((11, 200, 116), (10, 226, 116), (9, 226, 116), (12, 80, 4)):
+    for r, x, y in ((11, 200, FLOOR), (10, 226, FLOOR), (9, 226, FLOOR), (12, 80, 4)):
         w = begin()
         g = w.g
         g.visit(r, x, y)
@@ -189,7 +189,7 @@ def stays(_):
     for r, x in ((11, 100), (9, 24), (12, 20)):
         w = begin()
         g = w.g
-        g.visit(r, x, 116)
+        g.visit(r, x, FLOOR)
         w.f('')
         room = lambda: [bytes(g.m[sym[a] + i] for i in range(n)) for a, n in (('BG', 5632), ('CELL', 704))]
         old = room()
@@ -215,7 +215,7 @@ def ways(_):
     out = []
     seen = 0
     for r, (d, x, y) in zip((11, 10, 9, 12),
-                            (('W', 200, 116), ('W', 226, 116), ('S', 226, 116), ('S', 80, 4))):
+                            (('W', 200, FLOOR), ('W', 226, FLOOR), ('S', 226, FLOOR), ('S', 80, 4))):
         g.visit(r, x, y)
         p = Plan(g)
         col = lambda c, r: r * 32 + c
@@ -234,10 +234,10 @@ def ways(_):
                 [p.c.__setitem__(col(c, k - 1), 1) for c in range(cx, cx + wd)]
         for sx in range(20, 232, 8):
             for ry in range(6, 18):
-                Y = ry * 8 - 20
+                Y = (ry + 1) * 8 - TALL
                 if any(p.hard(a, b) for a in (sx + 8, sx + 15)
-                       for b in range(Y, Y + 28, 4)) or not p.floor(sx, Y + 28, 0, Y) or p.hard(
-                           sx + 8, Y + 27):
+                       for b in range(Y, Y + TALL, 4)) or not p.floor(sx, Y + TALL, 0, Y) or p.hard(
+                           sx + 8, Y + TALL - 1):
                     continue
                 seen += 1
                 if p.find((sx, Y << 8, 0, 0, Y, 0, 0, 0, 0), WAY[d], 60000) is None:
@@ -254,7 +254,7 @@ def great(_):
           g.b('marks', m >> 3) | 1 << (m & 7), m >> 3)
     cell = 8 * 32 + 10
     ink = lambda: (g.m[sym['ABASE'] + cell], g.m[0x5800 + cell])
-    see = lambda: g.visit(world.great, 150, 116)
+    see = lambda: g.visit(world.great, 150, FLOOR)
     see()
     [w.f('') for _ in range(130)]
     assert g.b('flee') == 2 and not g.mark('dim')

@@ -5,6 +5,10 @@ from game import *
 GRAV, FALL, LEAP = 0x40, 0x60, -0x500
 KICK, FAST, RUN, STEER, STOP, DRIFT = 32, 64, 8, 12, 16, 8
 HOVER = 0x40
+TALL = world.TALL
+FLOOR, LIFT = 144 - TALL, 128 - TALL  # her Y on most floors, and on the counterweight
+MID = TALL // 2 + 1
+RIBS = range(sym['SIDE'], TALL, sym['RIB'])  # where a wall meets her
 
 def s8(v):
     return v - 256 if v & 0x80 else v
@@ -32,11 +36,11 @@ class Plan:
     def floor(s, x, fy, air, was):
         for bx in (x + 8, x + 15):
             if s.hard(bx, fy): return True
-            if s.at(bx, fy) == 2 and (not air or ((was + 27) ^ fy) & 0xF8): return True
+            if s.at(bx, fy) == 2 and (not air or ((was + TALL - 1) ^ fy) & 0xF8): return True
         return False
 
     def step(s, x, y, d):
-        if any(s.hard(x + 2 * d + (16 if d > 0 else 7), y + k) for k in range(3, 28, 6)):
+        if any(s.hard(x + 2 * d + (16 if d > 0 else 7), y + k) for k in RIBS):
             return None
         n = x + 2 * d
         return n if 0 <= n < 231 else x
@@ -58,7 +62,7 @@ class Plan:
             part -= 64 * k
             y = yy >> 8
             n = s.step(x, y, k)
-            t = ((y + 27) & 0xF8) - 28
+            t = ((y + TALL - 1) & 0xF8) - TALL
             if n is None and air and vy >= 0 and 0 <= y - t < 4:  # climb
                 n = s.step(x, t, k)
                 if n is not None:
@@ -74,11 +78,11 @@ class Plan:
                 vy = LEAP
                 want = edge = 0
             elif air == 1 and s.wings and (want == 1 or vy < 0
-                                           or not s.floor(x, y + 28 + (vy >> 8) * 3, air, was)):
+                                           or not s.floor(x, y + TALL + (vy >> 8) * 3, air, was)):
                 air = 2
                 vy = LEAP
                 want = edge = 0
-        if air == 0 and not s.floor(x, y + 28, air, was):
+        if air == 0 and not s.floor(x, y + TALL, air, was):
             air = 1
             vy = 0
             edge = 6
@@ -89,13 +93,13 @@ class Plan:
                 y = yy >> 8
                 # she wants the ground
                 if want and vy >= 0 and any(
-                        s.floor(x, y + 28 + d, air, was)
+                        s.floor(x, y + TALL + d, air, was)
                         for d in range(8,
                                        max((vy >> 8) * want, 1) + 8, 8)):
                     pass
-                elif s.at(x + 12, y + 27) == 5:
+                elif s.at(x + 12, y + TALL - 1) == 5:
                     vy = max(vy - 0xC0, -0x200)
-                    if -0x100 <= vy < -HOVER and s.at(x + 12, y + 19) != 5: vy = -HOVER
+                    if -0x100 <= vy < -HOVER and s.at(x + 12, y + TALL - 9) != 5: vy = -HOVER
                 elif vy >= 0x100: vy = max(vy - 0xE0, 0x100)
             was = yy >> 8
             n = yy + vy
@@ -112,8 +116,8 @@ class Plan:
                 else: yy = n
             else:
                 yy = n
-                if s.floor(x, (yy >> 8) + 28, air, was):
-                    yy = ((((yy >> 8) + 28) & 0xF8) - 28) << 8
+                if s.floor(x, (yy >> 8) + TALL, air, was):
+                    yy = ((((yy >> 8) + TALL) & 0xF8) - TALL) << 8
                     vy = 0
                     air = 0
         return x, yy, vy, air, was, pace, part, want, edge
@@ -137,10 +141,10 @@ class Plan:
                         if goal(st):
                             done = True
                             break
-                        if st[1] >> 8 >= 148 or st[0] == 0 or st[0] >= 230 or (st[1] >> 8 < 2
+                        if st[1] >> 8 >= 176 - TALL or st[0] == 0 or st[0] >= 230 or (st[1] >> 8 < 30 - TALL
                                                                                and st[2] < 0):
                             break
-                    out = st[1] >> 8 >= 148 or st[0] == 0 or st[0] >= 230 or (st[1] >> 8 < 2
+                    out = st[1] >> 8 >= 176 - TALL or st[0] == 0 or st[0] >= 230 or (st[1] >> 8 < 30 - TALL
                                                                               and st[2] < 0)
                     k = (st[0] >> 2, st[1] >> 10, st[2] >> 8, st[3], j)
                     if done or not out and k not in seen:
@@ -160,8 +164,8 @@ class Plan:
 
 WAY = dict(W=lambda t: t[0] == 0,
            E=lambda t: t[0] >= 230,
-           S=lambda t: t[1] >> 8 >= 148,
-           N=lambda t: t[1] >> 8 < 2 and t[2] < 0)
+           S=lambda t: t[1] >> 8 >= 176 - TALL,
+           N=lambda t: t[1] >> 8 < 30 - TALL and t[2] < 0)
 
 class Walker:
     def __init__(s, g, rec=None):
@@ -255,13 +259,13 @@ class Walker:
         assert s.g.m[i], 'no item'
         s.go(
             lambda t: abs(t[0] + 12 - ix) < 12 and abs(
-                (t[1] >> 8) + 15 - iy) < 18 and t[3] == 0, name)
+                (t[1] >> 8) + MID - iy) < MID + 3 and t[3] == 0, name)
         for _ in range(3):
             s.f('')
         assert s.g.m[i] == 0, ('not taken', s.g.pos)
 
     def near(s, x, name):
-        s.go(lambda t: t[3] == 0 and abs(t[0] - x) < 3 and t[1] >> 8 == 116, name)
+        s.go(lambda t: t[3] == 0 and abs(t[0] - x) < 3 and t[1] >> 8 == FLOOR, name)
 
 def room(name):
     return world.names.index(name)

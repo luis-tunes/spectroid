@@ -16,7 +16,7 @@ def journey(w, show=lambda: None):
     assert at('THE LANTERN')
     w.go(
         lambda t: g.b('marks', lamp >> 3) >>
-        (lamp & 7) & 1 or t[3] == 0 and 66 <= t[0] <= 82 and t[1] >> 8 == 100,
+        (lamp & 7) & 1 or t[3] == 0 and 66 <= t[0] <= 82 and t[1] >> 8 == LIFT,
         'THE LAMP') if (lamp := sym['SHOT']) else 0
     w.f('')
     assert g.mark('lamp'), 'the lamp does not light'
@@ -56,7 +56,7 @@ def journey(w, show=lambda: None):
         w.f('')
     print('out of Pendulum after', w.n)
     w.side('W', 'the fall')
-    w.go(lambda t: t[3] == 0 and abs(t[0] - 72) < 3 and t[1] >> 8 == 28, 'before the crust')
+    w.go(lambda t: t[3] == 0 and abs(t[0] - 72) < 3 and t[1] >> 8 == 56 - TALL, 'before the crust')
     [w.f('O') for _ in range(3)]
     throw(w)
     [w.f('') for _ in range(90)]
@@ -85,7 +85,7 @@ def journey(w, show=lambda: None):
     assert at('THE FALL'), g.pos
     w.side('N', 'the fall')
     w.side('N', 'counterweight')
-    w.go(lambda t: t[3] == 0 and t[1] >> 8 == 116 and 182 <= t[0] <= 194, 'under the hatch')
+    w.go(lambda t: t[3] == 0 and t[1] >> 8 == FLOOR and 182 <= t[0] <= 194, 'under the hatch')
     while not g.mark('hatch'):
         w.f('Q')
         assert w.n < 20000, 'the hatch holds'
@@ -219,7 +219,7 @@ def lifted(w):
     """Up from THE BOTTOM, through every zone, to the top of the shaft."""
     g = w.g
     seen = []
-    w.go(lambda t: t[3] == 0 and t[1] >> 8 == 100 and 100 <= t[0] <= 130, 'the counterweight')
+    w.go(lambda t: t[3] == 0 and t[1] >> 8 == LIFT and 100 <= t[0] <= 130, 'the counterweight')
     n = w.n
     while not seen or g.b('ride') or seen[-1] != 5:
         w.f('' if g.b('ride') else 'W')
@@ -243,7 +243,7 @@ def throw(w, k=''):
 def ride(w, k):
     g = w.g
     r = g.b('where')
-    w.go(lambda t: t[3] == 0 and t[1] >> 8 == 100 and 100 <= t[0] <= 130, 'the counterweight')
+    w.go(lambda t: t[3] == 0 and t[1] >> 8 == LIFT and 100 <= t[0] <= 130, 'the counterweight')
     n = 0
     while g.b('where') == r or g.b('ride'):
         w.f(k if g.b('where') == r else '')
@@ -262,11 +262,15 @@ def burn(w, x=104, m='wick'):
         assert n < 400, 'the wick does not burn'
     [w.f('') for _ in range(90)]  # what opens takes its time
 
+def top(g):
+    """How high she is, as the players of the bosses count it: 28 over her feet."""
+    return g.b('hero', 5) + TALL - 28
+
 def hymn(s, arm):
     """What a careful player does: be there for the long note, and away when it leaves."""
     g = s.g
     go = lambda x: '' if abs(g.b('hero', 3) - x) < 4 else 'P' if g.b('hero', 3) < x else 'O'
-    x, y, t, who, air = g.b('hero', 3), g.b('hero', 5), g.b('beat'), g.b('act'), g.b('air')
+    x, y, t, who, air = g.b('hero', 3), top(g), g.b('beat'), g.b('act'), g.b('air')
     st = g.b('stage')
     for o in ('orb0', 'orb1'):  # a note along the floor
         if st in (1, 2, 3) and g.b(o) == 1 and g.b(o, 5) > 105 and y > 105 and abs(g.b(o, 3) + 4 - x - 12) < 36:
@@ -331,7 +335,7 @@ def go(s, x, near=4):
 def lure(s, dark):
     """What a careful player does: light a lamp, put out her own, walk away, and shoot her while she drinks."""
     g = s.g
-    x, y, air, out, beat = g.b('hero', 3), g.b('hero', 5), g.b('air'), g.b('dark'), g.b('beat')
+    x, y, air, out, beat = g.b('hero', 3), top(g), g.b('air'), g.b('dark'), g.b('beat')
     sip, burn = g.b('sip'), g.b('burn', 1)
     home = g.b('perch')
     st = g.b('stage')
@@ -369,7 +373,7 @@ def lure(s, dark):
 def climb(s, dark):
     """What a careful player does: be under the open eye, off the light when it burns, and climb in the dark."""
     g = s.g
-    x, y, air, out, t = g.b('hero', 3), g.b('hero', 5), g.b('air'), g.b('dark'), g.b('beat')
+    x, y, air, out, t = g.b('hero', 3), top(g), g.b('air'), g.b('dark'), g.b('beat')
     st, look, does = g.b('stage'), g.b('act'), g.b('perch')
     if st < 2 or st == 5: return ''
     ex = 92 if look & 1 or not look else 140

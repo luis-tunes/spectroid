@@ -19,7 +19,7 @@ MIDY    EQU 80                  ; notes leave four lines lower
 TOPY    EQU 32
 lowc    EQU fcol                ; where the low one is, a column, and the high one, a row
 highr   EQU frow
-ALOFT   EQU 72                  ; she is up there, by the third
+ALOFT   EQU 100-TALL                  ; she is up there, by the third
 LOWC    EQU 3                   ; and where they stood
 HIGHR   EQU 8
 BELLX   EQU 11                  ; its box, in cells and lines

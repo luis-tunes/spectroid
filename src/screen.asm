@@ -171,14 +171,14 @@ blit:   ld b,a
 ; HL = colour cell of a box, C = cell rows. In: H row, L col, A height.
 ; The hero lights only the cells it mostly fills.
 cellbox:
-        cp 28
+        cp TALL
         jr nz,.all
         ld a,h
         add a,4
         and $F8
         ld c,a
         ld a,h
-        add a,32
+        add a,TALL+4
         and $F8
         ld h,c
         sub c
@@ -411,7 +411,7 @@ alone:  ld h,b
         sub e
         jr nc,$+4
         neg
-        cp 28
+        cp TALL
         ret c
 .was:   ld a,(iy+CUR+2)
         or a
@@ -429,7 +429,7 @@ alone:  ld h,b
         sub e
         jr nc,$+4
         neg
-        cp 28
+        cp TALL
         ret c
 .far:   add iy,bc
         dec l
@@ -618,7 +618,7 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
         ld a,(squat)            ; what is below, less the rows that are lost
         add a,KNEES
         ld l,a
-        ld a,28
+        ld a,TALL
         sub l
         ld b,a
         ld a,l

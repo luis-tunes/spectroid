@@ -115,7 +115,7 @@ lift:   ld ix,hero
         add a,(ix+Y)
         ld (ix+Y),a
         jp z,leave
-        cp 148
+        cp 176-TALL
         jp z,leave
         ld a,(deck)
         ld c,a
@@ -516,11 +516,11 @@ board:  call take
         set 7,(hl)
         ld a,(ride)
         rla
-        ld a,0
+        ld a,28-TALL
         jr nc,$+4
-        ld a,146
+        ld a,174-TALL
         ld (ix+Y),a
-        add a,28
+        add a,TALL
         ld (deck),a
         ld c,a                  ; hide what is there
         ld b,16
