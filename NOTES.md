@@ -918,6 +918,8 @@ out and lit, the sail, a flame won back and the last one lost have sounds of the
 - wind: wind and water only. The Watch has nothing else until its lamp is lit.
 - story: for the pages. Four bars alone, then eight that go round. The letters, sfxkey,
   take voice B, so only an accompaniment is there.
+- opening: once, 2304 frames. Its parts begin on 0, 768, 1152 and 1536. Her lantern is lit
+  on 1248, the name of the game comes on 1920.
 - hush, ask1 to ask3, say1 to say3, wrong, right: THE HEART, where nothing else is heard.
   The light asks E B C in glass, her lantern says them an octave lower. Each is held until
   the next is played. right goes on to C# A, wrong is no note. The lamp makes no sound of

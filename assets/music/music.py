@@ -683,8 +683,54 @@ for b, l in zip(song[4:], ('A4:6 E5:10', 'F5:6 C5:10', 'D5:6 A5:10', 'G#5:6 B5:1
                            'A5:6 E6:10', 'F6:6 C6:10', 'D6:6 A6:10', 'G#6:6 E6:10')):
     lead(b, l, 14)
 story = done()
+
+# ---- the opening, once, in four parts that grow with the words: the lighthouse, far and dark;
+# the keepers, in bells that fall; Alva, a heart in the black, and her lantern on frame 1248; the
+# way down, and the name of the game on 1920. Keys are struck on B, so B only keeps company.
+for i, r in enumerate((33, 33, 29, 29, 26, 26, 28, 28)):
+    b = bar()
+    if i < 4: under(b, r, 10)
+    else: throb(b, r, SIGNAL, 12)
+    if i % 2: gust(b, 5)
+ask(song[0], ('E5', 'B5', 'C6'), 9)
+sing(song[1:], 'A3:16 E4:12 D4:4 F4:16 E4:12 -:4 D4:6 F4:10 A4:12 G4:4 G#4:12 -:4', 13)
+for r in 33, 31, 29, 28:
+    b = bar()
+    throb(b, r, SIGNAL, 14)
+    harp(b, ((0, r + 43), (3, r + 36), (6, r + 31)), 12)
+play(song[8:], 'C5:6 B4:10 B4:6 A4:10 A4:6 G4:10 G#4:16', 'bell', 15)
+b = bar()
+throb(b, 33, 'x.x.....x.x.....', 14)
+put(b, 1, 0, 'off')
+put(b, 2, 0, 'off')
+for r, l in (33, 'E5:3 B5:3 C6:10'), (29, 'A5:6 C6:10'), (31, 'B5:6 D6:10'):
+    b = bar()
+    bass(b, r, 'x..x..x...x.x.xx')
+    thump(b, (0, 6))
+    blow(b, (0, ))
+    if r == 31: crack(b, (8, 10, 12, 13, 14, 15), 15)
+    lead(b, l, 14)
+way = ((33, am, 'A4:3 E5:3 D5:10'), (29, (57, 60, 64), 'F5:3 C5:13'), (36, (55, 60, 64), 'E5:6 G5:10'),
+       (31, (55, 59, 62), 'D5:6 B4:4 D5:6'), (33, am, 'A5:3 E6:3 D6:10'), (29, (57, 60, 64), 'F6:3 E6:13'),
+       (38, dm, 'D6:6 A5:2 F5:4 A5:4'))
+for i, (r, c, l) in enumerate(way):
+    b = bar()
+    bass(b, r, RUN[1])
+    thump(b, (0, 3, 6, 10))
+    pick(b, c, ROLL, 11)
+    crack(b, (4, 12), 14)
+    if i == 4: blow(b, (0, ))
+    lead(b, l, 15)
+b = bar()
+bass(b, 33, 'x..x..x.')
+thump(b, (0, 3, 6))
+blow(b, (0, 3, 6))
+lead(b, 'A5:14 -:2', 15)
+still()
+opening = done()
 TUNES = dict(found=(found, 3),
              story=(story, 4),
+             opening=(opening, 24),
              wind=(wind, 0),
              watch=(watch, 0),
              pendulum=(pendulum, 0),
@@ -891,6 +937,7 @@ def slide(a, b, n):
     return [a * (b / a) ** (i / max(n - 1, 1)) for i in range(n)]
 
 fx('key', [(48, 13, 1), (420, 9, 7)])  # a letter struck
+fx('winch', [(900, 12, 16), (310, 9, 255), (275, 10, 255), (250, 6, 255)])  # a tooth of the pulley
 fx('land', [(2600 + i * 495, 11 - i * 3, 30) for i in range(4)])
 fx('step', [(330, 12, 9), (520, 10, 14), (760, 7, 20), (1000, 4, 26)])  # someone else's foot
 fx('drip', [(p, 12 - i, 255) for i, p in enumerate(slide(260, 90, 9))])
