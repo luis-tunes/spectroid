@@ -76,10 +76,12 @@ def screen(g):
     buf = slab(g, 0xA000, 5632)
     scr = slab(g, 0x4000, 6912)
     if g.b('lair') == LENS and g.b('beats'): return  # Falena takes three frames to draw
+    if g.b('fest') or g.b('mend'): return  # what is found, or saved, is told straight on the screen
     # 8 is a spider's thread
     d = {(y >> 3, x)
          for y, a in enumerate(ROWS) if scr[a:a + 32] != buf[y * 32:y * 32 + 32]
          for x in range(32) if scr[a + x] ^ buf[y * 32 + x] not in (0, 8)}
+    if world.ride(g.b('where')): d -= {(y, x) for y in (16, 17) for x in (14, 17)}  # the arrows of the lift
     if d: raise Bad(f'the screen is not the room at {sorted(d)[:6]}')
     # light moves there
     # and the room is dark while a thing is held up
