@@ -1058,5 +1058,7 @@ KNOWN
 
 NEXT
 
-- 1.2.0 answers what was said of 1.1.0. What is left is to hear the music on the machine,
-  to play the fights by hand, and to try a +2A and a +3.
+- 1.3.0 says less with less: eight keys, black rooms, small figures. Then 1.4.0: smaller
+  bosses with one clear thing to do, a better last light, and the rooms shaped anew for a
+  hero of 20 lines.
+- To hear the music on the machine, and to try a +2A and a +3.
