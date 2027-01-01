@@ -29,8 +29,8 @@ DECIDED
 - One signal runs through the game: short, short, long, dark, on frames 0, 18
   and 36 of a bar. Every fourth bar it falls through the scenery as light,
   from the top down. It never touches the rock or the hero.
-- Each zone's tune opens by asking in that rhythm: fifth, ninth, tenth. Only an
-  item and the end of the game answer, in the major.
+- Each zone's tune opens by asking in that rhythm: fifth, ninth, tenth. Only the
+  end of the game answers, in the major.
 - Falena's tune is Alva's theme backwards. Bar 0 is the lens, bar 1 she comes, then
   eight bars go round: beats on steps 0, 3 and 6, silence, her blow on step 10.
 - Taking an item plays a short tune of its own, then the zone's starts again.
@@ -934,8 +934,11 @@ out and lit, the sail, a flame won back and the last one lost have sounds of the
 - Dark, with weight below: the bass is the envelope used as a wave. The kick is on
   the same voice and holds a floor under it.
 - The question is E B C in A minor, on steps 0, 3 and 6. The answer is E B C# A, and
-  only found and rise have it. Alva's theme is A E D F E in the same rhythm, and its
+  only rise and the last light have it. Alva's theme is A E D F E in the same rhythm, and its
   last note hangs.
+- No zone has a major chord, nor the opening, the story or what is found: it sounded merry.
+  Roots go by half steps, by the tritone, and to the minor on the sixth. Notes are low,
+  long and few, and the melody seldom climbs above E5.
 - watch: a pulse in the dark that gathers a beat, and is alone again.
 - salt: Alva's theme upside down, in bells. Half the beats, each harder.
 - press: hammers, the second of the scale flat. At the end a heart under the iron.

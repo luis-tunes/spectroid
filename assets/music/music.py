@@ -188,7 +188,8 @@ def done():
 
 # Every zone opens with the same question, in the rhythm of the light: fifth, ninth, tenth.
 # It is only answered when something is found, and at the end. Alva's theme is A E D F E in
-# that rhythm, and its last note hangs. Every tune is made of the two.
+# that rhythm, and its last note hangs. Every tune is made of the two. No zone has a major
+# chord: the roots go by half steps, by the tritone, and to the minor on the sixth.
 SIGNAL = 'x..x..x.........'
 ROLL = [0, 3, 2, 4, 3, 5, 4, 2]
 UPDN = [0, 2, 3, 4, 5, 4, 3, 2]
@@ -202,13 +203,13 @@ for v, way, hum, w in ((6, 'up', 0, ()), (8, 'down', 40, (6, 'E6')), (6, 'down',
     if w: water(b, *w)
 wind = done()
 
-# ---- the watch, in A minor. It starts as a pulse in the dark, gathers a beat, and is alone again.
-chord = dict(A=(33, 57, 60, 64),
-             F=(29, 53, 57, 60),
-             D=(38, 53, 57, 62),
-             b=(34, 53, 58, 62),
-             E=(28, 52, 56, 59))
-for i, c in enumerate('AAbAAFAbDbEEAFDbFEAbAA..'):
+# ---- the watch, in A minor. A pulse in the dark that gathers a beat, and is alone again.
+chord = dict(A=(33, 57, 64, 65),
+             F=(29, 53, 56, 60),
+             e=(27, 51, 57, 58),
+             b=(34, 53, 58, 64),
+             E=(28, 52, 53, 59))
+for i, c in enumerate('AAAAAAFFAAeEAAFFAAbEAA..'):
     b = bar()
     if c == '.':
         put(b, 0, 0, 'off')
@@ -220,22 +221,21 @@ for i, c in enumerate('AAbAAFAbDbEEAFDbFEAbAA..'):
         if i == 11: blow(b, (0, 3, 6), 13)
         elif i % 2: gust(b, 6)
     elif i < 12:
-        throb(b, r, 'x..x..x.x..x..x.', 12)
-        harp(b, ((0, x), (4, z), (8, y), (12, z)), 8)
+        throb(b, r + 12 * (r < 28), 'x..x..x.........', 13)
+        harp(b, ((8, x), (11, z), (14, y)), 8)
     else:
-        bass(b, r, 'x..x..x.x..x.xxo' if i % 2 else 'x..x..x.x..x..x.')
-        pick(b, (x, y, z), (0, 2, 1, 2, 3, 2, 1, 2), 9)
-        thump(b, (0, 6, 8) if i < 16 else (0, 3, 6, 10))
-        hat(b, (2, 10, 14), 7)
-        crack(b, (4, 12), 12 if i < 16 else 14)
+        bass(b, r, 'x..x..x...x..xx.' if i % 2 else 'x..x..x.........')
+        harp(b, ((2, x), (8, z), (10, y)), 9)
+        thump(b, (0, 6) if i < 16 else (0, 3, 6, 10))
+        crack(b, (12, ), 12 if i < 16 else 14)
 sing(song[0:4], 'E4:3 B4:3 C5:6 -:4', 9)
 sing(
     song[4:12],
-    'A3:3 E4:3 D4:6 -:4 F4:3 E4:9 -:4 A3:3 E4:3 D#4:6 -:4 F4:3 E4:9 -:4 D4:3 A4:3 G#4:6 -:4 A#4:3 A4:9 -:4 G#4:3 B4:3 C5:10 B4:12 -:4',
+    'A3:6 E4:10 D4:6 D#4:6 -:4 C4:6 G#4:10 G4:12 -:4 A3:6 E4:10 F4:12 -:4 A4:6 G4:4 D#4:6 F4:6 E4:6 -:4',
     13)
 sing(
     song[12:22],
-    'A4:3 E5:3 D5:6 -:4 F5:3 E5:9 -:4 D5:3 A5:3 G#5:6 -:4 A#5:3 A5:9 -:4 C5:3 F5:3 E5:10 E5:3 D5:3 B4:10 A4:3 E5:3 D5:10 F5:3 E5:13 -:16',
+    'A4:6 E4:4 C4:6 D#4:12 -:4 C5:6 G#4:10 G4:12 -:4 E5:6 C5:4 A4:6 D#5:12 -:4 D5:6 A#4:4 E4:6 F4:6 E4:10 E4:3 B4:3 C5:6 -:4 -:16',
     14)
 watch = done()
 
@@ -245,11 +245,11 @@ def wheel(b, i, ch, v):
     for s in range(-(i * 16) % 3, 16, 3):
         put(b, 1, s, 'cog', (ch[0], ch[2], ch[1], ch[2])[(i * 16 + s) // 3 % 4], v)
 
-teeth = dict(C=(36, (48, 51, 55)),
-             A=(32, (48, 51, 56)),
-             G=(31, (47, 50, 55)),
+teeth = dict(C=(36, (48, 54, 55)),
+             A=(32, (47, 51, 56)),
+             G=(31, (47, 50, 56)),
              F=(29, (48, 53, 56)),
-             D=(37, (49, 53, 56)))
+             D=(37, (49, 55, 56)))
 for i, c in enumerate('CCCCCCAGCFAGCAFGCDAG....'):
     b = bar()
     if i > 19:  # the weight stops, and starts again
@@ -276,13 +276,10 @@ for i, c in enumerate('CCCCCCAGCFAGCAFGCDAG....'):
     if i in (11, 19): crack(b, (10, 12, 14, 15), 13)
 sing(song[0:4], 'G4:3 D5:3 D#5:6 -:4', 10)
 sing(
-    song[4:12],
-    'C4:3 G4:3 F4:6 -:4 G#4:3 G4:9 -:4 C4:3 G#4:3 G4:6 -:4 G4:3 F4:3 D4:6 -:4 -:16 F4:3 C5:3 B4:6 -:4 D#5:3 D5:3 C5:6 -:4 B4:12 -:4',
-    13)
-for b, l in zip(song[12:21], ('C5:3 G5:3 F5:10', 'G#5:3 G5:13', 'F5:3 G#5:3 C6:6 G#5:4',
-                              'G5:3 F5:3 D5:6 B4:4', 'D#5:3 D5:3 C5:6 G5:4', 'F5:3 G#5:9 G5:4',
-                              'C6:3 A#5:3 G#5:6 G5:4', 'G5:6 F5:3 D5:3 B4:4', '-:16')):
-    lead(b, l, 14)
+    song[4:21],
+    'C4:6 G4:10 F#4:12 -:4 D#4:6 B4:10 G#4:12 -:4 G4:6 D#4:4 C4:6 C4:6 G#4:10 B4:6 A#4:4 D#4:6 B3:12 -:4 '
+    'C5:6 G4:10 B4:6 D#5:10 C5:6 G#4:10 F4:6 D4:4 G#4:6 G4:10 F#4:6 G4:6 C#5:10 B4:6 G#4:4 D#4:6 F4:6 D4:4 B3:6 -:16',
+    14)
 pendulum = done()
 
 # ---- Falena, in D minor. Alva's theme backwards, slow: A Bb G A D. It is hers too.
@@ -336,11 +333,11 @@ escape1, escape2, escape3, escape4 = map(flee, range(4))
 # ---- salt, in G minor. Alva's theme upside down, G C D Bb C, in bells: where it rose it falls.
 # Cold and wide: half the beats of the others, and each lands harder.
 salts = dict(G=(31, 55, 58, 62),
-             e=(27, 55, 58, 63),
+             e=(27, 54, 58, 63),
              C=(36, 55, 60, 63),
-             D=(26, 54, 57, 62),
-             F=(29, 53, 57, 60),
-             a=(32, 56, 60, 63))
+             D=(26, 56, 57, 62),
+             F=(30, 54, 57, 61),
+             a=(32, 56, 59, 63))
 for i, c in enumerate('GGeGGeCDGaCDGeFDGaCDGeCD'):
     b = bar()
     r, x, y, z = salts[c]
@@ -356,9 +353,7 @@ for i, c in enumerate('GGeGGeCDGaCDGeFDGaCDGeCD'):
         blow(b, (8, ), 12) if i % 2 else None
     else:
         bass(b, r, 'x..x..x.x..xx.o.' if i % 2 else 'x..x..x.x...x.x.')
-        harp(b,
-             ((2, x + 12), (4, y + 12), (6, z + 12), (10, z + 12), (12, y + 12), (14, x + 12)),
-             10)
+        harp(b, ((2, x + 12), (5, z + 12), (10, y + 12)), 10)
         thump(b, (0, 3, 6) if i % 2 else (0, 6, 11))
         blow(b, (8, ), 15)
         hat(b, (4, 13), 8)
@@ -366,16 +361,14 @@ for i, c in enumerate('GGeGGeCDGaCDGeFDGaCDGeCD'):
 ask(song[0], ('D5', 'A5', 'A#5'), 10)
 ask(song[2], ('D5', 'A5', 'A#5'), 8)
 put(song[4], 2, 0, 'off')
-for b, l in zip(song[4:12],
-                ('G5:3 C5:3 D5:10', 'A#4:3 C5:13', 'D#5:3 G4:3 A#4:10', 'A4:3 F#4:13',
-                 'G5:3 C5:3 C#5:10', 'D#5:3 C5:13', 'D5:3 D#5:3 G5:10', 'F#5:16')):
-    play([b], l, 'bell', 13)
-for b, l in zip(
-        song[12:20],
-    ('G5:6 D5:2 A#4:4 D5:4', 'G5:3 A#5:3 G5:10', 'A5:6 F5:2 C5:4 F5:4', 'F#5:3 A5:3 F#5:6 D5:4',
-     'A#5:6 G5:2 D5:4 G5:4', 'C6:3 A#5:3 G#5:10', 'G5:4 D#5:4 C5:4 D#5:4', 'D5:6 F#5:6 A5:4')):
-    lead(b, l, 14)
-sing(song[20:], 'G4:3 C4:3 D4:6 -:4 A#3:3 C4:9 -:4 G4:3 C4:3 D#4:6 -:4 A4:3 F#4:9 -:4', 12)
+play(
+    song[4:12],
+    'D5:6 G4:10 F#4:6 A#4:10 D#5:6 C5:10 G#4:16 G5:3 C5:3 C#5:10 B4:6 D#5:10 D5:3 D#5:3 C5:10 A4:6 G#4:10',
+    'bell', 13)
+sing(
+    song[12:],
+    'G4:6 D4:4 A#3:6 F#4:6 A#4:10 A4:6 C#5:10 G#4:6 D4:10 A#4:6 G4:4 C#5:6 B4:6 G#4:10 C5:6 D#4:10 D4:6 G#4:10 '
+    'G4:6 C#4:10 A#3:6 F#3:6 -:4 G4:3 C4:3 D#4:6 -:4 A3:6 G#3:6 -:4', 13)
 salt = done()
 
 # ---- the press, in E with a flat second. Hammers on the signal, and Alva's theme in the bass,
@@ -383,8 +376,8 @@ salt = done()
 def heart(b, root, v=13):
     throb(b, root, 'x.x.............', v)
 
-for i, r in enumerate((28, 28, 29, 28, 28, 35, 33, 36, 35, 29, 28, 35, 28, 29, 28, 36, 35, 33,
-                       29, 35, 28, 28, 29, 28)):
+for i, r in enumerate((28, 28, 29, 28, 28, 34, 29, 28, 34, 29, 28, 34, 28, 29, 28, 34, 27, 29,
+                       34, 28, 28, 28, 29, 28)):
     b = bar()
     if i > 19:
         heart(b, r, 14)
@@ -404,10 +397,10 @@ ask(song[0], ('B3', 'F#4', 'G4'), 11)
 ask(song[2], ('B3', 'F#4', 'G4'), 11)
 for b, l in zip(
         song[4:21],
-    ('E4:6 F4:2 G4:4 F4:4', 'D#4:6 F#4:6 B3:4', 'A4:6 C5:6 B4:4', 'G4:10 E4:6', 'F#4:6 D#4:10',
-     'A4:3 C5:3 F5:10', 'E5:6 D5:4 B4:6', 'D#5:16', 'E5:3 F5:3 G5:10', 'A5:6 G5:2 F5:8',
-     'B5:3 G5:3 E5:6 G5:4', 'C6:6 B5:2 G5:4 E5:4', 'D#5:4 F#5:4 B5:8', 'C6:3 B5:3 A5:6 E5:4',
-     'F5:4 A5:4 C6:4 F6:4', 'D#6:12 B5:4', '-:16')):
+    ('E4:6 F4:2 G4:4 F4:4', 'A#3:6 E4:6 F4:4', 'G#4:6 F4:6 C4:4', 'G4:6 F4:4 E4:6', 'F4:6 A#4:10',
+     'G#4:3 C5:3 B4:10', 'B4:6 A#4:4 G4:6', 'E4:16', 'E4:3 F4:3 G4:10', 'G#4:6 G4:2 F4:8',
+     'B4:3 G4:3 F4:6 E4:4', 'A#4:6 E5:10', 'D#5:4 A#4:4 F#4:8', 'C5:3 B4:3 G#4:6 F4:4',
+     'A#4:4 E5:4 F5:8', 'B4:12 A#4:4', '-:16')):
     lead(b, l, 13 + (b in song[12:]))
 press = done()
 
@@ -640,35 +633,38 @@ for i, (r, m) in enumerate(((33, 69), (33, 73), (38, 74), (38, 69), (30, 66), (3
     harp(b, ((0, m), (10, m + 7 if m in (69, 71, 74) else m + 3)), 10, 2)
 sea = done()
 
-# ---- something found, or a lamp lit. The question, and on frame 48 the blow that answers it, in
-# the major. Then two steps up, F and G, and home. 240 frames, and the dark after them.
+# ---- something found, or a lamp lit. The question, and on frame 48 the blow: the ground falls to
+# F minor, climbs by B flat and E, and comes home to a fifth with nothing in it. 240 frames, and
+# the dark after them.
 b = bar()
-bass(b, 33, 'x..x..xxx..x..xx')
+bass(b, 33, 'x..x..x.')
+for k in 8, 11, 14, 15:
+    put(b, 0, k, 'buzz', 29)
 thump(b, (0, 3, 8, 11))
 crack(b, (4, 5, 6, 7))
 blow(b, (8, ))
-harp(b, ((10, 69), (12, 76), (14, 81)), 13)
-lead(b, 'E5:3 B5:3 C6:2 C#6:8', 15)
+harp(b, ((10, 53), (12, 60), (14, 65)), 13)
+lead(b, 'E5:3 B5:3 C6:2 G#5:8', 15)
 b = bar()
-bass(b, 29, 'x.xxx.xx')
-for s in range(8, 16):
-    put(b, 0, s, 'buzz', 31)
-pick(b, (60, 65, 69), ROLL, 13)
+bass(b, 34, 'x.xxx.xx')
+for k in range(8, 16):
+    put(b, 0, k, 'buzz', 28)
+harp(b, ((0, 58), (2, 61), (8, 56), (10, 59)), 13)
 crack(b, (4, 12, 14, 15))
-lead(b, 'A5:3 C6:3 F6:2 B5:3 D6:3 G6:2', 15)
+lead(b, 'F5:3 C#6:5 D6:3 B5:5', 15)
 b = bar()
 bass(b, 33, 'x..x..x.')
 thump(b, (0, 3))
 blow(b, (0, ))
-harp(b, ((2, 73), (4, 76), (6, 81), (8, 85), (10, 88)), 14)
-lead(b, 'A6:10 -:6', 15)
+harp(b, ((2, 57), (4, 64), (6, 69), (8, 76), (10, 81)), 14)
+lead(b, 'A5:10 -:6', 15)
 put(b, 0, 10, 'off')
 still()
 found = done()
 
 # ---- the story, slow: a voice far off, then a march under it, then all of it, four bars each.
 # Letters are struck on B meanwhile, so nothing that matters is there.
-tale = ((33, (57, 60, 64)), (29, (57, 60, 65)), (38, (57, 62, 65)), (28, (56, 59, 64)))
+tale = ((33, (57, 60, 64)), (29, (56, 60, 65)), (38, (57, 62, 65)), (28, (53, 59, 64)))
 for i in range(12):
     b = bar()
     r, c = tale[i % 4]
@@ -678,46 +674,48 @@ for i in range(12):
     if i > 7:
         blow(b, (0, ), 15)
         crack(b, (8, 14, 15), 14)
-sing(song[:4], 'A3:6 E4:10 F4:6 C4:10 D4:6 F4:10 E4:16', 13)
-for b, l in zip(song[4:], ('A4:6 E5:10', 'F5:6 C5:10', 'D5:6 A5:10', 'G#5:6 B5:10',
-                           'A5:6 E6:10', 'F6:6 C6:10', 'D6:6 A6:10', 'G#6:6 E6:10')):
+sing(song[:4], 'A3:6 E4:10 G#4:6 C4:10 D4:6 F4:10 E4:16', 13)
+for b, l in zip(song[4:], ('A3:6 E4:10', 'G#4:6 C4:10', 'D4:6 A4:10', 'F4:6 B4:10',
+                           'A4:6 E5:10', 'G#5:6 C5:10', 'D5:6 A5:10', 'F5:6 E5:10')):
     lead(b, l, 14)
 story = done()
 
 # ---- the opening, once, in four parts that grow with the words: the lighthouse, far and dark;
-# the keepers, in bells that fall; Alva, a heart in the black, and her lantern on frame 1248; the
-# way down, and the name of the game on 1920. Keys are struck on B, so B only keeps company.
-for i, r in enumerate((33, 33, 29, 29, 26, 26, 28, 28)):
+# the keepers, in bells that fall by half steps; Alva, a heart in the black, and her lantern on
+# frame 1248; the way down, and the name of the game on 1920. Keys are struck on B, so B only
+# keeps company.
+for i, r in enumerate((33, 33, 34, 33, 29, 29, 27, 28)):
     b = bar()
     if i < 4: under(b, r, 10)
-    else: throb(b, r, SIGNAL, 12)
-    if i % 2: gust(b, 5)
-ask(song[0], ('E5', 'B5', 'C6'), 9)
-sing(song[1:], 'A3:16 E4:12 D4:4 F4:16 E4:12 -:4 D4:6 F4:10 A4:12 G4:4 G#4:12 -:4', 13)
-for r in 33, 31, 29, 28:
+    else: heart(b, r + 12 * (r < 28), 12)
+    if i % 2: gust(b, 5, 'up' if i % 4 == 1 else 'down')
+ask(song[0], ('E4', 'B4', 'C5'), 9)
+sing(song[1:], 'A3:12 -:4 A#3:6 E4:10 -:16 C4:6 G#4:10 G4:12 -:4 A#3:6 A4:10 F4:6 E4:6 -:4', 12)
+for r in 33, 32, 31, 30:
     b = bar()
-    throb(b, r, SIGNAL, 14)
-    harp(b, ((0, r + 43), (3, r + 36), (6, r + 31)), 12)
-play(song[8:], 'C5:6 B4:10 B4:6 A4:10 A4:6 G4:10 G#4:16', 'bell', 15)
+    heart(b, r, 14)
+    harp(b, ((0, r + 24), (8, r + 31 - (r == 30))), 11)
+play(song[8:], 'E5:6 C5:10 D#5:6 B4:10 D5:6 A#4:10 C5:6 F#4:10', 'bell', 14)
 b = bar()
-throb(b, 33, 'x.x.....x.x.....', 14)
+heart(b, 33, 14)
 put(b, 1, 0, 'off')
 put(b, 2, 0, 'off')
-for r, l in (33, 'E5:3 B5:3 C6:10'), (29, 'A5:6 C6:10'), (31, 'B5:6 D6:10'):
+for r, l in (33, 'E4:3 B4:3 C5:10'), (29, 'G#4:6 C5:10'), (34, 'C#5:6 E5:10'):
     b = bar()
     bass(b, r, 'x..x..x...x.x.xx')
     thump(b, (0, 6))
     blow(b, (0, ))
-    if r == 31: crack(b, (8, 10, 12, 13, 14, 15), 15)
-    lead(b, l, 14)
-way = ((33, am, 'A4:3 E5:3 D5:10'), (29, (57, 60, 64), 'F5:3 C5:13'), (36, (55, 60, 64), 'E5:6 G5:10'),
-       (31, (55, 59, 62), 'D5:6 B4:4 D5:6'), (33, am, 'A5:3 E6:3 D6:10'), (29, (57, 60, 64), 'F6:3 E6:13'),
-       (38, dm, 'D6:6 A5:2 F5:4 A5:4'))
-for i, (r, c, l) in enumerate(way):
+    if r == 34: crack(b, (8, 10, 12, 13, 14, 15), 15)
+    lead(b, l, 15)
+for i, (r, c, l) in enumerate(
+    ((33, (57, 64, 65), 'A4:3 E5:3 D#5:10'), (29, (53, 56, 60), 'C5:3 G#4:13'),
+     (34, (58, 61, 65), 'A#4:6 F5:10'), (28, (53, 56, 59), 'E5:6 D5:4 B4:6'),
+     (33, (57, 64, 65), 'A4:3 E5:3 D5:10'), (29, (53, 56, 60), 'F5:3 C5:13'),
+     (34, (58, 61, 65), 'F5:6 C#5:4 A#4:6'))):
     b = bar()
     bass(b, r, RUN[1])
     thump(b, (0, 3, 6, 10))
-    pick(b, c, ROLL, 11)
+    harp(b, ((2, c[0]), (8, c[1]), (14, c[2])), 12)
     crack(b, (4, 12), 14)
     if i == 4: blow(b, (0, ))
     lead(b, l, 15)
@@ -725,7 +723,7 @@ b = bar()
 bass(b, 33, 'x..x..x.')
 thump(b, (0, 3, 6))
 blow(b, (0, 3, 6))
-lead(b, 'A5:14 -:2', 15)
+lead(b, 'A4:14 -:2', 15)
 still()
 opening = done()
 TUNES = dict(found=(found, 3),
