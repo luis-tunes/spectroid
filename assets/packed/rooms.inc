@@ -180,9 +180,9 @@ names:
  db "     NADIR      "
  db "   THE HEART    "
  db "  THE SUNDIAL   "
-themes: db 0,0,0,0,0,0,4,4,4,4,4,4,4,5,5,5,5,5,5,5,6,6,6,6,6,6,6,7,7,7,7,8,8,8,4
+themes: db 0,0,128,64,0,0,132,4,4,4,132,4,4,133,5,5,5,5,197,5,134,6,6,6,6,6,6,7,135,7,7,200,8,8,4
 zones:
- db 5,65,0,B_WATCH
+ db 5,65,113,B_WATCH
  dw T_WATCH
  db 103,9
  db 4,68,0,B_SALT
@@ -194,19 +194,19 @@ zones:
  db 5,67,0,B_WATCH
  dw T_WATCH
  db 0,0
- db 1,67,0,B_PENDULUM
+ db 1,67,113,B_PENDULUM
  dw T_PENDULUM
  db 0,0
- db 4,69,0,B_SALT
+ db 4,69,107,B_SALT
  dw T_SALT
  db 0,0
  db 3,66,0,B_PRESS
  dw T_PRESS
  db 0,0
- db 2,68,0,B_PITCH
+ db 2,68,108,B_PITCH
  dw T_PITCH
  db 0,0
- db 0,1,0,B_SLEEPER
+ db 0,1,126,B_SLEEPER
  dw T_SLEEPER
  db 0,0
  db 5,65,0,B_WIND

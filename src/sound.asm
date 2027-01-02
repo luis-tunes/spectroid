@@ -61,7 +61,13 @@ music:  push ix
         ld a,96
 .frame: dec a
         ld (left),a
-        ld a,255
+        cp 95
+        jr z,.turn
+        cp 47
+        jr nz,.keep
+.turn:  ld a,(layer)
+        ld (mute),a
+.keep:  ld a,255
         ld (regs+5),a
         ld ix,va
         call voice
@@ -88,6 +94,16 @@ music:  push ix
         or (hl)
         ld (regs+10),a
         pop ix
+        ld a,(mute)
+        ld c,0
+        rra
+        jr nc,.loud
+        ld hl,regs+8
+        ld (hl),c
+.loud:  rra
+        ret nc
+        ld hl,regs+13
+        ld (hl),c
         ret
 
 ; One frame of a voice: its period to HL, its volume to A.

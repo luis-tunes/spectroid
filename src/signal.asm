@@ -3,7 +3,46 @@
 
 each:   call shimmer
         call player
-        jp creatures
+        call creatures
+; The tune follows the danger. A zone begins with its bass alone; what is awake
+; brings the drums and the melody; when it is not, the drums go. The melody does not
+; come back once the boss of the zone is done. sound.asm changes on the half bar.
+score:  ld a,(knock)
+        dec a
+        ld hl,sfxknock
+        call z,sound
+        ld a,(clock)
+        and 7
+        ret nz
+        ld hl,layer
+        bit 7,(hl)
+        ret z
+        ld ix,foe0
+        ld de,OBJ
+        ld b,4
+.foe:   bit 6,(ix+INK)          ; bright is awake
+        jr z,.no
+        ld a,(ix+ALIVE)
+        call trait
+        or a
+        jr nz,.up
+.no:    add ix,de
+        djnz .foe
+        ld hl,layer
+        set 0,(hl)
+        ret
+.up:    ld a,(layer)
+        and 128|64
+        ld c,a
+        rrca
+        rrca
+        rrca
+        rrca
+        rrca
+        and 2
+        or c
+        ld (layer),a
+        ret
 
 ; Short, short, long, dark: every fourth bar light falls through the scenery,
 ; a row a frame, down to the ground. Only the screen changes: ABASE says what to

@@ -934,9 +934,17 @@ def slide(a, b, n):
     """n periods from a to b, by even steps to the ear."""
     return [a * (b / a) ** (i / max(n - 1, 1)) for i in range(n)]
 
+# the lightest first: a louder one is not cut by what stands before it
+fx('tread', [(1500, 6, 27), (2300, 4, 31)])  # her foot on stone
+fx('clink', [(170, 6, 9), (239, 5, 255), (170, 3, 255)])  # and on iron
 fx('key', [(48, 13, 1), (420, 9, 7)])  # a letter struck
 fx('winch', [(900, 12, 16), (310, 9, 255), (275, 10, 255), (250, 6, 255)])  # a tooth of the pulley
 fx('land', [(2600 + i * 495, 11 - i * 3, 30) for i in range(4)])
+blow3 = lambda n: [(1900 + i * 190, 14 - i * 9 // n, 31) for i in range(n)]
+still3 = [(4095, 1, 31)] * 9
+fx('knock', blow3(5) + still3 + blow3(5) + still3 + blow3(11))  # short, short, long, and nobody there
+fx('grind', [(1300 + i % 3 * 240, 12 - i * .6, 29 - i % 4 * 4) for i in range(13)])  # a statue turns
+fx('silk', [(300 + i * 90, 12 - i * .7, 3 + i) for i in range(14)])  # a door of silk or cord burns away
 fx('step', [(330, 12, 9), (520, 10, 14), (760, 7, 20), (1000, 4, 26)])  # someone else's foot
 fx('drip', [(p, 12 - i, 255) for i, p in enumerate(slide(260, 90, 9))])
 fx('tap', [(150, 11, 6), (260, 9, 12), (420, 6, 20), (600, 3, 28)])  # a flame on rock

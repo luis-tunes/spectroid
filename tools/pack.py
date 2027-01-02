@@ -89,7 +89,7 @@ def spr(k, v, m, w, turn=None):
 for n, a in music.FX.items():
     f.write(f'sfx{n} EQU {0xC000+a}\n')
 a = len(music.fxs)
-PLAYER = 688  # room for sound.asm, between the effects and the tunes
+PLAYER = 720  # room for sound.asm, between the effects and the tunes
 t, at, notes, table = music.build(music.TUNES, 0xC000 + a + PLAYER)
 banks[7] += music.fxs + bytes(PLAYER) + t + bytes(a + len(t) & 1)
 print('tunes', len(t))
@@ -317,12 +317,13 @@ low.write('rooms:\n')
 [low.write(f' db {p[0]}\n dw {p[1]}\n db {r[0]}\n dw {r[1]}\n') for p, r in rec]
 low.write('names:\n')
 [low.write(f' db "{s.center(16)}"\n') for s in world.names]
-low.write('themes: db ' + ','.join(str(r[0]) for r in world.rooms) + '\n')
+low.write('themes: db ' + ','.join(
+    str(r[0] | 128 * any('k' in l for l in r[2]) | 64 * (n in world.haunted)) for n, r in zip(world.names, world.rooms)) + '\n')
 low.write('zones:\n')
 [
     low.write(
-        f' db {used.index(s)},{c>>3&7|c&64},0,B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n'
-    ) for s, t, c, *u in world.zones
+        f' db {used.index(s)},{c>>3&7|c&64},{need(world.reigns[n])[0] if n in world.reigns else 0},B_{t.upper()}\n dw T_{t.upper()}\n db {need(u[0])[0] if u else 0},{u[1] if u else 0}\n'
+    ) for n, (s, t, c, *u) in enumerate(world.zones)
 ]
 low.write(f'SHOT EQU {mark(world.shot) if world.shot else 0}\n')
 # the map: boxes as large as fit

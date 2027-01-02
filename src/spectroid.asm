@@ -313,6 +313,8 @@ next:   dw 0                    ; what waits for the pulse
 nextbank: db 0
 playing: dw 0
 left:   db 0
+layer:  db 0                    ; 128 a tune of a zone. What is silent: 1 B, 2 C. 64 the boss is done
+mute:   db 0                    ; the same, as it is heard
 bank:   db 0
 ticks:  db 0
 beat:   db 0                    ; these two together

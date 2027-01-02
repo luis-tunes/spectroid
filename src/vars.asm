@@ -42,6 +42,7 @@ brake:  db 0                    ; of a stop after a run
 knelt:  db 0                    ; of a landing from high up
 rise:   db 0                    ; of getting up beside the lamp
 struck: db 0
+knock:  db 0                    ; to when something knocks
 varsdown:
 nipped: db 0                    ; who hurt her last: the low byte of its place
 pace:   db 0                    ; walking speed, right is positive

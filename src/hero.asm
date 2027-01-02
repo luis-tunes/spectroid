@@ -137,6 +137,16 @@ player: ld ix,hero
         cp 24
         jr c,.jump
         ld (hl),1               ; 0 is standing
+        ld a,(air)
+        or a
+        jr nz,.jump
+        call theme              ; one foot in two is heard, on iron in THE PRESS
+        and 15
+        cp 6
+        ld hl,sfxclink
+        jr z,$+5
+        ld hl,sfxtread
+        call sound
         jr .jump
 .less:  ld (hl),e
         jr .jump

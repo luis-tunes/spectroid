@@ -429,7 +429,7 @@ walker: ld a,(ix+TIME)
         ld b,WALKS
         jr nc,.dark
         jr .set
-.wake:  ld hl,sfxrock
+.wake:  ld hl,sfxgrind
         call sound
 .set:   ld (ix+VY),b
 .dark:  ld a,(ix+VY)

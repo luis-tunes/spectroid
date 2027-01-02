@@ -3,8 +3,17 @@
 ; Unpack room (where) and show it.
 enter:  ld a,(where)            ; the first time, a page of the story
         call marked
+        push af
         ld a,(where)
         call z,leaf
+        pop af
+        jr nz,.known
+        call theme
+        and 64
+        jr z,.known
+        ld a,200                ; four seconds in, something knocks
+        ld (knock),a
+.known:
         ld hl,hero+X            ; where to return after a fall
         ld a,(hl)
         ld (backx),a
@@ -105,10 +114,10 @@ enter:  ld a,(where)            ; the first time, a page of the story
         cp BOSS
         ld a,B_FALENA
         ld hl,T_FALENA
-        jr z,play
+        jp z,play
         ASSERT B_CHOIR = B_FALENA
         ld hl,T_CHOIR
-        jr play
+        jp play
 .calm:  ld a,(fanfare)
         ld hl,flee
         or (hl)
@@ -118,13 +127,36 @@ zone:   ld a,(where)
         call zoneof
         inc hl
         inc hl
-        inc hl
+        ld b,128|3              ; only the bass at first: see score
+        ld a,(hl)               ; its boss
+        or a
+        jr z,.reigns
+        push hl
+        call marked
+        pop hl
+        ld b,128|3
+        jr z,.reigns
+        set 6,b
+.reigns: inc hl
         ld c,(hl)               ; its bank
         inc hl
         ld a,(hl)
         inc hl
         ld h,(hl)
         ld l,a
+        push hl
+        call theme
+        pop hl
+        rla
+        jr nc,.loud
+        ld hl,T_WIND            ; by a lamp there is rest
+        ld c,B_WIND
+.loud:  ld de,T_WIND
+        or a
+        sbc hl,de
+        add hl,de
+        jr nz,$+4
+        ld b,0                  ; the wind has no layers
         ld de,(playing)
         or a
         sbc hl,de
@@ -136,11 +168,23 @@ zone:   ld a,(where)
         ret z
 .new:   ld (playing),hl         ; it comes in on the next pulse
         di
+        ld a,b
+        ld (layer),a
         ld (next),hl
         ld a,c
         or $10
         ld (nextbank),a
         ei
+        ret
+
+; A = the theme of room (where), 128 if it has a lamp to come back to, 64 if something
+; knocks there. Keeps BC.
+theme:  ld a,(where)
+        ld e,a
+        ld d,0
+        ld hl,themes
+        add hl,de
+        ld a,(hl)
         ret
 
 ; The drawing of room (where) to BUF, by columns. HL = what comes after it in the
@@ -178,6 +222,7 @@ play:   di
         ld (playing),hl
         xor a
         ld (left),a
+        ld (layer),a
         ld (next+1),a
         ld hl,255<<8|95         ; bar 0 begins on the next interrupt
         ld (beat),hl
@@ -589,8 +634,22 @@ fulfil: and 63
         call reveal
         pop hl
         jr .other
-.done:  ld hl,sfxdoor
-        jp sound
+.done:  ld a,(.mark)            ; a door sounds as what it is made of
+        and 63
+        ld hl,sfxcrumble
+        cp M_SALT
+        jr z,.heard
+        cp M_CRUST
+        jr z,.heard
+        ld hl,sfxsilk
+        cp M_FALENA
+        jr z,.heard
+        cp M_FALENA2
+        jr z,.heard
+        cp M_WICK
+        jr z,.heard
+        ld hl,sfxdoor
+.heard: jp sound
 
 ; A boss is here: is she ready for it? Then nobody leaves before the end.
 ; Silk comes over every way out. When it is over loosen takes it away.

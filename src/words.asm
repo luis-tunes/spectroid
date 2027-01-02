@@ -475,12 +475,8 @@ hour:   ld a,(coded)
 .text:  db "    00:00:00    "
 
 ; HL = the name of this zone, A its number.
-region: ld a,(where)
-        ld e,a
-        ld d,0
-        ld hl,themes
-        add hl,de
-        ld a,(hl)
+region: call theme
+        and 15
         ld hl,regions
 ; HL = line A of 16 letters from HL. Keeps A.
 line:   ld de,16

@@ -533,7 +533,7 @@ def tunes(w):
         a = sym['T_' + n.upper()]
         for v in range(sym['va'], sym['noise'] + 1):
             m[v] = 0
-        for k, v in dict(song=a & 255, left=0, sfx=0, next=0).items():
+        for k, v in dict(song=a & 255, left=0, sfx=0, next=0, layer=0, mute=0).items():
             g.put(k, v)
         g.put('song', a >> 8, 1)
         g.put('sfx', 0, 1)
@@ -566,9 +566,11 @@ def pulse(w):
         while g.b('beat') != wait:
             g.to('isr')
             g.to('isr.quiet')
-        g.put('where', room('THE FALL'))
+        g.put('where', room('SALT TREE'))
         g.put('fanfare', 1)
         w.f('')
+        assert g.b('layer') == 131, 'a zone begins with its bass alone'
+        g.put('layer', 0)
         n = 0
         while g.b('next', 1):
             last = g.b('beat')
@@ -580,6 +582,39 @@ def pulse(w):
                                                                     heard(first))
     g.put('where', 0)
     print('tunes change on the pulse')
+
+def layers(w):
+    """The drums and the melody come with what is awake; by a lamp there is only wind."""
+    g = w.g
+    tune = lambda: g.b('playing') + 256 * g.b('playing', 1)
+    for name, t in ('THE FALL', 'WIND'), ('SALT TREE', 'SALT'):
+        g.put('where', room(name))
+        g.put('fanfare', 1)
+        w.f('')
+        assert tune() == sym['T_' + t], (name, 'plays another tune')
+    for i in range(4):
+        g.put(f'foe{i}', 0)
+    for boss, awake, want in (0, 0, 131), (0, 1, 128), (0, 0, 129), (64, 1, 194), (64, 0, 195):
+        g.put('layer', 128 | boss | g.b('layer') & 3)
+        for _ in range(9):
+            g.put('foe0', 23 * awake)
+            g.put('foe0', 200, 3)
+            g.put('foe0', 0x46 * awake, sym['INK'])
+            g.put('daze', 0)
+            w.f('')
+        assert g.b('layer') == want, (boss, awake, g.b('layer'))
+        while g.b('left') != 47:
+            g.to('isr')
+            g.to('isr.quiet')
+        for k, c in enumerate((9, 10)):
+            assert not want >> k & 1 or not g.p.ay[c], (boss, awake, 'is not silent')
+    g.put('foe0', 0)
+    g.put('knock', 2)
+    w.f('')
+    w.f('')
+    assert g.b('sfxnow') + 256 * g.b('sfxnow', 1) == sym['sfxknock'], 'nothing knocks'
+    g.put('where', 0)
+    print('the tune follows what is awake')
 
 def weight(w):
     """A jump does not silence a wound, a wound silences a jump."""
@@ -2341,6 +2376,7 @@ def part(k):
         weight(w)
         heard(w)
         pulse(w)
+        layers(w)
     if k == 'feel':
         from feel import feel
         feel(w)

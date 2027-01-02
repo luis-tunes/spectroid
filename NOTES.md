@@ -983,6 +983,16 @@ out and lit, the sail, a flame won back and the last one lost have sounds of the
 - No zone has a major chord, nor the opening, the story or what is found: it sounded merry.
   Roots go by half steps, by the tritone, and to the minor on the sixth. Notes are low,
   long and few, and the melody seldom climbs above E5.
+- The tune of a zone follows the danger, with no new data: voices are silenced. She comes in
+  to the bass alone. Something awake that bites brings the drums and the melody; when it
+  sleeps or dies the drums go. Once the boss of the zone is done the melody does not come
+  back: reigns in world.py. layer says it, score in signal.asm decides, and sound.asm
+  changes on the half bar. What is started with play is always whole.
+- A room with a lamp to come back to has only the wind. They are also the ones before a boss.
+- Heard, not explained: one foot in two, on stone or, in THE PRESS, on iron, under all
+  else; a statue that turns; a door as what it is made of, salt, silk or iron; and three
+  knocks, short, short, long, the first time in THE STAIR, SALT CHIMNEY and THE BOTTOM,
+  with nobody there: haunted in world.py.
 - watch: a pulse in the dark that gathers a beat, and is alone again.
 - salt: Alva's theme upside down, in bells. Half the beats, each harder.
 - press: hammers, the second of the scale flat. At the end a heart under the iron.

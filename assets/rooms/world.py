@@ -97,6 +97,10 @@ zones = [('watch', 'watch', 0x48, 'lamp', 9), ('salt', 'salt', 0x60),
          ('pendulum', 'pendulum', 0x58), ('salt', 'salt', 0x68),
          ('press', 'press', 0x50), ('pitch', 'pitch', 0x60),
          ('nadir', 'sleeper', 0x08), ('watch', 'wind', 0x48)]
+# the boss of each theme: once it is done the tune comes back without its melody
+reigns = {0: 'falena', 4: 'falena', 5: 'choir', 7: 'falena2', 8: 'first'}
+# where something knocks, once, and nobody is there. A room with a k has no tune, only wind
+haunted = {'THE STAIR', 'SALT CHIMNEY', 'THE BOTTOM'}
 # what each theme is called
 regions = [
     'THE WATCH', 'OVERGROWTH', 'THE FOUNDRY', 'THE DEEP', 'PENDULUM', 'SALT', 'THE PRESS',
