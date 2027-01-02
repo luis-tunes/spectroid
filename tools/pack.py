@@ -191,6 +191,10 @@ kinds |= dict(v=61,
 kinds |= {'0': 28, '9': 29}
 low = open('rooms.inc', 'w')
 low.write(f'TALL EQU {world.TALL}\n')
+# she begins on the first stone under the letter s
+a = world.rooms[0][2]
+y, x = next(((y, l.index('s')) for y, l in enumerate(a) if 's' in l), (15, 6))
+low.write(f'STARTY EQU {next(k for k in range(y, 22) if a[k][x] == "#") * 8 - world.TALL}\n')
 marks = {}
 if world.GAME == 'spectroid':
     marks = {m: len(world.rooms) + i for i, m in enumerate(world.marks)}

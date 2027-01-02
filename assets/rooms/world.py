@@ -226,12 +226,11 @@ falls = {
     11:
     pile(left(21), 14, 3, 2) + pile(left(20), 11, 2, 3) + pile(left(9), 5, 3, 1) +
     [(ON, 24, 3, 14, 5)], 10:
-    heap(9, 2, 8) + heap(8, 1, 5) + heap(22, 2, 2) + pile(left(29), 26, 3, 1, 12, 28) +
-    pile(left(24), 19, 3, 2) + pile(left(12), 4, 3, 1) + [(ON, 24, 5, 15, 5)], 9:
-    heap(20, 2, 3) + heap(19, 1, 1) + heap(13, 1, 8) + heap(12, 1, 9) +
-    pile(left(27), 16, 3, 1, 1, 42) + pile(left(17), 8, 3, 1) + [(ON, 40, 14, 15, 5)], 12:
-    heap(12, 2, 3) + heap(16, 2, 8) + heap(18, 1, 4) + pile(right(6), 9 + 12, 3, 2, 1, 42) +
-    pile(right(14), 22, 3, 1)
+    heap(7, 2, 3) + pile(left(29), 26, 3, 1, 12, 28) + pile(left(24), 19, 3, 2) +
+    pile(left(12), 4, 3, 1), 9:
+    heap(28, 2, 2) + pile(left(27), 17, 3, 1, 11, 42) + pile(left(18), 12, 3, 1), 12:
+    heap(18, 1, 2) + pile(right(6), 12, 2, 1, 1, 42) +
+    pile(right(14), 20, 3, 1)
 }
 # a counterweight whose way down is not next door: from, to
 shaft = {6: 31}

@@ -211,6 +211,7 @@ def visit(w, n):
     elif north is not None:
         g.put('where', north)
         g.put('hero', 176 - TALL, 5)
+        g.put('hero', 1, 9)
     else:
         g.visit(south, 60, 60)
         g.put('hero',
@@ -279,6 +280,7 @@ def feel(w):
     print('sail', sail(w))
     w.side('E', 'out of the hot air')
     w.side('W', 'back')
+    yard(w)
     thrown(w)
     w.god = True
     for n in range(len(world.rooms)):

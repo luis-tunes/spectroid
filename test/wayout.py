@@ -186,7 +186,7 @@ def astray(_):
 def stays(_):
     """Who stays is looked for: a stone over her head, that breaks and leaves the room as it was."""
     out = []
-    for r, x in ((11, 100), (9, 24), (12, 20)):
+    for r, x in ((11, 100), (10, 30), (12, 20)):
         w = begin()
         g = w.g
         g.visit(r, x, FLOOR)

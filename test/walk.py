@@ -181,7 +181,7 @@ def prologue(w):
     assert not seen[120][4][0] and seen[130][4][0] and 0x45 in seen[145][2], 'who carries the light'
     assert seen[178][4][1] > 130 and not seen[190][4][0], 'she does not go down'
     assert {0x47, 0x45} & seen[200][0], 'no name'
-    assert hero() == (1, 48, FLOOR) and g.b('where') == 0 and g.b('jiffy') < 50 and not any(g.b('digits', i) for i in range(6))
+    assert hero() == (1, 48, sym['STARTY']) and g.b('where') == 0 and g.b('jiffy') < 50 and not any(g.b('digits', i) for i in range(6))
     print('it begins as it should')
 
 def chains(w):
@@ -392,7 +392,7 @@ def death(w):
     w.god = False
     g.put('hp', 1)
     g.put('safe', 0)
-    g.put('hero', 150, 3)
+    g.put('hero', 162, 3)
     for i in range(1500):
         w.f('')
         if g.b('over') == 2: break
@@ -2306,6 +2306,7 @@ def sym_of(n):
 def part(k):
     w = new(k != 'play')
     g = w.g
+    if k in ('aims', 'stick', 'feel'): yard(w)
     if k == 'death': w.side('E', 'cliff')
     if k == 'dusk': w.side('E', 'leave the crash')
     if k == 'tunes':

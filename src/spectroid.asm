@@ -196,13 +196,15 @@ newgame:
         ld (hero+INK),a
         ld a,48
         ld (hero+X),a
-        ld a,144-TALL
+        ld a,STARTY
         ld (hero+Y),a
         IFDEF FLEE              ; begins as Falena goes: see make flee
         ld a,FLIGHT
         ld (where),a
         ld a,200
         ld (hero+X),a
+        ld a,144-TALL
+        ld (hero+Y),a
         ld a,4
         ld (powers),a
         ld a,SHOT

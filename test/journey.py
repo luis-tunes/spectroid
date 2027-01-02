@@ -16,7 +16,7 @@ def journey(w, show=lambda: None):
     assert at('THE LANTERN')
     w.go(
         lambda t: g.b('marks', lamp >> 3) >>
-        (lamp & 7) & 1 or t[3] == 0 and 66 <= t[0] <= 82 and t[1] >> 8 == LIFT,
+        (lamp & 7) & 1 or t[3] == 0 and 66 <= t[0] <= 82 and t[1] >> 8 == 112 - TALL,
         'THE LAMP') if (lamp := sym['SHOT']) else 0
     w.f('')
     assert g.mark('lamp'), 'the lamp does not light'
@@ -36,13 +36,13 @@ def journey(w, show=lambda: None):
     w.side('E', 'great cog')
     w.item('EMBER')
     w.side('W', 'back')
-    w.near(56, 'before the crust')
+    w.near(60, 'before the crust')
     [w.f('P') for _ in range(3)]
     throw(w)
     [w.f('') for _ in range(60)]
     if g.b('where') == room('GREAT COG'): w.side('S', 'through the crust')
     assert g.mark('crust') and at('WICKWORKS'), 'the crust holds'
-    if 'wick' in world.gives.values(): burn(w)
+    if 'wick' in world.gives.values(): burn(w, 56)
     w.side('E', 'wickworks')
     n = 0
     while not g.mark('falena'):
@@ -84,7 +84,7 @@ def journey(w, show=lambda: None):
     assert at('THE FALL'), g.pos
     w.side('N', 'the fall')
     w.side('N', 'counterweight')
-    w.go(lambda t: t[3] == 0 and t[1] >> 8 == FLOOR and 182 <= t[0] <= 194, 'under the hatch')
+    w.go(lambda t: t[3] == 0 and t[1] >> 8 == 40 - TALL and 168 <= t[0] <= 174, 'under the hatch')
     while not g.mark('hatch'):
         w.f('Q')
         assert w.n < 20000, 'the hatch holds'

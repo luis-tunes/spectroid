@@ -280,3 +280,12 @@ def new(armed=True):
         n = sym['SHOT']
         g.put('marks', g.b('marks', n >> 3) | 1 << (n & 7), n >> 3)
     return Walker(g)
+
+def yard(w):
+    """The first room as a yard, flat but for one ledge: what she can do is tried there."""
+    g = w.g
+    for y in range(2, 18):
+        for x in range(2, 30):
+            g.m[sym['CELL'] + y * 32 + x] = 2 if y == 14 and 20 <= x < 25 else 0
+    while g.b('air') or g.b('hero', 5) != FLOOR:
+        w.f('')
