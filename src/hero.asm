@@ -348,8 +348,66 @@ player: ld ix,hero
         ld hl,trigger
         call nz,light
 
+; What she has just been through, told from what she is now: a turn, a stop after a run,
+; a long fall. Only her picture minds it, so no key waits for it.
+show:   ld a,(face)
+        ld hl,faced
+        ld b,(hl)
+        ld (hl),a
+        ld c,a
+        ld a,(air)
+        or a
+        jr nz,.aloft
+        ld hl,drop
+        ld a,(hl)
+        ld (hl),0
+        cp 3                    ; 48 pixels to get there, and 18 more
+        jr c,$+7
+        ld a,8
+        ld (knelt),a
+        ld hl,ran
+        ld a,c
+        cp b
+        jr z,.same
+        ld a,3
+        ld (turned),a
+        jr .stood
+.same:
+        ld a,(pace)
+        ld e,a
+        call turn
+        cp FAST
+        jr nz,.slow
+        ld a,(hl)
+        cp 12
+        jr z,.told
+        inc (hl)
+        jr .told
+.slow:  or a
+        jr z,.stood
+        ld a,(pad)
+        and 3
+        jr nz,.told
+        ld a,(hl)
+        cp 12
+        jr nz,.stood
+        ld a,4                  ; as long as it takes her to stop
+        ld (brake),a
+.stood: ld (hl),0
+        jr .told
+.aloft: ld hl,(hero+VY)
+        ld de,-$05FF
+        add hl,de
+        ld a,h
+        or l
+        ld hl,drop
+        jr z,.fast
+        ld (hl),-1
+.fast:  inc (hl)
+.told:
+
 ; Her picture, from what she does.
-show:   ld b,$47
+        ld b,$47
         ld a,(dark)             ; her lamp is out
         or a
         jr z,$+4
@@ -416,7 +474,32 @@ show:   ld b,$47
         jp c,.show
         ld a,S_FALL
         jp .show
-.floor: ld a,(stride)
+.floor: ld a,(gun)
+        or a
+        jr nz,.going
+        ld a,(pad)
+        ld b,a
+        ld hl,knelt
+        ld a,(hl)
+        or a
+        jr z,.up
+        ld a,(press)            ; any key has her up
+        or b
+        ld a,S_KNEEL
+        jp z,.show
+        ld (hl),0
+.up:    ld a,(turned)
+        or a
+        ld a,S_TURN
+        jp nz,.show
+        ld a,(brake)
+        or a
+        jr z,.going
+        ld a,b
+        and 3
+        ld a,S_SKID
+        jp z,.show
+.going: ld a,(stride)
         or a
         jr z,.idle
         srl a

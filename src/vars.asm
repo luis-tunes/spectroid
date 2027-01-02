@@ -37,6 +37,9 @@ want:   db 0                    ; a jump asked for
 edge:   db 0                    ; a jump still allowed
 stun:   db 0
 squat:  db 0                    ; rows the hero loses at the knees
+turned: db 0                    ; frames left of a turn
+brake:  db 0                    ; of a stop after a run
+knelt:  db 0                    ; of a landing from high up
 struck: db 0
 varsdown:
 nipped: db 0                    ; who hurt her last: the low byte of its place
@@ -50,6 +53,9 @@ press:  db 0
 face:   db 0
 air:    db 0
 stride: db 0
+faced:  db 0                    ; the way she looked a frame ago
+ran:    db 0                    ; frames at full speed, 12 at most
+drop:   db 0                    ; and frames of falling as fast as she can
 wasy:   db 0
 camp:   db 0                    ; room of the last lamp and one, 0 none
 campx:  db 0
