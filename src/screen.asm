@@ -413,11 +413,15 @@ alone:  ld a,(lair)
         jr z,.was
         ld a,(iy+X)
         sub d
-        jr nc,$+4
+        jr nc,.east
         neg
-        cp 39
+        cp 24                   ; two columns do not reach so far
+        jr c,.level
+        bit 2,(iy+CUR+3)
+        jr z,.was
+.east:  cp 39
         jr nc,.was
-        ld a,(iy+Y)
+.level: ld a,(iy+Y)
         sub e
         jr nc,$+4
         neg
@@ -432,10 +436,15 @@ alone:  ld a,(lair)
         add a,a
         add a,a
         sub d
-        jr nc,$+4
+        jr nc,.east2
         neg
-        cp 39
+        cp 24
+        jr c,.level2
+        bit 2,(iy+CUR+3)
+        jr z,.far
+.east2: cp 39
         jr nc,.far
+.level2:
         ld a,(iy+CUR+1)
         sub e
         jr nc,$+4
