@@ -1,19 +1,35 @@
 # SPECTROID
 
-A descent for the ZX Spectrum 128K, in Z80 assembly.
-An original game: hero, rooms, pictures and music are its own.
+**Go down into the dark with nothing but a lamp.**
+
+An exploration game for the ZX Spectrum 128K, in Z80 assembly: one connected world,
+powers that open old doors, creatures that warn before they strike. Hero, rooms, pictures
+and music are its own.
 
 ![The title](assets/pictures/title.png)
 
+**[Download the tape](https://github.com/luis-tunes/spectroid/releases/latest)** and play.
+If you like it, star the repository and send the tape to a friend.
+
+![The bell, as the machine shows it](assets/pictures/bell.gif)
+
+You are Alva, a moth, small, hooded, with a lamp that shoots. Vesper, a lighthouse dug
+down into the cliff, has gone out. Find the ember, the sail, the gleam and the dark, and
+five vials of life. Then go down.
+
 ![Nine moments of the game](assets/pictures/play.png)
 
-You are Alva, a moth, small, hooded, with a lamp that shoots. Find the
-ember, the sail, the gleam and the dark, and five vials of life. Then go down.
-
-A lamp that burns heals her, and is where she comes back to. The clock runs: under ten
-minutes is gold, under twenty silver, under thirty bronze.
+- 35 rooms, one of them hidden, joined up, down and sideways, with ways back that save time.
+- Three bosses, one of them met twice. Each has its own body, its own warning and its own rule.
+- Eight keys. What she finds on the way needs no new one.
+- Music for the AY chip that follows the danger: the bass alone, the rest when something wakes.
+- A clock. Under ten minutes is gold, under twenty silver, under thirty bronze.
+- Codes of 20 letters to go on another day.
 
 ## Play
+
+It needs a 128K machine: a 48K does not load it. A lamp that burns heals her, and is where
+she comes back to.
 
 The tape is in [Releases](https://github.com/luis-tunes/spectroid/releases/latest), and here.
 Load `spectroid.tap` in an emulator, or on The Spectrum from a FAT32 USB
@@ -72,18 +88,18 @@ This is all there is to the first one, `assets/rooms/00-the-cliff.txt`:
     ##                            ##
     ##                            ##
     ##                            ##
+    ##    s                       ##
     ##                            ##
     ##                            ##
-    ##                            ##
-    ##                            ##
-    ##                            ##
-    ##                            ##
-    ##                            ##
-    ##
-    ##                 =====
-    ##  s
-    ##           ####        g
-    ##           ####
+    #########                     ##
+    #########                     ##
+    #########   #####             ##
+    #########   #####             ##
+    #########   #####
+    #######################
+    #######################
+    #######################   g
+    #######################
     ################################
     ################################
     ################################
@@ -132,6 +148,23 @@ scenery, which is sums over whole pictures, and it holds a simulated 128K by
 the hand, exact to the clock, and plays the game to the end after every change.
 
 The unpacker, `src/dzx0.asm`, is by Einar Saukas and Urusergi: `src/LICENSE.zx0`.
+
+## How it stands
+
+The game is whole, from the title to the morning. After each change the robot plays it to the
+end, and random hands look for faults in every room. Not tried yet: a +2A and a +3.
+In the busiest fights a frame may come late when she shoots without rest.
+
+Every decision, every format and the map of the memory are in `NOTES.md`.
+It tells how the bosses are beaten, so play first.
+
+## Take part
+
+- Found a fault, or a room that is unfair? [Open an issue](https://github.com/luis-tunes/spectroid/issues):
+  say the room, what you did, and the code on the pause.
+- Tried it on a +2A, a +3 or another machine? Say so there too.
+- A change: keep it small, run `make test`, and for rooms `make check` as well.
+- Watch the repository to hear of the next version.
 
 ## Licence
 
