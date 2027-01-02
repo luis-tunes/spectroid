@@ -987,6 +987,9 @@ out and lit, the sail, a flame won back and the last one lost have sounds of the
   sleeps or dies the drums go. Once the boss of the zone is done the melody does not come
   back: reigns in world.py. layer says it, score in signal.asm decides, and sound.asm
   changes on the half bar. What is started with play is always whole.
+- A boss has one warning, the same before every attack: sfxwarn1 the Choir, a breath drawn;
+  sfxwarn2 the First, three steps of iron and one more; sfxwarn3 Falena, a shiver of wings.
+  sfxdots and sfxstruck are the First's ray, sfxright an answer in THE HEART.
 - A room with a lamp to come back to has only the wind. They are also the ones before a boss.
 - Heard, not explained: one foot in two, on stone or, in THE PRESS, on iron, under all
   else; a statue that turns; a door as what it is made of, salt, silk or iron; and three

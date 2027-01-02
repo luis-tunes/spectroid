@@ -959,6 +959,8 @@ fx('light', [(p, 14 - i * .9, 14 - i if i < 5 else 255) for i, p in enumerate(sl
 fx('rock', [(900 - i * 30, 15 - i * .5, 24 - i) for i in range(20)])
 fx('dash', [(60 + i * 22, 15 - i * .9, 1 + i) for i in range(14)])
 fx('fill', [(126, 14, 255), (63, 12, 255), (63, 9, 255), (63, 6, 255)])  # a flame comes back
+fx('dots', [(620 - i * 15, (5 + i // 4, 1, 3 + i // 5, 1)[i % 4], 255) for i in range(24)])  # a line of dots grows
+fx('right', [(p, 14 - k * .7, 255) for p, n in ((100, 6), (126, 18)) for k in range(n)])  # the answer, C# A
 fx('item', [(p, 15 - i % 3 * 2 - i // 6, 255)
             for i, p in enumerate(n for n in (126, 100, 84, 63, 50, 42, 31, 31) for _ in range(3))])
 fx('door', [(1200 + i * 70, 15 - i * .56, 28 - i // 2) for i in range(21)])
@@ -979,6 +981,12 @@ fx('flesh', [(400, 15, 20), (900, 15, 31)] +
 fx('mend', [(120, 15, 2), (300, 15, 8), (160, 15, 14)] +
    [(p, 14 - i % 4 * 2, 255) for i, p in enumerate(q for n in (212, 168, 141, 106) for q in [n] * 4)] +
    [(106, 6 - i * 3, 255) for i in range(2)])  # it breaks, and a flame comes back
+# a boss makes ready, and each has one: the Choir draws breath, the First grinds, Falena's wings shiver
+fx('warn1', [(1268 - i * 5 + i % 4 * 9, 5 + i * .5, 30 - i) for i in range(20)])
+fx('warn2', [(3400 - i // 5 * 560, 15 - i % 5 * 2, 31 - i // 5 * 3) for i in range(20)])
+fx('warn3', [(((430, 608) if i < 12 else (406, 574))[i // 2 % 2], 9 + i % 4 * 2, 255 if i % 2 else 6) for i in range(20)])
+fx('struck', [(60, 15, 1), (84, 15, 3)] +
+   [((119, 84, 168)[i % 3], 14 - i * .5, 255) for i in range(27)])  # his ray lights a lantern
 fx('wake', [(3000 - i * 64 + i % 4 * 60, min(6 + i * .42, 15) if i < 28 else 15 - (i - 28), 31 - i // 2)
             for i in range(40)])
 fx('hurt', [(230, 15, 2), (110, 15, 5), (320, 15, 9)] +
