@@ -531,7 +531,7 @@ class Player:
         w = Eyes()
         w.g = Late()
         w.up = 0
-        w.high = w.under = False
+        w.leap, w.shot, w.west = "", 0, True
         while g.b('where') == r and not g.mark(m) and D == sum(s.died.values()):
             past.append([g.m[i] for i in range(lo, hi)])
             n += 1

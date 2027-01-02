@@ -1,5 +1,5 @@
-# Plays the Choir on bell.tap: with flames, the low one first or the high one; with one
-# ember each; standing under the bell; and lost.
+# Plays the Choir on bell.tap: with flames; with embers; the bell let go for nothing;
+# standing under it; and lost.
 #   make bell             all five at once
 #   make bell A=film        choir.mp4, a try at it, picture and sound
 import os, sys
@@ -21,8 +21,7 @@ class Fight:
         s.log = []
         s.n = 0
         s.hits = 0
-        s.high = s.under = False
-        s.up = 0
+        s.leap, s.shot, s.west = '', 0, True
 
     def f(s, k='', god=True):
         if god: s.g.put('hp', 5)
@@ -41,52 +40,81 @@ class Fight:
             s.f('P')
         assert g.b('lair') == sym['CHOIR'], 'nobody sings'
 
-    def play(s, arm):
+    def play(s, arm, keys=None):
         g = s.g
         s.enter()
-        st = []
+        falls = []
+        keys = keys or (lambda: choir(s, arm))
         while not g.mark('choir'):
-            s.f(choir(s, arm))
-            assert s.n < 6000, ('it never ends', [g.b('strip', i)
-                                                  for i in range(3)], g.b('stage'))
-            if g.b('stage') != len(st) - 1: st.append(s.n)
+            s.f(keys())
+            assert s.n < 6000, ('it never ends', g.b('stage'), g.b('gulp'))
+            if g.b('gulp') != len(falls): falls.append(s.n)
+        fight = s.n
         for _ in range(200):
             s.f('')
-        assert g.b('lair') == 0 and g.b('foe0') == 0, 'they are still here'
+        assert g.b('lair') == 0 and g.b('foe0') == 0, 'she is still here'
         while g.b('where') == 1:
-            s.f('P')
-            assert s.n < 7000, 'the silk holds'
+            s.f('P' if g.b('hero', 3) < 90 or g.b('hero', 3) > 140 else 'PQ')
+            assert s.n < 7000, 'the seal holds'
         while g.b('where') == 2:
             s.f('O')
         for _ in range(150):
             s.f('')
-        assert g.b('lair') == 0 and g.b('furl') == 72, 'not as she left it'
-        return 'over', s.n, st
+        assert g.b('lair') == 0 and g.b('foe0') == 0, 'not as she left it'
+        return 'over', fight, falls
 
 def report(name, s, r):
     t = [v for v in s.log if v < 200000]
-    return f'{name:8} {r[0]} hurt {s.hits:2} frames {len(t)} mean {sum(t)//len(t)} max {max(t)} late {sum(v>FRAME for v in t)} stages {r[2]}'
+    return f'{name:8} {r[0]} hurt {s.hits:2} frames {r[1]} mean {sum(t)//len(t)} max {max(t)} late {sum(v>FRAME for v in t)} of {len(t)} falls {r[2]}'
+
+def missed(s):
+    """Undoes the knot at once, whoever is under it; the bell must be hauled up again."""
+    g = s.g
+    s.enter()
+    while g.b('hero', 3) < 60: s.f('P')
+    for _ in range(600):
+        s.f(('Q' if s.n % 40 < 24 else '') + ('_' if s.n % 40 in (8, 13, 18, 23) else '') + 'P' * (g.b('hero', 3) < 60))
+        if g.b('furl') == 2: break
+    assert g.b('furl') == 2, 'the knot holds'
+    assert g.b('gulp') == 0, 'it fell on her'
+    n = s.n
+    while g.b('furl'):
+        s.f('')
+        assert s.n < n + 400, 'the bell stays down'
+    return 'again', s.n, [n]
+
+def under(s):
+    """Stands where it falls."""
+    g = s.g
+    s.enter()
+    while g.b('hero', 3) < 112: s.f('P')
+    g.put('furl', 1)
+    g.put('level', 0)
+    g.put('struck', 0)
+    n = s.hits
+    for _ in range(40): s.f('')
+    assert s.hits > n, 'a bell on the head is nothing'
+    return 'hurt', s.n, []
 
 def one(how):
     s = Fight()
+    if how == 'missed': return report(how, s, missed(s))
+    if how == 'under': return report(how, s, under(s))
     if how == 'lost':
         s.enter()
         g = s.g
         while not g.b('over'):
             s.f('', False)
-            assert s.n < 9000, 'they cannot hurt'
+            assert s.n < 9000, 'she cannot hurt'
         n = s.n
         for _ in range(400):
             s.f('', False)
         assert g.b('where') == 0 and g.b('hp') == g.b('maxhp'), 'not back at the lamp'
         s.enter()
         [s.f('') for _ in range(300)]
-        assert g.b('stage') == 1, 'no second try'
-        return report(how, s, ('lost', 0, n))
-    s.under, s.high = how == 'under', how == 'high'
-    r = s.play('' if how == 'ember' else '_')
-    assert s.hits == s.under, 'hurt where one should not be, or the reverse'
-    return report(how, s, r)
+        assert g.b('gulp') == 0 and g.b('lair') == sym['CHOIR'], 'no second try'
+        return report(how, s, ('lost', n, []))
+    return report(how, s, s.play('A' if how == 'ember' else '_'))
 
 if __name__ == '__main__':
     from multiprocessing import Pool
@@ -99,4 +127,4 @@ if __name__ == '__main__':
         film.write(s.g.p, 'choir.mp4')
         sys.exit()
     with Pool(5) as p:
-        print('\n'.join(p.map(one, ('flame', 'high', 'ember', 'under', 'lost'))))
+        print('\n'.join(p.map(one, ('flame', 'ember', 'missed', 'under', 'lost'))))

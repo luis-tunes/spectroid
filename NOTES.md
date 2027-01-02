@@ -487,7 +487,7 @@ THE WATCH
   does, and when hers is out they are out: dull blue, and air. A disc said nothing of
   that, and the first player never guessed. z is floor of dark, a new moon, dull blue
   while her lamp burns and bright when it does not. Only their colours change.
-- THE BELL has the scene of the bosses, choir.
+- THE BELL has a rope and a knot behind it; the bell on it is the boss's.
 - The Watch has its six rooms. No shot before the great lamp is lit; the small
   lamp then takes a shot and opens the floor of KEEPER'S HOUSE. A moth that comes
   with the great lamp circles the small one, to show where to shoot.
@@ -653,36 +653,32 @@ The second meeting, in the same room. She is not beaten either: she gives it bac
 
 THE CHOIR
 
-Three of salt and a bell, in THE BELL. Nothing here is a health bar: each voice is
-quieted in its own place, and they stay quiet. choir.asm, at the end of bank 3.
+One singer of salt and a bell, in THE BELL. choir.asm, at the end of bank 3; singer.py
+draws both. There were three that stood still, and nobody saw what to do with them: now
+there is one, small, who walks, and one thing in the room that takes part.
 
-- They ask the question of the signal, E B C, one note each, before anything else.
-  There is no tune under them but a breath: what they sing is the melody. The
-  notes are made as they go, on channel B, two at once taking turns.
-- Two rules, seen before they are needed. A gold mouth takes light, in every note it sings, and
-  shuts once hit. In the dark the note leaves it and runs along the floor to where she is,
-  to be jumped: the high one's comes down by its plinth first, so there is no hiding there.
-- The third opens its mouth only to who is as high as it, in the hot air. Its two notes fall
-  straight down, over the bell, and run to both sides; if she is up there they go sideways.
-  From below it could be shot without moving, and the air was for nothing.
-- They do not stand still: in the dark the one who did not sing moves, a cell every four
-  frames, .roam in choir.asm. The low one glides to where she is and stops five cells off,
-  the high one goes up and down over its plinth, never higher than a flame from a jump. Quiet, each goes home before the bell falls.
-  A step goes on whatever the beat, for a late frame skips one.
-- No text tells what to do. Before the bell falls the floor under it is red.
-- Three flames quiet a voice, one a bar, or one ember. Each light takes
-  two rows of the robe, from the feet up. That is all the count there is.
-- With one left the bell sings along, and shakes a shard loose over Alva, if her lamp is lit.
-- With none left the bell falls. The third was behind it all the time. The air
-  under the bell comes out by its sides and lifts the sail, up to the third.
-- They bow, short, short, long, and the lamp may answer: the tune found, and the
-  mark choir. Come back and it is as she left it, so the thing C has no when.
-- The approved text shows three in niches from the start. Here the third is
-  hidden, so the fall of the bell is not only an attack.
-- The bell is not drawn twice: it moves down inside the room, a third of it a
-  frame, 72 lines. Only the third and the hot air are kept apart, 320 bytes.
-- It uses columns 3 to 24 of rows 12 to 17, 25 to 28 of rows 3 to 17, 8 to 10, 21 to 23 and
-  11 to 20, on a flat floor at row 18, and black behind.
+- She has a body: a crown, a throat that fills like a frog's, arms, a gown that drags. Each
+  state of hers is a pose of its own and lasts long enough to be read: walks, fills, sings,
+  spent, covers her face, looks up, inside, bursts out. doing is the state.
+- The throat is the warning and the small spent figure is the rest. A note leaves her mouth,
+  goes along the floor, and is jumped. The ledges are safe until the first fall: then the
+  second note of a breath goes along them.
+- Flames stop her, once in 70 frames, and take nothing. Only the bell does her harm.
+- The knot over the bell is gold and white, as all that wants light. A flame undoes it and
+  the bell falls: on her, if she is under it, or on Alva, or on nobody. Then it lies there
+  40 frames, a step, and a rope comes down and hauls it up. Nothing is ever lost for good.
+- She never goes under the bell by chance: she goes to where Alva is, and that is the fight.
+- Three falls. After the first she is magenta and sings twice; after the second red, and the
+  bell swings with the tune, so that it falls to one side. Her colour and the cracks of the
+  bell are all the count there is. The floor she walks on takes her colour too, for her train
+  is wider than the three columns of her ink.
+- Inside the bell she knocks: short, short, long, the signal of the lamp. Then she throws it
+  off and runs at Alva. The third time the long one does not come.
+- Mark choir. Come back and the cracked bell is on the floor, so the thing C has no when.
+- The bell is a sprite only while it moves. Still, it is drawn in the room and costs nothing:
+  .show. Her poses are 18 dots wide, for then they take three columns in all four shifts.
+- Both are 32 high: screen.asm keeps the tallest a sprite can be there in alone.tall.
+- While the bell falls one frame in three comes late, by less than a fifth of one.
 - make bell builds build/bell/spectroid.tap, that room alone, and plays it five ways.
 
 THE WAY UP
@@ -847,7 +843,7 @@ Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws 
 - An open eye looks where she was last seen: left, right or down the middle. It cannot see
   her in the dark, so putting the lamp out is something one can read in its face.
 - Light runs up the rays that are left, one every four frames, to the one on top.
-- An open eye is gold and white, as all that takes light from her is: the mouths of the Choir,
+- An open eye is gold and white, as all that takes light from her is: the knot over the Choir,
   Falena when she drinks. The face is white for a moment when light gets in.
 - Only the end is said, PUT OUT YOURS, with the key.
 - One eye is drawn a frame, and the steps come a frame before the light: together they
@@ -967,7 +963,7 @@ out and lit, the sail, a flame won back and the last one lost have sounds of the
 - falena: Alva's theme backwards. Bar 0 is the lens, bar 1 she comes, then eight bars
   go round; the blow is on step 10. Start it with play, and change nothing during it.
 - escape1 to escape4: her notes, running. One layer more for every three lamps gone.
-- choir: only what lies under the statues. Voice B is theirs, so it is left empty, and
+- choir: only what lies under the singer. Voice B is theirs, so it is left empty, and
   they sing E B C over every root. Start it with play, and change nothing during it.
 - pitch: no music, the heart of the Sleeper. sleeper: Alva's theme over that heart,
   for when the lamp is out.
@@ -1039,8 +1035,6 @@ once and never slips. What hurts it nobody can avoid, and nothing does in PITCH 
   hesitates, never who does it right.
 - Salt is a rest between two fights, and is left so. In THE FURNACE oil falls beside the
   wick: close to it one is safe, a step away one is not.
-- The first low note of the Choir hits nearly everybody, for one stands beside the mouth.
-  It is the price of a new thing, once.
 - A lamp stands before each great danger, on the way and not in a corner. Those of WEIGHT
   LANDING, WICKWORKS and THE FALL were passed without a touch, and a fall then cost
   several rooms.

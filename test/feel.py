@@ -5,6 +5,7 @@ from journey import *
 def alone(g):
     for o in ('foe0', 'foe1', 'foe2', 'foe3', 'orb0', 'orb1', 'orb2'):
         g.put(o, 0)
+    g.put('lair', 0)
 
 def place(w, x, y):
     g = w.g

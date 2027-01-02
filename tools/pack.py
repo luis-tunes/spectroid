@@ -1,7 +1,8 @@
 # Packs rooms, sprites and music into banks, in build.
 import numpy as np, subprocess, os
 from scipy.ndimage import distance_transform_edt as edt
-from actors import A, WATCH, CHOIR, TURN, WINGS, FLIES, singer
+from actors import A, WATCH, CHOIR, TURN, WINGS, FLIES
+from singer import SINGER, BELL
 import world, first, music, rock, title
 
 os.chdir(world.DIR)
@@ -32,9 +33,9 @@ tab = []
 # no shifts
 STILL = ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt', 'spin0', 'spin1', 'dust0',
          'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3', 'hit0', 'hit1',
-         'spin2', 'bell2')
+         'spin2', 'bell2', *BELL)
 # no mirror
-ONE = (*STILL, 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
+ONE = (*STILL, 'sang9', 'sang10', 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
        'drop', 'life', 'glow0', 'glow1', 'roll0', 'roll1', 'eyes', 'blind', 'flea0', 'flea1', 'front', 'claws', 'flea2', 'blind0', 'slit')
 # drawn often: both sides kept, to save time
 TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'stove', 'open', 'shot', 'jump', 'fall')
@@ -81,7 +82,7 @@ def spr(k, v, m, w, turn=None):
                 t = np.delete(t, e, 1)
         out += t.tobytes()
     name(k)
-    tab.append((*put(out, (6, 3) if k == 'sail' else (0, 4, 6, 3)), h, f3))
+    tab.append((*put(out, (6, 3) if k == 'sail' else (3, ) if k in SINGER or k in BELL else (0, 4, 6, 3)), h, f3))
     assert tab[-1][1] % 2 == 0
 
 # the effects open every bank with a tune
@@ -104,8 +105,8 @@ RARE = ('sunk', 'fallen', 'flash', 'spark', 'glow0', 'glow1', 'roll0', 'roll1', 
 POSES = ('front', 'spin2', 'bell2', 'claws', 'open', 'flea2', 'blind0', 'slit')
 for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', 'moth1', 'spin0',
           'spin1', 'wheel', 'sing', 'urch0', 'urch1', 'crab', 'drop', 'bell0', 'bell1', 'stove',
-          'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE, *POSES):
-    v, m = (A | WATCH | CHOIR)[k]
+          'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE, *SINGER, *BELL, *POSES):
+    v, m = (A | WATCH | CHOIR | SINGER | BELL)[k]
     if k in SMALL: spr(k, v[:, 8:16], m[:, 8:16], 1)
     else:
         spr(k, v, m, 3, TURN.get(k))  # some turn or step as they go
@@ -122,6 +123,9 @@ f.write(f'WING EQU {a}\nB_WING EQU {wb}\n')
 # these follow one another by adding one
 for k in ('dart1', 'boom1', 'boom2', 'boom3', 'hit1', 'glow1', 'roll1'):
     assert num[k] == num[k[:-1] + str(int(k[-1]) - 1)] + 1, k
+for n, ks in ((2, [f'sang{i}' for i in range(10)]), (1, ('toll0', 'toll1', 'toll2')),
+              (1, ('swing0', 'swing0_l', 'swing1', 'swing1_l', 'swing2', 'swing2_l'))):
+    assert all(num[b] - num[a] == n for a, b in zip(ks, ks[1:])), ks
 # in the air she is 6 cells by 5: for each row which are not empty, which are hers by less
 # than two thirds, so that what is behind stays, and those
 at = []
@@ -138,15 +142,6 @@ for v in FLIES:
     at.append(put(d, (wb, ))[1])
 f.write(f'HIDDEN EQU {put(bytes(270),(7,))[1]}\n')  # and what she hides
 f.write('FLIES: dw ' + ','.join(str(at[i]) for i in (0, 1, 0, 2)) + '\n')
-# hot air, three cells wide
-t = np.arange(32)
-th = [[
-    abs(x % 8 - 3.5 - round(2.4 * np.sin(y * np.pi / 8 + x // 8 * 2.2))) < .6
-    and (y + x // 8 * 13) % 32 < 20 and x < 16 for x in range(24)
-] for y in t]
-f.write(
-    f'THIRD EQU {put(np.packbits(singer(2),axis=1).tobytes()+np.packbits(np.array(th),axis=1).tobytes(),(3,))[1]}\n'
-)
 f.write(
     f'EYES EQU {put(b"".join(np.packbits(first.eye(k),axis=1).tobytes() for k in range(5)),(3,))[1]}\n'
 )

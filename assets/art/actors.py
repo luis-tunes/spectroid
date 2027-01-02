@@ -424,65 +424,6 @@ FLIES = [np.hstack([v, v[:, ::-1]]) for v in (falena(24, 40, .68), falena(24, 40
                                               falena(24, 40, .68, .9, -12, -2))]
 
 # The Choir: two of salt by the walls, the third behind the bell. A mouth fills two cells by two, so it can be lit alone.
-def singer(k):
-    """32 wide, 48 or 56 high: low and broad, slender, crowned. Their robes are organ pipes."""
-    S = 6
-    h = 56 if k == 2 else 48
-    yy, xx = np.mgrid[0:h * S, 0:32 * S]
-    x = (xx + .5) / S - 16
-    y = (yy + .5) / S
-    I = lambda *p: np.interp(y, *zip(*p))
-    fy = 8 if k == 0 else 0
-    top = 8 if k == 2 else 3 if k == 1 else 1
-    w = (I((top, 0), (top + 2, 5), (7, 9), (16, 12.6), (30, 13), (h - 9, 14.6),
-           (h, 15.4)), I((top, 0), (6, 4), (10, 8), (20, 8.6), (26, 7.4), (30, 9.4), (h, 11.4)),
-         I((top, 0), (10, 6), (14, 9.4), (22, 9.4), (27, 8), (31, 11), (h, 13.6)))[k]
-    v = np.abs(x) < w
-    if k == 2:  # five rays
-        for a in (-62, -31, 0, 31, 62):
-            t = np.radians(a)
-            u = x * np.cos(t) + (y - 15) * np.sin(t)
-            r = x * np.sin(t) - (y - 15) * np.cos(t)
-            v |= (np.abs(u) < np.clip((14.5 - r) * .32, 0, 1.5)) & (r > 9)
-    # feelers, laid back
-    if k == 1:
-        v |= (np.abs(np.abs(x) - 5.6 - np.clip(9 - y, 0, 9) * .35) < 1.0) & (y > 1) & (y < 10)
-    face = np.hypot(x / 6.9, (y - 16 - fy) / 7.6)
-    v &= ~((face < 1.12) & (face > .93))
-    v &= ~((face < .93) & (y < 30 + fy))
-    # the mouth, full of light when it sings
-    v |= np.hypot(x / 3.4, (y - 19 - fy) / (3.6 if k else 2.9)) < 1
-    for s in (-1, 1):
-        v |= (np.abs(np.hypot(x - s * 3.7, y - 9.6 - fy) - 2.3) < .62) & (y > 10 + fy
-                                                                          )  # eyes shut
-    n = (3.7, 4.4, 4.0)[k]
-    q = np.abs((x / n + .5 * (k == 1)) % 1 - .5) * n
-    # pipes, longest in the middle
-    foot = 31 + fy * .55 + np.abs(np.round(x / n -
-                                           (.5 if k == 1 else 0))) * (2.2 if k != 1 else 3)
-    v &= ~((q > n / 2 - .55) & (y > foot - 2) & (y < h - 3))
-    v &= ~((np.abs(y - foot - 1.2) < .7) & (q < n / 2 - 1) & (y < h - 3))
-    v &= ~(np.abs(y - h + 3) < .6)
-    return v.reshape(h, S, 32, S).mean((1, 3)) > .5
-
-def tower():
-    """The bell, 80 by 56, with its clapper."""
-    S = 6
-    yy, xx = np.mgrid[0:56 * S, 0:80 * S]
-    x = np.abs((xx + .5) / S - 40)
-    y = (yy + .5) / S
-    w = np.interp(y, (7, 9, 13, 22, 34, 42, 47, 50), (0, 11, 16.5, 19.5, 22.5, 28, 35, 38.5))
-    v = (x < w) & (y > 7) & (y < 50)
-    for a, b in ((13.5, 14.6), (17, 17.8), (38, 39.2), (41.4, 42.2), (46.4, 47.2)):
-        v &= ~((y > a) & (y < b))
-    v &= ~((x < w - 3) & (x > w - 4.1) & (y > 18) & (y < 37.6))  # a line inside its edge
-    r = np.hypot(x, y - 28)
-    v &= ~((r > 6.4) & (r < 7.6))
-    v &= ~((r > 2.4) & (r < 4))  # a ring in a ring
-    v |= (np.hypot(x, y - 51) < 4.4) & (y > 50.8)
-    v |= (np.abs(np.hypot(x, y - 3.6) - 3.3) < 1.1)
-    return v.reshape(56, S, 80, S).mean((1, 3)) > .5
-
 def wave():
     f = Fig()
     f.ell((12, 8), (3.6, 7.6))

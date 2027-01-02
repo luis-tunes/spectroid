@@ -2,7 +2,6 @@
 # that are part of the room. Everywhere else it is black. x to the right, y down, in dots.
 import numpy as np
 import first
-from actors import singer, tower
 
 Y, X = np.mgrid[0:176, 0:256] + .5
 W = .62  # half a stroke: one dot
@@ -44,15 +43,8 @@ def lens():
     return d | every(ray(127, 63, 14, 26, t) for t in range(0, 360, 45))
 
 def choir():
-    """The two that stand and the bell; the third is behind it: choir.asm shows it."""
-    v = X < 0
-    v[96:144, 24:56] = singer(0)
-    v[64:112, 200:232] = singer(1)
-    v[16:72, 88:168] = tower()
-    # a pillar under the second
-    r, y = np.abs(X - 216), Y - .5
-    return v | (y >= 112) & (y < 144) & ((r < 13) & (y < 115) | (r < 9) & (y > 117) & (r % 6 > 2) &
-                                         (y < 139) | (r < 13) & (y > 140))
+    """A rope and its knot: the bell that hangs from them is choir.asm's."""
+    return (Y > 16) & (Y < 48) & (X > 123) & (X < 125) | ring(123.5, 51.5, 3) | dot(123.5, 51.5, 1.5)
 
 def face():
     v = X < 0

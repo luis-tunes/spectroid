@@ -1,32 +1,38 @@
-; The Choir. Three of salt and a bell. They sing in the rhythm of the signal,
-; short, short, long, and in the dark the note leaves them, at its own height:
-; low to be jumped, high to be stood under. A mouth that holds the long note
-; is open, and takes light. Three lights quiet a voice, or one ember.
-;   0 they ask, E B C     1 one at a time, then one with the bell
-;   2 the bell falls      3 the third, who was behind it, up in its breath
-;   4 they bow, and the lamp may answer
-turn3   EQU perch               ; the bell: which third of it moves
-fell    EQU furl                ; lines it has fallen
-who     EQU act                 ; bits: low, middle, bell, third
-steps   EQU level
-sung    EQU gale                ; bits: the note has left, a shard hangs
-fed     EQU gulp
-wants   EQU strip               ; lights each still wants
-breath  EQU strip+3             ; the row its hot air has reached
-note    EQU strip+4             ; an effect of two frames, made as it goes
-LOWY    EQU 120                 ; their mouths
-ALONG   EQU 144-TALL/2-4        ; where a note runs: at the height of her middle
-MIDY    EQU 80                  ; notes leave four lines lower
-TOPY    EQU 32
-lowc    EQU fcol                ; where the low one is, a column, and the high one, a row
-highr   EQU frow
-ALOFT   EQU 100-TALL                  ; she is up there, by the third
-LOWC    EQU 3                   ; and where they stood
-HIGHR   EQU 8
-BELLX   EQU 11                  ; its box, in cells and lines
-BELLW   EQU 10
-BELLY   EQU 16
-BELLH   EQU 56
+; The singer of THE BELL. She is salt and old: she comes to the light with a train that
+; drags, and what she sings is a blow. Nothing she feels does her harm but the bell, which
+; hangs by a knot. It comes down over her three times: short, short, long, from inside.
+; One clock, .time, and one number, doing, say what she is at; her picture is chosen by them.
+doing   EQU stage               ; 0 she sees her, and then:
+COMES   EQU 1
+FILLS   EQU 2                   ; the throat, before a note
+SINGS   EQU 3
+SPENT   EQU 4                   ; out of breath
+COVERS   EQU 5                   ; her face from a flame
+LOOKS   EQU 6                   ; up: it is coming down
+INSIDE  EQU 7
+BURSTS  EQU 8                   ; out of it, and worse
+QUIET   EQU 9
+rings3  EQU gulp                ; how many times it has come down on her
+hung    EQU furl                ; the bell: 0 hangs, 1 falls, 2 lies, 3 goes up
+lies    EQU level               ; frames of that
+rope    EQU gale                ; cells of it under the knot
+breath  EQU strip               ; frames to her next note
+tired   EQU strip+1             ; frames in which a flame does not stop her
+notes   EQU strip+2             ; left in this breath
+west    EQU strip+3             ; 1 if she faces left
+steps   EQU strip+4
+time    EQU strip+5
+pic     EQU pose                ; the bell's picture
+inroom  EQU flap               ; that it has in the room, 0 none: still, it is part of it
+atrow   EQU beats              ; and where that is
+note    EQU strip+6             ; an effect of two frames, made as it goes
+BELLX   EQU 112                 ; it keeps to these three columns
+BELLY   EQU 56
+FLOORY  EQU 144
+HERY    EQU FLOORY-28
+ALONG   EQU FLOORY-16           ; a note along the floor
+HIGHER  EQU 86                  ; and along the ledges
+PACE0   EQU 84                  ; frames between two breaths, less 14 for each time
 
 choir:  ld a,(lair)
         cp FIRST
@@ -35,587 +41,893 @@ choir:  ld a,(lair)
         ld hl,sight
         ld a,(hl)
         or a
-        jr z,.on
-        ld (hl),0
-        ld hl,.new
-        ld de,perch
-        ld bc,13
-        ldir
-        ld (ix+LIFE),200
-        ld hl,HIGHR<<8|LOWC
-        ld (lowc),hl
-        xor a
-        ld (.phase),a
-        ld a,M_CHOIR
-        call marked
-        jp nz,.after
-.on:    ld (ix+ALIVE),0         ; a mouth shut
-        ld a,(bars)
-        ld hl,did
-        cp (hl)
-        ld (hl),a
-        call nz,.bar
-        call .fed
-        ld a,(beat)             ; C = who is lit
-        ld c,0
-        cp 60
-        jr nc,.dark
-        cp 36
-        jr nc,.lit
-        ld e,a
-        sub 18
-        jr nc,$+3
-        ld a,e
-        cp 9
-        jr nc,.dark
-.lit:   ld a,(who)
-        ld c,a
-        cp 7                    ; they ask: one each
-        jr nz,.dark
-        ld a,(beat)
-        ld c,1
-        cp 18
-        jr c,.dark
-        inc c
-        cp 36
-        jr c,.dark
-        ld c,4
-.dark:  ld a,(struck)
+        call nz,.comes
+        call .hue
+        call .bell
+        call .show
+        call .knot
+        call .glides
+        ld hl,tired
+        ld a,(hl)
         or a
-        ld a,c
-        jr z,$+4
-        set 7,a
+        jr z,$+3
+        dec (hl)
+        call .felt
+        ld hl,time
+        inc (hl)
+        ld a,(doing)
+        add a,a
+        ld hl,.does
+        add a,l
         ld l,a
-        and 11                  ; a mouth that sings is gold, and takes light
-        ld a,l
-        jr z,.steady
-        ld a,(stage)
-        or a
-        ld a,l
-        jr z,.steady
-        ld a,(fed)              ; once a bar
-        or a
-        ld a,l
-        jr nz,.steady
-        bit 3,a                 ; the third only from as high as it is
-        jr z,.gold
-        ld a,(hero+Y)
-        cp ALOFT
-        ld a,l
-        jr nc,.steady
-.gold:
-        ld a,(clock)
-        and 4
-        ld a,l
-        set 5,a
-        jr z,.steady
-        set 6,a
-.steady:
-        ld hl,seen
-        cp (hl)
-        ld (hl),a
-        push bc
-        call nz,.paint
-        pop bc
-        call .sing
-        ld a,(stage)
-        dec a
-        jr z,.voices
-        dec a
-        jp z,.tumble
-        dec a
-        jr z,.voices
-        dec a
-        jp z,.bow
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld a,(time)
+        jp (hl)
+.does:  dw .sees,.walks,.fills,.sings,.spent,.hides,.looks,.inside,.bursts,.quiet
+
+; A = what she does next, from its first frame.
+.now:   ld (doing),a
+        xor a
+        ld (time),a
         ret
 
-; The notes: open. The dark: it leaves.
-.voices:
-        call .roam
-        ld iy,orb0              ; a note that fell runs along the floor
-        call .lands
-        ld iy,orb1
-        call .lands
-        ld a,(seen)
-        bit 5,a
-        call nz,.open
-        ld a,(beat)
-        cp 36
-        ret c
-        ld hl,sung
-        cp 60
-        jr nc,.leave
-        ld a,(who)
-        bit 2,a                 ; the bell shakes a shard loose
-        ret z
-        bit 1,(hl)
-        ret nz
-        ld a,(dark)             ; nor at what they cannot see
+; The room was entered.
+.comes: ld (hl),0
+        ld hl,perch             ; to the end of strip
+        ld de,perch+1
+        ld bc,beats-perch
+        ld (hl),0
+        ldir
+        ld a,32                 ; they are taller than she is
+        ld (alone.tall),a
+        ld (alone.tall2),a
+        ld a,M_CHOIR
+        call marked
+        jr nz,.after
+        ld (ix+ALIVE),CHOIR
+        ld (ix+X),180
+        ld (ix+Y),HERY
+        ld a,1
+        ld (west),a
+        ld a,60
+        ld (breath),a
+        ld iy,foe1              ; the knot is where the light goes
+        ld (iy+ALIVE),CHOIR
+        ld (iy+SPR),255
+        ld (iy+X),BELLX
+        ld (iy+Y),38
+        ld (iy+LIFE),200
+        ld iy,foe2
+        ld (iy+ALIVE),CHOIR
+        ld (iy+X),BELLX
+        ld (iy+Y),BELLY
+        ld (iy+INK),$05
+        ld a,S_TOLL0
+        ld (pic),a
+        ld (iy+LIFE),200
+        ret
+; It is over: the bell lies where it lay, and a step is all it is.
+.after: xor a
+        ld (lair),a
+        ld (ix+ALIVE),a
+        ld iy,foe2
+        ld (iy+X),BELLX
+        ld (iy+Y),FLOORY-32
+        ld a,S_TOLL2
+        ld (pic),a
+        ld a,$01
+        ld (iy+INK),a
+        call .still2
+        ld (iy+ALIVE),0
+        ld a,$01
+        call .tie
+        call .step
+        pop hl
+        jp zone
+
+; Cells of the bell on the floor, to stand on: C of them.
+.step:  ld c,PLANK
+.top:   ld hl,CELL+14*32+BELLX/8
+        ld (hl),c
+        inc l
+        ld (hl),c
+        inc l
+        ld (hl),c
+        ret
+; The knot in A.
+.tie:   ld hl,ABASE+6*32+15
+        ld bc,1<<8|1
+        jp .tint
+
+; Her colour: worse each time. White for a moment when hit.
+.hue:   ld a,(rings3)           ; the floor she walks has it too, for her train
+        ld c,$45
+        or a
+        jr z,.hued
+        ld c,$43
+        dec a
+        jr z,.hued
+        ld c,$42
+.hued:  ld a,(ABASE+17*32+2)
+        cp c
+        ld a,c
+        ld hl,ABASE+14*32+2
+        ld bc,4<<8|28
+        call nz,.tint
+        ld c,a
+        ld a,(struck)
         or a
         ret nz
-        set 1,(hl)
-        ld hl,0
-        ld (orb2+VX),hl
-        ld (orb2+VY),hl
-        ld iy,orb2
-        ld (iy+SPR),S_ORB0
-        ld a,(hero+X)
-        add a,8
-        ld (iy+X),a
-        ld (iy+Y),17
-        ld (iy+ALIVE),1
-        ret
-.open:  call .mouth
-        ld (ix+X),d
-        ld a,e
-        sub 14
-        jr nc,$+3
-        xor a
-        ld (ix+Y),a
-        ld (ix+ALIVE),CHOIR
-        ret
-.leave: bit 0,(hl)
-        ret nz
-        set 0,(hl)
-        ld hl,orb2+VY+1
-        ld (hl),3
-        ld a,(who)
-        and 11                  ; quiet now
-        ret z
-        call .mouth
-        ld bc,0                 ; along the floor, to where she is
-        ld iy,orb0
-        ld a,(who)
-        rra
-        jr nc,.high
-        ld a,(hero+X)
-        cp d
-        ld hl,$0280
-        jr nc,.wave
-        ld hl,-$0280
-        jr .wave
-.high:  ld b,3                  ; or down to it first
-        ld hl,-$0100
-        rra
-        jr c,.wave
-        ld h,l                  ; the third has two: straight down,
-        ld a,(hero+Y)
-        cp ALOFT
-        jr nc,.twins
-        ld b,l                  ; or to its sides if she is up there
-        ld hl,-$0280
-.twins: push de
-        push bc
-        push hl
-        call .wave
-        pop hl
-        pop bc
-        pop de
-        xor a
-        sub l
-        ld l,a
-        sbc a,a
-        sub h
-        ld h,a
-        ld iy,orb1
-.wave:  ld (iy+VX),l
-        ld (iy+VX+1),h
-        ld (iy+VY),c
-        ld (iy+VY+1),b
-        ld (iy+SPR),S_WAVE
-        ld a,d
-        add a,8
-        ld (iy+X),a
-        ld a,e
-        sub 4
-        ld (iy+Y),a
-        ld (iy+ALIVE),1
-        ld hl,sfxspit
-        jp sound
-; Orb IY has come down: the first goes to her, the second away.
-.lands: ld a,(iy+ALIVE)
+        ld (ix+INK),c
+        ld a,(hung)
         dec a
         ret nz
-        or (iy+VY+1)
-        ret z
-        ld a,(iy+Y)
-        cp ALONG-2
+        ld a,$47                ; a bell that falls
+        ld (foe2+INK),a
+        ret
+
+; The knot. Whole, it is gold and white, as all that wants light; a flame undoes it.
+.knot:  ld hl,foe1+LIFE
+        ld a,(hl)
+        ld (hl),200
+        cp 200
+        ld a,(hung)
+        jr nc,.holds
+        or a
+        jr nz,.holds
+        ld (struck),a
+        inc a
+        ld (hung),a
+        xor a
+        ld (lies),a
+        ld a,$01
+        call .tie
+        ld hl,sfxbreak
+        call sound
+        ld a,(doing)
+        cp LOOKS
+        ret nc
+        call .under             ; she hears it, and looks up
+        cp 25
+        ret nc
+        ld a,LOOKS
+        jp .now
+.holds: or a
+        ret nz
+        ld a,(clock)
+        and 7
+        ret nz
+        bit 3,(hl)              ; any bit that is always 1
+        ld a,(clock)
+        and 8
+        ld a,$46
+        jp z,.tie
+        ld a,$47
+        jp .tie
+; A = how far she is from the bell, across.
+.under: ld a,(foe2+X)
+        sub (ix+X)
+        ret nc
+        neg
+        ret
+
+; The bell.
+.bell:  ld iy,foe2
+        ld (iy+LIFE),200        ; flames only ring it
+        ld hl,lies
+        inc (hl)
+        ld a,(hung)
+        dec a
+        jp z,.falls
+        dec a
+        jp z,.lying
+        dec a
+        jp z,.rises
+        ld a,(rings3)           ; the third time it swings, with the tune
+        cp 2
         ret c
-        ld (iy+Y),ALONG
-        ld (iy+VY+1),0
-        ld a,(hero+X)
-        add a,8
-        cp (iy+X)
-        sbc a,a                 ; carry: she is to the left
-        push iy
-        pop hl
-        ld de,-orb1
+        ld a,(beat)
+        ld b,S_SWING2_L
+        cp 12
+        jr c,.sways
+        cp 84
+        jr nc,.sways
+        ld b,S_TOLL2
+        cp 36
+        jr c,.sways
+        cp 60
+        jr nc,.sways
+        ld b,S_SWING2
+.sways: ld a,b
+        ld (pic),a
+        ret
+
+; Still, it is drawn into the room, and costs nothing. It is a sprite while it moves.
+.show:  ld a,(hung)
+        ld hl,inroom
+        rra
+        jr nc,.keeps
+        ld a,(lies)             ; before it goes it is still there
+        cp 3
+        jr nc,.moves
+.keeps:
+        ld a,(pic)
+        cp (hl)
+        ret z
+.still2:
+        ld (inroom),a
+        ld (iy+SPR),255
+        ld l,a
+        ld h,0
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,hl
         add hl,de
+        ld de,sprites+2
+        add hl,de
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc de                  ; the dots, not the dark
+        ld a,(iy+Y)
+        ld (atrow),a
+        ld c,(iy+INK)
+        jr .whole
+.moves: ld a,(pic)
+        ld (iy+SPR),a
+        ld a,(hl)
+        or a
+        ret z
+        ld (hl),0
+        ld de,0
+        ld a,(atrow)
+        ld c,$47
+        cp 100
+        jr c,.whole
+        ld a,(ABASE+17*32+2)
+        ld c,a
+; 32 lines from DE, or none, in C.
+.whole: push de
+        ld a,(atrow)
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,(iy+X)
+        rrca
+        rrca
+        rrca
+        push af
+        add a,low ABASE
+        ld e,a
+        ld d,high ABASE
+        add hl,de
+        ld a,c
+        ld bc,4<<8|3
+        call .tint
+        pop af
+        ld (foe2+CUR),a
+        ld c,a
+        ld a,254                ; who stands before it
+        ld (hero+CUR+7),a
+        ld (foe0+CUR+7),a
+        ld (foe2+CUR+7),a
+        ld a,(atrow)            ; the room behind, and the rest is as if it had moved:
+        ld h,a                  ; from where it is now, if it is a sprite
+        ld l,a
+        ld a,(foe2+CUR+2)
+        or a
+        jr z,.fresh
+        ld a,(foe2+CUR+1)
+        cp h
+        jr nc,$+3
+        ld h,a                  ; H the higher, L the lower
+        cp l
+        jr c,.fresh
+        ld l,a
+.fresh: ld a,h
+        ld (foe2+CUR+1),a
+        ld a,l
+        sub h
+        add a,32
+        ld (foe2+CUR+2),a
+        ld a,4
+        ld (foe2+CUR+3),a
+        ld a,(atrow)
+        rrca
+        rrca
+        rrca
+        ld l,a
+        and $1F
+        add a,high BG
         ld h,a
         ld a,l
+        and $E0
+        or c
+        ld l,a
+        pop de
+        ld b,32
+.scan:  ld c,3
+.byte:  ld a,d
         or a
-        ld a,h
-        jr nz,$+3
-        cpl
-        ld hl,$0280
-        or a
-        jr z,$+5
-        ld hl,-$0280
-        ld (iy+VX),l
-        ld (iy+VX+1),h
+        jr z,.blank
+        ld a,(de)
+        inc de
+        inc de
+.blank: ld (hl),a
+        inc l
+        dec c
+        jr nz,.byte
+        ld a,l
+        add a,29
+        ld l,a
+        jr nc,$+3
+        inc h
+        djnz .scan
+        ret
+
+.falls: ld a,(hl)
+        cp 4                    ; it gives, and then it goes, the way it leaned
+        ret c
+        sub 3
+        ld b,a
+        ld a,(pic)
+        ld c,0
+        cp S_SWING2
+        jr nz,$+4
+        ld c,8
+        cp S_SWING2_L
+        jr nz,$+4
+        ld c,-8
+        ld a,(iy+X)
+        add a,c
+        ld (iy+X),a
+        ld a,(rings3)
+        add a,S_TOLL0
+        ld (pic),a
+        ld a,b
+        cp 12
+        jr c,$+4
+        ld a,12
+        add a,(iy+Y)
+        ld (iy+Y),a
+        cp FLOORY-32
+        jr nc,.lands
+        ld b,(iy+X)             ; not over her head
+        ld a,(hero+X)
+        sub b
+        jr nc,$+4
+        neg
+        cp 16
+        ret nc
+        ld a,(iy+Y)
+        add a,30
+        ld hl,hero+Y
+        cp (hl)
+        ret c
+        ld a,b
+        add a,12
+        ld b,a
+        jp wound
+.lands: ld (iy+Y),FLOORY-32
+        ld (iy+INK),$05
+        ld (hl),0
+        ld a,2
+        ld (hung),a
+        ld (freeze),a
+        ld hl,sfxbreak
+        call sound
+        ld a,(iy+X)             ; where it lies there is a step
+        rrca
+        rrca
+        rrca
+        add a,low (CELL+14*32)
+        ld (.at),a
+        ld c,PLANK
+        call .top2
+        ld a,(doing)
+        cp LOOKS
+        ret nz
+        call .under
+        cp 15                   ; is she in it?
+        ld a,COVERS
+        jp nc,.now
+        ld (ix+SPR),255
+        ld a,(iy+X)
+        ld (ix+X),a
+        ld a,INSIDE
+        jp .now
+.top2:  ld h,high (CELL+14*32)
+.at     EQU $+1
+        ld l,0
+        ld (hl),c
+        inc l
+        ld (hl),c
+        inc l
+        ld (hl),c
+        ret
+
+; It fell for nothing: the rope comes down for it.
+.lying: ld a,(doing)
+        cp INSIDE
+        jr z,.nope
+        cp QUIET
+        jr z,.nope
+        ld a,(hl)
+        cp 40
+        ret c
+        ld a,(rope)
+        cp 7
+        jr nc,.hauls
+        call .line1
+        ld hl,rope
+        inc (hl)
+        ret
+.nope:  ld (hl),0
+        ret
+.hauls: ld a,3
+        ld (hung),a
+        ld c,EMPTY
+        call .top2
+        ld hl,sfxdoor
+        jp sound
+; Up, two lines a frame, or eight if she threw it.
+.rises: ld c,2
+        ld a,(doing)
+        cp BURSTS
+        jr nz,$+4
+        ld c,8
+        ld a,(iy+X)
+        cp BELLX
+        jr z,.plumb
+        ld b,2
+        jr c,$+4
+        ld b,-2
+        add a,b
+        ld (iy+X),a
+.plumb: ld a,(iy+Y)
+        sub c
+        ld (iy+Y),a
+        ld hl,rope              ; as much rope as there is room for
+        sub BELLY
+        rrca
+        rrca
+        rrca
+        cp (hl)
+        jr nc,.taut
+        dec (hl)
+        ld a,(hl)
+        call .line0
+.taut:  ld a,(iy+Y)
+        cp BELLY+1
+        ret nc
+        ld (iy+Y),BELLY
+        xor a
+        ld (hung),a
         ld hl,sfxland
         jp sound
 
-; D, E = the mouth of who sings, as a foe stands and its middle.
-.mouth: ld a,(who)
-        rra
-        jr nc,.not1
-        ld a,(lowc)
+; The cell of rope A under the knot, there or not.
+.line0: ld hl,.nothing
+        jr .strand
+.line1: ld hl,.threads
+.strand:
+        add a,BELLY/8
         add a,a
         add a,a
         add a,a
-        add a,4
-        ld d,a
-        ld e,LOWY
+        push hl
+        push af
+        ld a,15
+        ld bc,1
+        call .box
+        pop af
+        pop hl
+        push hl
+        push af
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld de,ABASE+15
+        add hl,de
+        ld bc,1<<8|1
+        ld a,$01                ; as what it hangs from
+        call .tint
+        pop af
+        pop hl
+        ld b,8
+.twist: push bc
+        push af
+        call .lay
+        pop af
+        pop bc
+        inc a
+        djnz .twist
+        ld a,254                ; her, if she is before it
+        ld (hero+CUR+7),a
         ret
-.not1:  rra
-        jr nc,.not2
-        ld a,(highr)
-        add a,a
-        add a,a
-        add a,a
-        add a,MIDY-HIGHR*8
-        ld e,a
-        ld d,204
-        ret
-.not2:
-        ld de,116<<8|TOPY
-        ret
+.threads:
+        db $18
+.nothing:
+        db 0
 
-; Light in the mouth.
-.fed:   ld a,(ix+LIFE)
+; A flame stops her, and a breath is lost; but not one after another.
+.felt:  ld a,(ix+LIFE)
         ld (ix+LIFE),200
-        sub 200
-        ret z
-        neg
-        ld c,a
-        ld a,1
-        ld (fed),a
-        call .whose
-        ld a,(hl)
-        sub c
-        jr z,$+4
-        jr nc,$+3
-        xor a
-        ld (hl),a
-        ret nz
-        ld hl,who
-        ld a,(hl)
-        and 4
-        ld (hl),a
-        ld hl,sfxbreak
-        jp sound
-; HL = the voice of who sings.
-.whose: ld hl,wants
-        ld a,(who)
-        rra
-        ret c
-        inc hl
-        rra
-        ret c
-        inc hl
-        ret
-
-.new:   db 0,0,0,0,255,255,0,0,0, 3,3,3, 17
-
-; A bar begins.
-.bar:   xor a
-        ld (sung),a
-        ld (fed),a
-        ld (who),a
-        ld a,(stage)
-        dec a
-        jr z,.two
-        dec a
-        jr z,.fallen
-        dec a
-        jr z,.third
-        dec a
-        jp z,.done
-        ld hl,steps             ; silence, the question, and then
-        ld a,(hl)
-        inc (hl)
-        or a
-        ret z
-        dec a
-        ld a,7
-        jr z,.sings
-        ld (hl),0
-        ld a,1
-        ld (stage),a
-.two:   ld hl,(wants)
-        ld a,h
-        or l
-        jr z,.fall
-        ld a,(bars)             ; in turn
-        and 1
-        inc a
-        inc l
-        dec l
-        jr z,.alone
-        inc h
-        dec h
-        jr nz,.sings
-.alone: ld a,l                  ; or with the bell
-        or a
-        ld a,5
-        jr nz,.sings
-        inc a
-.sings: ld (who),a
-        ret
-.says:  ld (more),hl
-        ld a,3
-        ld (soon),a
-        ld a,1
-        ld (named),a
-        ret
-.fall:  ld hl,(lowc)            ; each to its place first
-        ld de,HIGHR<<8|LOWC
-        or a
-        sbc hl,de
-        ret nz
-        ld a,1                  ; no time for a fire on the floor
-        ld (shot2+TIME),a
-        inc a
-        ld (stage),a
-        ld a,4
-        ld (who),a
-        ld hl,sfxwake
-        jp sound
-.fallen:
-        ld a,(breath)
-        cp 2
+        cp 200
         ret nc
-        ld a,3
-        ld (stage),a
-.third: ld a,(wants+2)
+        ld a,(tired)
         or a
-        ld a,8
-        jr nz,.sings
-        ld a,4
-        ld (stage),a
-        xor a
-        ld (steps),a
+        ret nz
+        ld a,(doing)
+        dec a
+        cp SPENT-1
+        ret nc
+        ld a,70
+        ld (tired),a
+        ld a,COVERS
+        call .now
+        call .her               ; back, away from it
+        ld c,-4
+        jr nc,$+4
+        ld c,4
+.by:    ld a,(ix+X)
+        add a,c
+        cp 18
+        ret c
+        cp 215
+        ret nc
+        ld (ix+X),a
         ret
-.done:  pop hl
+; A dot the way she faces.
+.onward:
+        ld a,(west)
+        add a,a
+        neg
+        inc a
+        ld c,a
+        jr .by
+; Carry if the light is to her left. A = how far.
+.her:   ld a,(dark)
+        or a
+        jr nz,.unseen
+        ld a,(hero+X)
+        ld (aimx),a
+        ld a,(hero+Y)
+        ld (aimy),a
+.unseen:
+        ld a,(aimx)
+        sub (ix+X)
+        ret nc
+        neg
+        scf
+        ret
+
+; A picture of hers, to the side she faces.
+.pose:  add a,a
+        ld hl,west
+        add a,(hl)
+        add a,S_SANG0
+        ld (ix+SPR),a
+        ret
+; The same, and it hurts to touch: her box is as wide as she stands.
+.solid: call .pose
+.hurts: ld a,(ix+X)
+        add a,12
+        ld b,a
+        ld a,(ix+Y)
+        add a,15
+        ld c,a
+        call herod
+        ld hl,11<<8|20
+        call near
+        ret nc
+        jp wound
+
+; She stands in the dark, sees who came, and turns.
+.sees:  ld (ix+SPR),S_SANG9
+        cp 50
+        jr z,.wakes
+        cp 70
+        ret c
+        ld a,COMES
+        jp .now
+.wakes: ld hl,sfxwake
+        jp sound
+
+; To the light, a lurch and a drag. With no light she stands and sings to where it was.
+.walks: ld hl,breath
+        ld a,(hl)
+        or a
+        jr z,.draws
+        dec (hl)
+        call .her
+        sbc a,a
+        and 1
+        ld c,a
+        ld hl,west
+        cp (hl)
+        jr z,.ahead
+        ld hl,steps             ; it takes her a while to turn
+        inc (hl)
+        ld (ix+SPR),S_SANG9
+        bit 3,(hl)
+        jr z,.hurts
+        ld (hl),0
+        ld a,c
+        ld (west),a
+        jr .hurts
+.ahead: call .her
+        cp 6
+        ld a,(dark)
+        jr c,.rests
+        or a
+        jr nz,.rests
+        ld hl,steps
+        inc (hl)
+        ld a,(hl)
+        and 15
+        ld c,a
+        cp 13
+        jr nc,.drags
+        call .onward
+        ld a,2
+        jp .solid
+.drags: cp 14
+        ld a,3
+        jp nz,.solid
+        ld hl,sfxstep
+        call sound
+        ld a,3
+        jp .solid
+.rests: ld a,(clock)
+        rlca
+        rlca
+        rlca
+        and 1
+        jp .solid
+.draws: ld a,(rings3)
+        inc a
+        cp 3
+        jr c,$+4
+        ld a,2
+        ld (notes),a
+        ld a,FILLS
+        jp .now
+
+; The throat fills: half, whole, and it shakes.
+.fills: cp 8
+        ld c,1
+        jr c,.filled
+        ld c,4
+        cp 26
+        jr c,.filled
+        ld a,SINGS
+        call .now
+        jr .gives
+.filled:
+        ld a,c
+        jp .solid
+
+; The note leaves her mouth at once, and she holds it.
+.sings: ld c,a
+        push bc
+        ld a,5
+        call .solid
+        pop bc
+        ld a,c
+        rra
+        rra
+        rra
+        and 3
+        ld c,1                  ; E, B, C
+        jr z,.voice
+        inc c
+        dec a
+        jr z,.voice
+        ld c,4
+.voice: call .sing
+        ld a,(time)
+        cp 30
+        ret c
+        ld hl,notes
+        dec (hl)
+        ld a,FILLS
+        jr nz,$+4
+        ld a,SPENT
+        call .now
+        ld a,(doing)            ; a second breath is a short one
+        cp FILLS
+        ret nz
+        ld a,8
+        ld (time),a
+        ret
+.gives: ld iy,orb0
+        ld a,(iy+ALIVE)
+        or a
+        jr z,$+6
+        ld iy,orb1
+        call .her
+        ld hl,$0200
+        ld a,20
+        jr nc,.right
+        ld hl,-$0200
+        ld a,-4
+.right: add a,(ix+X)
+        ld (iy+X),a
+        ld (iy+Y),HERY+2
+        ld (iy+VX),l
+        ld (iy+VX+1),h
+        ld (iy+VY),0
+        ld (iy+VY+1),1          ; down to the floor, or to who is on a ledge: not the
+        ld a,(rings3)           ; first time
+        or a
+        jr z,.goes
+        ld a,(aimy)
+        cp HIGHER+10
+        jr nc,.goes
+        ld (iy+VY+1),-2
+.goes:  ld (iy+SPR),S_WAVE
+        ld (iy+ALIVE),1
+        ld hl,sfxspit
+        jp sound
+; A note that has come to its height keeps it.
+.glides:
+        ld iy,orb0
+        call .glide
+        ld iy,orb1
+.glide: ld a,(iy+ALIVE)
+        dec a
+        ret nz
+        ld a,(iy+VY+1)
+        or a
+        ret z
+        rla
+        ld a,(iy+Y)
+        jr c,.climbs
+        cp ALONG
+        ret c
+        ld (iy+Y),ALONG
+        jr .level
+.climbs:
+        cp HIGHER+1
+        ret nc
+.level: ld (iy+VY+1),0
+        ret
+
+; Out of breath, her head hangs: this is when she may be passed.
+.spent: cp 34
+        jr nc,.again
+        ld a,6
+        jp .solid
+.hides: cp 16
+        jr nc,.again
+        ld a,7
+        jp .solid
+.again: ld a,(rings3)
+        ld b,a
+        ld a,PACE0
+        inc b
+.less:  sub 14
+        djnz .less
+        ld (breath),a
+        ld a,COMES
+        jp .now
+.looks: cp 30                   ; it missed her
+        jr nc,.again
+        ld a,8
+        jp .pose
+
+; In the bell: short, short, long, each time weaker. Then she throws it up, twice.
+.inside:
+        ld a,(time)
+        ld c,1
+        cp 8
+        jr c,.still
+        cp 16
+        jr c,.knocks
+        inc c
+        cp 26
+        jr c,.still
+        cp 34
+        jr c,.knocks
+        ld c,4
+        cp 44
+        jr c,.still
+        ld hl,rings3            ; the last time the long one does not come
+        bit 1,(hl)
+        jr nz,.never
+        cp 64
+        jr c,.knocks
+        cp 72
+        jr c,.still
+        ld hl,rings3
+        inc (hl)
+        ld a,(hl)
+        add a,S_TOLL0
+        ld (pic),a
+        ld a,3
+        ld (hung),a
+        ld c,EMPTY
+        call .top2
+        ld hl,sfxbreak
+        call sound
+        ld a,BURSTS
+        jp .now
+.never: cp 110
+        ret c
+        ld hl,foe2+INK
+        ld (hl),$01
+        xor a
+        ld (inroom),a
+        ld a,QUIET
+        jp .now
+.knocks:
+        push bc
+        ld hl,pic
+        rra                     ; one way and the other
+        rra
+        and 1
+        ld b,a
+        ld a,(rings3)
+        add a,a
+        add a,b
+        add a,S_SWING0
+        ld (hl),a
+        pop bc
+        jp .sing
+.still: ld a,(rings3)
+        add a,S_TOLL0
+        ld (pic),a
+        ret
+
+; Wide open, in another colour.
+.bursts:
+        ld (ix+SPR),S_SANG10
+        cp 24
+        jp c,.hurts
+        cp 60
+        jr nc,.calmer           ; and at her, whoever is there
+        ld c,a
+        push bc
+        call .her
+        sbc a,a
+        and 1
+        ld (west),a
+        call .onward
+        call .onward
+        pop bc
+        bit 2,c
+        ld a,2
+        jp z,.solid
+        inc a
+        jp .solid
+.calmer:
+        ld a,20
+        ld (breath),a
+        ld a,COMES
+        jp .now
+
+; The lamp may answer now.
+.quiet: cp 50
+        ret c
         xor a
         ld (lair),a
-        ld (who),a
-        call .paint
+        ld (foe0+ALIVE),a
+        ld (foe1+ALIVE),a
+        ld (foe2+ALIVE),a
         ld a,M_CHOIR
         call fulfil
         ld a,SEAL
         call loosen
         jp answer
-
-; The bell comes down, 72 lines, a third of it a frame, and the ground breathes.
-.tumble:
-        ld a,(turn3)
-        ld hl,steps
-        or (hl)
-        jr nz,.going
-        ld a,(beat)
-        cp 60
-        ld a,$42                ; the floor says where
-        jr c,.floor
-        ld a,(ABASE+18*32+BELLX-1)
-        call .floor
-        ld hl,ABASE+2*32+BELLX
-        ld bc,16<<8|BELLW
-        ld a,$45
-        call .tint
-.going: ld a,(clock)
-        and 3
-        call z,renew            ; who stands before it
-        ld a,(steps)
-        cp .last-.pace
-        jr nc,.air
-        call .sink
-        ld a,(steps)
-        cp .last-.pace
-        jr nz,.under
-        ld hl,sfxbreak
-        call sound
-        ld a,4
-        ld (seen),a
-        jp .paint
-.floor: ld hl,ABASE+18*32+BELLX
-        ld bc,1<<8|BELLW
-        jp .tint
-.under: ld a,(hero+X)           ; do not stand there
-        sub BELLX*8-20
-        cp BELLW*8+16
-        ret nc
-        ld a,(fell)
-        add a,BELLY+BELLH-4
-        ld hl,hero+Y
-        cp (hl)
-        ret c
-        ld b,128
-        jp wound
-.air:   ld a,(breath)
-        cp 2
-        ret c
-        ld b,a                  ; B = a row of cells, one side a frame
-        ld c,21
-        ld hl,turn3
-        inc (hl)
-        bit 0,(hl)
-        jr nz,.shaft
-        dec a
-        ld (breath),a
-        ld c,8
-.shaft: push bc
-        ld l,b
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        ld b,0
-        add hl,bc
-        push hl
-        ld de,CELL
-        add hl,de
-        ld a,HOT
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        pop hl
-        ld de,ABASE
-        add hl,de
-        ld bc,1<<8|3
-        ld a,$05
-        call .tint
-        pop bc
-        push bc
-        ld a,c
-        ld bc,3
-        call .box
-        pop bc
-        push bc
-        ld a,b
-        add a,a
-        add a,a
-        add a,a
-        ld c,a                  ; a line
-        ld b,8
-.thread:
-        push bc
-        ld a,c
-        and 31
-        ld l,a
-        add a,a
-        add a,l
-        ld l,a
-        ld h,0
-        ld de,THIRD+4*BELLH
-        add hl,de
-        ld a,c
-        call .lay
-        pop bc
-        inc c
-        djnz .thread
-        pop bc
-        ret
-
-.pace:  db 1,2,3,4,6,8,8,8,8,8,8,8
-.last:
-
-; Move a third of the bell one step, the lowest first.
-.sink:  ld a,BELLX
-        ld bc,BELLW
-        call .box
-        ld a,(steps)
-        ld l,a
-        ld h,0
-        ld de,.pace
-        add hl,de
-        ld e,(hl)               ; E = lines, D = the top
-        ld a,(fell)
-        add a,BELLY
-        ld d,a
-        ld hl,turn3
-        inc (hl)
-        ld a,(hl)
-        ld bc,22<<8|BELLH-1
-        dec a
-        jr z,.part
-        ld bc,21<<8|BELLH-23
-        dec a
-        jr z,.part
-        ld b,0
-        ld (hl),b               ; the last, and the lines it leaves
-        ld a,(fell)
-        add a,e
-        ld (fell),a
-        ld hl,steps
-        inc (hl)
-        ld a,BELLH-43
-        ld c,a
-        dec c
-        add a,e
-        ld b,a
-.part:  ld a,d
-        add a,e
-        add a,c
-; Lines A and up, B of them, come from E lines above, or from nothing at D.
-.slide: push af
-        push bc
-        push de
-        ld c,a
-        sub e
-        cp d
-        jr c,.gap
-        call .line
-        ld de,BG
-        add hl,de
-        jr .copy
-.gap:   ld hl,.empty
-        ld a,(.wide)            ; the bell uncovers the third
-        cp BELLW
-        jr nz,.copy
-        ld a,c
-        sub BELLY
-        cp BELLH
-        jr nc,.copy
-        ld l,a
-        ld h,0
-        add hl,hl
-        add hl,hl
-        ld de,THIRD
-        add hl,de
-        ld de,.empty+3
-        push bc
-        ld bc,4
-        ldir
-        pop bc
-        ld hl,.empty
-.copy:  ld a,c
-        call .lay
-        ld hl,0
-        ld (.empty+3),hl
-        ld (.empty+5),hl
-        pop de
-        pop bc
-        pop af
-        dec a
-        djnz .slide
-        ret
-.empty: ds BELLW
 
 ; Work on C columns from A on.
 .box:   ld (.col),a
@@ -668,410 +980,6 @@ choir:  ld a,(lair)
         pop bc
         ret
 
-; They do not stand still. In the dark the one who did not sing moves: the low one glides
-; to where she is, the high one goes up and down over its plinth. Quiet, each goes home.
-; A step is a cell and takes four frames, a quarter of the picture in each.
-.roam:  ld a,(.phase)
-        ld e,a
-        and 3
-        jp nz,.steps
-        ld a,(beat)
-        cp 60
-        ret c
-        ld hl,(wants)
-        ld a,(lowc)
-        cp LOWC
-        jr z,$+6
-        inc l                   ; quiet, and not at home: first
-        dec l
-        jr z,.low
-        ld a,(highr)
-        cp HIGHR
-        jr z,$+6
-        inc h
-        dec h
-        jr z,.high1
-        ld a,(beat)
-        cp 80
-        ret nc
-        inc l
-        dec l
-        jr z,.high1
-        inc h
-        dec h
-        jr z,.low
-        ld a,(who)
-        rra
-        jr c,.high1
-.low:   inc l
-        dec l
-        ld a,LOWC
-        jr z,.lows
-        ld a,(hero+X)           ; not too near: five cells off, on its own side
-        rrca
-        rrca
-        rrca
-        and 31
-        ld b,a
-        ld a,(lowc)
-        cp b
-        ld a,b
-        jr nc,$+4
-        sub 11
-        add a,5
-        cp 30
-        jr c,$+3
-        xor a
-        cp LOWC
-        jr nc,$+4
-        ld a,LOWC
-        cp 21
-        jr c,.lows
-        ld a,21
-.lows:  ld hl,lowc
-        ld e,0
-        jr .sets
-.high1: inc h
-        dec h
-        ld a,HIGHR
-        jr z,.highs
-        ld a,(bars)
-        rrca
-        and 3
-        ld hl,.rows
-        add a,l
-        ld l,a
-        jr nc,$+3
-        inc h
-        ld a,(hl)
-.highs: ld hl,highr
-        ld e,4
-.sets:  sub (hl)
-        ret z
-        ld (.goal),a            ; the sign says where to
-        ld a,e
-.steps: ld a,e
-        and 3
-        ld d,a
-        inc a
-        and 3
-        ld c,a
-        ld a,e
-        and 4
-        or c
-        ld (.phase),a
-        ld a,(.goal)
-        ld c,a
-        push de
-        call renew
-        pop de
-        bit 2,e
-        jr nz,.floats
-        ld a,(lowc)
-        bit 7,c
-        jr z,$+3
-        dec a
-        push bc
-        ld bc,5
-        call .box
-        pop bc
-        ld a,d
-        add a,a
-        add a,d
-        add a,a
-        add a,a
-        add a,96
-        ld b,12
-        push de
-        call .glide
-        pop de
-        ld hl,lowc
-.moved: ld a,d                  ; it stands there now
-        cp 3
-        ret nz
-        inc (hl)
-        bit 7,c
-        jr z,$+4
-        dec (hl)
-        dec (hl)
-        ld a,254
-        ld (seen),a
-        ret
-; B lines from A of the low one, a cell over.
-.glide: push af
-        push bc
-        call .line
-        ld de,BG
-        add hl,de
-        push hl
-        ld d,h
-        bit 7,c
-        ld bc,4
-        jr nz,.left
-        ld a,l
-        add a,c
-        ld e,a
-        ld l,a
-        dec l
-        lddr
-        jr .blank
-.left:  ld e,l
-        inc l
-        ldir
-.blank: xor a
-        ld (de),a
-        pop hl
-        pop bc
-        pop af
-        push af
-        push bc
-        call .lay
-        pop bc
-        pop af
-        inc a
-        djnz .glide
-        ret
-
-.floats:
-        push bc
-        ld a,25
-        ld bc,4
-        call .box
-        pop bc
-        ld a,(highr)
-        add a,a
-        add a,a
-        add a,a
-        ld (.top),a
-        ld b,a
-        ld a,d
-        add a,a
-        add a,a
-        add a,a
-        sub d
-        add a,a                 ; 14 a frame
-        bit 7,c
-        jr nz,.up8
-        cpl                     ; down: the lowest line first
-        add a,56+8
-.up8:   sub 8
-        add a,b
-        ld b,14
-        push de
-.each:  push af
-        push bc
-        bit 7,c
-        ld b,8
-        jr nz,$+4
-        ld b,-8
-        ld c,a
-        add a,b
-        ld b,a
-.top    EQU $+1
-        sub 0
-        cp 48
-        ld hl,.empty
-        jr nc,.nothing
-        ld a,b
-        call .line
-        ld de,BG
-        add hl,de
-.nothing:
-        ld a,c
-        call .lay
-        pop bc
-        pop af
-        inc a
-        bit 7,c
-        jr nz,$+4
-        dec a
-        dec a
-        djnz .each
-        pop de
-        ld hl,highr
-        jp .moved
-.goal:  db 0
-.phase: db 0
-.rows:  db 8,6,7,6              ; no higher than a flame from a jump
-
-; They bow, one a beat of the signal: the head goes down four lines.
-.bow:   ld hl,steps
-        ld a,(hl)
-        cp 12
-        ret nc
-        ld c,a
-        rrca
-        rrca
-        and 3
-        ld e,a                  ; whose turn
-        add a,a
-        ld d,a
-        add a,a
-        add a,a
-        add a,a
-        add a,d                 ; 18 beats each
-        ld d,a
-        ld a,(beat)
-        cp d
-        ret c
-        inc (hl)
-        ld a,c
-        and 3
-        ld hl,sfxland
-        push de
-        call z,sound
-        pop de
-        ld a,c
-.nod:   and 3                   ; one line of it
-        push af
-        ld d,0
-        ld hl,.heads
-        add hl,de
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld d,(hl)
-        ld bc,4
-        call .box
-        pop af
-        add a,d
-        ld d,a
-        ld e,1
-        add a,24
-        ld b,25
-        call .slide
-        jp renew
-.heads: db 3,96,25,64,14,24
-
-; It is over: the room as they left it.
-.after: ld hl,0
-        ld (wants),hl
-        ld (wants+1),hl
-.down:  call .sink
-        ld a,(steps)
-        cp .last-.pace
-        jr nz,.down
-
-.up:    call .air
-        ld a,(breath)
-        cp 2
-        jr nc,.up
-        xor a
-.nods:  push af
-        ld c,a
-        rrca
-        rrca
-        and 3
-        ld e,a
-        ld a,c
-        call .nod
-        pop af
-        inc a
-        cp 12
-        jr nz,.nods
-        xor a
-        ld (lair),a
-        ld (seen),a
-        call .paint
-        jp zone
-
-; What is lit, in (seen): colour all of them.
-.paint: ld a,(fell)             ; the bell, and the third over it
-        or a
-        jr z,.bell
-        cp 72
-        ret c                   ; not while it falls
-        ld hl,ABASE+11*32+BELLX
-        ld bc,7<<8|BELLW
-        ld a,$01
-        call .tint
-        ld hl,ABASE+8*32+14
-        ld bc,1<<8|4
-        call .tint
-        ld hl,ABASE+2*32+14
-        ld a,(wants+2)
-        ld d,a
-        ld e,8
-        call .one
-        jr .pair
-.bell:  ld hl,ABASE+2*32+BELLX
-        ld bc,7<<8|BELLW
-        ld a,(seen)
-        bit 2,a
-        ld a,$45
-        jr nz,$+4
-        ld a,$01
-        call .tint
-.pair:  ld a,(lowc)
-        ld l,a
-        ld h,high (ABASE+12*32)
-        set 7,l
-        ASSERT low (ABASE+12*32) = $80
-        ld a,(wants)
-        ld d,a
-        ld e,1
-        call .one
-        ld a,(highr)
-        rrca
-        rrca
-        rrca
-        ld h,a
-        and $E0
-        add a,25
-        ld l,a
-        ld a,h
-        and 3
-        add a,high ABASE
-        ld h,a
-        ld a,(wants+1)
-        ld d,a
-        ld e,2
-; One at HL: D lights wanted, two rows each, and the rest gone dim. E its bit.
-.one:   ld a,(seen)
-        and e
-        ld e,$05
-        jr z,.hue
-        ld e,$45
-        ld a,(seen)
-        rla
-        jr nc,.hue
-        ld e,$47                ; white for a moment when hit
-.hue:   push hl
-        ld a,d
-        add a,a
-        jr z,.gone
-        ld b,a
-        ld c,4
-        ld a,e
-        call .tint
-.gone:  ld a,d
-        add a,a
-        neg
-        add a,6
-        ld bc,$0004
-        ld b,a
-        or a
-        ld a,$01
-        call nz,.tint
-        pop hl
-        bit 6,e
-        ret z
-        ld a,l
-        rla                     ; the low one has a deep hood
-        ld bc,33
-        jr nc,$+4
-        ld c,65
-        ld a,(seen)
-        add a,a                 ; its mouth: dark, and then gold and white
-        ld e,a
-        bit 6,a
-        ret z
-        add hl,bc
-        ld bc,2<<8|2
-        ld a,$46
-        rl e
-        jr nc,$+4
-        ld a,$47
 ; Colour A for B rows of C cells from HL, in the room and on the screen. HL goes on.
 .tint:  push de
         ld e,a
@@ -1096,11 +1004,8 @@ choir:  ld a,(lair)
         pop de
         ret
 
-; What C sings, E B C from the lowest. Two at once take turns, faster than the eye.
-.sing:  ld a,c
-        and 15
-        ret z
-        ld hl,(sfx)             ; something louder
+; What C sings, E B C from the lowest, in two frames.
+.sing:  ld hl,(sfx)             ; something louder
         ld a,h
         or a
         jr z,.free
@@ -1109,23 +1014,7 @@ choir:  ld a,(lair)
         ld a,h
         or a
         ret nz
-.free:  bit 3,c                 ; the third has all three
-        jr z,.chord
-        ld a,(beat)
-        ld c,1
-        cp 18
-        jr c,.chord
-        inc c
-        cp 36
-        jr c,.chord
-        ld c,4
-.chord: ld a,(clock)
-        and 2
-        jr nz,.first
-        bit 2,c
-        jr z,.first
-        ld c,4
-.first: ld hl,.notes
+.free:  ld hl,.pitch
         ld a,c
         rra
         jr c,.tone
@@ -1156,4 +1045,4 @@ choir:  ld a,(lair)
         ld (sfxnow),hl
         ei
         ret
-.notes: dw 336|13<<12,224|13<<12,212|13<<12
+.pitch: dw 336|13<<12,224|13<<12,212|13<<12

@@ -265,58 +265,56 @@ def top(g):
     """How high she is, as the players of the bosses count it: 28 over her feet."""
     return g.b('hero', 5) + TALL - 28
 
-def hymn(s, arm):
-    """What a careful player does: be there for the long note, and away when it leaves."""
-    g = s.g
-    go = lambda x: '' if abs(g.b('hero', 3) - x) < 4 else 'P' if g.b('hero', 3) < x else 'O'
-    x, y, t, who, air = g.b('hero', 3), top(g), g.b('beat'), g.b('act'), g.b('air')
-    st = g.b('stage')
-    for o in ('orb0', 'orb1'):  # a note along the floor
-        if st in (1, 2, 3) and g.b(o) == 1 and g.b(o, 5) > 105 and y > 105 and abs(g.b(o, 3) + 4 - x - 12) < 36:
-            s.up = s.n
-            return 'Q'
-    if air and st == 1 and who & 2 and 28 < t < 90 and s.up < s.n - 40:
-        if t > 54 or g.b('gulp'): return go(104)
-        return 'Q' + (arm or '_') * (t % 6 == 0 and 60 < y < 90)
-    if air and st in (1, 2):  # and a light for the high one on the way
-        return 'Q' * (s.n - s.up < 16) + (arm or '_') * (
-            who & 2 and st == 1 and t < 56 and not g.b('gulp') and t % 6 == 0 and y < 90 and g.b('face') < 128)
-    # a shard, and then a note
-    if st == 1 and who & 1 and t > 48 and g.b('orb2') == 1:
-        return go(g.b('fcol') * 8 + (76 if g.b('orb2', 3) < g.b('fcol') * 8 + 66 else 36))
-    if st == 1 and t > 54 and g.b('orb2') == 1 and abs(g.b('orb2', 3) + 4 - x - 12) < 22:
-        return 'O' if x > 60 else 'P'
-    if st == 1 and who & 1 and s.high and g.b('strip', 1): return go(min(198, g.b('fcol') * 8 + 84))
-    if st == 1 and who & 1:
-        d = go(g.b('fcol') * 8 + 36)  # it does not stand still
-        if t < 34: return d or ('O' if g.b('face') < 128 else '')
-        return arm if t in (34, 35, 48) and g.b('face') > 127 else ''
-    if st == 1 and who & 2:
-        if g.b('gulp') or t > 58: return go(104)  # from the air
-        d = go(140 if t > 12 else 104)
-        if not d and g.b('face') > 127: return 'P'
-        return d or 'Q' * (28 < t < 42 and t % 2)
-    if st == 2: return go(168 if g.b('furl') == 72 else 116 if s.under else 60)
-    if st == 3:
-        d = go(168)
-        if d: return d + ('Q' if air else '')
-        if t < 34 or t > 84:
-            return ('Q' if y > 18 else '') + (
-                'O' if g.b('face') < 128 else '') if air else 'Q' * (t % 8 < 6)
-        if t < 38: return 'O' * (g.b('face') < 128) + arm * (t in (35, 36)) + 'Q'
-        return ''
-    return ''
-
 def choir(s, arm):
-    """The keys of this frame, with flames ('_') or an ember ('')."""
-    k = hymn(s, arm)
-    return k + 'A' * (arm == '' and not s.g.b('act') & 2 and s.g.b('stage') in (1, 3) and 8 < s.g.b('beat') < 37)
+    """What a careful player does: stand on the ledge she must cross under the bell to reach, and undo the knot."""
+    g = s.g
+    x, y, air, her = g.b('hero', 3), g.b('hero', 5), g.b('air'), g.b('foe0', 3)
+    st, hung, face = g.b('stage'), g.b('furl'), g.b('face') > 127
+    if st in (7, 9): her = 112
+    if not air: s.leap = ''
+    elif s.leap: return s.leap
+
+    def jump(d=''):
+        s.leap = 'Q' + d
+        return s.leap
+
+    if st not in (6, 7, 8, 9) and not hung and abs(her - 112) > 22: s.west = her > 112
+    west = s.west
+    to, d = (62, 'O') if west else (178, 'P')
+    notes = [g.b(o, 3) + 4 - x - 12 for o in ('orb0', 'orb1')
+             if g.b(o) == 1 and abs(g.b(o, 5) + 8 - y - 10) < 30]
+    near = any(abs(v) < 40 for v in notes)
+    if y == 84 and not air and near and not s.shot: return jump()
+    if y == 84 and (x < 84) == west:
+        if abs(x - to) > 4: return 'P' if x < to else 'O'
+        if face == west: return 'P' if west else 'O'
+        past = her - 112 if west else 112 - her
+        if s.shot or 0 < past < 20 and not hung and st == 1:
+            s.shot += 1
+            if s.shot > 22: s.shot = 0
+            return 'Q' + arm * (s.shot in (10, 15, 20))
+        return ''
+    if s.shot:
+        s.shot += 1
+        if s.shot > 30: s.shot = 0
+        return 'Q' + arm * (s.shot in (10, 15, 20))
+    if air: return ''
+    if near: return jump()
+    if y == 84:  # off the wrong ledge, and over her
+        return jump('O' if west else 'P') if abs(x - (172 if west else 68)) < 5 else 'O' if (x > 170) == west else 'P'
+    ahead = her - x if d == 'P' else x - her
+    foot = 92 if west else 148
+    if st not in (7, 9) and 0 < ahead < 60 and (her < 116 if west else her > 108):
+        return 'P' if west else 'O'  # she is by the ledge: draw her out
+    if st not in (7, 9) and 0 < ahead < 38: return jump(d)
+    if abs(x - foot) <= 4: return jump(d) if st in (7, 9) or abs(her - x) > 40 or (her > foot) == west else ''
+    if (x < foot) == west: return 'P' if x < foot else 'O'
+    return d
 
 def sing(w):
     g = w.g
     n = w.n
-    w.up = 0
-    w.high = w.under = False
+    w.leap, w.shot, w.west = '', 0, True
     while not g.mark('choir'):
         w.f(choir(w, '_'))
         assert w.n < n + 6000, 'the Choir never stops'
