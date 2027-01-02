@@ -751,7 +751,7 @@ asking: ld a,(pad)              ; the lamp, or the flame: either speaks
         ld a,(hl)
         cp 3
         jp z,.heard
-        ld hl,sfxready
+        ld hl,sfxright
         call sound
         ld a,70
         call .again

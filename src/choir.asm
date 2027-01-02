@@ -703,7 +703,11 @@ choir:  ld a,(lair)
         jp .now
 
 ; The throat fills: half, whole, and it shakes.
-.fills: cp 8
+.fills: dec a
+        ld hl,sfxwarn1
+        call z,sound
+        ld a,(time)
+        cp 8
         ld c,1
         jr c,.filled
         ld c,4

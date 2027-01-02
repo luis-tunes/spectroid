@@ -308,12 +308,16 @@ first:  ld ix,foe0
         add a,S_ANC0
         ld (ix+SPR),a
         ld a,(time)
+        dec a
+        ld hl,sfxwarn2
+        call z,sound
+        ld a,(time)
         cp 18
         jp c,choir.hurts
         call .aims
         ld a,POINTS
         call choir.now
-        ld hl,sfxready
+        ld hl,sfxdots
         call sound
         jp choir.hurts
 
@@ -643,7 +647,7 @@ first:  ld ix,foe0
         ld (wounded),a
         ld a,254
         ld (hero+CUR+7),a
-        ld hl,sfxlight
+        ld hl,sfxstruck
         jp sound
 ; A = the picture of a ray that goes along sx, sy.
 .slant: ld a,(sx+1)
