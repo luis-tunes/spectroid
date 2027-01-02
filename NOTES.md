@@ -1107,17 +1107,19 @@ once and never slips. What hurts it nobody can avoid, and nothing does in PITCH 
 
 KNOWN
 
-- One frame in a hundred and fifty is late, from start to end. See make prof.
+- One frame in a hundred and forty is late, from start to end. In NADIR and THE LENS more are,
+  when she shoots without rest: one in five, and one in forty. See make prof.
 - Difficulty is measured with made-up players. One person has finished 1.0.0 and 1.1.0,
   in 16 minutes. See BALANCE.
 - No room gives the wings any more. Their code, twings and the first of skills may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 26 KB left, the fixed code 1070 bytes.
+- The banks have about 4 KB left, the fixed code 880 bytes. See make mem.
+- make people does not get out of THE NEST nor through SALT and PRESS: its player does not know
+  the new rooms. walk.py and way.py do. So the table in BALANCE is older than the bosses of 1.3.0.
 - In THE HEART one cell may keep the wrong colour for a second.
 
 NEXT
 
-- 1.3.0 says less with less: eight keys, black rooms, small figures. Then 1.4.0: smaller
-  bosses with one clear thing to do and a better last light. Its rooms are done: see ROOMS.
+- People to play 1.3.0: its bosses and its rooms have been played by robots only.
 - To hear the music on the machine, and to try a +2A and a +3.
