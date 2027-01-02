@@ -461,7 +461,6 @@ THE WATCH
   stone and floor are blue and cyan in the Watch, magenta twice in Pendulum, cyan twice in
   Salt, blue and magenta in the Press, green twice in Pitch, magenta and cyan in Nadir.
   Red is no longer the stone of the Press: red is what hurts or what EMBER breaks.
-- NADIR says DARK SHOWS STEPS: the steps to its brow cannot be guessed.
 - The First is in first.py: a stone face, 160 by 112, for columns 6 to 25 and
   rows 2 to 15. Eyes 32 by 16 in three states, brow 16 by 16. No ray shares a
   cell with the face or another ray, and a pupil has two by two cells of its own.
@@ -845,7 +844,8 @@ go: a shape that only hangs there takes the eye and says nothing.
 
 - Four rooms have something, for there it takes part: the lamp of THE LANTERN, that lights and
   goes out, the lens in THE LENS, that is Falena's clock, and the bosses of THE BELL and NADIR.
-  behind in world.py, scenes.py.
+  behind in world.py, scenes.py. And THE FURNACE has the pipe that takes its fire to the hot
+  air: paint.py, and whole in world.py.
 - The drawings in chalk, that only the dark showed, went too, with the two empty places of
   WEIGHT LANDING. No room needs them: the pages tell the story.
 - So the light of the signal falls where there is false rock, hot air aside, and in THE LANTERN.
@@ -1029,7 +1029,7 @@ KNOWN
 - No room gives the wings any more. Their code, twings and the first of skills may go.
 - Music is checked note by note against the machine, not by ear: frames in music.py
   does the sums of sound.asm.
-- The banks have about 20 KB left, the fixed code 1070 bytes.
+- The banks have about 26 KB left, the fixed code 1070 bytes.
 - In THE HEART one cell may keep the wrong colour for a second.
 
 NEXT
