@@ -30,6 +30,8 @@ def visit(g, n):
     g.visit(n, x * 8 - 8 & 254, y * 8 - world.TALL)
     for _ in range(3):
         g.frame()
+    while g.b('mend') or g.b('fest'):  # a lamp heals her in the dark
+        g.frame()
     g.put('named', 0)
     return Image.fromarray(g.rgb(g.scr())[:176])
 
@@ -104,6 +106,7 @@ if __name__ == '__main__':
         g.rgb = game.rgb
         g.start()
         g.put('powers', 15)
+        g.put('marks', 1 << (game.sym['M_LAMP'] & 7), game.sym['M_LAMP'] >> 3)  # lit
         pics = [visit(g, n) for n in todo]
     if len(sys.argv) > 1: [grid(p).save(f'room{n}.png') for n, p in zip(todo, pics)]
     else:
