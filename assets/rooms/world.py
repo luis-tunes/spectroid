@@ -127,7 +127,7 @@ def secret(n, side):
 opens = {
     2: {'H': 'house', '~': 'house'}, 6: {'H': 'hatch'}, 7: {'R': 'crust'}, 9: {'Z': 'falena'}, 10:
     {'Z': 'falena', 'X': 'wick', '~': 'wick'}, 11: {'X': 'falena', 'Z': 'falena2'}, 14: {'R': 'salt'}, 17:
-    {'Z': 'choir'}, 18: {'Z': 'choir'}, 24: {'~': 'furnace'}, 25: {'Z': 'falena2'}, 32: {'Z': 'first'}
+    {'Z': 'choir'}, 18: {'Z': 'choir'}, 21: {'L': 'furnace'}, 24: {'~': 'furnace'}, 25: {'Z': 'falena2'}, 32: {'Z': 'first'}
 }
 when = {(0, 'g'): 'snuff', (10, 'o'): '!falena', (2, 'n'): 'lamp', (3, 'n'): 'lamp', (11, 'F'):
         '!falena2', (32, 'I'): '!first', (11, 'h'): 'falena2',

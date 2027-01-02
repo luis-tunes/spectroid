@@ -25,6 +25,10 @@ def walk(leg, kind):
     for s in ways[kind].split():
         if s[:5] == 'glass':
             r = g.b('where')
+            if r == room('GLASSWORKS') and s[5] == 'W':  # two walls of it
+                w.near(112, 'the first glass')
+                dash(w, 'O')
+                w.near(8, 'the second')
             w.go(
                 lambda t: t[3] == 0 and (abs(t[0] - (26 if s[5] == 'W' else 206
                                                      if r != room('HOURGLASS') else 190)) < 13
