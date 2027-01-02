@@ -1409,6 +1409,66 @@ def gestures(w):
     assert g.b('hero', 1) == sym['S_AIMU']
     print('gestures')
 
+def passing(w):
+    """A turn, a stop after a run, a long fall, and getting up: each has its picture, for as long as it
+    lasts, and none where the keys say otherwise."""
+    from feel import place
+    g = w.g
+    w.god = False
+    look = lambda: {v: n for n, v in sym.items() if n[:2] == 'S_' and 'SPARE' not in n}[g.b('hero', 1)][2:].removesuffix('_L')
+    def after(*keys):
+        r = []
+        for k in keys:
+            w.f(k)
+            r.append(look())
+        return r
+    place(w, 16, FLOOR)
+    [w.f('') for _ in range(5)]
+    run = ['P'] * 20
+    assert not {'TURN', 'SKID', 'KNEEL'} & set(after(*run))
+    r = after(*['O'] * 6)
+    assert r[:3] == ['TURN'] * 3 and 'RUN' in r[3], r
+    place(w, 16, FLOOR)
+    after(*['P'] * 8)
+    assert 'SKID' not in after(*[''] * 6), 'a few steps are no run'
+    place(w, 16, FLOOR)
+    after(*run)
+    assert [k[:4] for k in after(*[''] * 6)] == ['SKID'] * 4 + ['IDLE'] * 2
+    place(w, 16, FLOOR)
+    after(*run)
+    after('')
+    assert 'RUN' in after('P')[0], 'a key does not end the stop'
+    def fall(h, k=''):
+        place(w, 16, FLOOR)
+        g.put('hero', FLOOR - h, 5)
+        g.put('air', 1)
+        while g.b('air'): w.f('')
+        return [look()] + after(*[k] * 9)
+    assert fall(80).count('KNEEL') == 8 and fall(80, 'P').count('KNEEL') == 1
+    assert 'KNEEL' not in fall(56), 'she kneels for a small fall'
+    place(w, 16, FLOOR)
+    r = after('Q', *[''] * 50)
+    assert 'KNEEL' not in r, 'she kneels after a jump'
+    for over in (0, 1):
+        place(w, 16, FLOOR)
+        g.put('hero', FLOOR - 40 * over, 5)
+        g.put('hp', 0)
+        g.put('over', 2)
+        g.put('wait', 100)
+        at, seen = [], []
+        while g.b('over'):
+            w.f('')
+            seen.append(look())
+            if g.b('ghost1') and g.b('over'): at.append((g.b('ghost1', 3), g.b('ghost1', 5)))
+        assert at[0][0] == 33 and at[-1] == (49, FLOOR + TALL - 9), at
+        assert [k for i, k in enumerate(seen[:-1]) if k != seen[i - 1]] == ['HURT', 'SUNK', 'FALLEN'], seen
+    r = after(*[''] * 50)
+    assert [k for i, k in enumerate(r) if i == 0 or k != r[i - 1]][:3] == ['FALLEN', 'SUNK', 'KNEEL'] and r[-1][:4] == 'IDLE', r
+    g.put('rise', 40)
+    w.f('P')
+    assert not g.b('rise') and g.b('pace'), 'she lies and will not move'
+    print('turns, stops, kneels, falls and gets up')
+
 def air(w):
     """Hot air climbs in the colours and never touches who stands in it; the sail has its own picture."""
     g = w.g
@@ -2178,7 +2238,7 @@ if __name__ == '__main__':
     with Pool(4) as p:
         p.map(part, ('play', 'death', 'aims', 'tunes', 'light', 'feel', 'edges', 'marks',
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
-                     'rides', 'arms', 'gestures', 'air', 'gifts', 'shade', 'heart', 'keepers',
+                     'rides', 'arms', 'gestures', 'passing', 'air', 'gifts', 'shade', 'heart', 'keepers',
                      'walls', 'hollow', 'night', 'medals', 'feasts', 'faults', 'ghosts', 'hints', 'prologue', 'chains', 'life',
                      'story', 'pages', 'wardens', 'leave', 'lairs'), 1)
     print('ok')
