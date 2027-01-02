@@ -46,7 +46,10 @@ trigger:
         ld (hl),a
         cp 10                   ; so short is a flame and no more
         ret c
-        ld e,S_SPARK
+        ld e,S_GLOW0            ; it beats, small and large
+        bit 3,a
+        jr z,$+3
+        inc e
         cp 40
         ld hl,sfxready
         call z,sound
