@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2700, 4: 0x2900, 3: 0x2D80, 6: 0x2000}.get(b, 16384)
+full = lambda b: {7: 0x2700, 4: 0x2640, 3: 0x2D80, 6: 0x2000}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -34,7 +34,7 @@ STILL = ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt', 'spin0', 'sp
          'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3', 'hit0', 'hit1')
 # no mirror
 ONE = (*STILL, 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
-       'drop', 'life', 'eyes', 'blind', 'flea0', 'flea1')
+       'drop', 'life', 'glow0', 'glow1', 'roll0', 'roll1', 'eyes', 'blind', 'flea0', 'flea1')
 # drawn often: both sides kept, to save time
 TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'shot', 'jump', 'fall')
 
@@ -95,10 +95,10 @@ f.write(f'PLAYER EQU {0xC000+a}\nNOTES EQU {notes}\nTABLE EQU {table}\n')
 for n in music.TUNES:
     f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU 7\n')
 BOSS = 32  # as in spectroid.asm
-SMALL = ('dart0', 'dart1', 'wave', 'orb0', 'flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1',
+SMALL = ('dart0', 'dart1', 'wave', 'orb0', 'flash', 'spark', 'glow0', 'glow1', 'roll0', 'roll1', 'ember0', 'ember1', 'dust0', 'dust1',
          'dust2', 'drop', 'life', 'hit0', 'hit1', 'wing', 'ember', 'haste', 'tank', 'cape', 'snuff')
 # last, for the last bank is a slow one
-RARE = ('flash', 'spark', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
+RARE = ('sunk', 'fallen', 'flash', 'spark', 'glow0', 'glow1', 'roll0', 'roll1', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
 for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', 'moth1', 'spin0',
           'spin1', 'wheel', 'sing', 'urch0', 'urch1', 'crab', 'drop', 'bell0', 'bell1', 'stove',
           'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE):
@@ -114,7 +114,7 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
 wb, a = put(np.packbits(np.vstack(WINGS), axis=1).tobytes(), (6, ))
 f.write(f'WING EQU {a}\nB_WING EQU {wb}\n')
 # these follow one another by adding one
-for k in ('dart1', 'boom1', 'boom2', 'boom3', 'hit1'):
+for k in ('dart1', 'boom1', 'boom2', 'boom3', 'hit1', 'glow1', 'roll1'):
     assert num[k] == num[k[:-1] + str(int(k[-1]) - 1)] + 1, k
 # in the air she is 6 cells by 5: for each row which are not empty, which are hers by less
 # than two thirds, so that what is behind stays, and those
@@ -147,9 +147,9 @@ f.write(
 # renew tells pictures apart by the low six bits of their number: whoever wears two must
 # not have them 64 apart
 for worn in ((*(k for k in A if A[k][0].shape == (world.TALL, 24)), 'idle_l'),
-             ('flash', 'dart0', 'dart1', 'spark', 'ember0', 'ember1', 'hit0', 'hit1',
+             ('flash', 'dart0', 'dart1', 'spark', 'glow0', 'glow1', 'ember0', 'ember1', 'hit0', 'hit1',
               'boom0', 'boom1', 'boom2', 'boom3'),
-             ('dash', 'dust0', 'dust1', 'dust2')):
+             ('dash', 'dust0', 'dust1', 'dust2', 'roll0', 'roll1')):
     low6 = {num[k] & 63 for k in worn}
     assert len(low6) == len(worn), ('two pictures look the same to renew', worn)
 rays = open('rays.inc', 'w')

@@ -426,7 +426,7 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
-- signal.asm and hero.asm run from bank 4, E900 up: the hero and what else runs every frame
+- signal.asm and hero.asm run from bank 4, E640 up: the hero and what else runs every frame
   but neither draws nor pages, for that bank is fast. Go there with swift.
 - foes.asm comes right after them: the creatures, once a frame.
 - light.asm comes right after that: what the lamp does. light goes there and back.
