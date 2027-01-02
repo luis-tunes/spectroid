@@ -137,7 +137,7 @@ def falls(_):
     g.keys('E')
     g.to('map.draw')
     g.keys('')
-    [g.to('map.draw') for _ in range(700)]
+    [g.to('map.draw') for _ in range(680)]  # not as a bar ends
     g.keys('P')
     g.to('main')
     g.keys('')
