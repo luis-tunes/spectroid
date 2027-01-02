@@ -5,145 +5,145 @@ B_STONE EQU 6
 STORY EQU 1
 rooms:
  db 1
- dw 60612
+ dw 60929
  db 1
- dw 59767
+ dw 60178
  db 1
- dw 59670
+ dw 60081
  db 1
- dw 57107
+ dw 57990
  db 1
- dw 60368
+ dw 60685
  db 1
- dw 55543
+ dw 56125
  db 1
- dw 60605
+ dw 60922
  db 1
- dw 59163
+ dw 59779
  db 1
- dw 53114
+ dw 53100
  db 1
- dw 56035
+ dw 56617
  db 1
- dw 59572
+ dw 59983
  db 1
- dw 58186
+ dw 58932
  db 1
- dw 57518
+ dw 58265
  db 1
- dw 56514
+ dw 57253
  db 1
- dw 60435
+ dw 60752
  db 1
- dw 55708
+ dw 56290
  db 1
- dw 60300
+ dw 60617
  db 1
- dw 58941
+ dw 59557
  db 1
- dw 57653
+ dw 58400
  db 1
- dw 56197
+ dw 56779
  db 1
- dw 56813
+ dw 57552
  db 1
- dw 54145
+ dw 54550
  db 1
  dw 51564
  db 1
- dw 56961
+ dw 57700
  db 1
- dw 54866
+ dw 55448
  db 1
- dw 55037
+ dw 55619
  db 1
  dw 51257
  db 1
- dw 52892
+ dw 52878
  db 1
- dw 56357
+ dw 57096
  db 1
- dw 55872
+ dw 56454
  db 1
- dw 60598
+ dw 60915
  db 1
- dw 57245
+ dw 58128
  db 1
- dw 60567
+ dw 60884
  db 1
- dw 58448
+ dw 59064
  db 1
- dw 58820
+ dw 59436
  db 1
- dw 59473
+ dw 59884
  db 1
- dw 55207
+ dw 55789
  db 1
- dw 56664
+ dw 57403
  db 1
- dw 60591
+ dw 60908
  db 1
- dw 58053
+ dw 58667
  db 1
- dw 60049
+ dw 60366
  db 1
- dw 58699
+ dw 59315
  db 1
- dw 59957
+ dw 60274
  db 1
- dw 55376
+ dw 55958
  db 1
- dw 54691
+ dw 55273
  db 1
- dw 54513
+ dw 54918
  db 1
- dw 53752
+ dw 53949
  db 1
- dw 59057
+ dw 59673
  db 1
- dw 52655
+ dw 52407
  db 1
- dw 54333
+ dw 54738
  db 1
- dw 52412
+ dw 52644
  db 1
- dw 57382
+ dw 54352
  db 1
- dw 52164
+ dw 52159
  db 1
- dw 58318
+ dw 54154
  db 1
- dw 53330
+ dw 53316
  db 1
- dw 59268
+ dw 56939
  db 1
  dw 51865
  db 1
- dw 53957
+ dw 53529
  db 1
- dw 53543
+ dw 53740
  db 1
- dw 57920
+ dw 55096
  db 1
- dw 60537
+ dw 60854
  db 1
- dw 59863
+ dw 57846
  db 1
- dw 57787
+ dw 58534
  db 1
- dw 59371
+ dw 58800
  db 1
  dw 50664
  db 1
- dw 58577
+ dw 59193
  db 1
- dw 60489
+ dw 60806
  db 1
- dw 60227
+ dw 60544
  db 1
- dw 60584
+ dw 60901
  db 1
- dw 60141
+ dw 60458
 names:
  db "   THE CLIFF    "
  db "    THE GATE    "

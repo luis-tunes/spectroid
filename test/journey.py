@@ -110,7 +110,7 @@ def journey(w, show=lambda: None):
     w.f('F')
     w.side('N', 'up the shaft')
     assert at('NO FLOOR')
-    w.near(40, 'the wall of light')
+    w.near(24, 'the wall of light')
     w.f('F')
     w.f('')
     assert g.b('dark')
