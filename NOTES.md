@@ -62,8 +62,8 @@ DECIDED
 - A new zone is named before its room. A lamp says LIT: RETURN HERE.
 - The pause shows a code of 20 letters that brings the game back another day, at
   the last lamp. Nothing is written to tape. A wrong letter turns it red.
-- When the hero falls the dark closes in, a ring at a time, until only Alva is
-  left. No menu: the lamp calls back at once.
+- When the hero falls the dark closes in, a ring at a time, until only Alva and her lamp are
+  left. No menu: the lamp calls back at once. See HER GESTURES.
 - The title is one picture, the one the tape loads: the T of the name goes on
   down as a lighthouse, and the light at the bottom asks with the signal.
 - At the end every room seen lights up, then they go out one by one, the deepest
@@ -129,6 +129,25 @@ matters is seen at once.
   more, in her favour; an orb is 4 by 4. Bosses keep their own measures.
 - What is found is 8 by 8 on a cell of its own, so its colour stays in it.
 - A note of the Choir runs at the height of her middle, or it would pass over her.
+
+HER GESTURES
+
+Her picture is told, in show, from what she is that frame, and changes nothing she does: no
+step, jump or key waits for it. So feel in walk.py measures the same with them and without.
+
+- A turn on the ground shows her from the front for three frames, lamp before her. In the
+  air she looks the other way at once, and a shot has its own pose at once too.
+- Twelve frames at full speed are a run. Let go after one and she leans back for the four
+  frames it takes her to stop. After a few steps she only stops.
+- Falling 66 pixels, 3 frames as fast as she can, she lands on a knee for eight frames. Any
+  key has her up, held or new. A jump on the flat is 48, and she only bends.
+- There is no gathering before a jump: it would be a wait.
+- While the ember gathers a light beats at the lamp, small and large, four frames each.
+- Fallen, she comes down if she was in the air, then her lamp leaves her hand and rolls 16
+  pixels, turning over, while she sinks and lies down. Its flame fails and is the last to go.
+- Back at the lamp she lies there dark, her light comes back from it, and she gets up: 46
+  frames, and any key has her standing. Nothing hurts her as long as it lasts.
+- Her feelers go with her eyes when she stands: nothing was added there.
 
 CONTACT
 
