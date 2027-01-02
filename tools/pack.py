@@ -108,6 +108,9 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
           'spin1', 'wheel', 'sing', 'urch0', 'urch1', 'crab', 'drop', 'bell0', 'bell1', 'stove',
           'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE, *SINGER, *BELL, *POSES, *FIRST, *CROWN, *SPEAR):
     v, m = (A | WATCH | CHOIR | SINGER | BELL | FIRST | CROWN | SPEAR)[k]
+    if k in SMALL or k in CROWN:  # no lower than there is something: these are drawn every frame
+        h = np.flatnonzero((v | m).any(1))[-1] + 1
+        v, m = v[:h], m[:h]
     if k in SMALL: spr(k, v[:, 8:16], m[:, 8:16], 1)
     else:
         spr(k, v, m, 3, TURN.get(k))  # some turn or step as they go

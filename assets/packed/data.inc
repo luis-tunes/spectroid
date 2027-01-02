@@ -251,10 +251,10 @@ S_RAYH EQU 151
 S_RAYV EQU 152
 S_RAYD EQU 153
 S_RAYD_L EQU 154
-WING EQU 50008
+WING EQU 49752
 B_WING EQU 6
 HIDDEN EQU 56928
-MOTHS: dw 50136,50272,50376,50512,50584,50720,50856,50992,51112,51248,51384,51504
+MOTHS: dw 49880,50016,50120,50256,50328,50464,50600,50736,50856,50992,51128,51248
 sprites:
  db 0,20
  dw 49152
@@ -364,95 +364,95 @@ sprites:
  db 6,20
  dw 49152
  db 142
- db 0,9
+ db 0,6
  dw 60432
  db 16
- db 0,9
- dw 60576
- db 16
- db 0,9
- dw 60720
+ db 0,8
+ dw 60528
  db 16
  db 0,9
- dw 60864
+ dw 60656
  db 16
- db 0,9
- dw 61008
- db 16
- db 0,9
- dw 61044
- db 16
- db 0,16
- dw 61080
- db 0
- db 0,16
- dw 61176
- db 0
- db 0,16
- dw 61272
- db 0
- db 0,16
- dw 61368
- db 0
- db 0,8
- dw 61464
+ db 0,7
+ dw 60800
  db 16
  db 0,8
- dw 61496
+ dw 60912
  db 16
  db 0,8
- dw 61528
+ dw 60944
+ db 16
+ db 0,16
+ dw 60976
+ db 0
+ db 0,16
+ dw 61072
+ db 0
+ db 0,16
+ dw 61168
+ db 0
+ db 0,16
+ dw 61264
+ db 0
+ db 0,8
+ dw 61360
  db 16
  db 0,8
- dw 61560
+ dw 61392
  db 16
  db 0,8
- dw 61592
+ dw 61424
  db 16
  db 0,8
- dw 61624
+ dw 61456
+ db 16
+ db 0,8
+ dw 61488
+ db 16
+ db 0,8
+ dw 61520
  db 16
  db 0,20
- dw 61656
+ dw 61552
  db 0
  db 0,20
- dw 61776
+ dw 61672
  db 0
  db 0,20
- dw 62256
+ dw 62152
  db 4
  db 0,20
- dw 62776
+ dw 62672
  db 0
  db 0,20
- dw 63256
+ dw 63152
  db 4
  db 0,16
- dw 63776
+ dw 63672
  db 4
  db 0,16
- dw 64192
+ dw 64088
  db 4
  db 0,16
- dw 64608
+ dw 64504
  db 0
  db 0,16
- dw 64704
+ dw 64600
  db 0
  db 0,16
- dw 64800
+ dw 64696
  db 4
  db 0,16
- dw 64800
+ dw 64696
  db 4
  db 0,20
- dw 65216
+ dw 65112
  db 0
  db 0,16
- dw 65336
+ dw 65232
  db 0
  db 0,16
- dw 65432
+ dw 65328
  db 0
  db 4,16
  dw 49152
@@ -460,77 +460,77 @@ sprites:
  db 4,9
  dw 49568
  db 16
+ db 0,16
+ dw 65424
+ db 0
  db 4,16
  dw 49712
  db 0
  db 4,16
  dw 49808
- db 0
- db 4,16
- dw 49904
  db 4
  db 4,16
- dw 50320
+ dw 50224
  db 0
  db 4,16
- dw 50704
+ dw 50608
  db 0
  db 4,16
- dw 51088
+ dw 50992
  db 4
  db 4,16
- dw 51504
+ dw 51408
  db 0
  db 4,16
- dw 51888
+ dw 51792
  db 0
  db 4,16
- dw 52272
+ dw 52176
  db 16
  db 4,20
- dw 52528
+ dw 52432
  db 36
  db 4,20
- dw 52528
+ dw 52432
  db 228
  db 4,20
- dw 53048
+ dw 52952
  db 32
  db 4,20
- dw 53048
+ dw 52952
  db 224
  db 4,9
- dw 53528
+ dw 53432
  db 16
  db 4,9
- dw 53672
+ dw 53576
+ db 16
+ db 4,7
+ dw 53720
  db 16
  db 4,9
- dw 53816
+ dw 53832
  db 16
  db 4,9
- dw 53960
+ dw 53976
  db 16
  db 4,9
- dw 54104
+ dw 54120
  db 16
  db 4,9
- dw 54248
+ dw 54264
  db 16
  db 4,9
- dw 54392
+ dw 54408
  db 16
  db 4,9
- dw 54536
+ dw 54552
  db 16
  db 4,9
- dw 54680
+ dw 54588
  db 16
- db 4,9
- dw 54716
- db 16
- db 4,9
- dw 54752
+ db 4,7
+ dw 54624
  db 16
  db 3,28
  dw 49152
@@ -620,34 +620,34 @@ sprites:
  dw 56736
  db 0
  db 4,20
- dw 54788
+ dw 54652
  db 0
  db 4,16
- dw 55268
+ dw 55132
  db 0
  db 4,16
- dw 55364
+ dw 55228
  db 0
  db 4,16
- dw 55460
+ dw 55324
  db 4
  db 4,16
- dw 55876
+ dw 55740
  db 4
  db 4,16
- dw 55876
+ dw 55740
  db 4
  db 4,16
- dw 56292
+ dw 56156
  db 0
  db 4,16
- dw 56676
+ dw 56540
  db 0
  db 4,16
- dw 57060
+ dw 56924
  db 0
  db 4,16
- dw 57444
+ dw 57308
  db 0
  db 1,28
  dw 50664
@@ -697,29 +697,29 @@ sprites:
  db 1,28
  dw 52974
  db 128
- db 1,12
+ db 1,7
  dw 53646
  db 0
- db 1,12
- dw 53934
+ db 1,8
+ dw 53814
+ db 0
+ db 1,10
+ dw 54006
  db 0
  db 1,12
- dw 54222
+ dw 54246
  db 0
- db 1,12
- dw 54510
- db 0
- db 4,8
- dw 57828
+ db 4,6
+ dw 57692
  db 16
  db 4,8
- dw 57956
+ dw 57788
  db 16
- db 6,8
- dw 49752
+ db 4,8
+ dw 57916
  db 16
- db 6,8
- dw 49880
+ db 4,8
+ dw 58044
  db 16
 PICTURE EQU 57072
 B_PICTURE EQU 3
@@ -762,9 +762,9 @@ around:
  db 255,255,32,255
  db 255,255,16,12
 sine: db 16,18,19,21,22,24,25,26,27,28,29,30,31,31,32,32,32,32,32,31,31,30,29,28,27,26,25,24,22,21,19,18,16,14,13,11,10,8,7,6,5,4,3,2,1,1,0,0,0,0,0,1,1,2,3,4,5,6,7,8,10,11,13,14
-; bank 0 16376
-; bank 4 8932
-; bank 6 6861
-; bank 1 15605
+; bank 0 16368
+; bank 4 9020
+; bank 6 6605
+; bank 1 15341
 ; bank 3 9197
 ; bank 7 10385
