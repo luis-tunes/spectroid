@@ -90,7 +90,10 @@ unveil: ld hl,render            ; she is in it from the start
         jr nz,.row
         call .her
         jr .six
-.her:   push bc
+.her:   ld a,(hero+CUR+2)       ; hurt, she blinks: no one to colour
+        or a
+        ret z
+        push bc
         push de
         ld ix,hero
         call colour

@@ -700,6 +700,9 @@ def comes(w):
         if n in world.blows: assert g.b('cold') and not lines(), ('cold air is seen', n)
         assert all(g.m[0x5800 + i] == g.m[sym['ABASE'] + i] for i in range(20)
                    if y == FLOOR), ('not all of it came', n)
+    g.put('hero', 255, sym['SPR'])
+    g.visit(1, 4, FLOOR)
+    assert any(g.m[sym['BG'] + i] for i in range(5632)), 'hurt at a door, she wipes the room'
     g.visit(24, 40, FLOOR)
     g.call('fulfil', sym['M_FURNACE'])
     assert not g.b('cold') and lines(), 'the air has no lines once warm'
