@@ -8,6 +8,9 @@ and music are its own.
 
 ![The title](assets/pictures/title.png)
 
+**[Watch a minute and a half of it](assets/pictures/demo.mp4)**, the real tape played by the
+robot, with the machine's own sound.
+
 **[Download the tape](https://github.com/luis-tunes/spectroid/releases/latest)** and play.
 If you like it, star the repository and send the tape to a friend.
 
