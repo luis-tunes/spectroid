@@ -218,9 +218,9 @@ S_BLIND0 EQU 129
 S_SLIT EQU 130
 WING EQU 49752
 B_WING EQU 6
-HIDDEN EQU 58536
+HIDDEN EQU 56928
 FLIES: dw 50264,50514,50264,50684
-EYES EQU 58440
+EYES EQU 57198
 sprites:
  db 0,20
  dw 49152
@@ -552,38 +552,38 @@ sprites:
  db 3,28
  dw 54528
  db 128
- db 3,28
- dw 55200
+ db 1,28
+ dw 49152
  db 0
- db 3,28
- dw 55872
+ db 1,28
+ dw 49824
  db 14
  db 3,32
- dw 56712
+ dw 55200
  db 0
  db 3,32
- dw 56904
+ dw 55392
  db 0
  db 3,32
- dw 57096
+ dw 55584
  db 0
  db 3,32
- dw 57288
+ dw 55776
  db 0
  db 3,32
- dw 57480
+ dw 55968
  db 0
  db 3,32
- dw 57672
+ dw 56160
  db 0
  db 3,32
- dw 57864
+ dw 56352
  db 0
  db 3,32
- dw 58056
+ dw 56544
  db 0
  db 3,32
- dw 58248
+ dw 56736
  db 0
  db 4,20
  dw 54788
@@ -615,9 +615,9 @@ sprites:
  db 4,16
  dw 57444
  db 0
-PICTURE EQU 58548
+PICTURE EQU 60060
 B_PICTURE EQU 1
-PAGES EQU 58806
+PAGES EQU 58536
 B_PAGES EQU 7
 around:
  db 255,255,255,1
@@ -659,6 +659,6 @@ sine: db 16,18,19,21,22,24,25,26,27,28,29,30,31,31,32,32,32,32,32,31,31,30,29,28
 ; bank 0 16376
 ; bank 4 8676
 ; bank 6 6155
-; bank 1 10673
-; bank 3 9608
-; bank 7 9977
+; bank 1 12185
+; bank 3 8366
+; bank 7 9707

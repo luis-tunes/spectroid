@@ -451,13 +451,14 @@ MEMORY
 - light.asm comes right after that: what the lamp does. light goes there and back.
 - moves.asm runs from bank 3, right after first.asm: lamps, doors and hot air.
   Go there with moves, from any bank: it puts back the one it came from.
-- The far code runs from the end of bank 7, E700 up: end.asm, words.asm, map.asm,
-  weight.asm and falena.asm. Go there with afar. It may call anything but
+- The far code runs from the end of bank 7, EF00 up: end.asm, words.asm, map.asm
+  and weight.asm. Go there with afar. It may call anything but
   what changes the bank. New bosses should live in a bank the same way.
 - sound.asm, the player, runs from bank 7 behind the effects, in the interrupt only.
   Its variables are there too. It takes 6651 T at worst on a 128. Bank 7 is slow on a
   +2A and +3 too, in another rhythm: not tried yet.
-- choir.asm runs from the end of bank 3, ED80 up, in the same way, and first.asm after it.
+- The bosses run from the end of bank 3, E4C0 up, in the same way: falena.asm, choir.asm, first.asm.
+  What Falena hides is in their bank too, and wings.asm puts it back when it has looked at her wings.
 - events.asm runs from the end of bank 6, E000 up, and prologue.asm after it, their variables too. Go there with
   afar.to. What the stones hide is in the printer's buffer, 5B28 to 5BF7.
 - A frame is 70908 T-states. Page through setbank only: the interrupt pages

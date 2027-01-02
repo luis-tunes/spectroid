@@ -20,7 +20,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2700, 4: 0x2340, 3: 0x2D80, 6: 0x2000}.get(b, 16384)
+full = lambda b: {7: 0x2F00, 4: 0x2340, 3: 0x24C0, 6: 0x2000}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -82,7 +82,7 @@ def spr(k, v, m, w, turn=None):
                 t = np.delete(t, e, 1)
         out += t.tobytes()
     name(k)
-    tab.append((*put(out, (6, 3) if k == 'sail' else (3, ) if k in SINGER or k in BELL else (0, 4, 6, 3)), h, f3))
+    tab.append((*put(out, (6, 3) if k == 'sail' else (3, ) if k in BELL else (1, ) if k in ('sang9', 'sang10') else (3, 1) if k in SINGER else (0, 4, 6, 3)), h, f3))
     assert tab[-1][1] % 2 == 0
 
 # the effects open every bank with a tune
@@ -140,7 +140,7 @@ for v in FLIES:
                     sum(e << 7 - i for i, e in enumerate(edge)))) + b''.join(
             q for q in c if any(q))
     at.append(put(d, (wb, ))[1])
-f.write(f'HIDDEN EQU {put(bytes(270),(7,))[1]}\n')  # and what she hides
+f.write(f'HIDDEN EQU {put(bytes(270),(3,))[1]}\n')  # and what she hides
 f.write('FLIES: dw ' + ','.join(str(at[i]) for i in (0, 1, 0, 2)) + '\n')
 f.write(
     f'EYES EQU {put(b"".join(np.packbits(first.eye(k),axis=1).tobytes() for k in range(5)),(3,))[1]}\n'

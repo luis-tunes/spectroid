@@ -63,7 +63,7 @@ wings:
         ld a,B_WING
         call setbank
         ldir
-        ld a,B_FAR
+        ld a,B_HYMN
         call setbank
         ld h,d
         ld l,e
@@ -175,7 +175,7 @@ wings:
         exx
         pop bc
         djnz .crow
-        ld a,B_FAR
+        ld a,B_HYMN
         jp setbank
 
 ; HL = her place in BG, and of that in ABASE.

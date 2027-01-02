@@ -15,11 +15,11 @@ CELL    EQU $7900               ; what each cell is made of
 THINGS  EQU CELL+704
 TABLES  EQU $7C00
 BUF     EQU $A000
-FAR     EQU $E700               ; code in a bank, what is rare: it may call anything but
+FAR     EQU $EF00               ; code in a bank, what is rare: it may call anything but
                                 ; what changes the bank, and may jump to that
 B_FAR   EQU 7
 SWIFT   EQU $E340               ; code in a fast bank, what runs every frame
-HYMN    EQU $ED80               ; and in a third
+HYMN    EQU $E4C0               ; and in a third
 B_HYMN  EQU 3
 B_FOES  EQU 4
 B_MOVES EQU 3
@@ -394,13 +394,13 @@ allend:
         INCLUDE "words.asm"
         INCLUDE "map.asm"
         INCLUDE "weight.asm"
-        INCLUDE "falena.asm"
         INCLUDE "map.inc"
 farend:
         ASSERT farend <= $FFFF
 
         PAGE B_HYMN
         ORG HYMN
+        INCLUDE "falena.asm"
         INCLUDE "choir.asm"
         INCLUDE "first.asm"
         INCLUDE "moves.asm"

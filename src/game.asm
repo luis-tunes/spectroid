@@ -893,10 +893,10 @@ pickup: ld ix,item
         ld (hp),a
         ret
 
-; Each boss lives in a bank.
+; The bosses live in one bank.
 boss:   cp BOSS
         ld hl,falena
-        jp z,afar
+        jr z,$+5
         ld hl,choir
         ld a,B_HYMN
         jp afar.to
