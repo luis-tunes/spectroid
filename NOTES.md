@@ -574,6 +574,18 @@ THE ROOM OF A BOSS
   says short, short, long in red, turns white and looks when she is in the same half of
   the room, and is a quiet yellow once that boss is done. Four rooms: signs in world.py.
 
+COMING IN
+
+- A room shows itself from where she comes in, and she is seen first: unveil in events.asm.
+  By a side it opens over black, eight columns a frame for four frames.
+- By the floor or the roof there is no black. The old room stays while the new one is unpacked,
+  and is replaced row by row, so a shaft of two rooms, or the counterweight's, is one place.
+- The room of a boss opens six times as slow, in silence, and only then the tune begins.
+- 16 to 24 frames in all, most of them to unpack. comes in walk.py holds it under 25.
+- Cold air has no lines at all: with black ink alone, a shot that went by showed them. They
+  are unpacked again when it warms, nine frames once in a game.
+- An item is a steady yellow and shines once a bar. It used to flicker all the time.
+
 FALENA
 
 The first meeting, in THE LENS. She cannot be beaten, only outlasted.

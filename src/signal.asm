@@ -181,7 +181,7 @@ omen:   ld hl,(sigil)
         ld (hl),a
         ret
 
-; Barriers and items flicker.
+; Barriers flicker, and items shine once a bar.
 shimmer:
         ld a,(clock)
         and 3
@@ -206,10 +206,10 @@ shimmer:
         ld a,(CELL+13*32+30)    ; to the east
         cp BARRIER
         call z,.post
-.item:  ld a,(clock)
-        and 4
+.item:  ld a,(beat)
+        cp 12
         ld a,$46
-        jr z,$+4
+        jr nc,$+4
         ld a,$47
         ld (item+INK),a
         ret

@@ -684,6 +684,27 @@ def heard(w):
     g.to('main')
     print('every blow is heard')
 
+def comes(w):
+    """A room opens from where she comes in, soon enough; cold air leaves no line in it."""
+    g = w.g
+    lines = lambda: sum(g.m[sym['BG'] + r * 256 + c + 32 * k] != 0 for r in range(22)
+                        for c in range(32) if g.m[sym['CELL'] + r * 32 + c] == 5 for k in range(8))
+    keep = g.b('marks', 5)
+    g.put('marks', keep & ~16, 5)
+    a = g.r[25]
+    for n, x, y in ((1, 4, FLOOR), (24, 226, FLOOR), (18, 20, 30 - TALL), (13, 30, 174 - TALL)):
+        g.put('marks', g.b('marks', n >> 3) | 1 << (n & 7), n >> 3)  # no page of the story
+        a = g.r[25]
+        g.visit(n, x, y)
+        assert g.r[25] - a < 25 * 70908, ('slow to come in', n, (g.r[25] - a) / 70908)
+        if n in world.blows: assert g.b('cold') and not lines(), ('cold air is seen', n)
+        assert all(g.m[0x5800 + i] == g.m[sym['ABASE'] + i] for i in range(20)
+                   if y == FLOOR), ('not all of it came', n)
+    g.visit(24, 40, FLOOR)
+    g.call('fulfil', sym['M_FURNACE'])
+    assert not g.b('cold') and lines(), 'the air has no lines once warm'
+    g.put('marks', keep, 5)
+
 def marks(w):
     """Things come and go with marks, and a gate opens for good."""
     g = w.g
@@ -738,6 +759,7 @@ def marks(w):
     assert g.b('cold') and g.m[ink] == 0, 'hot air before its mark'
     g.call('fulfil', 44)
     assert not g.b('cold') and g.m[ink] == 0x43, 'no hot air after its mark'
+    comes(w)
     g.call('things')
     assert not g.b('cold')
     print('marks open and close')
@@ -2076,9 +2098,9 @@ def pictures(w):
         at = np.array([m[sym['ABASE'] + i] for i in range(704)]).reshape(22, 32)
         px = np.unpackbits(np.array([m[sym['BG'] + i] for i in range(5632)],
                                     'u1')).reshape(176, 256)
-        want = np.where(
-            (np.array([list(r) for r in world.rooms[n][2]]) == '^') & (n in world.blows), 0,
-            z[f'a{n}'])
+        cold = (np.array([list(r) for r in world.rooms[n][2]]) == '^') & (n in world.blows)
+        want = np.where(cold, 0, z[f'a{n}'])
+        dots = np.where(np.kron(cold, np.ones((8, 8))) > 0, 0, z[f'b{n}'])
         see = np.ones((22, 32), bool)  # a statue that stands is painted in
         for y, l in enumerate(world.rooms[n][2]):
             for x, c in enumerate(l):
@@ -2090,8 +2112,8 @@ def pictures(w):
                             == 1).sum() >= 6 and not g.b('foe0') in (13, ), ('no statue', n)
         if n == room('THE HEART'):  # what is said there is written on the wall
             see[[10, 12], 13:23] = 0
-        assert (px == z[f'b{n}'])[np.kron(see, np.ones((8, 8))) > 0].all() and (
-            at == want)[see].all(), ('not as painted', n, int((px != z[f'b{n}']).sum()))
+        assert (px == dots)[np.kron(see, np.ones((8, 8))) > 0].all() and (
+            at == want)[see].all(), ('not as painted', n, int((px != dots).sum()))
     print('every room is as painted')
 
 def faults(w):

@@ -13,6 +13,155 @@ WIDE    EQU 5                   ; cells, at most
 STONE4  EQU 8                   ; bytes a stone: time, column, row, width, cell,
                                 ; frames for the next row, where HIDES
 
+; The new room comes to the screen, from where she comes in. By a side it opens over black,
+; eight columns a frame; by the floor or the roof it takes the place of the old one row by row,
+; so a shaft of two rooms is one. Whoever fights waits behind a slow one, in silence.
+unveil: ld hl,render            ; she is in it from the start
+        call abroad
+        ld a,(lair)
+        or a
+        jr nz,.boss
+        ld a,(backy)
+        ld bc,0<<8|1            ; the row, and the step
+        cp 30-TALL
+        jr z,.rows
+        ld bc,21<<8|255
+        cp 174-TALL
+        jr z,.rows
+        ld a,%01010101          ; the halves with a frame to wait for
+        ld b,1
+        jr .sides
+.boss:  ld hl,T_HUSH
+        ld a,B_HUSH
+        call play
+        call black
+        ld a,255
+        ld b,3
+.sides: ld (.when),a
+        ld a,b
+        ld (.long),a
+        call dots
+        ld a,(hero+X)
+        rrca
+        rrca
+        rrca
+        and 31
+        ld c,a
+        ld b,0                  ; how far from her
+.step:  push bc
+.when   EQU $+1
+        ld a,0
+        rrca
+        ld (.when),a
+.long   EQU $+1
+        ld b,0
+        jr nc,.go
+.wait:  halt
+        djnz .wait
+.go:    pop bc
+        ld d,4
+.pair:  ld a,c
+        add a,b
+        call .column
+        ld a,c
+        sub b
+        call .column
+        inc b
+        dec d
+        jr nz,.pair
+        call .her
+        bit 5,b
+        jr z,.step
+        ret
+.rows:  ld e,22
+.six:   halt
+        ld d,6
+.row:   push de
+        push bc
+        call .lay
+        pop bc
+        pop de
+        ld a,b
+        add a,c
+        ld b,a
+        dec e
+        jr z,.her
+        dec d
+        jr nz,.row
+        call .her
+        jr .six
+.her:   push bc
+        push de
+        ld ix,hero
+        call colour
+        pop de
+        pop bc
+        ret
+; The colours of column A, if there is one.
+.column:
+        cp 32
+        ret nc
+        push bc
+        push de
+        ld l,a
+        ld h,high ABASE
+        ld bc,32
+        ld e,22
+.cell:  ld a,(hl)
+        ld d,h
+        ld (.to),a
+        ld a,h
+        sub high ABASE-$58
+        ld h,a
+.to     EQU $+1
+        ld (hl),0
+        ld h,d
+        add hl,bc
+        dec e
+        jr nz,.cell
+        pop de
+        pop bc
+        ret
+; Row B, dots and colours.
+.lay:   ld a,b
+        add a,high BUF
+        ld h,a
+        ld l,0
+        ld a,b
+        add a,a
+        add a,a
+        add a,a
+        push bc
+        push hl
+        call scraddr
+        ex de,hl
+        pop hl
+        ld b,8
+.line:  push bc
+        push de
+        call copy32
+        pop de
+        inc d
+        pop bc
+        djnz .line
+        pop bc
+        ld a,b
+        rrca
+        rrca
+        rrca
+        ld l,a
+        and 3
+        add a,high ABASE
+        ld h,a
+        ld a,l
+        and $E0
+        ld l,a
+        ld e,a
+        ld a,h
+        sub high ABASE-$58
+        ld d,a
+        jp copy32
+
 ; A room is on the screen: does it begin here, go on, or end?
 flight: xor a
         ld (tide),a

@@ -12,7 +12,11 @@ enter:  ld a,(where)            ; the first time, a page of the story
         inc hl
         ld a,(hl)
         ld (backy),a
-        call black
+        cp 30-TALL              ; up and down the old room stays until the new one is
+        jr z,.seen              ; ready: see unveil
+        cp 174-TALL
+        call nz,black
+.seen:
         ld hl,hero+OBJ          ; everything but the hero goes
         ld de,hero+OBJ+1
         ld bc,OBJ*(NOBJ-1)-1
@@ -27,28 +31,7 @@ enter:  ld a,(where)            ; the first time, a page of the story
         ld (going),bc           ; and warm
         ld a,(where)            ; visited
         call mark
-        ld a,(where)            ; record: two packed streams
-        ld l,a
-        ld h,0
-        ld d,h
-        ld e,l
-        add hl,hl
-        add hl,de
-        add hl,hl
-        ld de,rooms
-        add hl,de
-        ld a,(hl)
-        inc hl
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        inc hl
-        push hl
-        ex de,hl
-        call setbank
-        ld de,BUF
-        call dzx0_standard
-        pop hl
+        call drawing
         ld a,(hl)
         inc hl
         ld e,(hl)
@@ -96,7 +79,9 @@ enter:  ld a,(where)            ; the first time, a page of the story
         call plinth
         ld hl,greet
         call swift
-        call paintall
+        ld hl,unveil
+        ld a,B_EVENTS
+        call afar.to
         ld hl,arrive            ; where are we?
         call afar
         ld hl,flight            ; and does something happen here?
@@ -155,6 +140,33 @@ zone:   ld a,(where)
         ei
         ret
 
+; The drawing of room (where) to BUF, by columns. HL = what comes after it in the
+; record of the room: two packed streams.
+drawing:
+        ld a,(where)
+        ld l,a
+        ld h,0
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,de
+        add hl,hl
+        ld de,rooms
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        push hl
+        ex de,hl
+        call setbank
+        ld de,BUF
+        call dzx0_standard
+        pop hl
+        ret
+
 ; Cut to the tune at HL in bank A.
 play:   di
         or $10
@@ -173,7 +185,14 @@ play:   di
 reveal: call fresh
 ; Whole room from BUF and ABASE to the screen.
 paintall:
-        ld hl,BUF
+        call dots
+        ld hl,ABASE
+        ld de,$5800
+        ld bc,704
+        ldir
+        ret
+; All but its colours.
+dots:   ld hl,BUF
         ld c,0
 .row:   push bc
         push hl
@@ -187,10 +206,6 @@ paintall:
         ld a,c
         cp 176
         jr nz,.row
-        ld hl,ABASE
-        ld de,$5800
-        ld bc,704
-        ldir
         ret
 
 ; The clean room to BUF.
@@ -435,6 +450,60 @@ isrock: cp ROCK
         cp FALSE
         ret
 
+; The lines of the hot air in BG: those of BUF, by columns, if A is 255, none if 0. Ink alone
+; would not hide them while it is cold, for a shot lends its own to what it goes by.
+warmth: ld (.keep),a
+        ld hl,CELL
+        ld bc,0                 ; B row, C column
+.cell:  ld a,(hl)
+        cp HOT
+        jr nz,.next
+        push hl
+        push bc
+        ld l,c                  ; (column*22+row)*8
+        ld h,0
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,hl
+        add hl,de
+        add hl,hl
+        add hl,de
+        add hl,hl
+        ld e,b
+        add hl,de
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,BUF
+        add hl,de
+        ld a,b
+        add a,high BG
+        ld d,a
+        ld e,c
+        ld b,8
+.line:  ld a,(hl)
+.keep   EQU $+1
+        and 0
+        ld (de),a
+        inc hl
+        ld a,e
+        add a,32
+        ld e,a
+        djnz .line
+        pop bc
+        pop hl
+.next:  inc hl
+        inc c
+        bit 5,c
+        jr z,.cell
+        ld c,0
+        inc b
+        ld a,b
+        cp 22
+        jr nz,.cell
+        ret
+
 ; Colour the hot air with A.
 airs:   ld hl,CELL
         ld de,ABASE
@@ -506,6 +575,13 @@ fulfil: and 63
         ld a,(hl)
         push hl
         call airs
+        ld a,(bank)
+        push af
+        call drawing
+        pop af
+        call setbank
+        ld a,255
+        call warmth
         call renew
         call reveal
         pop hl
@@ -891,8 +967,10 @@ things: ld hl,0                 ; nobody is dazed here
         jp .next
 .cold:  ld (cold),a
         push hl
-        xor a                   ; black on black
+        xor a
         call airs
+        xor a
+        call warmth
         pop hl
         jp .next
 .other: cp STATUE
