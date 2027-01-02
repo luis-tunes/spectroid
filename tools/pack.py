@@ -1,7 +1,7 @@
 # Packs rooms, sprites and music into banks, in build.
 import numpy as np, subprocess, os
 from scipy.ndimage import distance_transform_edt as edt
-from actors import A, WATCH, CHOIR, TURN, WINGS, FLIES
+from actors import A, WATCH, CHOIR, TURN, MOTH
 from singer import SINGER, BELL
 from first import FIRST, CROWN, SPEAR, NARROW, heads
 import world, music, rock, title
@@ -119,7 +119,7 @@ for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', '
             name(k + '_l')
             b, a, h, w = tab[-1]
             tab.append((b, a, h, w | 128 | (w & 32) * 2))
-wb, a = put(np.packbits(np.vstack(WINGS), axis=1).tobytes(), (6, ))
+wb, a = put(np.packbits(MOTH[0], axis=1).tobytes(), (6, ))
 f.write(f'WING EQU {a}\nB_WING EQU {wb}\n')
 # these follow one another by adding one
 for k in ('dart1', 'boom1', 'boom2', 'boom3', 'hit1', 'glow1', 'roll1'):
@@ -127,22 +127,22 @@ for k in ('dart1', 'boom1', 'boom2', 'boom3', 'hit1', 'glow1', 'roll1'):
 for n, ks in ((2, [f'sang{i}' for i in range(10)]), (1, ('toll0', 'toll1', 'toll2')),
               (1, ('swing0', 'swing0_l', 'swing1', 'swing1_l', 'swing2', 'swing2_l'))):
     assert all(num[b] - num[a] == n for a, b in zip(ks, ks[1:])), ks
-# in the air she is 6 cells by 5: for each row which are not empty, which are hers by less
+# she is 4 cells by 4: for each row which are not empty, which are hers by less
 # than two thirds, so that what is behind stays, and those
 at = []
-for v in FLIES:
+for v in MOTH:
     d = b''
-    for y in range(0, 40, 8):
-        c = [np.packbits(v[y:y + 8, x:x + 8], axis=1).tobytes() for x in range(0, 48, 8)]
+    for y in range(0, 32, 8):
+        c = [np.packbits(v[y:y + 8, x:x + 8], axis=1).tobytes() for x in range(0, 32, 8)]
         s = np.maximum.accumulate(v[y:y + 8], 1) & np.maximum.accumulate(
             v[y:y + 8, ::-1], 1)[:, ::-1]
-        edge = [s[:, x:x + 8].mean() < .6 for x in range(0, 48, 8)]
+        edge = [s[:, x:x + 8].mean() < .6 for x in range(0, 32, 8)]
         d += bytes((sum(any(q) << 7 - i for i, q in enumerate(c)),
                     sum(e << 7 - i for i, e in enumerate(edge)))) + b''.join(
             q for q in c if any(q))
     at.append(put(d, (wb, ))[1])
-f.write(f'HIDDEN EQU {put(bytes(270),(3,))[1]}\n')  # and what she hides
-f.write('FLIES: dw ' + ','.join(str(at[i]) for i in (0, 1, 0, 2)) + '\n')
+f.write(f'HIDDEN EQU {put(bytes(144),(3,))[1]}\n')  # and what she hides
+f.write('MOTHS: dw ' + ','.join(map(str, at)) + '\n')
 open('heads.inc', 'w').write(heads())
 # renew tells pictures apart by the low six bits of their number: whoever wears two must
 # not have them 64 apart

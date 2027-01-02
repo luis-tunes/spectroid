@@ -1,82 +1,30 @@
 ; Falena's picture, drawn. It is here to page what it draws, and goes back to her bank.
 wings:
-; B rows more of the wings, or of nothing if she is on her way.
-.rows:  push bc
-        ld a,(perch)            ; who stands before them is drawn again
-        ld c,a
-        ld hl,hero+CUR
-        ld b,NOBJ
-.next:  ld a,(hl)
-        sub c
-        add a,4
-        cp 12
-        ld de,7
-        jr nc,.clear
+; Row A of her open wings, every dot twice, to strip.
+.twice: add a,a
+        add a,a
+        ld e,a
+        ld d,0
+        ld hl,WING+3
         add hl,de
-        ld (hl),254
-        ld de,0
-.clear: add hl,de
-        ld de,OBJ-7
-        add hl,de
-        djnz .next
-        pop bc
-.r:     push bc
-        ld hl,furl
-        ld a,(hl)
-        inc (hl)
-        ld (.y),a
-        ld a,(stage)
-        or (ix+TIME)
-        jr nz,.blank
-        ld a,(pose)
-        call .half0
-        jr .put8
-.blank: ld hl,strip
-        ld b,8
-        ld (hl),0
-        inc hl
-        djnz $-3
-.put8:  ld a,(perch)
-        ld bc,8
-        call .where
-        ld a,(.y)
-        add a,16
-        call .lay
-        pop bc
-        djnz .r
-        ret
-
-; Row (.y) of picture A, 0 or 1, to strip: the left half, and its mirror.
-.half0: ld c,a
-        ld a,(.y)
-        ld l,a
-        ld h,0
-        add hl,hl
-        add hl,hl
-        ld a,h
-        add a,c
-        ld h,a
-        ld de,WING
-        add hl,de
-        ld de,strip
-        ld bc,4
+        ld de,strip+7
+        ld b,4
         ld a,B_WING
         call setbank
-        ldir
+.byte:  ld c,(hl)
+        dec hl
+        call .half
+        call .half
+        djnz .byte
         ld a,B_HYMN
-        call setbank
-        ld h,d
-        ld l,e
-        ld b,4
-.flip:  dec hl
-        ld c,(hl)
-        REPT 8
+        jp setbank
+.half:  REPT 4
         rr c
-        rla
+        rra
+        sra a
         ENDR
         ld (de),a
-        inc de
-        djnz .flip
+        dec de
         ret
 
 .lay:   push af
@@ -116,19 +64,22 @@ wings:
 .where: ld (.col),a
         ld (.size),bc
         ret
-.y:     db 0
+.tint:  dw $0101                ; her body, and her wings
 
-; Her cells at DE, colour A, into the room.
+; Her cells at DE into the room.
 .moth:  exx
+        ld a,(.tint+1)
         ld c,a
+        ld a,(.tint)
+        ld (.body),a
         ld a,B_WING
         call setbank
         call .block
         call .inks
-        ld de,26
+        ld de,28
         exx
         call .block
-        ld b,5
+        ld b,4
 .crow:  push bc
         push hl
         ld a,(de)               ; which cells have anything
@@ -137,7 +88,7 @@ wings:
         ld a,(de)               ; and in which there is more behind than her
         inc de
         ld iyh,a
-        ld b,6
+        ld b,4
 .ccell: ld a,iyh
         add a,a
         ld iyh,a
@@ -145,8 +96,15 @@ wings:
         ld iyl,a
         sla c
         jr nc,.none
+        ld a,b                  ; the two in the middle are her body
+        sub 2
+        cp 2
         exx
-        ld (hl),c
+        ld a,c
+        jr nc,$+4
+.body   EQU $+1
+        ld a,0
+        ld (hl),a
         exx
         push hl
         push bc
@@ -174,7 +132,8 @@ wings:
         add hl,de
         exx
         pop bc
-        djnz .crow
+        dec b
+        jp nz,.crow
         ld a,B_HYMN
         jp setbank
 
@@ -198,9 +157,9 @@ wings:
         add a,high ABASE
         ld h,a
         ret
-; A rows of 6 from HL, 32 apart, to DE.
+; A rows of 4 from HL, 32 apart, to DE.
 .keep:  ld bc,32
-        REPT 6
+        REPT 4
         ldi
         ENDR
         add hl,bc
@@ -213,20 +172,20 @@ wings:
         push hl
         ex de,hl
         ld hl,HIDDEN
-        ld a,40
+        ld a,32
         call .back
         pop hl
         push de
         call .inks
         pop de
         ex de,hl
-        ld hl,HIDDEN+240
-        ld a,5
-.back:  REPT 6
+        ld hl,HIDDEN+128
+        ld a,4
+.back:  REPT 4
         ldi
         ENDR
         ex de,hl
-        ld bc,26
+        ld bc,28
         add hl,bc
         ex de,hl
         dec a
@@ -314,7 +273,7 @@ wings:
         ret
 .cells: jr $+2
 .skip   EQU $-1
-        REPT 10
+        REPT 8
         ldi
         ENDR
         ret
@@ -328,16 +287,16 @@ wings:
         ld a,b
         ld (.col),a
         ld a,c
-        add a,6
+        add a,4
         sub b
-        cp 10                   ; she may go four cells at once
+        cp 8                    ; she may go four cells at once
         jr c,$+4
-        ld a,10
+        ld a,8
         ld c,a
         ld a,32
         sub c
         ld (.rest),a
-        ld a,10
+        ld a,8
         sub c
         add a,a
         ld (.skip),a
@@ -347,7 +306,7 @@ wings:
         ld c,a
         call .both
         ld a,c
-        add a,5
+        add a,4
         sub b
         ld c,a
         ret

@@ -1,11 +1,19 @@
-; Falena eats light. The lens is the clock: a ring goes out every four bars, or
-; for every two shots that feed her, and what it loses she wears.
-; Her wings light up in the rhythm of the signal and she strikes in the dark:
-; from the middle out, dust; from the tips in, a dive to the other side.
+; Falena eats light. The lens is the clock: a bar takes some of it, a
+; shot that feeds her more, and what it loses she wears.
+; She is lit in the rhythm of the signal and strikes in the dark: wings up, dust; wings
+; folded, a dive to the other side.
 GLASS   EQU ABASE+2*32+10
-NEST    EQU ABASE+2*32
+LARGE   EQU ABASE+4*32+12
 DIVE    EQU 64                  ; frames
 SINK    EQU $0500
+; her poses
+SPREAD  EQU 0
+SHUT    EQU 1                   ; half shut
+RAISED  EQU 2                   ; there is dust to come
+FOLDED  EQU 3                   ; she is about to dive
+WEARY   EQU 4
+HURT    EQU 5
+FLYING  EQU 6                   ; and three more to the left
 falena: ld ix,foe0
         ld hl,sight
         ld a,(hl)
@@ -27,7 +35,11 @@ falena: ld ix,foe0
         ld a,M_FALENA           ; the second time?
         call marked
         ld (again),a
-        call nz,.return
+        ld a,16                 ; the first, it holds sixteen bars
+        jr z,$+5
+        call .return
+        ld (bosshp),a
+        call .seat
 .on:    ld a,(dark)             ; she knows where she last saw the lamp
         or a
         jr nz,.unseen
@@ -87,7 +99,7 @@ falena: ld ix,foe0
         ld a,(again)            ; or there is no light to pass before
         or a
         ld a,(bosshp)
-        jr nz,.rings
+        jp nz,.rings
         ld a,c
         dec a
         cp 3
@@ -95,7 +107,9 @@ falena: ld ix,foe0
         cpl
         and 24
         jr .rings
-.here:  call .picture
+.here:  push bc
+        call .picture
+        pop bc
         ld a,(stage)
         dec a
         jp p,.leaving
@@ -104,42 +118,22 @@ falena: ld ix,foe0
         call .fly
         call .blow
         pop bc
-        ld a,(struck)           ; white for a moment when hit
-        or a
-        jr z,$+7
-        ld a,255
-        ld (seen),a
-        ld hl,act
         ld a,(ix+TIME)
-        or a
-        jr z,.still
-        ld c,0
-        jr .lit
-.still: or c
+        or c
+        jr nz,.lens
+        ld hl,act
         ld a,(hl)
-        jr nz,.tell
         ld (hl),c               ; dark: now
         or a
-        push bc
         call nz,.strike
-        pop bc
-        jr .lit
-.tell:  or a
-        jr nz,$+4
-        ld c,4                  ; nothing to tell
-        bit 1,a
-        jr z,.lit
-        set 3,c
-        jr .lit
-.leaving:
-        cp 2                    ; at the end they fill the room
-        jr z,.lit
-        ld c,0
-.lit:   ld hl,seen
-        ld a,c
-        cp (hl)
-        jr nz,.wings
-        ld a,(bosshp)           ; the lens, when they rest
+.lens:  ld a,(fcol)             ; not while she is before it
+        sub 7
+        cp 15
+        jr nc,.clear
+        ld a,(frow)
+        cp 14
+        ret c
+.clear: call .worn
 .rings: add a,3
         rrca
         rrca
@@ -153,47 +147,25 @@ falena: ld ix,foe0
         ld b,12
         ld hl,GLASS
         jp rings
-.wings: ld (hl),a
+.leaving:
+        jr z,.lens
+        cp 2                    ; at the end her wings say it once more
+        jr z,$+4
+        ld c,0
+        ld hl,seen
+        ld a,c
+        cp (hl)
+        ret z
+        ld (hl),a
         call .colour
         ld e,$41
-        and 7
-        jr z,.dark
-        cp 4
-        jr z,.dim
-        add a,a                 ; 2, 4, all; from the tips 4, 2, all
-        bit 3,c
-        jr z,.wide
+        add a,a                 ; 2, 4, all
+        jr nz,.wide
+        ld d,$01
         ld e,d
-        ld d,1
-        cpl
-        add a,7
-        jr .wide
-.dark:  ld e,$01
-.dim:   ld d,e
 .wide:  ld c,a
-        ld hl,NEST+8
-        ld a,(stage)
-        cp 2
-        ld b,16
-        jr nc,.twice
-        ld a,(perch)
-        add a,low NEST
-        ld l,a
         ld b,8
-        call rings
-        ld a,(perch)            ; her body never goes dark
-        add a,low NEST+32+3
-        ld l,a
-        ld h,high (NEST+32)
-        call .colour
-        ld a,(struck)
-        or a
-        jr z,$+4
-        ld d,$47
-        ld bc,6<<8|2
-        ld a,d
-        jp dye
-.twice: sla c
+        ld hl,LARGE
         jp rings
 
 .new:   db 22,64,0,0,255,255,255,0,0
@@ -221,8 +193,9 @@ falena: ld ix,foe0
         ld a,b                  ; still in the air
         or a
         ret nz
-        ld a,23
-        sub (hl)
+        call .worn
+        cpl
+        add a,24
         rrca
         and $0C
         ld b,a
@@ -235,7 +208,10 @@ falena: ld ix,foe0
         add hl,bc
         ld a,(hl)
         ld (act),a
-        ret
+        or a
+        ret z
+        ld hl,sfxwarn3
+        jp sound
 .hunts: ld a,b
         or a
         ret nz
@@ -283,7 +259,7 @@ falena: ld ix,foe0
 ; D = her colour: what she has eaten.
 .colour:
         push af
-        ld a,(bosshp)
+        call .worn
         ld d,$43
         cp 17
         jr nc,.hue
@@ -292,6 +268,17 @@ falena: ld ix,foe0
         jr nc,.hue
         ld d,$46
 .hue:   pop af
+        ret
+; A = the light in the lens, of 24.
+.worn:  ld a,(again)
+        or a
+        ld a,(bosshp)
+        ret nz
+        push bc
+        ld b,a
+        srl a
+        add a,b
+        pop bc
         ret
 
 ; Do A.
@@ -338,10 +325,22 @@ falena: ld ix,foe0
         ld b,2                  ; over her, and where she is going
         ld a,(aimx)
         add a,8
-        ld c,a
-        cp 229                  ; no corner is out of its reach
+        ld c,a                  ; no corner is out of its reach, and the wind takes it 30 dots
+        ld hl,228<<8
+        ld a,d
+        or e
+        jr z,.reed
+        ld h,198
+        bit 7,d
+        jr z,.reed
+        ld hl,228<<8|46
+.reed:  ld a,c
+        cp l
+        jr nc,$+3
+        ld c,l
+        cp h
         jr c,.mote
-        ld c,228
+        ld c,h
 .mote:  ld a,c
         cp 231                  ; past the wall
         jr nc,.past
@@ -388,15 +387,16 @@ falena: ld ix,foe0
         ld a,(perch)
         xor 2^22
         ld (perch),a
-.sit:
-        ld a,(perch)
+.sit:   ld hl,bite
+        push hl
+.seat:  ld a,(perch)
         add a,a
         add a,a
         add a,a
         add a,20
         ld (ix+X),a
         ld (ix+Y),40
-        jp bite
+        ret
 
 ; Where she turns: at a lamp she stays and drinks, and shows her belly.
 .low:   ld a,(again)
@@ -479,7 +479,6 @@ falena: ld ix,foe0
 .none0: ld (hl),a
         inc hl
         djnz .none0
-        ld (bosshp),a
         ld a,2
         ld (perch),a            ; far from the door
         ld de,.lamps
@@ -494,6 +493,7 @@ falena: ld ix,foe0
         ex de,hl
         pop bc
         djnz .wick
+        xor a                   ; what the lens has
         ret
 
 ; The lamps, and what she does with one. Lit, it burns until she comes.
@@ -716,46 +716,23 @@ falena: ld ix,foe0
         ld ix,foe0
         ret
 
-; Her picture, wings and body in one, on whole cells: so nothing cuts a box round
-; her. Perched it is drawn into the room, open while she warns and half shut between.
+; Her picture, on whole cells: so nothing cuts a box round her. What she does is a pose:
+; it is drawn again when that, her colour or her place is another.
 .picture:
         ld a,(stage)
         cp 2
         jp z,.large
         ret nc
-        dec a
-        jr z,.away1
-        ld a,(ix+TIME)
+        ld hl,beats             ; one frame in the room, the next in BUF, and
+        ld a,(hl)               ; then on the screen: all at once is too much
         or a
-        jr nz,.away1
-        ld a,(fcol)             ; she lands
+        jr nz,.shows
+        ld a,(stage)
         or a
-        jr nz,.lands
-        ld hl,beats
-        ld a,(hl)
+        jr z,.wears
+        ld a,(fcol)             ; off, for good
         or a
-        jp nz,.shows
-        ld a,(pose)
-        inc a
-        jr z,.turns
-        ld a,(furl)
-        cp 64
-        jr c,.beats
-.turns: ld a,c                  ; lit?
-        dec a
-        cp 3
-        sbc a,a
-        and 1
-        ld hl,pose
-        cp (hl)
         ret z
-        ld (hl),a
-        xor a
-        ld (furl),a
-.beats: ld b,8
-        jp wings.rows
-.lands: ld a,255
-        ld (seen),a
 ; Out of the room, to be shown in the next two frames.
 .off1:  call wings.lift
         ld hl,(wings.oldc)
@@ -763,191 +740,179 @@ falena: ld ix,foe0
         xor a
         ld (fcol),a
         ld a,2
-        ld (.shown),a
         ld (beats),a
         ret
-.away1: ld a,(pose)             ; off the wall, or out of the room
-        inc a
-        jr z,.gone1
-        ld b,16
-        call wings.rows
-        ld a,(furl)
-        cp 64
-        ret c
-        ld a,255
-        ld (pose),a
-        ret
-.gone1: ld a,(stage)
-        or a
-        jp z,.flies
-        ld a,(fcol)
-        or a
-        jr nz,.lands
-        ld hl,beats
-        ld a,(hl)
-        or a
-        ret z
-        jp .shows
-
-; The last time they are twice as large, a row a frame.
-.large: ld hl,furl
-        ld a,(hl)
-        cp 64
-        ret nc
-        inc (hl)
-        ld (wings.y),a
-        call renew
-        ld a,1
-        call wings.half0
-        ld hl,strip+7           ; every dot twice
-        ld de,strip+15
-        ld b,8
-.byte:  ld c,(hl)
-        dec hl
-        call .half
-        call .half
-        djnz .byte
-        ld a,8
-        ld c,16
-        call wings.where
-        ld a,(wings.y)
-        add a,8
-        add a,a
-        call wings.lay
-        ld a,(wings.y)
-        add a,8
-        add a,a
-        inc a
-        jp wings.lay
-.half:  REPT 4
-        rr c
-        rra
-        sra a
-        ENDR
-        ld (de),a
-        dec de
-        ret
-; In the air she is 6 cells by 5. One frame she moves in the room, the next in BUF, and
-; then on the screen: all at once is too much.
-.flies: ld hl,beats
-        ld a,(hl)
-        or a
-        jr z,.step
 .shows: dec (hl)
-        ld c,a
-.shown  EQU $+1
-        ld a,2
-        sub c
         ld hl,BUF-BG
-        jp z,wings.show
         dec a
-        jp z,wings.show2
-        ret
-.step:
-        ld a,(sip)              ; slowly while she drinks
-        cp 2
-        ld a,2
-        jr nz,$+4
-        ld a,7
-        ld (hl),a
-        ld (.shown),a
-        ld a,(fcol)
-        or a
-        ld (.old),a
-        call nz,wings.lift
+        jp nz,wings.show
+        jp wings.show2
+
+; A = her pose, D the colour of her wings, E of her body.
+.wears: call .pose
+        ld b,a
         ld a,(ix+X)
         add a,12
         rrca
         rrca
         rrca
         and 31
-        sub 5                   ; at the left wall it is less than none
+        sub 4                   ; at the left wall it is less than none
         jr nc,$+3
         xor a
         add a,2
-        cp 24
+        cp 26
         jr c,$+4
-        ld a,24
-        ld (fcol),a
-        ld e,a
+        ld a,26
+        ld l,a
         ld a,(ix+Y)
         add a,14
         rrca
         rrca
         rrca
         and 31
-        sub 2
+        sub 4
         jr nc,$+3
         xor a
-        cp 13
+        add a,2
+        cp 14
         jr c,$+4
-        ld a,13
-        ld (frow),a
-.old    EQU $+1
-        ld a,0                  ; from nowhere?
+        ld a,14
+        ld h,a
+        push hl                 ; the same as it is?
+        ld a,(pose)
+        cp b
+        jr nz,.draws
+        ld a,(fcol)
+        cp l
+        jr nz,.draws
+        ld a,(frow)
+        cp h
+        jr nz,.draws
+        ld hl,(wings.tint)
         or a
-        call z,wings.stays
-        ld hl,(fcol)
+        sbc hl,de
+        jr nz,.draws
+        pop hl
+        ret
+.draws: ld (wings.tint),de
+        ld a,b
+        ld (pose),a
+        ld a,2
+        ld (beats),a
+        ld a,(fcol)
+        or a
+        push af
+        call nz,wings.lift
+        pop af
+        pop hl
+        ld (fcol),hl
         ld (wings.newc),hl
-        call wings.block             ; what was there
+        call z,wings.stays      ; from nowhere
+        call wings.block        ; what was there
         push hl
         ld de,HIDDEN
-        ld a,40
+        ld a,32
         call wings.keep
         pop hl
         call wings.inks
-        ld a,5
+        ld a,4
         call wings.keep
-        ld hl,flap
-        inc (hl)
-        ld a,(hl)
-        and 3
+        ld a,(pose)
         add a,a
         ld l,a
         ld h,0
-        ld de,FLIES
+        ld de,MOTHS
         add hl,de
         ld e,(hl)
         inc hl
         ld d,(hl)
-        push de
-        call .colour
-        ld a,(sip)              ; gold and white: she drinks, and takes light
-        cp 2
-        jr nz,.hers
-        ld a,(flap)
-        and 1
-        add a,$46
-        ld d,a
-.hers:  ld a,(struck)
-        or a
-        ld a,d
-        pop de
-        jr z,$+4
-        ld a,$47
         jp wings.moth
 
-; Colour A for B rows of C cells at HL, in the room and on the screen.
-dye:    push bc
-        push hl
-        ld b,c
-.cell:  ld (hl),a
-        ld c,h
-        ld d,a
-        ld a,h
-        sub high ABASE-$58
-        ld h,a
-        ld (hl),d
-        ld h,c
-        ld a,d
-        inc l
-        djnz .cell
-        pop hl
-        ld bc,32
-        add hl,bc
-        pop bc
-        djnz dye
+.pose:  ld de,$4747
+        ld a,(struck)
+        or a
+        ld a,HURT
+        ret nz
+        call .colour
+        ld e,d
+        ld a,(sip)
+        cp 2
+        ld hl,clock
+        jr z,.sipping
+        ld a,(ix+TIME)
+        or a
+        jr nz,.flies
+        ld a,(act)
+        or a
+        jr z,.rests
+        dec c                   ; she is lit, or not
+        ld b,a
+        ld a,c
+        cp 3
+        jr c,$+5
+        ld de,$4141
+        bit 1,b
+        ld a,RAISED
+        ret z
+        inc a
         ret
+.rests: ld d,$41
+        ld a,(beat)
+        cp 60
+        ld a,WEARY
+        ret nc
+        bit 5,(hl)
+        ld a,SPREAD
+        ret z
+        inc a
+        ret
+.sipping:                       ; gold and white: she drinks, and takes light
+        ld a,(hl)
+        rrca
+        rrca
+        rrca
+        and 1
+        ld b,a
+        add a,$46
+        ld d,a
+        ld e,a
+        ld a,b
+        ret
+.flies: ld hl,flap              ; up twice in four
+        inc (hl)
+        ld a,(hl)
+        and 3
+        cp 3
+        jr nz,$+4
+        ld a,1
+        add a,FLYING
+        bit 7,(ix+VX+1)
+        ret z
+        add a,3
+        ret
+
+; The last time she is twice as large, a row a frame.
+.large: ld hl,furl
+        ld a,(hl)
+        cp 32
+        ret nc
+        inc (hl)
+        push af
+        call renew
+        pop af
+        call wings.twice
+        ld a,12
+        ld bc,8
+        call wings.where
+        ld a,(furl)
+        add a,15
+        add a,a
+        push af
+        call wings.lay
+        pop af
+        inc a
+        jp wings.lay
 
 ; Colour B by B cells from HL: D nearer the middle than C cells, E beyond.
 ; Both halves of a row at once, in the room and on the screen.

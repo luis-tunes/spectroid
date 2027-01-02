@@ -633,24 +633,27 @@ FALENA
 
 The first meeting, in THE LENS. She cannot be beaten, only outlasted.
 
-- One number, bosshp, is the light left in the lens: 24, six rings of four. Each
+- One number, bosshp, is the light left in the lens: 16 bars of it, shown as six rings. Each
   bar takes one, each shot that feeds her two, at most one shot a pulse. What the
-  lens loses she wears: magenta, cyan, yellow, and she strikes more often.
-- She warns with the signal: wings lit short, short, long, and strikes in the
-  dark. Lit from the middle out it is dust, from the tips in it is a dive.
+  lens loses she wears: magenta, cyan, yellow, and she strikes more often. It was 24, and
+  who waits had nothing new to see after 16.
+- Before a bar with a strike she takes the pose of it, with a shiver of wings to hear, and
+  is lit short, short, long; she strikes in the dark. Wings up over her head it is dust,
+  folded tight it is a dive.
 - Dust falls over the hero and one step ahead. In the second and third part it comes with wind.
+  The wind takes it thirty dots, so by a wall it starts that much before it: one corner was safe.
   A dive passes over whoever stands near a wall; in the middle one must jump.
-- She is no sprite: a mask cut a black box round her. Wings and body are one picture on
-  whole cells, falena in actors.py, drawn by wings.asm, which is in the fixed code because
-  her bank is slow. In the dark her wings are dull, never gone; her body never goes dark.
-- Perched, 8 cells by 8, she beats: open while she warns, half shut between, 8 rows a frame.
-- In the air she is 6 by 5 and beats up, open, down, a step every three frames: moved in
-  the room, then in BUF, then on the screen, for all at once is too much for one. A cell
-  where she has nothing keeps the room, and what she hides is kept in HIDDEN.
+- She is 32 by 32, and was 64 on the wall and 48 in the air: one size now, falena in actors.py.
+  At rest her wings open and close, after a strike they hang, hit she cowers, and in the air
+  she leans to where she goes: twelve pictures.
+- She is no sprite: a mask cut a black box round her. She is a picture on whole cells, 4 by 4,
+  drawn by wings.asm, which is in the fixed code because her bank is slow: into the room, then
+  BUF, then the screen, a frame each, and only when her pose, colour or place is another. What
+  she hides is kept in HIDDEN. Frames that come late went from one in 26 to one in 200.
 - At the end she drinks the last ring, opens twice as large where the lens was,
   and is gone. It sets the mark falena, which opens the silk on the door.
-- She needs columns 2 to 9 and 22 to 29 black in rows 2 to 9, the lens in 10 to 21,
-  and no ledge in columns 8 to 23 above row 18.
+- She needs the cells where she sits, columns 4 to 7 and 24 to 27 in rows 4 to 9, black, the
+  lens in 10 to 21, and no ledge in columns 8 to 23 above row 18.
 - make lens builds build/lens/spectroid.tap, that room alone, and plays it three ways.
 - Her tune is cut in as the room opens, so its bars are the bars of the fight. Nothing
   may change it before she is gone.
@@ -658,8 +661,9 @@ The first meeting, in THE LENS. She cannot be beaten, only outlasted.
 The second meeting, in the same room. She is not beaten either: she gives it back.
 
 - The lamps that wait beckon until one burns. She is gold and white while she drinks.
-- In the air she covers what is behind her body, and the lens stays behind her edges: a byte
-  a row in FLIES says which cells are more lens than moth.
+- She covers what is behind her body, and the lens stays behind her edges: a byte
+  a row in each picture says which cells are more lens than moth. The lens takes her light
+  only while she is not before it.
 - The mark falena makes it the second time. The lens is dark, she is yellow with its
   light, and the lens and her colour go the other way: bosshp climbs from 0 by 8.
 - She dives at the last light she saw, not at Alva: aimx, aimy. With the lamp out
@@ -671,7 +675,6 @@ The second meeting, in the same room. She is not beaten either: she gives it bac
   hits her then sends a third back to the lens, and that lamp is spent. If nobody
   does, it goes out and can be lit again. She has less patience each time: 160, 144
   and 128 frames. While she sees Alva's lamp she never goes to another.
-- The first time each of the three keys it takes is said when it is wanted.
 - What a lamp is lives in its colour: $06 waits, $47 flares, $46 burns, $01 is spent.
 - Then she opens her wings where the lens was, magenta again, and is gone. The mark
   falena2 brings all the light back, opens the stone, and the lamp answers.
@@ -688,7 +691,7 @@ there is one, small, who walks, and one thing in the room that takes part.
 - She has a body: a crown, a throat that fills like a frog's, arms, a gown that drags. Each
   state of hers is a pose of its own and lasts long enough to be read: walks, fills, sings,
   spent, covers her face, looks up, inside, bursts out. doing is the state.
-- The throat is the warning and the small spent figure is the rest. A note leaves her mouth,
+- The throat is the warning, with a breath to hear, and the small spent figure is the rest. A note leaves her mouth,
   goes along the floor, and is jumped. The ledges are safe until the first fall: then the
   second note of a breath goes along them.
 - Flames stop her, once in 70 frames, and take nothing. Only the bell does her harm.

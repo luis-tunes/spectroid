@@ -92,20 +92,20 @@ lean:   db 0                    ; how long she has asked for it
 over:   db 0
 flee:   db 0                    ; 1 the lamps go out, 128 she falls: see events.asm
 wait:   db 0
-perch:  db 0                    ; Falena: the column of her wings
-furl:   db 0                    ; rows of them done
+perch:  db 0                    ; Falena: two columns left of her, where she sits
+furl:   db 0                    ; rows of her done, when she leaves
 stage:  db 0                    ; of her leaving
 act:    db 0                    ; what she will do: 1 dust, 2 dive, 4 wind
 did:    db 0                    ; the bar it was chosen in
-seen:   db 0                    ; how the wings are lit
+seen:   db 0                    ; how they are lit then
 level:  db 0                    ; rings of the lens still lit
 gale:   db 0                    ; frames of wind left
 gulp:   db 0                    ; frames until she can eat again
 strip:  ds 16
-pose:   db 0                    ; 0 half shut, 1 open, 255 none
+pose:   db 0                    ; see falena.asm, 255 none
 flap:   db 0                    ; the same in the air: which of four
-beats:  db 0                    ; frames to the next
-fcol:   db 0                    ; where she flies, in cells; 0 nowhere
+beats:  db 0                    ; frames until she is on the screen
+fcol:   db 0                    ; where she is, in cells; 0 nowhere
 frow:   db 0
 again:  db 0                    ; her second time: see .return
 burn:   dw 0                    ; the lamp that is lit, see .lamps

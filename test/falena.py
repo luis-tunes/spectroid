@@ -99,7 +99,7 @@ def one(how):
         assert g.b('where') == 0 and g.b('hp') == g.b('maxhp'), 'not back at the lamp'
         s.enter()
         [s.f('') for _ in range(150)]
-        assert g.b('foe0') == sym['BOSS'] and g.b('bosshp') > 20, 'no second try'
+        assert g.b('foe0') == sym['BOSS'] and g.b('bosshp') > 13, 'no second try'
         return report(how, s, ('lost', 0, 0))
     r = s.play(how == 'fed')
     assert r[2] < 5, 'more than a life'

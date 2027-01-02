@@ -372,56 +372,42 @@ def blind(s):
         '......## ......## ...##### .####### ###....# ##....## .......# .......#',
         '......## ......## ######## .####### .......# ......## .......# .......#')[s], 16, True)
 
-def falena(w, h, scale=1, fold=1, lift=0, down=0):
-    """Falena, who eats light: her left half, w by h, and the axis is on its right. A ring in
-    a ring on each wing, like the lens. fold: how wide the wings are; lift: how far up."""
-    k = 6
-    yy, xx = np.mgrid[0:h * k, 0:w * k]
+def falena(fold=1, lift=0, lean=0, hurt=False):
+    """Falena, who eats light, 32 by 32. A ring on each wing, like the lens. fold: how wide the
+    wings are; lift: how far up; lean: to the side she goes."""
+    k = 8
+    yy, xx = np.mgrid[0:32 * k, 0:32 * k]
     I = lambda q, *p: np.interp(q, *zip(*p))
-    a = (w - (xx + .5) / k) / scale  # from the axis
-    b = ((yy + .5) / k - down) / scale
-    x = 32 - a / fold
-    y = b + lift * a / fold / 32
-    lead = I(x, (0, 5), (3, 1.5), (10, 3.5), (20, 13), (32, 27))
-    hem = I(x, (0, 6), (3, 17), (7, 28), (12, 33), (32, 37))
-    up = (y > lead) & (y < hem + .9 * np.sin(x * 1.5)) & (x > 0)
-    top = I(x, (0, 42), (4, 37), (12, 35), (32, 36))
-    low = I(x, (0, 44), (3, 53), (7, 62), (10, 62.5), (13, 55), (20, 53), (32, 42))
-    dn = (y > top) & (y < low) & (x > .6)
-    v = up | dn
-    r = np.hypot((x - 13) / 1.05, y - 18)
-    q = np.hypot(x - 13, (y - 44) * 1.1)
-    for i, o in ((6.6, 7.9), (2.6, 4.6)):
-        v &= ~((r > i) & (r < o))
-    v &= ~((q > 3.6) & (q < 5))
-    v &= ~(q < 1.5)
-    v &= ~(up & (np.abs(y - (lead + 3.0)) < .55) & (r > 8))  # a rim
-    for t in (0, .42, .84):  # veins, from the root
-        d = np.abs((x - 32) * np.sin(t) + (y - 31) * np.cos(t))
-        v &= ~(up & (d < .5) & (r > 9) & (x < 27))
-    for m in (38, 46):
-        d = np.abs(y - (34 + (m - 34) * (32 - x) / 32 * 1.5))
-        v &= ~(dn & (d < .5) & (q > 6))
+    b = (yy + .5) / k
+    a = (xx + .5) / k - 16 + lean * (b - 15)
+    s, a = a, np.abs(a)
+    x = a / fold  # from the axis, as if the wing were open
+    y = b + lift * x / 16
+    up = (y > I(x, (0, 15), (6, 10), (12, 2.5), (16, 1))) & (y < I(x, (0, 18), (10, 17.5), (14, 13), (16, 6)))
+    dn = (y > I(x, (0, 17), (4, 18.6), (16, 20.5))) & (y < I(x, (0, 21), (7, 28), (10, 31.5), (12.5, 30), (13.5, 25), (16, 19)))
+    wing = (up | dn) & (x < 16)
+    r = np.hypot((x - 10.4) * max(fold, .7), y - 10)
+    wing &= ~((r > 1.6) & (r < 3)) & ~(np.hypot((x - 9.4) * fold, y - 24) < 1.3)
+    ell = lambda cy, p, q: np.hypot(a / p, (b - cy) / q)
+    tail = a - I(b, (17, 2.8), (22, 2.4), (28, .6))
+    body = (b > 15) & (b < 28.5)
+    v = wing & ~(body & (tail < 1.1))
+    v |= body & (tail < 0) & ~((b % 2.5 < 1) & (b > 19))
+    v = v & ~(ell(11, 4.7, 4.6) < 1) | (ell(11, 3.6, 3.5) < 1)
+    v = v & ~(ell(17, 4.5, 4) < 1) | (ell(17, 3.4, 3) < 1)
+    v = v.reshape(32, k, 32, k).mean((1, 3)) > .5
+    for side in -1, 1:  # the eyes, two dots by two, and the combs, a dot wide
+        e = lambda px, py, on: v.__setitem__((py, int(np.floor(16 - lean * (py - 15) + (px if side > 0 else -px - .01)))), on)
+        for px, py in ((1, 11), (2, 11)) if hurt else ((1, 11), (1, 12), (2, 10), (2, 11), (2, 12)): e(px, py, 0)
+        for i in range(7):
+            px, py = (3 + i * .9, 7 - i * .2) if hurt else (1.6 + i * .7, 8 - i)
+            e(px, int(py), 1)
+    return v
 
-    def put(v, d, gap=1.3):  # a shape, and the dark round it
-        return v & ~(d < gap) | (d < 0)
-
-    ell = lambda cy, p, q: (np.hypot(a / p, (b - cy) / q) - 1) * min(p, q)
-    tail = a - I(b, (34, 5.2), (44, 4.4), (54, .6))
-    v = put(v, np.where((b > 33) & (b < 54), tail, 9))
-    for t in (39, 42.5, 46, 49.5):
-        v &= ~((np.abs(b - t) < .65) & (a < 4.8))
-    v = put(v, ell(31, 6.4, 5.6))
-    comb = lambda q: I(q, (4, 13), (8, 9.5), (13, 5.5), (20, 2.5))
-    v = put(v, np.where((b > 4) & (b < 20), np.abs(a - comb(b)), 9) - 1, 1.2)
-    v = put(v, ell(23.5, 7.2, 6.2))
-    eye = np.hypot(a - 3.7, (b - 23.8) * .95)
-    return (v & (eye >= 3) | (eye < 1.35)).reshape(h, k, w, k).mean((1, 3)) > .5
-
-# perched, half shut and open; in the air, as she beats: up twice in four
-WINGS = falena(32, 64, 1, .62, 9), falena(32, 64)
-FLIES = [np.hstack([v, v[:, ::-1]]) for v in (falena(24, 40, .68), falena(24, 40, .68, .68, 14, 4),
-                                              falena(24, 40, .68, .9, -12, -2))]
+# at rest open and half shut; before dust, before a dive; spent, and hurt. Then as she flies to
+# the right, open, up and down, and to the left
+MOTH = [falena(), falena(.6, 4), falena(.8, 9), falena(.42, 2), falena(.9, -6), falena(.75, -9, hurt=True)]
+MOTH += [falena(*p, lean) for lean in (.3, -.3) for p in ((.95, 0), (.7, 8), (.9, -6))]
 
 # The Choir: two of salt by the walls, the third behind the bell. A mouth fills two cells by two, so it can be lit alone.
 def wave():
