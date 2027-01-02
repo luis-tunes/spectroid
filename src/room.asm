@@ -87,6 +87,9 @@ enter:  ld a,(where)            ; the first time, a page of the story
         ld hl,flight            ; and does something happen here?
         ld a,B_EVENTS
         call afar.to
+        ld a,TALL               ; a boss may be taller
+        ld (alone.tall),a
+        ld (alone.tall2),a
         ld a,(lair)
         or a
         jr z,.calm

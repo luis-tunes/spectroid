@@ -415,6 +415,7 @@ alone:  ld h,b
         sub e
         jr nc,$+4
         neg
+.tall   EQU $+1
         cp TALL
         ret c
 .was:   ld a,(iy+CUR+2)
@@ -433,6 +434,7 @@ alone:  ld h,b
         sub e
         jr nc,$+4
         neg
+.tall2  EQU $+1
         cp TALL
         ret c
 .far:   add iy,bc
