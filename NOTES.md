@@ -544,6 +544,15 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   do, in a pose of its own, and then does it. The statue turns and there are eyes in its
   hood; the spider opens its legs; the crab lifts its claws; the stove opens on a coal;
   the bellows fill by halves; the flea folds; the blind moth trembles; the eyes are slits.
+- A flame that hurts makes it flinch: it stops for four frames, what walks is pushed back a
+  few pixels, and the singer shuts her mouth until the next bar. Not the wheel: it keeps
+  to its teeth.
+- It comes apart as what it is: wanes. Kind DEAD, 30, harmless, and no shot stops at it.
+  Salt stands a moment and wastes away from the head down; the spider lets go of its
+  thread, which stays; the urchin and the flea drop, the blind moth drops turning over.
+  draw leaves out the LIFE upper rows, so no picture is needed. fates says who does what, cry
+  what is heard. What it leaves, the flame that mends, comes when it is gone.
+- A flame that ends one is only a star, so that the end is seen. An ember still bursts.
 - What stays bright and what stays dark: the lamp out saves one from all but the
   crab and the moth that hears.
 - 0, the flea, waits on the floor, dim. A burning lamp within 80 pixels makes it

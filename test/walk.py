@@ -626,13 +626,13 @@ def heard(w):
     assert s[0] == 'fire' and 'hit' in s and top <= 10, (s, top)
     foe(21, 1)
     g.put('hp', g.b('maxhp'))
-    assert 'break' in after(['_'])[0] and not g.b('foe0'), 'a flame for who lacks none'
+    assert 'break' in after(['_'], 80)[0] and not g.b('foe0'), 'a flame for who lacks none'
     # whoever is dazed leaves a flame, that sinks, mends her once, or goes out
     for taken in (1, 0):
         g.put('hp', 3)
         foe(21, 1)
         g.put('daze', 60, 3)
-        s = after(['_'], 24)[0]
+        s = after(['_'], 70)[0]
         assert 'break' in s and g.b('foe0') == sym['EMBERS'] and g.b('hp') == 3, (s, g.b('foe0'))
         if taken:
             g.put('foe0', g.b('hero', 3) + 8, 3)
@@ -1018,6 +1018,7 @@ def beings(w):
             run(1, k)
             assert (foe(3), foe(5), foe(11)) == (64, 16, 3), ('it does not stay', k)
     contact(w, put)
+    ends(w, put)
     warns(w, put)
     print('light wakes, turns, draws and drives away')
     deeper(w, put)
@@ -1055,6 +1056,39 @@ def warns(w, put):
     w.f('_')
     [w.f('') for _ in range(4)]
     assert g.b('foe0', 3) == 120 and g.b('foe0', 11) == 0x44, 'it does not listen first'
+
+def ends(w, put):
+    """Each comes apart in its own time, hurts nobody as it does, and leaves nothing behind."""
+    g = w.g
+    buf = lambda: bytes(g.m[sym['BUF'] + i] for i in range(32 * 168))
+    for kind, y in ((15, 128), (16, 64), (19, 128), (20, 100), (21, 128), (23, 128), (24, 128), (26, 70), (28, 128), (29, 60)):
+        put(kind, 120, y, 60, 'O')
+        g.put('foe0', 0)
+        [w.f('') for _ in range(20)]
+        clean = buf()
+        g.put('foe0', kind)
+        g.put('foe0', 120, 3)
+        g.put('foe0', y, 5)
+        g.put('foe0', 1, 28)
+        g.put('hp', 5)
+        g.put('dark', 9)
+        g.put('foe0', sym['S_CRAB'], 1)
+        g.put('orb0', 0)
+        g.m[sym['shot0']] = 1 if kind == 24 else 3
+        for o, v in ((3, 128), (5, y + 8), (10, 50), (6, 0), (7, 0), (8, 0), (9, 0)):
+            g.put('shot0', v, o)
+        n = low = 0
+        for i in range(140):
+            w.f('')
+            if g.b('foe0') == sym['DEAD']:
+                n += 1
+                low = max(low, g.b('foe0', 5))
+                if n == 1: g.put('hero', 112, 3)
+        assert 20 < n < 90 and not g.b('foe0') and g.b('hp') == 5, (kind, n, g.b('foe0'), g.b('hp'))
+        assert kind not in (16, 20, 26) or low > 120, (kind, low, 'it does not fall')
+        g.put('hero', 60, 3)
+        [w.f('') for _ in range(40)]
+        assert buf()[32 * 40:32 * 168] == clean[32 * 40:32 * 168], (kind, 'something is left')
 
 def contact(w, put):
     """Whoever hurts hurts whoever stays, again and again, and nobody is hurt at the door or by what is dark."""

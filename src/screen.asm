@@ -640,7 +640,28 @@ draw:   ld a,(ix+SPR)           ; five bytes a picture
         ld a,(ix+Y)
         add a,l
         jr .part
-.high:  ld a,(ix+Y)
+.high:  ld a,(ix+ALIVE)         ; who comes apart loses rows, the upper first
+        cp DEAD
+        ld a,(ix+Y)
+        jr nz,.part
+        ld l,(ix+LIFE)
+        ld a,b
+        sub l
+        ret z
+        ret c
+        ld b,a
+        ld (ix+CUR+2),a
+        ld h,0
+        add hl,hl
+        ex de,hl
+        add hl,de
+        add hl,de
+        add hl,de
+        bit 0,c
+        jr z,$+3
+        add hl,de
+        ex de,hl
+        ld a,(ix+Y)
 .part:  rrca
         rrca
         rrca

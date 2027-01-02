@@ -707,10 +707,23 @@ target: ld a,(spot)
         call sound
         scf
         ret
-.kill:  ld (iy+ALIVE),0
-        ld a,3
+.kill:  ld a,3
         ld (freeze),a
-        ld (ix+ALIVE),2         ; worth a real explosion
+        ld a,(iy+ALIVE)
+        ld (iy+ALIVE),0
+        cp BOSS
+        jr nc,.bare
+        ld (iy+VX),a            ; what it was: see wanes
+        xor a
+        ld (iy+VX+1),a
+        ld (iy+VY),a
+        ld (iy+TIME),a
+        ld (iy+LIFE),a
+        ld (iy+ALIVE),DEAD
+        ld (iy+INK),$47
+        jr .blown
+.bare:  ld (ix+ALIVE),2         ; worth a real explosion
+.blown:
         ld b,d                  ; blow up where it was
         ld a,(iy+Y)
         add a,8
@@ -730,13 +743,11 @@ target: ld a,(spot)
         and 7
         cp d
         jr nc,.whole
-.leave: ld (iy+ALIVE),EMBERS
-        ld (iy+SPR),255
-        ld (iy+TIME),160        ; six seconds
-        ld a,(iy+X)
-        add a,8
-        ld (iy+X),a
-.whole: ld hl,sfxbreak
+.leave: ld (iy+VX+1),1
+.whole: ld a,(iy+ALIVE)
+        cp DEAD
+        ld hl,sfxbreak
+        call z,cry
         call sound
         scf
         ret

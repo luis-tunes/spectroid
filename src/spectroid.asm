@@ -60,7 +60,10 @@ WALKER  EQU 15                  ; a statue that walks, and does
 SPIDER  EQU 16                  ; comes down a thread
 WHEEL   EQU 17                  ; rolls
 SINGER  EQU 19                  ; the statue that sings
+BELLOWS EQU 23                  ; blow the lamp out
+GLARE   EQU 25                  ; eyes
 EMBERS  EQU 27                  ; what a foe leaves
+DEAD    EQU 30                  ; one that comes apart: wanes
 BOSS    EQU 32                  ; and above: each has its own code. in falena.asm
 CHOIR   EQU BOSS+1              ; in choir.asm
 FIRST   EQU BOSS+2              ; in first.asm

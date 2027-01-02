@@ -15,7 +15,8 @@
 ;   the blind moth goes to what it hears,
 ;   the flea leaps at a lamp that burns,
 ;   the echo is what a lamp that burns throws behind her.
-; Before it does harm each shows it, in a pose of its own.
+; Before it does harm each shows it, in a pose of its own; a blow makes it flinch, and it
+; comes apart as what it is made of does.
 ; Once the bell has rung they are all wilder.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
@@ -53,7 +54,8 @@ creatures:
         rra
         jr c,.none
         push bc
-        call .act
+        call hurting
+        call nz,.act
         ld c,a
         ld a,(struck)           ; white for a moment when hit
         or a
@@ -76,7 +78,7 @@ creatures:
         jp (hl)
 ; What there is to know of a kind, from STATUE: 1 it hurts, 2 a blow sends it back along the
 ; floor, 4 or through the air, 8 it stops a flame that does nothing to it.
-traits: db 0,8,3,1,3,0,0,9,3,0,8,3,5,5,0,1,8
+traits: db 0,8,3,1,3,0,0,9,3,0,8,3,5,5,0,1,8,0
 trait:  sub STATUE
         cp KINDS-STATUE
         jr nc,.none
@@ -130,6 +132,142 @@ shove:  call toward
 .goes:  ld (ix+VX+1),b
         ret
 
+; Zero flag set if a flame has just struck IX and it flinches. A = its colour then.
+hurting:
+        ld a,(struck)
+        or a
+        jr z,.no
+        ld a,(ix+INK)
+        cp $47
+        jr nz,.no
+        ld a,(ix+ALIVE)
+        cp EMBERS
+        jr nc,.no
+        cp SINGER               ; it shuts her mouth
+        jr nz,$+10
+        ld (ix+TIME),0
+        ld (ix+SPR),S_SALT
+        cp WHEEL
+        jr z,.still
+        call trait
+        ld c,a
+        and 2
+        ld e,2
+        call nz,shove
+.still: xor a
+        ret
+.no:    or 1
+        ret
+
+; It is over for IX, which was of kind VX. It may fall first; then it
+; wastes away from above. LIFE is how many rows are gone. VX+1: it leaves a flame.
+wanes:  inc (ix+TIME)
+        ld a,(ix+VX)
+        sub WALKER
+        ld hl,fates
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld c,(hl)
+        ld a,(ix+LIFE)
+        or a
+        jr nz,.wastes
+        bit 7,c
+        jr z,.stood
+        ld a,(ix+VY)            ; it falls, and turns over as it does
+        cp 7
+        adc a,0
+        ld (ix+VY),a
+        add a,(ix+Y)
+        ld (ix+Y),a
+        cp 160
+        jr nc,.over
+        ld b,a
+        bit 6,c
+        ld a,(ix+TIME)
+        jr z,.down
+        and 2
+        dec a
+        add a,(ix+X)
+        cp 231
+        jr nc,.down
+        ld (ix+X),a
+.down:  ld a,b
+        add a,16
+        ld b,a
+        ld a,(ix+X)
+        add a,12
+        ld e,b
+        ld b,a
+        ld a,e
+        push bc
+        ld c,a
+        call firm
+        ld a,c
+        pop bc
+        jr z,.dim
+        and $F8
+        sub 16
+        ld (ix+Y),a
+        ld hl,sfxland
+        call sound
+        jr .wastes
+.stood: ld a,(ix+TIME)          ; it stands a moment longer
+        cp 5
+        jr c,.dim
+        jr nz,.wastes
+        bit 5,c
+        call nz,puff
+.wastes:
+        ld a,c
+        and 3
+        ld b,a
+        add a,(ix+Y)
+        ld (ix+Y),a
+        ld a,(ix+LIFE)
+        add a,b
+        ld (ix+LIFE),a
+        bit 5,c
+        ld b,TALL
+        jr nz,$+4
+        ld b,16
+        cp b
+        jr c,.dim
+.over:  ld (ix+ALIVE),0
+        bit 0,(ix+VX+1)
+        ret z
+        ld (ix+ALIVE),EMBERS
+        ld (ix+SPR),255
+        ld (ix+TIME),160        ; six seconds
+        ld a,(ix+Y)
+        sub 12
+        ld (ix+Y),a
+        ld a,(ix+X)
+        add a,8
+        ld (ix+X),a
+        ret
+.dim:   ld a,c
+        rrca
+        rrca
+        and 7
+        ret
+; From WALKER: 128 it falls, 64 turning, 32 as tall as she, 4 * its colour, and the rows a step
+fates:  db 32|5*4|1,128|2*4|2,0,0,32|5*4|1,128|5*4|2,5*4|1
+        db 0,2*4|1,2*4|1,0,128|64|4*4|1,0,128|4*4|1,2*4|2
+
+; HL = what IY, that was of kind VX, sounds like as it ends.
+cry:    ld a,(iy+VX)
+        cp SPIDER
+        ret z
+        cp BELLOWS
+        ret c                   ; salt and clockwork shatter
+        cp GLARE
+        ld hl,sfxburn           ; what is full of air or fire
+        ret c
+        ld hl,sfxsnuff          ; and flesh
+        ret
+
 ; She came in: nothing that is near may hurt her at once.
 greet:  ld ix,foe0
         ld b,4
@@ -161,12 +299,12 @@ greet:  ld ix,foe0
 acts:   dw 0,0,0,0,0,0,0,stands,moth,walker,spider,wheel,0
         dw singer,urchin,crab
         dw drip,bellows,stove
-        dw glare,blind,embers,flea,echo
+        dw glare,blind,embers,flea,echo,wanes
 ; by kind, from 6: what an ember takes, and a flame
 weak:   db 0,0,0,0,0,0,0,0,0,$41,$31,$11,0
         db $21,$30,$21
         db 0,$30,$01
-        db $11,$21,0,$21,$30
+        db $11,$21,0,$21,$30,0
 KINDS   EQU $-weak+6
 
 ; What a foe leaves, at times: a flame that sinks to the floor, mends who
