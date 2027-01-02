@@ -18,7 +18,7 @@ BUF     EQU $A000
 FAR     EQU $E700               ; code in a bank, what is rare: it may call anything but
                                 ; what changes the bank, and may jump to that
 B_FAR   EQU 7
-SWIFT   EQU $E640               ; code in a fast bank, what runs every frame
+SWIFT   EQU $E340               ; code in a fast bank, what runs every frame
 HYMN    EQU $ED80               ; and in a third
 B_HYMN  EQU 3
 B_FOES  EQU 4

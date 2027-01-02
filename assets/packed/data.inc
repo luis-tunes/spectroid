@@ -174,6 +174,15 @@ S_EMBER1 EQU 88
 S_DUST0 EQU 89
 S_DUST1 EQU 90
 S_DUST2 EQU 91
+S_FRONT EQU 92
+S_SPIN2 EQU 93
+S_BELL2 EQU 94
+S_CLAWS EQU 95
+S_OPEN EQU 96
+S_OPEN_L EQU 97
+S_FLEA2 EQU 98
+S_BLIND0 EQU 99
+S_SLIT EQU 100
 WING EQU 49752
 B_WING EQU 6
 HIDDEN EQU 58404
@@ -395,68 +404,95 @@ sprites:
  dw 49904
  db 4
  db 4,16
- dw 49904
- db 132
- db 4,16
  dw 50320
  db 0
  db 4,16
  dw 50704
- db 4
- db 4,16
- dw 51120
  db 0
+ db 4,16
+ dw 51088
+ db 4
  db 4,16
  dw 51504
  db 0
  db 4,16
  dw 51888
+ db 0
+ db 4,16
+ dw 52272
  db 16
  db 4,20
- dw 52144
+ dw 52528
  db 36
  db 4,20
- dw 52144
+ dw 52528
  db 228
  db 4,20
- dw 52664
+ dw 53048
  db 32
  db 4,20
- dw 52664
+ dw 53048
  db 224
  db 4,9
- dw 53144
+ dw 53528
  db 16
  db 4,9
- dw 53288
+ dw 53672
  db 16
  db 4,9
- dw 53432
+ dw 53816
  db 16
  db 4,9
- dw 53576
+ dw 53960
  db 16
  db 4,9
- dw 53720
+ dw 54104
  db 16
  db 4,9
- dw 53864
+ dw 54248
  db 16
  db 4,9
- dw 54008
+ dw 54392
  db 16
  db 4,9
- dw 54152
+ dw 54536
  db 16
  db 4,9
- dw 54296
+ dw 54680
  db 16
  db 4,9
- dw 54332
+ dw 54716
  db 16
  db 4,9
- dw 54368
+ dw 54752
  db 16
+ db 4,20
+ dw 54788
+ db 0
+ db 4,16
+ dw 55268
+ db 0
+ db 4,16
+ dw 55364
+ db 0
+ db 4,16
+ dw 55460
+ db 4
+ db 4,16
+ dw 55876
+ db 4
+ db 4,16
+ dw 56292
+ db 0
+ db 4,16
+ dw 56676
+ db 0
+ db 4,16
+ dw 57060
+ db 0
+ db 4,16
+ dw 57444
+ db 0
 PICTURE EQU 58945
 B_PICTURE EQU 1
 PAGES EQU 58674
@@ -499,7 +535,7 @@ around:
  db 255,255,16,12
 sine: db 16,18,19,21,22,24,25,26,27,28,29,30,31,31,32,32,32,32,32,31,31,30,29,28,27,26,25,24,22,21,19,18,16,14,13,11,10,8,7,6,5,4,3,2,1,1,0,0,0,0,0,1,1,2,3,4,5,6,7,8,10,11,13,14
 ; bank 0 16376
-; bank 4 5252
+; bank 4 8676
 ; bank 6 6155
 ; bank 1 11070
 ; bank 3 640

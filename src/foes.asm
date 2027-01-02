@@ -15,6 +15,7 @@
 ;   the blind moth goes to what it hears,
 ;   the flea leaps at a lamp that burns,
 ;   the echo is what a lamp that burns throws behind her.
+; Before it does harm each shows it, in a pose of its own.
 ; Once the bell has rung they are all wilder.
 ; An act takes IX and gives its colour in A. Half of them act on each frame.
 
@@ -104,13 +105,16 @@ sting:  ld a,(safe)
         ld c,a
         ld a,ixl
         ld (nipped),a
-        call toward
+        ld e,8
+; IX is pushed E pixels away from her, if there is room. C: bit 1, it needs a floor.
+shove:  call toward
         neg
         ld b,(ix+VX+1)
         ld (ix+VX+1),a
-        add a,a
-        add a,a
-        add a,a
+        rla
+        ld a,e
+        jr nc,$+4
+        neg
         ld d,(ix+X)
         add a,d
         cp 231
@@ -298,7 +302,7 @@ walker: ld a,(ix+TIME)
         ld (ix+VX+1),a
         ld a,(ix+VY)
         cp WALKS
-        jr nc,.stand
+        jr nc,.turns
         inc (ix+TIME)
         ld a,(ix+TIME)
         and 15
@@ -312,8 +316,11 @@ walker: ld a,(ix+TIME)
         jr nc,.arm
         ld (ix+X),a
 .arm:   call sting
-.stand: ld a,S_SALT0
+        ld a,S_SALT0
         call gait
+        ld a,$45
+        ret
+.turns: ld (ix+SPR),S_FRONT
         ld a,$45
         ret
 .asleep:
@@ -380,7 +387,14 @@ spider: call tick
         ld a,c
         cp e
         jr c,.up
-.down:  ld a,c                  ; no lower than the lantern, nor through a floor
+        ; its legs open a tick before it lets itself down
+.down:  ld a,(ix+Y)
+        cp (ix+VY)
+        jr nz,.sinks
+        bit 0,(ix+VX)
+        ld (ix+VX),1
+        jr z,.hang
+.sinks: ld a,c                  ; no lower than the lantern, nor through a floor
         add a,16
         cp e
         jr nc,.hang
@@ -392,7 +406,8 @@ spider: call tick
         ld a,(ix+Y)
         add a,8
         jr .moved
-.up:    ld a,(ix+Y)
+.up:    ld (ix+VX),0
+        ld a,(ix+Y)
         cp (ix+VY)
         jr z,.hang
         sub 8
@@ -407,7 +422,15 @@ spider: call tick
         ld a,S_SPIN0
         jr z,$+3
         inc a
-        ld (ix+SPR),a
+        ld b,a
+        ld a,(ix+Y)
+        sub (ix+VY)
+        or a
+        jr nz,.legs
+        bit 0,(ix+VX)
+        jr z,.legs
+        ld b,S_SPIN2
+.legs:  ld (ix+SPR),b
         call sting
         ld a,$42                ; at rest it hurts as well
         ret
@@ -653,7 +676,8 @@ urchin: call shone
         ld a,$45
         ret
 
-; A crab waits, dim, until there is a back to follow.
+; A crab waits, dim, until there is a back to follow. Its claws go up, for TIME, and then
+; it comes.
 crab:   ld (ix+SPR),S_CRAB
         ld (ix+VY),0
         call shone
@@ -669,11 +693,24 @@ crab:   ld (ix+SPR),S_CRAB
         jr z,$+4
         ld h,136
         call near
+        jr nc,.waits
+        ld a,(ix+TIME)
+        cp 8
+        jr z,.comes
+        jr c,$+6
+        ld (ix+TIME),0          ; it has only just come
+        inc (ix+TIME)
+        ld (ix+SPR),S_CLAWS
+        call sting              ; whoever comes too near
+        ld a,$45
+        ret
+.waits: ld (ix+TIME),0
         ld a,$05
-        ret nc
-        call toward
+        ret
+.comes: call toward
         jr .go
-.flee:  call toward
+.flee:  ld (ix+TIME),0
+        call toward
         neg
 .go:    add a,a
         ld (ix+VX+1),a
@@ -758,14 +795,17 @@ drip:   ld a,(ix+X)
 ; Bellows fill for four ticks, bright on the last, and blow for four: away from
 ; them, and the lamp out. They do no other harm.
 bellows:
-        ld (ix+SPR),S_BELL0
+        ld (ix+SPR),S_BELL2
         call tick
-        cp 3
+        cp 2
         ld c,$02
+        jr c,.done
+        ld (ix+SPR),S_BELL0
+        cp 3
         jr c,.done
         ld c,$42
         jr z,.done
-        inc (ix+SPR)
+        ld (ix+SPR),S_BELL1
         cp (ix+TIME)
         ld (ix+TIME),a
         ld hl,sfxdash
@@ -832,15 +872,20 @@ stove:  ld (ix+VY),0
         call toward
         ld (ix+VX+1),a
         ld c,$46
+        ld a,S_OPEN
+        push bc
+        call .turn
+        jr .near
 .hot:   push bc
         call .look
+.near:
         call sting
         pop bc
         ld a,c
         ret
 .cold:  ld (ix+TIME),0
 .look:  ld a,S_STOVE
-        bit 7,(ix+VX+1)
+.turn:  bit 7,(ix+VX+1)
         jr z,$+3
         inc a
         ld (ix+SPR),a
@@ -860,11 +905,21 @@ glare:  ld a,(ix+LIFE)
         or a
         jr z,.open
         dec (ix+VX)
+.shut:  ld (ix+VY),0
         ret
 .open:  ld a,(dark)
         or a
-        ret nz
-        call herod
+        jr nz,.shut
+        ld a,(ix+VY)            ; they open, for a tick, and look
+        cp 7
+        jr z,.look
+        jr c,$+6
+        ld (ix+VY),0
+        inc (ix+VY)
+        ld (ix+SPR),S_SLIT
+        ld a,$06
+        ret
+.look:  call herod
         ld a,d
         sub 12
         ld d,a
@@ -904,7 +959,8 @@ seek:   ld c,0
         ret
 
 ; The blind moth hears a shot, a jump, a landing, but no steps. VX and VY hold
-; the place, TIME whether she was in the air.
+; the place, TIME whether she was in the air, VX+1 how long it has listened: its wings
+; open, and for a tick it only trembles.
 blind:  ld a,(ix+SPR)
         ld (ix+SPR),S_BLIND
         inc a
@@ -931,11 +987,31 @@ blind:  ld a,(ix+SPR)
         ld (ix+VY),a
 .go:    ld d,(ix+VX)
         ld e,(ix+VY)
-        call seek
-        jr nz,.goes
+        ld a,(ix+VX+1)
+        cp 6
+        jr nc,.flies
+        ld a,d
+        cp (ix+X)
+        jr nz,.hears
+        ld a,e
+        cp (ix+Y)
+        jr nz,.hears
         call touched            ; it feels her as well
+        jr c,.hears
+        ld (ix+SPR),S_BLIND0
+        ld (ix+VX+1),0
         ld a,$04
-        ret nc
+        ret
+.hears: inc (ix+VX+1)
+        bit 1,(ix+VX+1)
+        jr z,$+6
+        ld (ix+SPR),S_BLIND0
+        call sting
+        ld a,$44
+        ret
+.flies: call seek
+        jr nz,.goes
+        ld (ix+VX+1),0
 .goes:  call seek
         call wilder
         call nz,seek
@@ -968,6 +1044,7 @@ flea:   ld a,(ix+SPR)
         cp 64
         jr z,.leap
         jr c,.dim
+        ld (ix+SPR),S_FLEA2
         call sting
         ld a,$44
         ret

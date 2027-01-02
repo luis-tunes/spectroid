@@ -256,6 +256,14 @@ def salt(step):
     m[3:9, 8:16] = 1
     return v, m
 
+def front():
+    """It turns: for a moment it faces you, and there is something in the hood."""
+    v, m = draw("""...#........ ....#..#.... ...######... ..########.. ..##....##.. ..#......#.. ..#.#..#.#..
+        ..##....##.. ...######... ....####.... ...######... ..########.. .##.####.##. .##.####.##.
+        .#..####..#. .#.######.#. ...######... ...##..##... ...##..##... ..###..###..""", TALL)
+    m[3:9, 8:16] = 1
+    return v, m
+
 def sing():
     """The statue on its plinth, its whole face one open mouth, its hands held out."""
     v, m = draw("""#..... .#.... ..#### .##### .##... ##.... ##.... ##.... .##... .##### ..#### ...### #.#### ##.###
@@ -270,13 +278,19 @@ SMALL = {
     'urch0': '....# #..#. .#.## .#### ##### .###. ##### .#### .#.## #..#.',
     'urch1': '...#. #.### .#### ###.. .##.# .###. #.### ...#.',
     'flea0': '..#... .#.... .#..## ##.### #.##.# #.#### .#.### ##.#.. #..#..',
-    'flea1': '....## ...### ..##.# ...### ..#### .#..#. .#.#.. ..#... .#.... ##....'
+    'flea1': '....## ...### ..##.# ...### ..#### .#..#. .#.#.. ..#... .#.... ##....',
+    # before they come: the flea folds, the moth that hears rests, the eyes are not quite shut
+    'flea2': '##..... #.#..## #.##### #.##.## ####### .###### ##.##..',
+    'blind0': '..#... ...#.. ....## ...### ..#### ..#### .##### .##### .##.## .#..## .....#',
+    'slit': '#..... .##... ...### ......'
 }
 
 def spin(k):
     """The clockwork spider on its thread: a key on its back, one eye, legs that open and close."""
     v, _ = draw(('.#..## #.#### #.##.. .###.. ..##.. .#.### #..### .#..#.',
-                 '..#.## .##### #.##.. #.##.. .###.. ..#### .#.### ..#.#.')[k], 16, True)
+                 '..#.## .##### #.##.. #.##.. .###.. ..#### .#.### ..#.#.',
+                 '..##..## .#..#### #..###.. #..###.. ..#.##.. .#...### #...#### #..#..#.')[k], 16, True)
+    if k == 2: k = 0  # about to come down
     v[:8, 12] = 1
     v[6, 10:15] = v[5, 10 + k] = v[5, 14 - k] = 1
     v[12, 11 + k] = 1
@@ -294,9 +308,10 @@ def cog(s):
     f.ell(c, (2.6, 2.6), 0, 0)
     return f.out()
 
-def crab(s):
-    """A crab in a shell of salt, wider than tall. Its four places are its steps."""
-    v, _ = draw('.#.#.... .###.... ..#..... ..#..### ...##### .####### #.##.### #.###.## ..###### ........ ........',
+def crab(s, up=0):
+    """A crab in a shell of salt, wider than tall. Its four places are its steps. up: its claws are."""
+    v, _ = draw(('.#.#.... .###.... ..#..... ..#..### ...##### .####### #.##.### #.###.## ..###### ........ ........',
+                 '#.#..... #.#..... .##..... ..#..... ..##.### ...##### ..###### ..##.### ..###.## ..###### ........ ........')[up],
                 16, True)
     for q in (0, 1):
         t = ('..#.#.#.|.#..#...', '..#.#.#.|..#.#.#.', '...#.##.|..#..#..', '..#.#.#.|.#.#.#..')[(s + 2 * q) % 4]
@@ -325,8 +340,8 @@ def bellows(k):
         f.limb([(12 + s * 5.5, 12.8), (12 + s * 7.4, 12.4)], .8, 1)
     return tuple(q[:16] for q in f.out())
 
-def stove(s):
-    """A stove on two legs, its door a grate, its chimney tall and bent. It strides."""
+def stove(s, wide=0):
+    """A stove on two legs, its door a grate, its chimney tall and bent. It strides. wide: open, a coal in it."""
     f = Fig()
     t = np.sin((s / 4) * 2 * np.pi)
     y = .5 * abs(t)
@@ -338,7 +353,10 @@ def stove(s):
     f.poly([(5, 4.4 + y), (17, 4.4 + y), (18, 11.4 + y), (4, 11.4 + y)])
     f.limb([(4.2, 4.6 + y), (17.8, 4.6 + y)], .7, .7, 1, 0)
     f.poly([(9.6, 6.4 + y), (16, 6.4 + y), (16.4, 10.4 + y), (9.6, 10.4 + y)], 0, 0)
-    for i in (0, 2.4):
+    if wide:
+        f.ell((13, 8.4), (2, 1.5), 1, 0)
+        f.limb([(4, 12.6), (18, 12.6)], .6, .6, 1, 0)
+    for i in () if wide else (0, 2.4):
         f.limb([(11.8 + i, 6.6 + y), (11.8 + i, 10.2 + y)], .4, .4, 1, 0)
     return tuple(q[:16] for q in f.out())
 
@@ -496,10 +514,12 @@ def lamp(lit):
 WATCH = {k: draw(t, 16, True) for k, t in SMALL.items()} | {
     'salt': salt(-1), 'salt0': salt(0), 'salt1': salt(1), 'lamp0': lamp(0), 'lamp1': lamp(1), 'spin0': spin(0),
     'spin1': spin(1), 'wheel': cog(0), 'sing': sing(), 'crab': crab(0), 'drop': drop(), 'bell0': bellows(0),
-    'bell1': bellows(1), 'stove': stove(0), 'eyes': eyes(), 'blind': blind(0)
+    'bell1': bellows(1), 'stove': stove(0), 'eyes': eyes(), 'blind': blind(0),
+    # what they look like when they are about to
+    'front': front(), 'spin2': spin(2), 'bell2': bellows(.5), 'claws': crab(0, 1), 'open': stove(0, 1)
 }
 # each of their four places is a step
-TURN = dict(wheel=cog, crab=crab, stove=stove, blind=blind)
+TURN = dict(wheel=cog, crab=crab, stove=stove, blind=blind, claws=lambda s: crab(s, 1), open=lambda s: stove(s, 1))
 if __name__ == '__main__':
     A |= WATCH
     n = list(A)

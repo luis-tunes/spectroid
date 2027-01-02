@@ -19,7 +19,7 @@ def zx0(d):
 
 # code ends the others: see the end of spectroid.asm
 banks = {k: bytearray() for k in (0, 4, 6, 1, 3, 7)}
-full = lambda b: {7: 0x2700, 4: 0x2640, 3: 0x2D80, 6: 0x2000}.get(b, 16384)
+full = lambda b: {7: 0x2700, 4: 0x2340, 3: 0x2D80, 6: 0x2000}.get(b, 16384)
 
 def put(d, order):
     b = next(b for b in order if len(banks[b]) + len(d) <= full(b))
@@ -31,12 +31,13 @@ f = open('data.inc', 'w')
 tab = []
 # no shifts
 STILL = ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt', 'spin0', 'spin1', 'dust0',
-         'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3', 'hit0', 'hit1')
+         'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3', 'hit0', 'hit1',
+         'spin2', 'bell2')
 # no mirror
 ONE = (*STILL, 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
-       'drop', 'life', 'glow0', 'glow1', 'roll0', 'roll1', 'eyes', 'blind', 'flea0', 'flea1')
+       'drop', 'life', 'glow0', 'glow1', 'roll0', 'roll1', 'eyes', 'blind', 'flea0', 'flea1', 'front', 'claws', 'flea2', 'blind0', 'slit')
 # drawn often: both sides kept, to save time
-TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'shot', 'jump', 'fall')
+TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'stove', 'open', 'shot', 'jump', 'fall')
 
 num = {}
 
@@ -99,14 +100,19 @@ SMALL = ('dart0', 'dart1', 'wave', 'orb0', 'flash', 'spark', 'glow0', 'glow1', '
          'dust2', 'drop', 'life', 'hit0', 'hit1', 'wing', 'ember', 'haste', 'tank', 'cape', 'snuff')
 # last, for the last bank is a slow one
 RARE = ('sunk', 'fallen', 'flash', 'spark', 'glow0', 'glow1', 'roll0', 'roll1', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
+# what the creatures look like when they are about to
+POSES = ('front', 'spin2', 'bell2', 'claws', 'open', 'flea2', 'blind0', 'slit')
 for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', 'moth1', 'spin0',
           'spin1', 'wheel', 'sing', 'urch0', 'urch1', 'crab', 'drop', 'bell0', 'bell1', 'stove',
-          'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE):
+          'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE, *POSES):
     v, m = (A | WATCH | CHOIR)[k]
     if k in SMALL: spr(k, v[:, 8:16], m[:, 8:16], 1)
     else:
         spr(k, v, m, 3, TURN.get(k))  # some turn or step as they go
-        if k in TWICE: spr(k + '_l', v[:, ::-1], m[:, ::-1], 3)
+        if k in TWICE:
+            t = TURN.get(k)
+            spr(k + '_l', v[:, ::-1], m[:, ::-1], 3,
+                t and (lambda s: [q[:, ::-1] for q in t(-s & 3)]))  # the mirror of a step
         elif k not in ONE:
             name(k + '_l')
             b, a, h, w = tab[-1]
@@ -149,6 +155,9 @@ f.write(
 for worn in ((*(k for k in A if A[k][0].shape == (world.TALL, 24)), 'idle_l'),
              ('flash', 'dart0', 'dart1', 'spark', 'glow0', 'glow1', 'ember0', 'ember1', 'hit0', 'hit1',
               'boom0', 'boom1', 'boom2', 'boom3'),
+             *(('salt0', 'salt0_l', 'salt1', 'salt1_l', 'front'), ('salt', 'sing'), ('spin0', 'spin1', 'spin2'),
+               ('crab', 'claws'), ('bell0', 'bell1', 'bell2'), ('stove', 'stove_l', 'open', 'open_l'),
+               ('flea0', 'flea1', 'flea2'), ('blind', 'blind0'), ('eyes', 'slit')),
              ('dash', 'dust0', 'dust1', 'dust2', 'roll0', 'roll1')):
     low6 = {num[k] & 63 for k in worn}
     assert len(low6) == len(worn), ('two pictures look the same to renew', worn)

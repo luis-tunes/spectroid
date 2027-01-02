@@ -445,7 +445,7 @@ MEMORY
 - 2 and 5 are always there: code and screen.
 - Slow banks, shared with the screen, are the odd ones. On a +2A or +3 they are
   4 to 7, so half the sprites would be slower there. Not tried yet.
-- signal.asm and hero.asm run from bank 4, E640 up: the hero and what else runs every frame
+- signal.asm and hero.asm run from bank 4, E340 up: the hero and what else runs every frame
   but neither draws nor pages, for that bank is fast. Go there with swift.
 - foes.asm comes right after them: the creatures, once a frame.
 - light.asm comes right after that: what the lamp does. light goes there and back.
@@ -540,6 +540,10 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   for two seconds and nothing kills them. Without a lamp they are not there.
 - 8, the blind moth, goes to where a shot, a jump or a landing was heard. It does
   not hear steps, so one walks past it.
+- Three signs in each: at rest it is dim, then for 12 to 24 frames it shows what it will
+  do, in a pose of its own, and then does it. The statue turns and there are eyes in its
+  hood; the spider opens its legs; the crab lifts its claws; the stove opens on a coal;
+  the bellows fill by halves; the flea folds; the blind moth trembles; the eyes are slits.
 - What stays bright and what stays dark: the lamp out saves one from all but the
   crab and the moth that hears.
 - 0, the flea, waits on the floor, dim. A burning lamp within 80 pixels makes it

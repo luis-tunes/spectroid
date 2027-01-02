@@ -1018,8 +1018,43 @@ def beings(w):
             run(1, k)
             assert (foe(3), foe(5), foe(11)) == (64, 16, 3), ('it does not stay', k)
     contact(w, put)
+    warns(w, put)
     print('light wakes, turns, draws and drives away')
     deeper(w, put)
+
+def warns(w, put):
+    """Each shows what it will do for a tick or so before it does it, and stays where it is until then."""
+    g = w.g
+    for kind, y, hx, face, pose, least in ((15, 128, 60, 'P', 'FRONT', 18), (16, 16, 120, 'O', 'SPIN2', 11),
+                                           (21, 128, 80, 'O', 'CLAWS', 14), (24, 128, 60, 'O', 'OPEN', 22),
+                                           (25, 60, 60, 'P', 'SLIT', 12), (28, 128, 60, 'P', 'FLEA2', 12)):
+        put(kind, 120, y, 20 if kind == 16 else hx, face)
+        if kind == 16:  # not as she comes in, for that may be in the middle of a tick
+            [w.f('') for _ in range(30)]
+            g.put('hero', hx, 3)
+        s = sym['S_' + pose]
+        seen = []
+        at = None
+        for i in range(200):
+            w.f('')
+            if g.b('foe0', 1) in (s, s + (pose == 'OPEN')):
+                seen.append((g.b('foe0', 3), g.b('foe0', 5)))
+            elif seen: break
+        assert least <= len(seen) <= 30 and len(set(seen)) == 1, (pose, len(seen), set(seen))
+    # the bellows fill by halves, and the moth folds its wings when it has arrived
+    put(23, 120, 128, 20)
+    a = []
+    for i in range(192):
+        w.f('')
+        if not a or a[-1] != g.b('foe0', 1): a.append(g.b('foe0', 1))
+    a = ''.join({sym['S_BELL0']: 'f', sym['S_BELL1']: 'b', sym['S_BELL2']: 'h'}.get(v, '') for v in a)
+    assert 'hfbh' in a, a
+    put(26, 120, 60, 60)
+    [w.f('') for _ in range(20)]
+    assert g.b('foe0', 1) == sym['S_BLIND0']
+    w.f('_')
+    [w.f('') for _ in range(4)]
+    assert g.b('foe0', 3) == 120 and g.b('foe0', 11) == 0x44, 'it does not listen first'
 
 def contact(w, put):
     """Whoever hurts hurts whoever stays, again and again, and nobody is hurt at the door or by what is dark."""
@@ -1589,7 +1624,7 @@ def shapes(w):
                 if x & 7 and k in ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt',
                                    'spin0', 'spin1', 'dust0', 'dust1', 'dust2', 'sing', 'urch0',
                                    'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3',
-                                   'hit0', 'hit1'):
+                                   'hit0', 'hit1', 'spin2', 'bell2'):
                     continue
                 if k in TURN:  # the left is the right in a mirror, steps and all
                     V, M = TURN[k]((-x if left else x) >> 1 & 3)
