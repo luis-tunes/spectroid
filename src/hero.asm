@@ -407,6 +407,10 @@ show:   ld a,(face)
 .told:
 
 ; Her picture, from what she does.
+        ld a,(rise)
+        or a
+        call nz,rouse
+        ret nz
         ld b,$47
         ld a,(dark)             ; her lamp is out
         or a
@@ -543,6 +547,43 @@ show:   ld a,(face)
         jr z,.seen
         ld c,255
 .seen:  ld (ix+SPR),c
+        ret
+
+; Back at the lamp: it burns, her own lights from it, and she gets up. A key and she is
+; up at once. A = frames left. Zero flag if it is over.
+rouse:  ld b,a
+        ld hl,pad
+        ld a,(press)
+        or (hl)
+        jr nz,.up
+        ld a,(hero+VY+1)        ; nor does she fall lying down
+        cp 2
+        jr nc,.up
+        ld a,b
+        cp 36
+        ld hl,sfxlight
+        call z,sound
+        ld a,b
+        cp 37
+        ld (ix+INK),$47
+        jr c,$+6
+        ld (ix+INK),$41
+        cp 21
+        ld c,S_FALLEN
+        jr nc,.way
+        cp 9
+        ld c,S_SUNK
+        jr nc,.way
+        ld c,S_KNEEL
+.way:   ld a,(face)
+        rla
+        jr nc,$+3
+        inc c
+        ld (ix+SPR),c
+        or 1
+        ret
+.up:    xor a
+        ld (rise),a
         ret
 
 ; Six pixels a frame, through barriers, untouchable.

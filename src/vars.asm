@@ -40,6 +40,7 @@ squat:  db 0                    ; rows the hero loses at the knees
 turned: db 0                    ; frames left of a turn
 brake:  db 0                    ; of a stop after a run
 knelt:  db 0                    ; of a landing from high up
+rise:   db 0                    ; of getting up beside the lamp
 struck: db 0
 varsdown:
 nipped: db 0                    ; who hurt her last: the low byte of its place

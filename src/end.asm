@@ -74,11 +74,50 @@ ending: ld ix,hero
 .why:   ld (hl),$57
         inc hl
         djnz .why
-.hurt:  ld (ix+SPR),S_HURT
-        ld a,(clock)
-        and 4
-        ret z
-        ld (ix+SPR),255
+.hurt:  ld a,(wait)
+        cp 80
+        jr nz,.let
+        ld hl,ghost1+ALIVE      ; her lamp leaves her hand, and she sinks
+        ld (hl),1
+        ld a,(face)
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        add a,(ix+X)
+        cp 240
+        jr c,$+5
+        ld a,(ix+X)
+        ld (ghost1+X),a
+        ld a,(ix+Y)
+        add a,TALL-17
+        ld (ghost1+Y),a
+.let:   ld a,(wait)
+        cp 81
+        call c,roll
+        ld ix,hero
+        ld a,(wait)             ; struck in the air she comes down first
+        cp 96
+        jr nc,.struck
+        ld c,TALL
+        call drops
+        jr z,.struck
+        ld a,(wait)
+        cp 80
+        jr nc,.struck
+        cp 50
+        ld c,S_SUNK
+        jr nc,.lies
+        ld (ix+INK),$07
+        ld c,S_FALLEN
+        jr .lies
+.struck:
+        ld c,S_HURT
+.lies:  ld a,(face)
+        rla
+        jr nc,$+3
+        inc c
+        ld (ix+SPR),c
         ret
 .out:   cp 32
         ret nc
@@ -130,13 +169,15 @@ ending: ld ix,hero
         ret
 .after: ld a,(over)
         dec a
-        jr z,morning
+        jp z,morning
         xor a                   ; try the room again
         ld (over),a
         ld a,(maxhp)
         ld (hp),a
         ld a,47
         ld (safe),a
+        ld a,46
+        ld (rise),a
         ld a,(camp)             ; the last lamp, or where the room began
         or a
         jr z,.here
@@ -157,6 +198,79 @@ ending: ld ix,hero
         ld hl,0
         ld (hero+VY),hl
         jp enter
+; The lamp on the floor: it turns over four times, and its flame is the last to go.
+roll:   ld ix,ghost1
+        ld c,9
+        call drops
+        ld a,(wait)
+        ld c,a
+        cp 48
+        ld e,S_ROLL1
+        jr c,.lies
+        rra
+        rra
+        rra
+        jr c,$+3
+        dec e
+        rr c
+        jr c,.lies              ; a pixel every other frame
+        ld a,(face)
+        ld d,a
+        add a,(ix+X)
+        cp 232
+        jr nc,.lies
+        ld h,a
+        add a,7
+        bit 7,d
+        jr nz,$+4
+        add a,9
+        ld b,a
+        ld a,(ix+Y)
+        add a,6
+        ld c,a
+        push hl
+        call hard
+        pop hl
+        jr nz,.lies
+        ld (ix+X),h
+.lies:  ld (ix+SPR),e
+        ld a,(wait)
+        ld b,$46
+        cp 32                   ; it fails
+        jr nc,.ink
+        bit 3,a
+        jr z,.ink
+        ld b,$06
+.ink:   cp 6
+        jr nc,$+4
+        ld b,$01
+        ld (ix+INK),b
+        ret
+; IX, C high, falls four pixels, or stands where something holds it: zero flag clear.
+drops:  ld a,(ix+Y)
+        cp 148
+        ccf
+        sbc a,a
+        ret nz
+        ld a,(ix+Y)
+        push bc
+        add a,c
+        ld c,a
+        call floor.under
+        ld a,c
+        pop bc
+        jr nz,.stand
+        ld a,(ix+Y)
+        add a,4
+        ld (ix+Y),a
+        xor a
+        ret
+.stand: and $F8
+        sub c
+        ld (ix+Y),a
+        or 1
+        ret
+
 ; The end, in words and then without. Every room seen lights up, and they go out one by one, the deepest
 ; first. Then, over what is left of Vesper, the day.
 morning:
