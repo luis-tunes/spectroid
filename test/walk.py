@@ -1357,8 +1357,7 @@ def arms(w):
     w.f('P')
     w.f('_')
     [w.f('') for _ in range(50)]
-    assert g.m[cell(14, 15)] == 6, 'a flame lights a wick'
-    throw(w)
+    assert g.m[cell(14, 15)] != 6, 'a flame does not light a wick'
     n = 0
     while not g.b('marks', 6) & 16:
         w.f('')

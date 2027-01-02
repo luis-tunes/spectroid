@@ -210,14 +210,26 @@ reached from anywhere, falls included. Run it after any change to a door.
 - Milestones: the Watch, Pendulum and the escape, Salt,
   the Press, Pitch, Nadir, polish.
 
+CAUSES
+
+- What she hits is tied, in plain sight, to what moves. One rule for the whole game: fire
+  runs along a yellow cord, and what the cord holds falls, or what it touches burns.
+- KEEPER'S HOUSE: the cord holds the trapdoor under it. It burns from the top, and the
+  door drops. WICKWORKS: the cord is tied to the silk over the way out. THE FURNACE: it
+  leads to the burner, and a pipe goes from there to the air that begins to rise.
+- Any fire lights a cord, flame or ember, anywhere along it. What burnt stays gone.
+- The other door is silk, white and crossed, the same that shuts a room in a fight. It is
+  of whoever lives behind it, and goes when they do. No stone opens by itself.
+- A new thing that opens another follows one of these, or is not made. Keep what shows it
+  in cells or in paint.py, never in the scenery.
+
 PENDULUM
 
 - The counterweight brings her down to WEIGHT LANDING. EMBER lies in HOURGLASS and
-  opens the crust of GREAT COG, the way she came. WICKWORKS teaches the wick: it
-  runs along the floor, so an ember lands on it from anywhere, and into a case
-  where no flame gets in. The moth there flies to the lamp that waits.
+  opens the crust of GREAT COG, the way she came. WICKWORKS has the second cord:
+  it runs along the floor and up to the silk. The moth there flies to the lamp that waits.
 - THE LENS: she comes in inside the silk and can only go on. Its mark, falena,
-  opens the silk and the stone between WICKWORKS and THE ROPE.
+  opens the silk of both ways between WICKWORKS and THE ROPE.
 - Down is always open, up is hot air and wants the sail. The hatch under WEIGHT
   LANDING opens from below, so the short way back is won, not given.
 - The hatch is drawn as planks between two bars.
@@ -234,7 +246,7 @@ SALT
 - THE FALL and THE GALLERY have a siphon: a hanging wall, hot air behind it and a
   pillar. Without the sail nobody passes, so nobody meets the Choir without it.
 - THE BELL is entered from above, and what falls in does not climb out. The east
-  door is stone and opens when the Choir answers. Its hot air comes with the
+  door is silk and opens when the Choir answers. Its hot air comes with the
   fight and is not in world.py.
 - THE SKULL lies behind glass: a tank for who comes back with the gleam.
 - The lamp of THE FALL is on the shelf one crosses to THE GALLERY.
@@ -246,11 +258,11 @@ SALT
 THE PRESS
 
 - Cold when she comes: no hot air anywhere, so nothing goes up. THE FURNACE has the
-  case and wick of WICKWORKS once more, and its mark, furnace, brings the air to
+  third cord, with a burner at its end, and its mark, furnace, brings the air to
   the whole zone and to THE GATE, where a tank has been out of reach from the start.
 - The gleam lies in GLASSWORKS, whose glass is the way back to THE FALL. It opens the
   flue of THE FURNACE too, and the keeper of PIPEWORKS.
-- THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is stone until
+- THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is silk until
   falena2, the second is shade, rock while the lamp burns.
 - One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE TURBINE, by
   the far wall, so they never blow over the hole, and a drop beside the wick of THE FURNACE.
@@ -292,7 +304,7 @@ and this text, in the same commit.
 - Coordinates: pixels, origin top left. A room is 256 by 176, or 32 by 22
   cells of 8. X moves in steps of 2. Speeds are 8.8 fixed point a frame.
 - Rooms: assets/rooms, a text a room, 22 rows of 32, letters as in world.py. # rock, =
-  ledge, R crust, B glass, ~ wick, lower case marks a thing. near gives each room its
+  ledge, R crust, B glass, ~ cord, lower case marks a thing. near gives each room its
   neighbours: north, south, west, east, or None. An opening must meet the one next door. at
   is its place on the map, on a grid of any size: the windows shrink to fit.
 - Zones: world.py, a line for each theme: stone, tune, colour on the map,
@@ -346,7 +358,7 @@ and this text, in the same commit.
 - Things: a byte of 64 + mark before a thing means only if the mark is there,
   128 + mark only if it is not. At most 63 bytes a room. Kind 63 clears all
   cells of the kind in its x. opens and when in world.py write these.
-- Cells: 0 empty, 1 rock, 2 ledge, 3 crust, 4 glass, 6 wick, 8 L, 9 H, 10 X, 11 Z.
+- Cells: 0 empty, 1 rock, 2 ledge, 3 crust, 4 glass, 6 cord, 8 L, 9 H, 10 X, 11 Z.
   From 8 up they are rock until a mark opens them. 5 is hot air, 7 z,
   12 N.
 - Shade, N, is rock while the lamp burns and air while it is out. Dusk, z, is a ledge only
@@ -739,7 +751,7 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 - EMBER, G: gathers for 20 frames, held or not, and flies when let go: a touch is enough. It
   is thrown in an arc, slides down walls and lies burning for 96 frames until someone steps
   on it. One at a time, and it takes the place of a flame. She may walk, jump and shoot
-  flames while it gathers. Breaks crusts, lights wicks.
+  flames while it gathers. Breaks crusts. Lights cords, as a flame does.
 - GLEAM, A and M: whoever she goes through is dazed for a second.
 - SNUFF, F: her light goes out. Nothing aims at her, and she cannot shoot. F or
   SPACE light it again, and SPACE shoots in the same frame. A lamp that rested
@@ -754,8 +766,10 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 - daze: a byte a foe, foe0 last. dark: not 0 while the lamp is out.
 - Shots: 1 flame, 2 ember in the air, 3 lying, 4 gathering, 5 on a wick, 9
   a blast.
-- Wick: cells of ~ in a line, never on the edge of the room. The fire goes a
-  cell every three frames and lights a y beside the wick, which sets its mark.
+- Cord: cells of ~ in a line, never on the edge of the room. The fire goes a
+  cell every three frames up to the y at its end, which sets its mark. That y is no lamp
+  but one more cell of cord, save in a room of whole: knot in world.py. opens names ~ too,
+  so the rest burns from the top down and is not there the next time.
   Lit halfway, it burns one way and then the other. Creatures do not cross it.
 - SNUFF is powers bit 3. Its item is u in world.py, kind 59 in memory, an eye that
   closed. Taking it sets the mark snuff, which wakes the statue at the cliff.

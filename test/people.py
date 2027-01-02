@@ -391,9 +391,9 @@ class Player:
 
     def do_house(s):
         r = s.g.b('where')
-        s.go(lambda t: t[3] == 0 and abs(t[0] - 98) < 3 and t[1] >> 8 == FLOOR)
+        s.go(lambda t: t[3] == 0 and abs(t[0] - 86) < 3 and t[1] >> 8 == FLOOR)
         for i in range(40):
-            if s.g.b('where') == r: s.f('W_' if i == 20 else 'P' if i < 2 else 'W')
+            if s.g.b('where') == r: s.f('_' if i == 20 else 'P' if i < 2 else '')
         if s.g.mark('house'): s.stay(90)
 
     def item(s):

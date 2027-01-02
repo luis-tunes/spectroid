@@ -572,7 +572,7 @@ shut:   ld a,(lair)
         push hl
         ld de,ABASE-CELL
         add hl,de
-        ld (hl),$43
+        ld (hl),$47
         ld a,b
         add a,high BG
         ld h,a
@@ -626,7 +626,8 @@ loosen: push hl
 happen: ld b,(iy+1)
         ld c,(iy+2)
         ld (iy+0),0
-        call blaze
+        bit 1,b                 ; no lamp, but the end of a cord
+        call z,blaze
         ld a,(iy+3)
         call fulfil
         jp zone
@@ -660,8 +661,10 @@ nine:   ld a,c
         add hl,de
         ret
 
-; Light the nine cells round B, C, or with bit 0 of B all the scenery.
-shine:  bit 0,b
+; Light the nine cells round B, C, or with bit 0 of B all the scenery, or with bit 1 none.
+shine:  bit 1,b
+        ret nz
+        bit 0,b
         jr nz,.all
         call nine
         ld de,-33

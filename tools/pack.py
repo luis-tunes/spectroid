@@ -220,7 +220,7 @@ for n in range(len(world.rooms)):
     th = bytearray()
     for y, r in enumerate(art):
         for x, c in enumerate(r):
-            cell.append(cells.get(c, 0))
+            cell.append(cells['~'] if world.knot(n, x, y) else cells.get(c, 0))
             if c in kinds:
                 # an item, until it is taken
                 if c in 'wrdtvu': th += need('!snuff' if c == 'u' else f'!{c}{n}')
@@ -235,7 +235,8 @@ for n in range(len(world.rooms)):
                 if c == 'q':
                     th += need('rise') + bytes((LIT, x * 8 + 1, y * 8))
                     continue
-                px = x * 8 + (c in 'mh')  # bit 0: it lights the whole scene
+                # bit 0: it lights the whole scene; bit 1: a rope is tied to it
+                px = x * 8 + (c in 'mh' or c == 'y' and n in world.whole) + 2 * world.knot(n, x, y)
                 if c in 'my':
                     m = world.gives[n, c]
                     th += need(m) + bytes((LIT, px, y * 8)) + need('!' + m)

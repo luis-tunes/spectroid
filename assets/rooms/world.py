@@ -3,9 +3,10 @@
 #   # solid   = ledge you can jump through   R crust an ember breaks   B glass (gleam)
 #   ^ hot air, lifts the sail
 #   p the counterweight, 6 by 2 at column 13, row 16, over a hole: see ride
-#   L H X Z rock, hatch or silk that a mark opens. A head from below opens H, and
-#     sets its mark
-#   ~ wick: an ember lights it, and the fire lights the y it leads to
+#   L H rock or a trapdoor that a mark opens. A head from below opens H, and sets its mark
+#   X Z silk. It burns, or goes with who spun it: every door that only a boss opens is of it
+#   ~ cord: any fire lights it, runs along it both ways, and comes to the y at its end.
+#     What a cord holds or touches there is what opens: see CAUSES in NOTES.md
 #   N shade: rock while her lamp burns, air while it is out. z dusk: a ledge, only then
 #   % false rock: looks like rock, and is until Falena's escape is over; then it is air.
 #     & the same, with glass behind. Two by five cells, from row 13, on a side
@@ -124,9 +125,9 @@ def secret(n, side):
 
 # what opens the cells of a letter in a room, and who waits for what: a mark, or !mark for its absence
 opens = {
-    2: {'L': 'house'}, 6: {'H': 'hatch'}, 7: {'R': 'crust'}, 9: {'L': 'falena'}, 10:
-    {'L': 'falena', 'X': 'wick'}, 11: {'X': 'falena', 'L': 'falena2'}, 14: {'R': 'salt'}, 17:
-    {'L': 'choir'}, 18: {'L': 'choir'}, 25: {'L': 'falena2'}, 32: {'L': 'first'}
+    2: {'H': 'house', '~': 'house'}, 6: {'H': 'hatch'}, 7: {'R': 'crust'}, 9: {'Z': 'falena'}, 10:
+    {'Z': 'falena', 'X': 'wick', '~': 'wick'}, 11: {'X': 'falena', 'Z': 'falena2'}, 14: {'R': 'salt'}, 17:
+    {'Z': 'choir'}, 18: {'Z': 'choir'}, 24: {'~': 'furnace'}, 25: {'Z': 'falena2'}, 32: {'Z': 'first'}
 }
 when = {(0, 'g'): 'snuff', (10, 'o'): '!falena', (2, 'n'): 'lamp', (3, 'n'): 'lamp', (11, 'F'):
         '!falena2', (32, 'I'): '!first', (11, 'h'): 'falena2',
@@ -135,6 +136,11 @@ when = {(0, 'g'): 'snuff', (10, 'o'): '!falena', (2, 'n'): 'lamp', (3, 'n'): 'la
         (30, '9'): 'snuff'}
 # the mark that each lamp sets: m by a touch, y by a shot. k is a lamp to come back to
 gives = {(2, 'y'): 'house', (4, 'm'): 'lamp', (10, 'y'): 'wick', (24, 'y'): 'furnace'}
+def knot(n, x, y):
+    """Is the y of room n at x,y only the end of a cord, and no lamp?"""
+    a = rooms[n][2]
+    return a[y][x] == 'y' and n not in whole and '~' in (a[y][x - 1], a[y][x + 1], a[y - 1][x], a[y + 1][x])
+
 # ways nobody takes: what falls into THE BELL does not climb back
 later = {(17, 'N')}
 # the mark that lets the hero shoot, or None if nothing must happen first
@@ -193,6 +199,8 @@ VESPER SEES THE DAWN."""
 }
 # the rooms with the sign of a boss over the door, letter S, and the mark that quiets it
 signs = {10: 'falena2', 14: 'choir', 28: 'falena2', 31: 'first'}
+# where a lamp lights all that is blue, as the great lamp does: the pipe of the furnace
+whole = {24}
 # where the great lamp of Vesper is, that goes out for good once Falena has its lens
 great = 4
 # the room that tells how long the night has been, once a second

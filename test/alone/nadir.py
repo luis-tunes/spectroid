@@ -6,12 +6,12 @@ rooms[1] = mk(8,
               'face',
               left=18,
               right=18,
-              put=[(30, 13, 'LL|LL|LL|LL|LL'), (2, 14, '======'), (24, 14, '======'),
+              put=[(30, 13, 'ZZ|ZZ|ZZ|ZZ|ZZ'), (2, 14, '======'), (24, 14, '======'),
                    (15, 8, 'I')])
 rooms[2] = mk(8, None, left=18)
 names[:3] = 'THE BOTTOM', 'NADIR', 'THE HEART'
 near[:3] = (None, None, None, 1), (None, None, 0, 2), (None, None, 1, None)
-opens = {1: {'L': 'first'}}
+opens = {1: {'Z': 'first'}}
 when = {(1, 'I'): '!first'}
 shot = None
 blows = {}

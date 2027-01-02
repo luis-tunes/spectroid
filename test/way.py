@@ -1,7 +1,7 @@
 # Walks every room with the hero's own physics and proves the game can
 # always be finished: from any place you can get to, there is a way on.
 #   make check     takes for granted that an ember breaks a crust, that a shot
-#                        lights a lamp it points at, and an ember a wick; "make test" fires
+#                        lights a lamp it points at, and a cord; "make test" fires
 #                        the real ones.
 import sys, time, gc, numpy as np
 from multiprocessing import Pool
@@ -19,7 +19,7 @@ def gains(n):
             g = POWER.get(c) or world.gives.get((n, c)) or (world.when.get(
                 (n, c), '')[1:] if c in 'FI' else None) or ('t' if c == 't' else None)
             # by a head from below
-            if c == 'H' and world.rooms[n][2][(y + 1) % 22][x] == ' ':
+            if c == 'H' and world.opens.get(n, {}).get(c) == 'hatch' and world.rooms[n][2][(y + 1) % 22][x] == ' ':
                 g = world.opens.get(n, {}).get(c)
             if c == 'F': yield c, 'falena', x * 8 + 4, y * 8 + 8  # she comes twice
             if c == 'y' and (w := cord(a, x,
@@ -130,7 +130,7 @@ def flood(p, seeds):
         n: [
             q for q in gains(n)
             if q[1] not in p and NEEDS.get(q[1], set()) <= p and there(n, q[0], p) and
-            (q[0] != 'y' or not world.shot or world.shot in p) and (q[0] != '~' or 'ember' in p)
+            (q[0] not in 'y~' or not world.shot or world.shot in p)
         ]
         for n in range(len(world.rooms))
     }

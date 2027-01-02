@@ -30,7 +30,7 @@ stick, with the model set to 128K.
 What Alva finds on the way needs no new key:
 
     hold SPACE, let go      ember: flies in an arc, burns where it lands,
-                            breaks crusts, lights wicks
+                            breaks crusts
     hold M in the air       sail
     A held, then M          gleam
 

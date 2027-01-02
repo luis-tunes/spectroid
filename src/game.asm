@@ -344,11 +344,14 @@ hard:   call cellat
 .no:    xor a
         ret
 .lock:  cp SHADE
-        jr nz,.yes
+        jr nz,.cord
         ld a,(dark)
         or a
         jr nz,.no
 .yes:   or 1
+        ret
+.cord:  and 15                  ; one that burns away is as soft as it was
+        cp WICK
         ret
 
 ; Move the hero two pixels, D = -2 or 2. Zero flag clear if blocked.

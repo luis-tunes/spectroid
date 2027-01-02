@@ -22,15 +22,15 @@ def journey(w, show=lambda: None):
     assert g.mark('lamp'), 'the lamp does not light'
     w.side('S', 'lantern')
     w.side('W', 'stair down')
-    w.near(98, 'under the small lamp')
+    w.near(88, 'before the cord')
     while g.b('freeze') or g.b('fest'):
         w.f('')
     for i in range(60):
-        w.f('P' if i % 20 == 0 else 'W_' if i % 20 == 9 else 'W')
+        w.f('P' if i == 0 else '_' if i == 9 else '')
         if g.mark('house'): break
     assert g.mark('house'), 'the floor is shut'
-    while at("KEEPER'S HOUSE"):
-        w.f('')  # the lamp takes its time, then the floor goes
+    while at("KEEPER'S HOUSE"):  # the fire runs down the cord, then the floor goes
+        w.f('P' if g.b('hero', 3) < 112 else '')
     ride(w, 'D')
     w.side('E', 'landing')
     w.side('E', 'great cog')

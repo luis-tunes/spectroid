@@ -412,6 +412,8 @@ fly:    ld a,(ix+ALIVE)
         or $46
         ld (ix+INK),a
         call .move
+        cp WICK
+        jp z,kindle
         call stops
         jp nz,burst
         call target
@@ -449,8 +451,10 @@ stops:  cp PLANK
         jr c,.low
         cp a
         ret
-.low:
-.yes:   or a
+.low:   or a
+        ret
+.yes:   and 15                  ; a cord that burns away stops nothing
+        cp WICK
         ret
 
 ; An ember falls, slides down walls, and lies where it lands.
@@ -555,13 +559,9 @@ wick:   dec (ix+TIME)
         call flicker
         ld (ix+SPR),a
         call fly.at             ; HL = this cell, and it is spent
-        ld (hl),EMPTY
-        ld a,h
-        sub (high CELL)-(high ABASE)
-        ld d,a
-        ld e,l
-        ld a,$02
-        ld (de),a
+        ld (hl),128+WICK        ; melt takes it away
+        ld a,1
+        ld (going),a
         push hl
         call target
         pop hl

@@ -71,7 +71,7 @@ HOT     EQU 5                   ; air that lifts the sail
 HATCH   EQU 9                   ; H
 SHADE   EQU 12                  ; rock while her lamp burns, air while it is out
 DUSK    EQU 7                   ; a ledge, but only in the dark
-WICK    EQU 6                   ; only an ember minds it
+WICK    EQU 6                   ; any flame lights it
 LOCK    EQU 8                   ; and above: rock until a mark opens it
 SEAL    EQU 14                  ; the silk that shuts a room until its boss is done: see shut
 LIFTED  EQU 15                  ; the counterweight: rock, but with a picture of its own

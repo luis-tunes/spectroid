@@ -80,6 +80,8 @@ def paint(n):
     th, back, art = world.rooms[n]
     body, tops = THEME[th]
     a = np.array([list(r) for r in art])
+    for y, x in np.argwhere(a == 'y'):
+        if world.knot(n, x, y): a[y, x] = '~'
     yy, xx = np.mgrid[0:PH, 0:PW]
     d = getattr(scenes, back)() if back else np.zeros((PH, PW), bool)
     if back not in BOSSES:
@@ -106,9 +108,9 @@ def paint(n):
         t = (np.round(xx % 8 - 3.5 - 2.4 * np.sin(yy / 7 + c * 2.2)) == 0) & (
             (yy + c * 13) % 32 < 20) & (c % 3 < 2)
         img = np.where(k[..., None], t[..., None] * pal(BLUE, 1), img)
-    silk = np.kron(a == 'X', np.ones((8, 8))) > 0
+    silk = np.kron(np.isin(a, ('X', 'Z')), np.ones((8, 8))) > 0  # as .web in room.asm has it
     img = np.where(silk[..., None],
-                   ((yy + xx // 3 + (xx // 5) % 2) % 4 < 1)[..., None] * pal(5, 1), img)
+                   ((xx % 8 == yy % 8) | (xx % 8 == 7 - yy % 8))[..., None] * pal(7, 1), img)
     # rock of light, flames that burn as long as hers; and floor of dark, a new moon
     r = np.hypot(xx % 8 - 3.5, yy % 8 - 3.5) < 3.6
     burn = np.tile(np.unpackbits(FLAME[:, None], axis=1) > 0, (22, 32))
@@ -152,7 +154,7 @@ def paint(n):
         lit = (1, 0)
         gm = m[cy * 8:cy * 8 + 8, cx * 8:cx * 8 + 8].mean()
         if lamps[cy, cx]: return [(lamps[cy, cx] & 7, 0, dim if lamps[cy, cx] < 8 else (1, ))]
-        if a[cy, cx] == 'X': return [(5, 0, lit)]
+        if a[cy, cx] in 'XZ': return [(7, 0, (1, ))]
         if sun[cy, cx] or moon[cy, cx]: return [(6, 0, (1, )) if sun[cy, cx] else (1, 0, dim)]
         if a[cy, cx] == 'H': return [(tops, 0, lit)]
         if a[cy, cx] in 'RB': return [(2 if a[cy, cx] == 'R' else 3, 0, lit)]
@@ -176,6 +178,16 @@ def paint(n):
         bits[128:144, 104:152] = ((y < 3) | (y == 15) | (side < 4) & (side != 2) |
                                   (r < 5.6) & (r > 1.5) | (side == 23) & (y < 5))
         at[16:18, 13:19] = 0x44
+    # the fire of THE FURNACE goes by a pipe to the air it heats, and that lights with it
+    if n in world.whole:
+        y, x = np.argwhere(a == 'y')[0]
+        for c in range(x + 2, 32):
+            if a[y, c] == '^': break
+            if a[y, c] == '#': continue  # behind the rock
+            bits[y * 8 - 8:y * 8 + 8, c * 8:c * 8 + 8] = 0
+            bits[[y * 8 - 6, y * 8 + 5], c * 8:c * 8 + 8] = 1
+            if c % 3 == 0: bits[y * 8 - 7:y * 8 + 7, c * 8 + 3:c * 8 + 5] = 1
+            at[y - 1:y + 1, c] = BLUE
     return np.where(m, rb, bits), np.where(s, ra, at), a
 
 def show(bits, at):
