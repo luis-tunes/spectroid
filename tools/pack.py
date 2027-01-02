@@ -353,12 +353,7 @@ for label, c in (('vials', 't'), ('keepers', 'g')):
 chart.write(f'climb: db {",".join(map(str,world.climb[1:]))}\nCLIMB EQU {len(world.climb)-2}\n')
 f.write('around:\n')
 [f.write(f' db {",".join(str(byte(v)) for v in r)}\n') for r in world.near]
-mark('falena')
-mark('falena2')
-mark('choir')
-mark('first')
-mark('fled')
-mark('dim')
+for m in ('falena', 'falena2', 'choir', 'first', 'fled', 'dim', 'salt', 'crust', 'wick'): mark(m)
 for k, v in marks.items():
     low.write(f'M_{k.upper()} EQU {v}\n')
 n, x, y = next(((n, r.index('q'), y) for n, (_, _, a) in enumerate(world.rooms)

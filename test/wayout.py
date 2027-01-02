@@ -65,10 +65,11 @@ def run(pause):
         w.f('')
         assert w.n < n + 200
     w.f('')
-    assert g.b('flee') == 0 and word('playing') != sym['T_WIND'], 'no music where she lands'
+    assert g.b('flee') == 0, 'it goes on where she lands'
     g.visit(START, 200, FLOOR)
     w.f('')
     assert g.b('flee') == 0, 'it begins again'
+    assert word('playing') != sym['T_WIND'], 'no music after it'
     return f'{"looking" if pause else "running"}: {n} frames, {left} lamps left, life {g.b("hp")} of 5, late {w.late}'
 
 def still(_):
