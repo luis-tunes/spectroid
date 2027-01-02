@@ -258,14 +258,16 @@ fates:  db 32|5*4|1,128|2*4|2,0,0,32|5*4|1,128|5*4|2,5*4|1
 
 ; HL = what IY, that was of kind VX, sounds like as it ends.
 cry:    ld a,(iy+VX)
+        ld hl,sfxclang          ; clockwork
         cp SPIDER
         ret z
-        cp BELLOWS
-        ret c                   ; salt and clockwork shatter
         cp GLARE
-        ld hl,sfxburn           ; what is full of air or fire
-        ret c
-        ld hl,sfxsnuff          ; and flesh
+        ld hl,sfxflesh
+        ret nc
+        cp BELLOWS
+        ld hl,sfxclang          ; and iron
+        ret nc
+        ld hl,sfxcrumble        ; the rest is salt
         ret
 
 ; She came in: nothing that is near may hurt her at once.

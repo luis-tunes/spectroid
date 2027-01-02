@@ -961,6 +961,13 @@ fx('burn', [(900, 15, 3), (1100, 15, 9)] +
    [(p, 15 - i * .8, 12 + i) for i, p in enumerate(slide(250, 2200, 16))])  # an ember bursts
 fx('break', [(120, 15, 2), (300, 15, 8), (160, 15, 14)] +
    [(p, 15 - i * .75, 5 + i * 1.5 if i % 3 else 255) for i, p in enumerate(slide(200, 1500, 17))])
+fx('crumble', [(60, 15, 1), (90, 15, 4)] +
+   [(40 + i * 7, 14 - i + i % 3, (2, 7, 12)[i % 3] + i // 2) for i in range(12)])  # salt falls in grains
+fx('clang', [(70, 15, 1), (610, 15, 6)] +
+   [((197, 281, 431)[i % 3], 15 - i * .9, 255) for i in range(13)])  # clockwork, three notes that quarrel
+fx('flesh', [(400, 15, 20), (900, 15, 31)] +
+   [(p * (1, 1.3)[i % 2], 15 - i * .8, 255 if i % 3 else 31)
+    for i, p in enumerate(slide(480, 3400, 11))])  # soft, and down
 fx('mend', [(120, 15, 2), (300, 15, 8), (160, 15, 14)] +
    [(p, 14 - i % 4 * 2, 255) for i, p in enumerate(q for n in (212, 168, 141, 106) for q in [n] * 4)] +
    [(106, 6 - i * 3, 255) for i in range(2)])  # it breaks, and a flame comes back

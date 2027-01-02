@@ -552,6 +552,8 @@ weapon. Dim means asleep and harmless, bright means awake. foes.asm.
   thread, which stays; the urchin and the flea drop, the blind moth drops turning over.
   draw leaves out the LIFE upper rows, so no picture is needed. fates says who does what, cry
   what is heard. What it leaves, the flame that mends, comes when it is gone.
+- It sounds as what it is too: sfxcrumble for salt, sfxclang for clockwork and iron, sfxflesh
+  for the blind ones. cry in foes.asm picks.
 - A flame that ends one is only a star, so that the end is seen. An ember still bursts.
 - What stays bright and what stays dark: the lamp out saves one from all but the
   crab and the moth that hears.

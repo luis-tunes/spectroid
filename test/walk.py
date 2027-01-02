@@ -626,14 +626,14 @@ def heard(w):
     assert s[0] == 'fire' and 'hit' in s and top <= 10, (s, top)
     foe(21, 1)
     g.put('hp', g.b('maxhp'))
-    assert 'break' in after(['_'], 80)[0] and not g.b('foe0'), 'a flame for who lacks none'
+    assert 'crumble' in after(['_'], 80)[0] and not g.b('foe0'), 'a flame for who lacks none'
     # whoever is dazed leaves a flame, that sinks, mends her once, or goes out
     for taken in (1, 0):
         g.put('hp', 3)
         foe(21, 1)
         g.put('daze', 60, 3)
         s = after(['_'], 70)[0]
-        assert 'break' in s and g.b('foe0') == sym['EMBERS'] and g.b('hp') == 3, (s, g.b('foe0'))
+        assert 'crumble' in s and g.b('foe0') == sym['EMBERS'] and g.b('hp') == 3, (s, g.b('foe0'))
         if taken:
             g.put('foe0', g.b('hero', 3) + 8, 3)
             s = after('', 60)[0]
