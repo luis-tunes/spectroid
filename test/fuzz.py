@@ -97,13 +97,13 @@ def screen(g):
     if d: raise Bad(f'a colour is left on the screen at {d[:6]}')
 
 def body(g):
-    # shade is air in the dark
+    # shade is air in the dark, and a cord that burns is air too
     h = sym['hero']
     x, y = g.m[h + 3], g.m[h + 5]
     c = slab(g, sym['CELL'], 704)
     hard = lambda px, py: py < 176 and (v := c[
         (py >> 3) * 32 + (px >> 3)]) and (v in
-                                          (1, 3) or v > 7 and not (v == 12 and g.b('dark')))
+                                          (1, 3) or v > 7 and v & 63 != 6 and not (v == 12 and g.b('dark')))
     if x > 231 or y > 188 - TALL: raise Bad(f'she is outside at {x},{y}')
     if g.b('ride') or g.b('over') or g.b('dash'): return
     if any(hard(x + a, y + b) for a in (8, 15) for b in (*RIBS[:-1], TALL - 2)):
