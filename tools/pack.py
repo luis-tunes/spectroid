@@ -384,6 +384,12 @@ to.close()
 chart.close()
 # what falls: a room, how many, and for each where she must be, the frames of warning, its place and its width
 cue = open('events.inc', 'w')
+cue.write('arches:')
+for r in world.arches:
+    yy, xx = np.mgrid[:y * 8, :256]
+    d = abs(np.hypot(xx - x * 8 - 3.5, yy - y * 8) - r) < .8
+    cells = np.argwhere(d.reshape(y, 8, 32, 8).any((1, 3)))
+    cue.write(f' db {",".join(f"{b},{c}" for b, c in cells)},0\n')
 cue.write('cues:\n')
 for n, l in world.falls.items():
     cue.write(f' db {n},{len(l)}\n')

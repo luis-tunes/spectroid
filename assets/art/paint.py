@@ -138,6 +138,12 @@ def paint(n):
         o = img[cy * 8 - 8:cy * 8 + 8, cx * 8 - 8:cx * 8 + 16]
         o[:] = np.where(v[..., None], pal(ink, int(on)), np.where(q[..., None], 0, o))
         lamps[cy - 1:cy + 1, cx - 1:cx + 2] = ink + 8 * on
+        if on:  # three arches over the last light, an answer each
+            for r in world.arches:
+                d = np.abs(np.hypot(xx - cx * 8 - 3.5, yy - cy * 8) - r) < .8
+                d &= yy < cy * 8
+                img[d] = pal(1, 0)
+                lamps[d.reshape(22, 8, 32, 8).any((1, 3))] = 1
         if a[cy, cx] == 'y':
             for y in range(cy - 2, 0, -1):
                 if s[y, cx]: break

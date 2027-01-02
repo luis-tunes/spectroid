@@ -167,6 +167,7 @@ story = [('lamp', 'THE LANTERN'), ('house', "KEEPER'S HOUSE"), ('r8', 'HOURGLASS
          ('first', 'NADIR'), ('rise', 'THE HEART'), (None, 'THE LANTERN')]
 # seen or not, these do not count once she has SNUFF: a hidden door passes them by
 passed = {'PITCH DARK'}
+arches = 24, 40, 56  # dots from the last light to each arch over it
 # what to say in a room once it has been named: the powers it takes, what must be there and
 # what must not, each a mark or a room that has been seen, and the words, 16 letters
 # a line, with | between lines. A key is told once, in the first room that wants it. See skills in map.asm for the keys

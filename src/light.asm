@@ -4,6 +4,9 @@
 
 ; The keys: SPACE a flame, held and let go an ember, F the lamp itself.
 trigger:
+        ld a,(flee)             ; before the last light it only speaks: see asking
+        and 8
+        ret nz
         ld a,(press)
         ld c,a
         ld a,(dark)
@@ -109,10 +112,7 @@ snuff:  ld a,50                 ; a second to rest
         ld (over),a
         ld a,HUSH
         ld (wait),a
-.no:    ld a,(flee)
-        and 8
-        ret nz
-        ld hl,sfxsnuff
+.no:    ld hl,sfxsnuff
         jp sound
 
 ; The lamp burns, unless her body is in the shade: it would be rock. Zero flag clear
@@ -216,10 +216,7 @@ rekindle:
         ld (squat),a
         ld hl,sfxtap
         jp sound
-.lit:   ld a,(flee)             ; before the last light her lamp is a note: see asking
-        and 8
-        ret nz
-        ld a,(cool)
+.lit:   ld a,(cool)
         or a
         ld hl,sfxlight
         jp nz,sound

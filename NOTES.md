@@ -715,13 +715,19 @@ What was approved: the last light asks, she answers, the sea lifts her through e
 and in THE LANTERN she puts out the only light left. No danger, no clock.
 
 - The first person to get there took the last light for an item, and could not hear it for
-  the music. So in THE HEART there is no music, and what is said is written over the light:
-  a yellow row after a ? for its words, two dots and a dash, and a white one after a
-  lantern for hers. The light sounds its three notes and waits three seconds. While
-  she speaks it listens, and its row stays for her to read.
-- She says it back with SNUFF: lit for less than a second, again, and then for longer.
-  Her lamp holds the same note while it burns and fills her row. A word too long or too
-  short turns the row red with a low note, and she may begin again.
+  the music. So in THE HEART there is no music: the notes of the two are all there is.
+- One answer used to be enough, and one in eight was right by luck. Now it asks three times,
+  long; short, long; short, short, long; and one in sixty-four is. Over the light stand three
+  arches, one a question: dull until it listens, white while she speaks, red if it is wrong,
+  yellow for good if it is right. They say how far she is, and that she was heard.
+- Her lamp goes out as she comes in, and burns as long as the key is held: the lamp or the
+  flame, for in the dark either lights it. Up to 18 frames is short, 36 to 90 long. What is
+  between, a word too many, a second without the next, or a word before it listens, half a
+  second after its last, is wrong, and it asks that one again. What is won stays won. A tap
+  of one frame is a word: a quick finger is not a mistake.
+- It waits three seconds for her and asks again. Silence is not wrong.
+- After three mistakes the question is written over the arches too, a cell for a short and
+  four for a long, as it says it. Speaking too soon does not count for that.
 - Then the Sleeper lights up, the mark rise is set and flee is 4. The sea comes in once, to
   her waist: row 15 of the three rooms at the bottom. After that every room is found full:
   to row 5 under WEIGHT HOUSE, to its floor there, and dry above. Whoever is in it has blue
@@ -729,8 +735,6 @@ and in THE LANTERN she puts out the only light left. No danger, no clock.
 - Signs show the way back to the counterweight, and from WEIGHT HOUSE to THE LANTERN. The
   hints in world.py may have several lines, and None for the mark that ends them: 63,
   which nothing may set.
-- It was too plain then: he was told everything. Now only the notes and the light ask, and
-  what she says is written. What is asked is written after two mistakes.
 - The sounds are tunes of one word: utter in events.asm.
 - She walks back to the counterweight and holds up, as ever. The sea lifts it at half its
   pace, from THE BOTTOM to WEIGHT HOUSE without a stop: climb in world.py, a room or two a zone.

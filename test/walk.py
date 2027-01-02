@@ -95,7 +95,7 @@ def shade(w):
     print('the shade opens in the dark, and the dusk holds')
 
 def walls(w):
-    """The wall behind is black, but in the three rooms where it takes part, and a mark changes its colour."""
+    """The wall behind is black, but in the rooms where it takes part, and a mark changes its colour."""
     import numpy as np
     g = w.g
     z = np.load('rooms.npz')
@@ -104,7 +104,7 @@ def walls(w):
     drawn = {n for n, r in enumerate(world.rooms) if r[1]}
     full = {n for n, r in enumerate(world.rooms)
             if any(r[2][y][x] == ' ' and z[f'a{n}'][y, x] & 7 == 1 for y in range(22) for x in range(32))}
-    assert full - drawn <= {2, 10, 11, 24}, full - drawn
+    assert full - drawn <= {2, 10, 11, 24, 33}, full - drawn
     assert drawn <= full, drawn
     for n, q in world.glows.items():
         for m, (a, b) in q.items():
@@ -2245,8 +2245,6 @@ def pictures(w):
                         assert px[y * 8 + 16 - TALL:y * 8 + 16, x * 8 - 8:x * 8 + 16].sum() > 100 and (
                             at[y - 2:y + 3, x - 1:x + 3]
                             == 1).sum() >= 6 and not g.b('foe0') in (13, ), ('no statue', n)
-        if n == room('THE HEART'):  # what is said there is written on the wall
-            see[[10, 12], 13:23] = 0
         assert (px == dots)[np.kron(see, np.ones((8, 8))) > 0].all() and (
             at == want)[see].all(), ('not as painted', n, int((px != dots).sum()))
     print('every room is as painted')

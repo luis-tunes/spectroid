@@ -157,56 +157,69 @@ def journey(w, show=lambda: None):
     print('the light is out', w.n)
 
 def answer(w):
-    """The last light says short, short, long. Said back wrong it does nothing; said back right the sea comes in."""
+    """The last light asks three times, each longer. Every wrong way is heard as wrong, and the third
+    answer lets the sea in."""
     g = w.g
     tune = lambda: next((n for n in ('HUSH', 'ASK1', 'ASK2', 'ASK3', 'SAY1', 'SAY2', 'SAY3', 'WRONG',
                                      'RIGHT') if g.b('playing') + 256 * g.b('playing', 1) == sym['T_' + n]), '')
     heard = []
+    row, col = sym['ASKY'], sym['ASKX']
+    at = lambda y, x: g.m[sym['ABASE'] + y * 32 + x]
+    arches = lambda: [at(row - 3, col), at(row - 5, col), at(row - 7, col)]
+    bars = lambda: [at(row - 8, c) == 0x76 for c in (14, 16, 18, 19, 20, 21)]
 
     def f(n, k=''):
         for _ in range(n):
             w.f(k)
             if heard[-1:] != [tune()]: heard.append(tune())
 
-    ink = lambda row: [g.m[sym['ABASE'] + row * 32 + c] for c in (15, 17, 19, 20, 21, 22)]
-    asks = sym['ASKY'] - 4
-    hers = sym['ASKY'] - 2
-    f(60)
-    assert g.b('flee') == 8
-    f(260)
-    assert 0x76 not in ink(asks), 'it is written before she needs it'
+    def listens():
+        n = 0
+        while g.b('telling') != 7:
+            f(1)
+            n += 1
+            assert n < 400, 'it does not stop talking'
 
-    def say(l):
-        if not g.b('dark'): f(1, 'F')
-        f(80)
+    def say(*l, rest=14):
+        listens()
+        heard.clear()
         for n in l:
-            f(1, 'F')
-            f(n)
-            f(1, 'F')
-            f(14)
+            f(n, 'F')
+            f(rest)
 
-    say((14, 70))
-    assert ink(hers) == [0x52] * 6, 'too long, and nothing shows it'
-    f(60)
-    say((14, 14, 14))
-    assert ink(hers) == [0x52] * 6, 'too short, and nothing shows it'
-    f(60)
-    f(150)
-    assert ink(hers) == [9] * 6
-    was = set()
-    for _ in range(260):
-        f(1)
-        was.add(tuple(i == 0x76 for i in ink(asks)))
-    assert was >= {tuple(k < n for k in range(6)) for n in (1, 2, 6)}, ('it does not say', was)
-    talk = ' '.join(heard)
-    assert '' not in heard, 'music in the talk'
-    assert 'ASK1 HUSH ASK2 HUSH ASK3 HUSH' in talk and 'SAY1 HUSH SAY2 WRONG' in talk, talk
-    assert 'SAY1 HUSH SAY2 HUSH SAY3 HUSH WRONG' in talk or 'SAY1 HUSH SAY2 HUSH SAY3 WRONG' in talk, talk
+    def wrong(*l, **k):
+        say(*l, **k)
+        assert 'WRONG' in heard and 0x42 in arches(), ('not heard as wrong', l, heard)
+        assert not g.mark('rise')
+
+    f(2)
+    assert g.b('flee') == 8 and g.b('dark'), 'her lamp is not out'
+    listens()
+    assert [h for h in heard if h] == ['HUSH', 'ASK3', 'HUSH'], heard
+    f(90, 'F')  # as long as it may be
+    f(1)
+    assert arches() == [0x46, 1, 1], arches()
     heard.clear()
-    assert not g.mark('rise') and not g.b('over'), 'any word will do'
-    say((14, 14, 90))
-    assert g.mark('rise') and g.b('flee') == 4, 'she is not heard'
-    assert heard[-5:] == ['HUSH', 'SAY2', 'HUSH', 'SAY3', 'RIGHT'], heard
+    f(100)
+    assert not any(bars()), 'it is written before she needs it'
+    f(5, 'F')  # it has not done
+    assert 'WRONG' in heard and g.b('fails') == 0 and arches()[0] == 0x46, heard
+    wrong(14, 25)
+    wrong(50)
+    wrong(14, 14)
+    assert g.b('fails') == 3
+    wrong(14, 95)
+    wrong(14, rest=60)
+    listens()
+    assert bars() == [0, 1, 1, 1, 1, 1] and 'ASK2' in heard, (bars(), heard)
+    say(4, 40)
+    assert arches() == [0x46, 0x46, 1] and heard[:4] == ['SAY2', 'HUSH', 'SAY3', 'HUSH'], heard
+    wrong(14, 60)
+    f(250)
+    assert g.b('fails') == 6, 'silence is no mistake'
+    say(14, 14, 60)
+    assert g.mark('rise') and g.b('flee') == 4 and not g.b('dark'), 'she is not heard'
+    assert heard[-3:] == ['HUSH', 'SAY3', 'RIGHT'], heard
     f(90)
     flooded(w, 15)
 
