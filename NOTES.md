@@ -883,6 +883,10 @@ bosses; first.py draws it. It was a face as large as the room, and nobody saw a 
 - The crown and the body are two sprites that touch, and would never be still: first.alone
   looks at both as one. Late frames in the fight: 11 of 1581, but
   one in two for who shoots without rest.
+- To shoot all the time made one frame in five late: it flies, and with three shots all is drawn
+  every frame. Small pictures and the crown now end where the last dot does, and a narrow shot
+  that has gone by no longer makes her be drawn again: see alone. One in eight is left. What costs
+  now is the body, 28 rows, a third more when it looks left, for it is a mirror.
 - She needs SNUFF. make nadir builds build/nadir/spectroid.tap, that room alone.
 
 SECRETS
