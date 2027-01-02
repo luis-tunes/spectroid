@@ -229,6 +229,31 @@ reached from anywhere, falls included. Run it after any change to a door.
 - Milestones: the Watch, Pendulum and the escape, Salt,
   the Press, Pitch, Nadir, polish.
 
+ROOMS
+
+With the wall behind black, most rooms were empty boxes: 16 cells of rock in 448, and five
+were crossed both ways by holding one key. Now the rock is the picture, and it is played.
+
+- 60 to 140 cells of rock inside, in one to three large masses, and never the same block
+  twice. Three heights of floor, no ledge under three cells, no way under three.
+- One idea a room, that can be said in a sentence and is not said again: the arch of THE
+  GATE, the neck of HOURGLASS, the two pans of COUNTERWEIGHT, the trunk of SALT TREE.
+- From the way in one sees where it goes, or what there is to win, reached or not.
+- Holding one key never crosses a room: plain in walk.py. Four are left quiet on purpose,
+  THE STAIR, TWO HANDS, THE SUNDIAL and THE HEART.
+- SCREW PRESS and THE TURBINE are one shaft: the same axle stands in both, with a way up on
+  each side of it, east by steps and west on hot air. THE FALL and SALT CHIMNEY, and NO
+  FLOOR and MANY EYES, keep their walls on the same columns.
+- The stone over the shafts of SCREW PRESS goes with the mark furnace, for with steps hot
+  air alone does not hold her back.
+- NO FLOOR has none from its west wall to the hot air. Who falls lands in MANY EYES, unhurt.
+- She jumps 48 lines and 74 dots. A stand at row 10 or higher under a hole in the ceiling lets
+  a plain jump out, so where hot air is the gate there is none: way.py finds it.
+- Nothing stands where she comes in: whoever waits at a door is hurt by no one for two
+  seconds, one and a half in MANY EYES. Nothing to jump over under a spider.
+- An ember lands 80 dots away. What it must break is that far from a place to stand.
+- On the way out after Falena what falls never shuts a room: the stones of COUNTERWEIGHT did.
+
 CAUSES
 
 - What she hits is tied, in plain sight, to what moves. One rule for the whole game: fire
@@ -246,7 +271,8 @@ PENDULUM
 
 - The counterweight brings her down to WEIGHT LANDING. EMBER lies in HOURGLASS and
   opens the crust of GREAT COG, the way she came. WICKWORKS has the second cord:
-  it runs along the floor and up to the silk. The moth there flies to the lamp that waits.
+  it hangs on the wall where she lights it, goes under the floor and comes up at the silk,
+  so she goes over the rock to follow it. The moth there flies to the lamp that waits.
 - THE LENS: she comes in inside the silk and can only go on. Its mark, falena,
   opens the silk of both ways between WICKWORKS and THE ROPE.
 - Down is always open, up is hot air and wants the sail. The hatch under WEIGHT
@@ -255,7 +281,7 @@ PENDULUM
 - The lamps of WEIGHT LANDING and WICKWORKS stand on the way, the second at the very
   door of THE LENS: whoever falls to Falena is back with her in seconds.
 - The second spider of GREAT COG hangs over the way to HOURGLASS. Run and it misses,
-  stop and it comes. The first guards the vial. The wheel of WICKWORKS starts far from
+  stop and it comes. The first hangs under the axle. The wheel of WICKWORKS starts far from
   where she lands, so it is seen before it is met.
 
 SALT
@@ -271,7 +297,7 @@ SALT
 - The lamp of THE FALL is on the shelf one crosses to THE GALLERY.
 - SALT CHIMNEY goes up to THE FALL, a round trip, and east to THE PRESS.
 - One creature a room: the singer in THE GALLERY, the crab in SALT TREE, the
-  urchin in SALT CHIMNEY. The statue of SALT TREE wakes in the light.
+  urchin in SALT CHIMNEY. SALT TREE has two, on its low branches. The statue of SALT TREE wakes in the light.
 - Glass shines on each side by its own cell, for THE BELL has it on one side only.
 
 THE PRESS
@@ -283,8 +309,10 @@ THE PRESS
   flue of THE FURNACE too, and the keeper of PIPEWORKS.
 - THE RIBS leads up to THE LENS and OIL CISTERN to MANY EYES. The first is silk until
   falena2, the second is shade, rock while the lamp burns.
-- One creature a room: drop in PIPEWORKS, stove in SCREW PRESS, bellows in THE TURBINE, by
-  the far wall, so they never blow over the hole, and a drop beside the wick of THE FURNACE.
+- Drop and bellows in PIPEWORKS, the bellows before the glass of the keeper and off the way,
+  stove in SCREW PRESS and GLASSWORKS, drops in THE TURBINE and THE FURNACE. THE RIBS
+  has a drop alone: over two columns of hot air a stove or bellows makes too many frames late.
+- OIL CISTERN has the eyes and the drop: dry on the rock above, short through the basin.
 - No lamp that keeps her place stands where anything reaches her: she wakes there. The
   lamp of the zone is in PIPEWORKS, away from the stove.
 
@@ -309,7 +337,7 @@ PITCH
 NADIR
 
 - The counterweight of WEIGHT LANDING, the way she came in, goes to THE BOTTOM once
-  choir and falena2 are won: the two empty places on the wall over it say so.
+  choir and falena2 are won.
 - Its shaft passes the whole world by, so the room below is not next door: shaft in
   world.py.
 - Three rooms, no creature: a lamp, the First, the last light. In THE HEART nothing
@@ -1076,6 +1104,5 @@ KNOWN
 NEXT
 
 - 1.3.0 says less with less: eight keys, black rooms, small figures. Then 1.4.0: smaller
-  bosses with one clear thing to do, a better last light, and the rooms shaped anew for a
-  hero of 20 lines.
+  bosses with one clear thing to do and a better last light. Its rooms are done: see ROOMS.
 - To hear the music on the machine, and to try a +2A and a +3.

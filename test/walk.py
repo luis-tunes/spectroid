@@ -253,6 +253,32 @@ def keepers(w):
     assert found == 5
     print(found, 'keepers light again')
 
+QUIET = ('THE STAIR', 'TWO HANDS', 'THE SUNDIAL', 'THE HEART')
+
+def plain(w):
+    """No room with a way on either side is crossed by holding one key: she must jump, or it hurts."""
+    g = w.g
+    w.god = False
+    tried = 0
+    for n, (_, _, art) in enumerate(world.rooms):
+        if world.near[n][2] is None or world.near[n][3] is None or world.names[n] in QUIET: continue
+        if any(c in l for l in art for c in 'FCI'): continue  # whoever is there sees to it
+        for k, x, col, far in (('P', 6, 0, 3), ('O', 224, 31, 2)):
+            foot = max(y for y in range(22) if art[y][col] not in '#=S') + 1
+            for m in range(8):
+                g.put('marks', 0, m)
+            g.put('marks', 1 << (sym['M_LAMP'] & 7), sym['M_LAMP'] >> 3)
+            g.put('powers', 0)
+            g.put('hp', 5)
+            g.visit(n, x, foot * 8 - TALL)
+            g.put('flee', 0)
+            for _ in range(400):
+                w.f(k)
+                if g.b('where') != n or g.b('hp') < 5: break
+            assert g.b('where') != world.near[n][far] or g.b('hp') < 5, (world.names[n], k, 'is a corridor')
+            tried += 1
+    print(tried, 'ways through, none of them plain')
+
 def hollow(w):
     """False rock is rock until she is out of Pendulum. Then the light of the signal goes through it, and so does she; where glass
     is behind, only with the gleam. The map does not tell."""
@@ -1544,6 +1570,8 @@ def passing(w):
     r = after('Q', *[''] * 50)
     assert 'KNEEL' not in r, 'she kneels after a jump'
     for over in (0, 1):
+        yard(w)  # she came back to the room as it is
+        [w.f('') for _ in range(30)]
         place(w, 16, FLOOR)
         g.put('hero', FLOOR - 40 * over, 5)
         g.put('hp', 0)
@@ -2306,7 +2334,7 @@ def sym_of(n):
 def part(k):
     w = new(k != 'play')
     g = w.g
-    if k in ('aims', 'stick', 'feel'): yard(w)
+    if k in ('aims', 'stick', 'feel', 'passing'): yard(w)
     if k == 'death': w.side('E', 'cliff')
     if k == 'dusk': w.side('E', 'leave the crash')
     if k == 'tunes':
@@ -2334,6 +2362,6 @@ if __name__ == '__main__':
         p.map(part, ('play', 'death', 'aims', 'tunes', 'light', 'feel', 'edges', 'marks',
                      'lamps', 'pictures', 'beings', 'chart', 'shapes', 'dusk', 'stick', 'code',
                      'rides', 'arms', 'gestures', 'passing', 'air', 'gifts', 'shade', 'heart', 'keepers',
-                     'walls', 'hollow', 'night', 'medals', 'feasts', 'faults', 'ghosts', 'hints', 'prologue', 'chains', 'life',
+                     'walls', 'hollow', 'plain', 'night', 'medals', 'feasts', 'faults', 'ghosts', 'hints', 'prologue', 'chains', 'life',
                      'story', 'pages', 'wardens', 'leave', 'lairs'), 1)
     print('ok')
