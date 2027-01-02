@@ -509,9 +509,8 @@ THE WATCH
   stone and floor are blue and cyan in the Watch, magenta twice in Pendulum, cyan twice in
   Salt, blue and magenta in the Press, green twice in Pitch, magenta and cyan in Nadir.
   Red is no longer the stone of the Press: red is what hurts or what EMBER breaks.
-- The First is in first.py: a stone face, 160 by 112, for columns 6 to 25 and
-  rows 2 to 15. Eyes 32 by 16 in three states, brow 16 by 16. No ray shares a
-  cell with the face or another ray, and a pupil has two by two cells of its own.
+- The First is in first.py and the singer in singer.py, both of the soft shapes of clay.py:
+  limbs and ovals put one over another, each cutting a dark line round itself.
 - N is rock of light, flames bright yellow, the same flame as life. They burn while hers
   does, and when hers is out they are out: dull blue, and air. A disc said nothing of
   that, and the first player never guessed. z is floor of dark, a new moon, dull blue
@@ -853,35 +852,31 @@ bank 4; light goes there and back, whatever bank is in. It must not draw.
 
 THE FIRST
 
-A face of stone as large as the room, in NADIR. Letter I, code in first.asm after the
-Choir's in bank 3, and it borrows the Choir's lay, box and tint. first.py draws it.
+The oldest light, small, in the black of NADIR. Letter I, code in first.asm with the other
+bosses; first.py draws it. It was a face as large as the room, and nobody saw a creature in it.
 
-- It sleeps, and there is no tune. The east door is stone, so sooner or later she stands
-  still, and after 60 frames of that it wakes. Its tune begins there, on bar 0.
-- Seven rays, all the count there is. Each light that gets into it puts out one, the
-  lowest first, and changes what it does: .deeds, a byte by rays left.
-- An eye blinks short, short, long. Half open it only warns; in the long note it is open
-  and takes light. In the dark of the bar it strikes, with an orb or with the floor.
-- The light on the floor follows her from beat 36 to 48, waits 18 frames, and burns from
-  66 to 90. With her lamp out it does not follow.
-- Four rays left: two panes of glass come up. Only the gleam crosses them, and light
-  counts only from inside, where all the floor burns. In, up, and out again.
-- One left: it is all light and the whole floor burns. In the dark four steps are there,
-  two each side, up to its brow. The lamp hides them, so she lights it, shoots and falls
-  in one movement. Light counts only from as high as the brow.
-- An open eye looks where she was last seen: left, right or down the middle. It cannot see
-  her in the dark, so putting the lamp out is something one can read in its face.
-- Light runs up the rays that are left, one every four frames, to the one on top.
-- An open eye is gold and white, as all that takes light from her is: the knot over the Choir,
-  Falena when she drinks. The face is white for a moment when light gets in.
-- Only the end is said, PUT OUT YOURS, with the key.
-- One eye is drawn a frame, and the steps come a frame before the light: together they
-  are too much for one.
-- Then one eye shuts, the other, and it is stone. No explosion. The mark first.
-- The face takes columns 6 to 25 of rows 2 to 15, the panes 8 and 23 of rows 11 to 17, the
-  steps 4 to 6 and 25 to 27 of row 11, 7 to 9 and 22 to 24 of row 8. Ledges at row 14 in
-  columns 2 to 7 and 24 to 29, floor at row 18, black behind.
-- She needs GLEAM and SNUFF. make nadir builds build/nadir/spectroid.tap, that room alone.
+- A mask with two slits, a crown of rays, two long arms, a gown of smoke and no feet. Each state
+  has a pose: stone, in the air, a hand at the crown, throwing, spent, struck, all open, with a
+  lance. What stands still is drawn on whole columns, 168 bytes each; what moves has four shifts.
+- It is stone until she is near. Then the crown lights, a ray at a time, and it opens its eyes.
+- Its weapon is its life: it takes a ray from the crown and throws it. Dots show the whole way
+  26 frames before, from where it is, through where she was, to what the ray will meet.
+- Seven dead lanterns in the room: those it drank. A ray that meets one stays there and lights
+  it, and the First has one less. That is all the count there is, on its head and in the room.
+  A ray that meets rock goes back.
+- It throws at where it last saw her lamp. With the lamp out it does not throw at all.
+- Flames stop it once in 90 frames and take nothing.
+- With four rays it opens all it has, flies lower and throws twice. With one it cannot fly: it
+  falls, and runs at her lamp with the last ray before it.
+- Her lamp out, it lifts that ray to look for her, gold and white. Lit again, it is dazzled
+  for 25 frames. A flame then is the end: the ray goes up to the lantern over the middle.
+- It is stone again, and the seven burn. Come back and they still do, so the thing I has no when.
+- The dots are turned on and off in the room, so they never spoil what they cross. first.py
+  keeps the crown apart, for it is four pictures instead of thirty.
+- The crown and the body are two sprites that touch, and would never be still: first.alone
+  looks at both as one. Late frames in the fight: 11 of 1581, but
+  one in two for who shoots without rest.
+- She needs SNUFF. make nadir builds build/nadir/spectroid.tap, that room alone.
 
 SECRETS
 

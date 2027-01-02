@@ -221,11 +221,34 @@ S_OPEN_L EQU 127
 S_FLEA2 EQU 128
 S_BLIND0 EQU 129
 S_SLIT EQU 130
-WING EQU 49752
+S_ANC0 EQU 131
+S_ANC0_L EQU 132
+S_ANC1 EQU 133
+S_ANC1_L EQU 134
+S_ANC2 EQU 135
+S_ANC2_L EQU 136
+S_ANC3 EQU 137
+S_ANC3_L EQU 138
+S_ANC5 EQU 139
+S_ANC6 EQU 140
+S_LORD0 EQU 141
+S_LORD0_L EQU 142
+S_LORD1 EQU 143
+S_LORD1_L EQU 144
+S_LORD2 EQU 145
+S_LORD2_L EQU 146
+S_RAY0 EQU 147
+S_RAY1 EQU 148
+S_RAY2 EQU 149
+S_RAY3 EQU 150
+S_RAYH EQU 151
+S_RAYV EQU 152
+S_RAYD EQU 153
+S_RAYD_L EQU 154
+WING EQU 50008
 B_WING EQU 6
 HIDDEN EQU 56928
-FLIES: dw 50264,50514,50264,50684
-EYES EQU 57198
+FLIES: dw 50520,50770,50520,50940
 sprites:
  db 0,20
  dw 49152
@@ -620,8 +643,80 @@ sprites:
  db 4,16
  dw 57444
  db 0
-PICTURE EQU 60936
-B_PICTURE EQU 1
+ db 1,28
+ dw 50664
+ db 0
+ db 1,28
+ dw 50664
+ db 128
+ db 1,28
+ dw 50832
+ db 0
+ db 1,28
+ dw 50832
+ db 128
+ db 1,28
+ dw 51000
+ db 0
+ db 1,28
+ dw 51000
+ db 128
+ db 1,28
+ dw 51168
+ db 0
+ db 1,28
+ dw 51168
+ db 128
+ db 1,21
+ dw 51336
+ db 0
+ db 1,28
+ dw 51462
+ db 0
+ db 1,28
+ dw 51630
+ db 0
+ db 1,28
+ dw 51630
+ db 128
+ db 1,28
+ dw 52302
+ db 0
+ db 1,28
+ dw 52302
+ db 128
+ db 1,28
+ dw 52974
+ db 0
+ db 1,28
+ dw 52974
+ db 128
+ db 1,12
+ dw 53646
+ db 0
+ db 1,12
+ dw 53934
+ db 0
+ db 1,12
+ dw 54222
+ db 0
+ db 1,12
+ dw 54510
+ db 0
+ db 4,8
+ dw 57828
+ db 16
+ db 4,8
+ dw 57956
+ db 16
+ db 6,8
+ dw 49752
+ db 16
+ db 6,8
+ dw 49880
+ db 16
+PICTURE EQU 57198
+B_PICTURE EQU 3
 PAGES EQU 58792
 B_PAGES EQU 7
 around:
@@ -662,8 +757,8 @@ around:
  db 255,255,16,12
 sine: db 16,18,19,21,22,24,25,26,27,28,29,30,31,31,32,32,32,32,32,31,31,30,29,28,27,26,25,24,22,21,19,18,16,14,13,11,10,8,7,6,5,4,3,2,1,1,0,0,0,0,0,1,1,2,3,4,5,6,7,8,10,11,13,14
 ; bank 0 16376
-; bank 4 8676
-; bank 6 6155
-; bank 1 13061
-; bank 3 8366
+; bank 4 8932
+; bank 6 6411
+; bank 1 15315
+; bank 3 9323
 ; bank 7 9963

@@ -1,149 +1,149 @@
 TALL EQU 20
 STARTY EQU 52
-STONE EQU 50934
+STONE EQU 51190
 B_STONE EQU 6
 STORY EQU 1
 rooms:
  db 1
- dw 60929
+ dw 64460
  db 1
- dw 60178
+ dw 63597
  db 1
- dw 60081
+ dw 63500
  db 1
- dw 57990
+ dw 61531
  db 1
- dw 60685
+ dw 64180
  db 1
- dw 56125
+ dw 59666
  db 1
- dw 60922
+ dw 64453
  db 1
- dw 59779
+ dw 63198
  db 1
- dw 53100
+ dw 56641
  db 1
- dw 56617
+ dw 60158
  db 1
- dw 59983
+ dw 63402
  db 1
- dw 58932
+ dw 62473
  db 1
- dw 58265
+ dw 61806
  db 1
- dw 57253
+ dw 60794
  db 1
- dw 60752
+ dw 64247
  db 1
- dw 56290
+ dw 59831
  db 1
- dw 60617
+ dw 64112
  db 1
- dw 59557
+ dw 62976
  db 1
- dw 58400
+ dw 61941
  db 1
- dw 56779
+ dw 60320
  db 1
- dw 57552
+ dw 61093
  db 1
- dw 54550
+ dw 58091
  db 1
- dw 51564
+ dw 55105
  db 1
- dw 57700
+ dw 61241
  db 1
- dw 55448
+ dw 58989
  db 1
- dw 55619
+ dw 59160
  db 1
- dw 51257
+ dw 54798
  db 1
- dw 52878
+ dw 56419
  db 1
- dw 57096
+ dw 60637
  db 1
- dw 56454
+ dw 59995
  db 1
- dw 60915
+ dw 64446
  db 1
- dw 58128
+ dw 61669
  db 1
- dw 60884
+ dw 64415
  db 1
- dw 59064
+ dw 62605
  db 1
- dw 59436
+ dw 62855
  db 1
- dw 59884
+ dw 63303
  db 1
- dw 55789
+ dw 59330
  db 1
- dw 57403
+ dw 60944
  db 1
- dw 60908
+ dw 64439
  db 1
- dw 58667
+ dw 62208
  db 1
- dw 60366
+ dw 63785
  db 1
- dw 59315
+ dw 62734
  db 1
- dw 60274
+ dw 63693
  db 1
- dw 55958
+ dw 59499
  db 1
- dw 55273
+ dw 58814
  db 1
- dw 54918
+ dw 58459
  db 1
- dw 53949
+ dw 57490
  db 1
- dw 59673
+ dw 63092
  db 1
- dw 52407
+ dw 55948
  db 1
- dw 54738
+ dw 58279
  db 1
- dw 52644
+ dw 56185
  db 1
- dw 54352
+ dw 57893
  db 1
- dw 52159
+ dw 55700
  db 1
- dw 54154
+ dw 57695
  db 1
- dw 53316
+ dw 56857
  db 1
- dw 56939
+ dw 60480
  db 1
- dw 51865
+ dw 55406
  db 1
- dw 53529
+ dw 57070
  db 1
- dw 53740
+ dw 57281
  db 1
- dw 55096
+ dw 58637
  db 1
- dw 60854
+ dw 64385
  db 1
- dw 57846
+ dw 61387
  db 1
- dw 58534
+ dw 62075
  db 1
- dw 58800
+ dw 62341
  db 1
- dw 50664
+ dw 64349
  db 1
- dw 59193
+ dw 63963
  db 1
- dw 60806
+ dw 64301
  db 1
- dw 60544
+ dw 64039
  db 1
- dw 60901
+ dw 64432
  db 1
- dw 60458
+ dw 63877
 names:
  db "   THE CLIFF    "
  db "    THE GATE    "

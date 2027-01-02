@@ -95,7 +95,7 @@ def shade(w):
     print('the shade opens in the dark, and the dusk holds')
 
 def walls(w):
-    """The wall behind is black, but in the four rooms where it takes part, and a mark changes its colour."""
+    """The wall behind is black, but in the three rooms where it takes part, and a mark changes its colour."""
     import numpy as np
     g = w.g
     z = np.load('rooms.npz')

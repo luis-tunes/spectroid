@@ -393,7 +393,13 @@ renew:  ld hl,hero+CUR+7
         ret
 
 ; IX, number B, is still if no other object is near, where it was or will be.
-alone:  ld h,b
+alone:  ld a,(lair)
+        cp FIRST                ; who wears another knows better
+        jr nz,.all
+        ld a,B_HYMN
+        call setbank
+        jp first.alone
+.all:   ld h,b
         ld l,NOBJ
         ld d,(ix+X)
         ld e,(ix+Y)

@@ -369,48 +369,73 @@ def lure(s, dark):
     if ly < 120 and y > 100: return go(s, lx - 12 + side * 28) or 'Q'
     return go(s, lx - 12)
 
+s8 = lambda v: v - 256 * (v > 127)
+DEAD = [(9, 16), (22, 16), (2, 12), (29, 12), (10, 8), (21, 8)]
+
+def flight(x, y, tx, ty, dead):
+    """The way of a ray from the First at x, y: its points, and the lantern it meets."""
+    x, y = x + 12, y + 10
+    dx, dy = tx - x, ty - y
+    n = max(abs(dx), abs(dy), 1)
+    way = []
+    while 1:
+        x, y = x + 5 * dx / n, y + 5 * dy / n
+        if not 16 < x < 240 or not 16 < y < 144: return way, None
+        way.append((x, y))
+        for i in dead:
+            if abs(x - DEAD[i][0] * 8 - 4) < 8 and abs(y - DEAD[i][1] * 8 - 9) < 10: return way, i
+
 def climb(s, dark):
-    """What a careful player does: be under the open eye, off the light when it burns, and climb in the dark."""
+    """What a careful player does: stand where the ray must meet a dead lantern, and step aside; jump over the
+    last one, put out her lamp, and strike while it seeks her."""
     g = s.g
-    x, y, air, out, t = g.b('hero', 3), top(g), g.b('air'), g.b('dark'), g.b('beat')
-    st, look, does = g.b('stage'), g.b('act'), g.b('perch')
-    if st < 2 or st == 5: return ''
-    ex = 92 if look & 1 or not look else 140
-    fire = 'W_' if s.n % 10 == 0 else 'W'
-    for o in ('orb0', 'orb1'):
-        if st < 4 and g.b(o) and g.b(o, 5) < 120 and abs(g.b(o, 3) + 4 - x - 12) < 20:
-            return 'P' if g.b(o, 3) + 4 < x + 12 and x < 150 or x < 76 else 'O'
-    if st == 2:
-        if does & 1 and 48 <= t < 92:  # out of the light
-            c = g.b('strip', 7) * 8 - 12
-            out = c - 22 if x < c + 16 and c >= 32 or c > 170 else c + 54
-            return go(s, out) if g.b('strip', 6) and c - 14 < x < c + 46 else ''
-        return go(s, ex, 3) or (fire if 37 < t < 48 else '')
-    if st == 3:
-        inside = 62 < x < 178
-        left = x < 120
-        if not inside:
-            return go(s, 44 if left else 196) if t >= 47 or t < 3 else (
-                'S' if s.n % 4 == 0 and
-                (36 < x < 62 or 178 <= x < 204) else '') + ('P' if left else 'O')
-        if inside:
-            if t >= 47 or t < 3:
-                if t > 66: return 'Q' if s.n % 2 else ''
-                return ('S' if s.n % 4 == 0 and
-                        (x < 80 or x > 158) else '') + ('O' if left else 'P')
-            return go(s, ex, 3) or (fire if 37 < t < 47 else '')
-    if st == 4:
-        left = x < 120
-        if not dark: return go(s, 30 if left else 200)
-        if y > 100:
-            return go(s, 56 if left else 176) or 'Q' if t > 94 or t < 20 else go(
-                s, 56 if left else 176) or 'Q'
-        if not out and y > 70: return 'F' if s.n % 2 else ''
-        tx, ty = (32, 60) if y > 75 else (56, 36)
-        if not left: tx = 232 - tx
-        if not air and y == 36: return '_' + ('P' if left else 'O')
-        return go(s, tx, 3) + ('Q' if air or s.n % 2 else '')
-    return ''
+    x, y, air, out = g.b('hero', 3), g.b('hero', 5), g.b('air'), g.b('dark')
+    st, hx, hy, t = g.b('stage'), g.b('foe0', 3), g.b('foe0', 5), g.b('strip', 5)
+    if st == 0: return go(s, hx - 36)
+    if st in (1, 8, 9, 13, 14) or x < 4: return go(s, 40) if st in (1, 8, 9) else ''
+    dead = [i for i in range(6) if not g.b('gulp') >> i & 1]
+    if st in (2, 3, 6, 7):
+        if st == 3 and t > 12: return ''
+        # where it will stop
+        fx, d = hx, s8(g.b('strip')) if g.b('strip') < 2 else -1
+        if st != 3:
+            need = 56 if g.b('bosshp') > 4 else 36
+            t = t if st == 2 else 0
+            while t <= need or fx & 7:
+                fx += d
+                t += 1
+                if fx < 41: d = 1
+                if fx >= 184: d = -1
+        low = 64 if g.b('bosshp') > 4 else 76
+        fy = hy if st == 3 else low - (fx - 112)**2 // 128
+        best = []
+        for px in range(20, 212, 2):
+            for py in (124, 84):
+                if py == 84 and not (20 <= px <= 50 or 190 <= px <= 210): continue
+                i = flight(fx, fy, px + 12, py + 10, dead)[1]
+                if i is not None: best.append((abs(px - x) + 60 * (py != y), px, py))
+        if not best: return ''
+        _, px, py = min(best)
+        if py == 84 and y > 84:
+            if air: return ('O' if px < 120 else 'P') + 'Q'
+            edge = 74 if px < 120 else 158
+            return go(s, edge) or 'Q'
+        if y == 84 and py == 124: return 'P' if x < 120 else 'O'
+        return go(s, px, 2)
+    if st in (4, 5):
+        if st == 4 and t < 3: return ''
+        way, i = flight(hx, hy, g.b('aimx') + 12, g.b('aimy') + 10, dead)
+        safe = lambda q: all(abs(a - q - 12) > 15 or abs(b - y - 10) > 17 for a, b in way)
+        for d in range(0, 60, 2):
+            for q in (x - d, x + d):
+                if 18 < q < 212 and safe(q): return go(s, q, 2)
+        return 'Q'
+    if out: return ('P' if x < hx else 'O') * (s.n % 6 == 0) or '_' * (s.n % 3 == 0 and st == 12)
+    if st == 12: return 'F' * (s.n % 2) if dark and not g.b('strip', 2) else '_' * (s.n % 6 == 0)
+    if st == 11 and abs(hx - x) < 48 and (hx < x) == (g.b('strip') < 4): return 'Q'
+    if air: return 'Q'
+    if dark and st == 10 and abs(hx - x) > 40: return 'F' * (s.n % 2)
+    return go(s, 40 if x < 120 else 196)
 
 def duel(w, keys, m, say):
     """Until the mark of this boss is there, and what it opens is open."""

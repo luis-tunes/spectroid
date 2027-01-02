@@ -3,7 +3,8 @@ import numpy as np, subprocess, os
 from scipy.ndimage import distance_transform_edt as edt
 from actors import A, WATCH, CHOIR, TURN, WINGS, FLIES
 from singer import SINGER, BELL
-import world, first, music, rock, title
+from first import FIRST, CROWN, SPEAR, NARROW, heads
+import world, music, rock, title
 
 os.chdir(world.DIR)
 z = np.load('rooms.npz')
@@ -33,9 +34,9 @@ tab = []
 # no shifts
 STILL = ('wing', 'ember', 'haste', 'tank', 'cape', 'snuff', 'salt', 'spin0', 'spin1', 'dust0',
          'dust1', 'dust2', 'sing', 'urch0', 'urch1', 'bell0', 'bell1', 'boom0', 'boom1', 'boom2', 'boom3', 'hit0', 'hit1',
-         'spin2', 'bell2', *BELL)
+         'spin2', 'bell2', *BELL, *(k for k in FIRST if k[:3] == 'anc'))
 # no mirror
-ONE = (*STILL, 'sang9', 'sang10', 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
+ONE = (*(k for k in STILL if k not in FIRST or k in NARROW), *CROWN, 'sang9', 'sang10', 'moth0', 'moth1', 'wheel', *CHOIR, 'crab',
        'drop', 'life', 'glow0', 'glow1', 'roll0', 'roll1', 'eyes', 'blind', 'flea0', 'flea1', 'front', 'claws', 'flea2', 'blind0', 'slit')
 # drawn often: both sides kept, to save time
 TWICE = ('idle', 'idle2', 'salt0', 'salt1', 'stove', 'open', 'shot', 'jump', 'fall')
@@ -82,7 +83,7 @@ def spr(k, v, m, w, turn=None):
                 t = np.delete(t, e, 1)
         out += t.tobytes()
     name(k)
-    tab.append((*put(out, (6, 3) if k == 'sail' else (3, ) if k in BELL else (1, ) if k in ('sang9', 'sang10') else (3, 1) if k in SINGER else (0, 4, 6, 3)), h, f3))
+    tab.append((*put(out, (6, 3) if k == 'sail' else (3, ) if k in BELL else (1, ) if k in ('sang9', 'sang10') else (3, 1) if k in SINGER else (1, 3) if k in FIRST or k in CROWN or k.removesuffix('_l') in FIRST else (0, 4, 6, 3)), h, f3))
     assert tab[-1][1] % 2 == 0
 
 # the effects open every bank with a tune
@@ -98,15 +99,15 @@ for n in music.TUNES:
     f.write(f'T_{n.upper()} EQU {at[n]}\nB_{n.upper()} EQU 7\n')
 BOSS = 32  # as in spectroid.asm
 SMALL = ('dart0', 'dart1', 'wave', 'orb0', 'flash', 'spark', 'glow0', 'glow1', 'roll0', 'roll1', 'ember0', 'ember1', 'dust0', 'dust1',
-         'dust2', 'drop', 'life', 'hit0', 'hit1', 'wing', 'ember', 'haste', 'tank', 'cape', 'snuff')
+         'dust2', 'drop', 'life', 'hit0', 'hit1', 'wing', 'ember', 'haste', 'tank', 'cape', 'snuff', *SPEAR)
 # last, for the last bank is a slow one
 RARE = ('sunk', 'fallen', 'flash', 'spark', 'glow0', 'glow1', 'roll0', 'roll1', 'ember0', 'ember1', 'dust0', 'dust1', 'dust2')
 # what the creatures look like when they are about to
 POSES = ('front', 'spin2', 'bell2', 'claws', 'open', 'flea2', 'blind0', 'slit')
 for k in (*(k for k in A if k not in RARE), 'salt', 'salt0', 'salt1', 'moth0', 'moth1', 'spin0',
           'spin1', 'wheel', 'sing', 'urch0', 'urch1', 'crab', 'drop', 'bell0', 'bell1', 'stove',
-          'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE, *SINGER, *BELL, *POSES):
-    v, m = (A | WATCH | CHOIR | SINGER | BELL)[k]
+          'eyes', 'blind', 'flea0', 'flea1', *CHOIR, *RARE, *SINGER, *BELL, *POSES, *FIRST, *CROWN, *SPEAR):
+    v, m = (A | WATCH | CHOIR | SINGER | BELL | FIRST | CROWN | SPEAR)[k]
     if k in SMALL: spr(k, v[:, 8:16], m[:, 8:16], 1)
     else:
         spr(k, v, m, 3, TURN.get(k))  # some turn or step as they go
@@ -142,9 +143,7 @@ for v in FLIES:
     at.append(put(d, (wb, ))[1])
 f.write(f'HIDDEN EQU {put(bytes(270),(3,))[1]}\n')  # and what she hides
 f.write('FLIES: dw ' + ','.join(str(at[i]) for i in (0, 1, 0, 2)) + '\n')
-f.write(
-    f'EYES EQU {put(b"".join(np.packbits(first.eye(k),axis=1).tobytes() for k in range(5)),(3,))[1]}\n'
-)
+open('heads.inc', 'w').write(heads())
 # renew tells pictures apart by the low six bits of their number: whoever wears two must
 # not have them 64 apart
 for worn in ((*(k for k in A if A[k][0].shape == (world.TALL, 24)), 'idle_l'),
@@ -156,13 +155,6 @@ for worn in ((*(k for k in A if A[k][0].shape == (world.TALL, 24)), 'idle_l'),
              ('dash', 'dust0', 'dust1', 'dust2', 'roll0', 'roll1')):
     low6 = {num[k] & 63 for k in worn}
     assert len(low6) == len(worn), ('two pictures look the same to renew', worn)
-rays = open('rays.inc', 'w')
-rays.write('RAYS:\n')
-[
-    rays.write(f' db {len(r)}\n dw ' + ','.join(f'ABASE+{(y+2)*32+x+6}' for x, y in r) + '\n')
-    for r in first.RAYS
-]
-rays.close()
 f.write('sprites:\n')
 [f.write(f' db {b},{h}\n dw {a}\n db {w}\n') for b, a, h, w in tab]
 cells = {

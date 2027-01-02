@@ -1,814 +1,1072 @@
-; The First: a face of stone as large as the room, and seven rays. Its rays are all the
-; count there is: each time light gets into it, one goes out.
-;   0 asleep, until she stands still    1 it wakes, and the rays with it
-;   2 an open eye takes light           3 the same behind glass, that a gleam crosses
-;   4 all is light, and only a lamp put out shows the way up to its brow
-;   5 the eyes go out one at a time
-; An eye blinks short, short, long before it strikes in the dark of the bar.
-PANE    EQU 4                   ; a cell only a gleam crosses
+; The First: the oldest light, small, in the dark. Seven rays are its crown, and the arm with
+; which it throws them; seven lanterns in the room have been dead since it drank them. A ray
+; that meets one of these stays there, and that is all that it can lose.
+; doing is the state, as in choir.asm, and so are time, west and tired.
+ASLEEP  EQU 0                   ; stone
+WAKES   EQU 1                   ; the crown, a ray at a time
+HANGS   EQU 2                   ; in the air, to and fro
+REACHES EQU 3                   ; a hand goes to the crown
+POINTS  EQU 4                   ; dots, to where she was
+THROWS  EQU 5
+SINKS   EQU 6                   ; its arms hang
+ACHES   EQU 7
+FLARES  EQU 8                   ; another way from here
+TUMBLES   EQU 9                   ; to the floor
+LOWERS  EQU 10                  ; the last ray, like a lance
+CHARGES EQU 11
+SEEKS   EQU 12                  ; she put out her lamp: it lifts what light it has
+GOES    EQU 13                  ; and that goes too
+ENDS    EQU 14
 rays    EQU bosshp
-mood    EQU stage
-barno   EQU did
-look    EQU act                 ; bits: which eyes, left and right
-does    EQU perch               ; bits: the floor burns, an orb
-lids    EQU strip               ; how open each is drawn
-panel   EQU strip+2             ; lines of the glass, 57 when it holds
-stair   EQU strip+3             ; the steps are there
-hue     EQU strip+4             ; of the stone
-ground  EQU strip+5             ; and of the floor
-spot0   EQU strip+6             ; the light on it: cells, column
+adrift  EQU strip               ; the way it goes: 1 or -1
+wounded EQU strip+2             ; a ray was lost just now
+px      EQU strip+6             ; the point that runs, in 256ths, and its step
+py      EQU strip+8
+sx      EQU strip+10
+sy      EQU strip+12
+beads   EQU strip+14
+meets   EQU strip+15            ; the lantern there, or 255
+litup   EQU gulp                ; the lanterns, a bit each
+again1  EQU level               ; throws left before it rests
+LAST    EQU 6                   ; the lantern over the middle
+NLAMPS  EQU 7
+MIDDLE  EQU 112
+STANDS    EQU 144-28
 
-first:  ld hl,sight
+first:  ld ix,foe0
+        ld hl,sight
         ld a,(hl)
         or a
-        jr z,.on
-        ld (hl),0
+        call nz,.comes
+        ld hl,tired
+        ld a,(hl)
+        or a
+        jr z,$+3
+        dec (hl)
+        call .felt
+        ld hl,time
+        inc (hl)
+        ld a,(doing)
+        add a,a
+        ld hl,.does
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ld a,(time)
+        call .go
+        jp .crown
+.go:    jp (hl)
+.does:  dw .asleep,.wakes,.hangs,.reaches,.points,.throws,.sinks,.aches,.flares
+        dw .drops,.lowers,.charges,.seeks,.goes,.ends
+
+.comes: ld (hl),0
         ld hl,perch             ; to the end of strip
         ld de,perch+1
-        ld bc,24
+        ld bc,strip+15-perch
         ld (hl),0
         ldir
-        ld a,7
-        ld (rays),a
-        ld a,255
-        ld (barno),a
-        ld a,(ABASE+18*32+15)
-        ld (ground),a
-        xor a
-        ld (foe0+ALIVE),a
-        ld a,200
-        ld (foe0+LIFE),a
-        ld (foe1+LIFE),a
-.on:
-        ld a,(dark)
-        or a
-        jr nz,.unseen
-        ld a,(hero+X)
-        ld (aimx),a
-.unseen:
-        ld a,(mood)
-        or a
-        jp z,.asleep
-        cp 5
-        jp z,.ends
-        ld a,(bars)
-        ld hl,barno
-        cp (hl)
-        ld (hl),a
-        call nz,.bar
-        ld a,(mood)
-        dec a
-        jp z,.wakes
-        call .panes
-        call .runs
-        call .lids
-        call .light
-        ld a,(mood)
-        cp 4
-        call z,.brow
-        ld a,(mood)
-        cp 4
-        call c,.eyes
-        ld a,(beat)
-        cp 60
-        ret nz
-        ld a,(does)
-        bit 1,a
-        ret z
-        ld a,(look)
-        rra
-        push af
-        ld iy,orb0
-        ld b,96
-        call c,.spit
-        pop af
-        rra
-        ret nc
-        ld iy,orb1
-        ld b,144
-
-; An orb from an eye at B, to where she was last seen.
-.spit:  ld (iy+ALIVE),1
-        ld (iy+SPR),S_ORB0
-        ld (iy+X),b
-        ld (iy+Y),76
-        ld a,(aimx)
-        add a,8
-        sub b
-        ld l,a
-        sbc a,a
-        ld h,a
-        add hl,hl               ; 25 frames: times 10
-        ld d,h
-        ld e,l
-        add hl,hl
-        add hl,hl
-        add hl,de
-        ld (iy+VX),l
-        ld (iy+VX+1),h
-        ld (iy+VY),0
-        ld (iy+VY+1),2
-        ld hl,sfxspit
-        jp sound
-
-; Asleep. She has nowhere to go, so she stops.
-.asleep:
-        ld hl,(pace)            ; and part
-        ld a,(air)
-        or l
-        ld hl,steps
-        jr z,$+4
-        ld (hl),0
-        inc (hl)
-        ld a,(hl)
-        cp 60
-        ret c
-        ld (hl),0
+        ld a,32
+        ld (alone.tall),a
+        ld (alone.tall2),a
+        ld (ix+ALIVE),FIRST
+        ld (ix+X),MIDDLE
+        call .kneels
+        ld (ix+INK),$01
+        ld (ix+LIFE),200
         ld a,1
-        ld (mood),a
-        ld a,$41
-        call .face
+        ld (adrift),a
+        xor a
+        ld (rays),a
+        ld a,M_FIRST
+        call marked
+        push af
+        ld a,0
+        jr z,$+4
+        ld a,127                ; it is over, and they burn
+        ld (litup),a
+        ld b,NLAMPS
+.all:   push bc
+        ld a,b
+        dec a
+        call .lantern
+        pop bc
+        djnz .all
+        pop af
+        ret z
+        xor a
+        ld (lair),a
+        ld (foe1+ALIVE),a
+        pop hl
+        jp zone
+
+; Lantern A, as litup has it.
+.lantern:
+        ld c,a
+        call .which
+        and (hl)
+        ld b,$41
+        jr z,$+4
+        ld b,$46
+        ld a,c
+        push bc
+        call .place
+        ld a,c                  ; its box, and its lines
+        rrca
+        rrca
+        rrca
+        and 31
+        ld c,a
+        ld a,b
+        push af
+        ld a,c
+        ld bc,1
+        call choir.box
+        pop af
+        pop bc
+        push bc
+        push af
+        ld hl,.glass
+        ld b,16
+.pane:  push bc
+        push af
+        call choir.lay
+        pop af
+        inc a
+        inc hl
+        pop bc
+        djnz .pane
+        pop af
+        pop bc
+        ld l,a                  ; its cell
+        ld h,0
+        add hl,hl
+        add hl,hl
+        ld a,(choir.col)
+        ld e,a
+        ld d,high ABASE
+        add hl,de
+        ld a,b
+        ld bc,2<<8|1
+        jp choir.tint
+.glass: db $10,$10,$38,$44,$44,$FE,$82,$92,$BA,$BA,$92,$82,$FE,$7C,$38,$7C
+; The bit of lantern A, and HL = litup.
+.which: ld b,a
+        inc b
+        ld a,128
+.turn:  rlca
+        djnz .turn
+        ld hl,litup
+        ret
+; C, B = where lantern A is, across and down.
+.place: add a,a
+        ld hl,.lamps
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        ret
+.lamps: db 9*8,16*8, 22*8,16*8, 2*8,12*8, 29*8,12*8, 10*8,8*8, 21*8,8*8, 15*8,2*8
+
+; Stone, until she is near, or has been here a while, or strikes it.
+.asleep:
+        cp 200
+        jr z,.stirs
+        ld a,(tired)            ; struck
+        or a
+        jr nz,.stirs
+        call choir.her
+        cp 44
+        ret nc
+.stirs: ld a,WAKES
+        ld hl,sfxcrumble
+        call sound
+        jp choir.now
+
+; A ray every eight frames; then it opens its eyes.
+.wakes: cp 64
+        jr nc,.rises
+        and 7
+        ret nz
+        ld hl,rays
+        ld a,(hl)
+        cp 7
+        ret nc
+        inc (hl)
+        ld (ix+INK),$41
+        ld hl,sfxland
+        jp sound
+.rises: jr nz,.stares
+        ld (ix+Y),STANDS
+        ld (ix+SPR),S_ANC6
+        ld (ix+INK),$47
         ld hl,sfxwake
         call sound
         ld a,B_FIRST
         ld hl,T_FIRST
         jp play
-
-; A ray every beat of ten, and then the eyes.
-.wakes: ld hl,steps
-        ld a,(hl)
-        cp 70
-        jr nc,.stare
-        inc (hl)
-        ld b,-1
-.tens:  inc b
-        sub 10
-        jr nc,.tens
-        cp -10
-        ret nz
-        ld a,b
-        ld c,$46
-        call .ray
-        ld hl,sfxland
-        jp sound
-.stare: ld a,3
-        ld (look),a
-        jp .lids
-
-; A bar begins: what it will do. Two bars to wake.
-.bar:   xor a
-        ld (look),a
-        ld (does),a
-        ld a,(mood)
-        dec a
-        jr nz,.awake
-        ld a,(barno)
-        cp 2
+.stares:
+        cp 100
         ret c
-        ld a,2
-        ld (mood),a
-.awake: ld a,(rays)
-        cp 5
-        jr nc,.acts
-        ld hl,mood
-        cp 1
-        jr z,.last
-        ld (hl),3
-        jr .acts
-.last:  ld a,(hl)
-        ld (hl),4
-        cp 4
-        jr z,.same
-        ld a,255
-        ld (stair),a
-.same:  ld a,1
-.acts:  ld e,a                  ; by what is left
-        ld d,0
-        ld hl,.deeds
-        add hl,de
-        ld a,(hl)
-        ld b,a
-        and 3
-        ld (does),a
-        ld a,3
-        bit 2,b                 ; both, or in turn
-        jr nz,.looks
-        ld a,(barno)
+.again: xor a
+        ld (wounded),a
+        ld a,HANGS
+        jp choir.now
+
+; To and fro on an arc, low in the middle, and lower once it has four rays.
+.hangs: ld (ix+INK),$45
+        call .faces
+        rra
+        rra
+        rra
+        rra
         and 1
-        inc a
-.looks: ld (look),a
-        ret
-; bits: the floor burns, an orb, both eyes. From one ray to seven
-.deeds: db 0,7,7,3,1,7,2,1
-
-; The lids follow the signal.
-.lids:  ld a,(beat)
-        ld c,0
-        cp 72
-        jr nc,.lid
-        ld c,2
-        cp 36
-        jr nc,.lid
-        dec c
-        sub 18
+        call .pose
+        ld a,(adrift)
+        add a,(ix+X)
+        ld (ix+X),a
+        ld c,1
+        cp 41
+        jr c,.turns
+        cp 184
+        jr c,.arc
+        ld c,-1
+.turns: ld a,c
+        ld (adrift),a
+.arc:   ld a,(ix+X)
+        sub MIDDLE
         jr nc,$+4
-        add a,18
-        cp 9
-        jr c,.lid
-        dec c
-.lid:   ld a,(clock)            ; one eye a frame
-        rra
-        ld a,(look)
-        ld hl,lids
-        ld e,11
-        jr nc,.side
-        inc hl
-        ld e,17
-        rra
-.side:  rra
-        ld b,0
-        jr nc,.sees
-        ld b,c
-        ld a,c
-        cp 2
-        jr nz,.sees
-        ld a,(aimx)             ; it looks where it saw her last
-        add a,12
-        rrca
-        rrca
-        rrca
-        and 31
-        sub e
-        inc a
-        cp 7
-        jr c,.sees
-        inc b
-        rla
-        jr c,.sees
-        inc b
-.sees:  ld a,e
-; Eye at column A as B, if it is not so already.
-.blink: ld c,a
-        ld a,b
-        cp (hl)
-        ret z
-        ld (hl),a
-        push bc
-        ld h,a                  ; 64 bytes each
-        ld l,0
-        srl h
-        rr l
-        srl h
-        rr l
-        ld de,EYES
+        neg
+        ld c,a                  ; the square of it, over 128
+        ld b,8
+        ld hl,0
+        ld d,h
+        ld e,c
+.sq:    add hl,hl
+        rlc c
+        jr nc,$+3
         add hl,de
-        ld a,c
-        ld bc,4
-        call choir.box
-        ld a,72
-.lash:  push af
-        call choir.lay
-        inc hl
-        inc hl
-        inc hl
-        inc hl
-        pop af
-        inc a
-        cp 88
-        jr nz,.lash
-        call renew
-        pop bc
-        ld a,c
-        ld hl,ABASE+9*32+1
-        add a,l
-        ld l,a
-        push bc
-        ld a,b
-        cp 2
-        call .row
-        pop bc
-        ld a,b
-        cp 1
-.row:   ld a,(hue)
-        jr c,$+4
-        ld a,$46
-        ld bc,1<<8|2
-        jp choir.tint
-
-; An eye that is open is where light gets in.
-.eyes:  ld iy,foe0
-        ld hl,lids
-        ld c,92
-        call .open
-        ld iy,foe1
-        inc hl
-        ld c,140
-.open:  ld a,(iy+LIFE)          ; hit?
-        cp 200
-        jr nc,.set
-        ld a,(mood)            ; not through the glass
-        cp 3
-        jr nz,.in
-        ld a,(hero+X)
-        sub 62
-        cp 116
-        jr nc,.set
-.in:    ld a,200
-        ld (foe0+LIFE),a
-        ld (foe1+LIFE),a
-        xor a
-        ld (foe0+ALIVE),a
-        ld (foe1+ALIVE),a
-        ld (look),a
-        push hl
-        call .out
-        ld a,$47                ; it felt that
-        call .face
-        pop hl
-        ret
-.set:   ld (iy+LIFE),200
-        ld (iy+X),c
-        ld (iy+Y),66
-        ld (iy+SPR),255
-        ld a,(hl)
-        cp 2
-        ld a,0
-        jr c,$+4
-        ld a,FIRST
-        ld (iy+ALIVE),a
-        ret
-; Light runs up the rays that are left, to the one on top.
-.runs:  ld a,(clock)
-        ld b,a
-        and 3
-        ret nz
-        ld a,(hue)              ; white no more
-        cp $47
-        ld a,$41
-        jp z,.face
-        call .calls
-        ld a,b
-        rrca
-        rrca
-        or $F8
-        cpl
-        push af
-        ld c,$47
-        call .runs1
-        pop af
-        inc a
-        and 7
-        ld c,$46
-.runs1: ld hl,rays
-        cp (hl)
-        ret nc
-        jp .ray
-; An open eye is gold and white: it takes light.
-.calls: ld hl,lids
-        ld de,ABASE+9*32+12
-        call .calls1
-        inc hl
-        ld de,ABASE+9*32+18
-.calls1:
-        ld a,(hl)
-        cp 2
-        ret c
+        djnz .sq
+        add hl,hl
+        ld b,64
+        ld a,(rays)
         cp 5
-        ret nc
-        push hl
-        push bc
-        ex de,hl
-        bit 2,b
-        ld a,$46
-        jr z,$+4
-        ld a,$47
-        ld bc,2<<8|2
-        call choir.tint
-        pop bc
-        pop hl
-        ret
-; A ray goes out, the lowest first.
-.out:   ld hl,rays
-        dec (hl)
-        ld a,(hl)
-        ld c,$01
-        call .ray
-        ld hl,sfxbreak
-        jp sound
-
-; The light on the floor: it follows her into the long note, stays, and then burns.
-; Behind the glass it is all the floor there, and at the end all of it.
-.light: ld a,(does)
-        rra
-        ret nc
-        ld a,(mood)
-        cp 3
-        ld hl,2<<8|28
-        jr nz,$+5
-        ld hl,9<<8|14
-        jr nc,.wide
-        ld a,(aimx)
-        add a,8
-        rrca
-        rrca
-        rrca
-        and 31
-        dec a
-        cp 2
         jr nc,$+4
-        ld a,2
-        cp 27
-        jr c,$+4
-        ld a,26
-        ld h,a
-        ld l,4
-.wide:  ld a,(beat)
-        cp 36
-        ret c
-        cp 66
-        jr nc,.burn
-        cp 48
-        ret nc
-        ld de,(spot0)           ; follow
-        ld a,d
-        cp h
-        ret z
-        ld (spot0),hl
-        ld a,e
-        or a
-        push hl
-        ex de,hl
-        ld a,(ground)
-        call nz,.strip
-        pop hl
-        ld a,$46
-        jr .strip
-.burn:  ld hl,(spot0)
-        inc l
-        dec l
-        ret z
-        cp 90
-        jr nc,.cold
-        ld a,(clock)
-        and 2
-        ld a,$42
-        jr z,$+4
-        ld a,$47
-        push hl
-        call .strip
-        pop hl
-        ld a,(air)
-        or a
-        ret nz
-        ld a,(hero+Y)
-        cp 144-TALL
-        ret nz
-        ld a,(hero+X)
-        add a,12
-        rrca
-        rrca
-        rrca
-        and 31
+        ld b,76
+        ld a,b
         sub h
-        cp l
-        ret nc
-        ld a,(hero+X)
+        res 0,a
+        ld c,(ix+Y)
+        res 0,c
+        bit 0,(ix+X)            ; when it is drawn elsewhere anyway: every other frame
+        jr nz,.there
+        cp c                    ; two lines at most
+        jr z,.there
+        jr nc,.below
+        dec c
+        dec c
+        jr .by2
+.below: inc c
+        inc c
+.by2:   ld (ix+Y),c
+.there: ld a,(ix+X)
+        and 7
+        jp nz,choir.hurts
+        ld a,(rays)
+        cp 5
+        ld a,56
+        jr nc,$+4
+        ld a,36
+        ld hl,time
+        cp (hl)
+        jp nc,choir.hurts
+        ld a,(dark)             ; at what it has not seen it does not throw
+        or a
+        jp nz,choir.hurts
+        ld a,(rays)
+        cp 5
+        ld a,0
+        jr nc,$+3
+        inc a
+        ld (again1),a
+        ld a,REACHES
+        call choir.now
+        jp choir.hurts
+
+; A hand to the crown. What it will throw is in it.
+.reaches:
+        ld (ix+SPR),S_ANC0
+        call .faces
+        ld a,(west)
+        add a,S_ANC0
+        ld (ix+SPR),a
+        ld a,(time)
+        cp 18
+        jp c,choir.hurts
+        call .aims
+        ld a,POINTS
+        call choir.now
+        ld hl,sfxready
+        call sound
+        jp choir.hurts
+
+; The line, from its eyes through where she was last seen, and on: HL DE its step.
+.aims:  call .from
+        ld a,(aimx)
+        add a,12
+        sub b
+        ld d,a                  ; D how far across, and the sign in the carry
+        push af
+        jr nc,$+5
+        neg
+        ld d,a
+        ld a,(aimy)
+        add a,TALL/2
+        sub c
+        ld e,a
+        push af
+        jr nc,$+5
+        neg
+        ld e,a
+        ld a,d                  ; five along the longer
+        cp e
+        jr c,.steep
+        ld c,d
+        ld a,e
+        call .part
+        ex de,hl
+        ld hl,$0500
+        jr .signs
+.steep: ld c,e
+        ld a,d
+        call .part
+        ld de,$0500
+.signs: pop af
+        jr nc,.down
+        xor a
+        sub e
+        ld e,a
+        sbc a,a
+        sub d
+        ld d,a
+.down:  pop af
+        jr nc,.right
+        xor a
+        sub l
+        ld l,a
+        sbc a,a
+        sub h
+        ld h,a
+.right: ld (sx),hl
+        ld (sy),de
+        xor a
+        ld (beads),a
+; The point back to where it starts, with BC.
+.start: call .from
+        ld h,b
+        ld l,0
+        ld (px),hl
+        ld h,c
+        ld (py),hl
+        ret
+.from:  ld a,(ix+X)
         add a,12
         ld b,a
-        jp wound
-.cold:  ld de,0
-        ld (spot0),de
-        ld a,(ground)
-; L cells of floor from column H, in A.
-.strip: ld c,l
-        ld l,h
-        ld h,0
-        ld de,ABASE+18*32
-        add hl,de
-        ld b,1
-        jp choir.tint
+        ld a,(ix+Y)
+        add a,10
+        ld c,a
+        ret
+; HL = 5*256*A/C, A not more than C.
+.part:  ld hl,0
+        inc c
+        dec c
+        ret z
+        ld b,8
+.bit:   add hl,hl
+        add a,a
+        jr c,.takes
+        cp c
+        jr c,.less
+.takes: sub c
+        inc l
+.less:  djnz .bit
+        ld b,h
+        ld c,l
+        add hl,hl
+        add hl,hl
+        add hl,bc
+        ret
 
-; Two panes of glass come up from the floor by its sides, and go down again.
-.panes: ld a,(mood)
-        cp 3
-        jr z,.up
+; The next point: B, C. Carry if it is the last: rock, or a dead lantern, which is then in meets.
+.point: ld hl,(px)
+        ld de,(sx)
+        add hl,de
+        ld (px),hl
+        ld b,h
+        ld hl,(py)
+        ld de,(sy)
+        add hl,de
+        ld (py),hl
+        ld c,h
+        ld a,255
+        ld (meets),a
+        ld a,c
+        cp 16
         ret c
-        ld a,(panel)
-        or a
-        ret z
-        ld hl,panel
-        cp 57
-        jr c,$+4
-        ld (hl),56
-        ld c,EMPTY
-        push hl
-        call z,.solid
-        pop hl
-        ld b,4
-.fall:  push bc
-        dec (hl)
-        ld a,143
-        sub (hl)
-        push hl
-        ld hl,.empty
-        call .both
-        pop hl
+        ld a,b                  ; nor out of the door
+        sub 8
+        cp 240
+        ccf
+        ret c
+        push bc
+        ld e,0
+.near:  ld a,e
+        push de
+        push bc
+        call .which
+        and (hl)
         pop bc
-        djnz .fall
-        jp renew
-.up:    ld hl,panel
-        ld a,(hl)
-        cp 57
-        ret z
-        cp 56
-        jr z,.sets
-        push hl
-        or a
-        call z,.hues
-        pop hl
-        ld b,4
-.rise:  push bc
-        ld a,143
-        sub (hl)
-        inc (hl)
-        push hl
-        push af
-        and 7
+        jr nz,.not
+        ld a,e
+        push bc
+        call .place
+        ld d,c
+        ld e,b
+        pop bc
+        ld a,d
+        add a,4
+        ld d,a
+        ld a,e
+        add a,9
         ld e,a
-        ld d,0
-        ld hl,.pane
-        add hl,de
-        pop af
-        call .both
-        pop hl
+        ld hl,9<<8|11
+        call near
+        jr nc,.not
+        pop de
+        ld a,e
+        ld (meets),a
         pop bc
-        djnz .rise
-        ld a,(hl)
-        cp 4
-        ld hl,sfxdoor
-        call z,sound
-        jp renew
-.sets:  ld a,(hero+X)           ; not on her
-        sub 47
-        cp 18
-        ret c
-        sub 120
-        cp 18
-        ret c
-        ld (hl),57
-        ld c,PANE
-.solid: ld hl,CELL+11*32+8
-        ld b,7
-        ld de,32-15
-.cell:  ld (hl),c
-        ld a,l
-        add a,15
-        ld l,a
-        ld (hl),c
-        add hl,de
-        djnz .cell
-.hues:  ld a,$45
-        ld hl,ABASE+11*32+8
-        ld bc,7<<8|1
-        call choir.tint
-        ld hl,ABASE+11*32+23
-        ld bc,7<<8|1
-        jp choir.tint
-.both:  ld bc,1
-        push af
-        ld a,8
-        call choir.box
-        pop af
-        push af
-        call choir.lay
-        ld a,23
-        ld bc,1
-        call choir.box
-        pop af
-        jp choir.lay
-.pane:  db $81,$85,$89,$91,$A1,$81,$81,$81
-.empty: db 0,0,0
+        scf
+        ret
+.not:   pop de
+        inc e
+        ld a,e
+        cp LAST                 ; that one is for the end
+        jr nz,.near
+        pop bc
+        call cellat
+        cp ROCK
+        scf
+        ret z
+        cp LOCK
+        ccf
+        ret
 
-; All is light. In the dark the way up is there; the lamp hides it.
-.brow:  ld a,(dark)
+; Dots, two a frame, as far as the ray would go.
+.points:
+        call .dot
+        call .dot
+        ld a,(time)
+        cp 26
+        jp c,choir.hurts
+        ld a,THROWS
+        call choir.now
+        call .start
+        ld a,(beads)             ; there and no further
         or a
-        ld a,0
-        jr z,$+3
+        jr z,.still
+        ld hl,sfxfire
+        call sound
+.still: jp choir.hurts
+.dot:   ld a,(beads)
+        bit 7,a
+        ret nz
+        call .point
+        ld hl,beads
+        jr nc,.more
+        set 7,(hl)
+        ret
+.more:  inc (hl)
+; Two dots at B, C, there or gone: in the room, clean and on the screen.
+.blot:  ld a,(hl)
+        and 127
+        cp 3                    ; not on its own face
+        ret c
+        cp 8                    ; its own arms are drawn again
+        jr nc,.off
+        ld a,254
+        ld (foe0+CUR+7),a
+        ld (foe1+CUR+7),a
+.off:
+        call cellat
+        or a
+        ret nz
+        ld a,c
+        rrca
+        rrca
+        rrca
+        ld h,a
+        and $E0
+        ld l,a
+        ld a,b
+        rrca
+        rrca
+        rrca
+        and 31
+        or l
+        ld l,a
+        ld a,h
+        and 31
+        ld h,a
+        ld a,b
+        and 7
         inc a
-        ld hl,stair
-        cp (hl)
-        jr z,.tone
+        ld e,a
+        ld a,1
+.roll:  rrca
+        dec e
+        jr nz,.roll
+        ld e,a
+        push hl
+        ld a,h
+        add a,high BG
+        ld h,a
+        ld a,(hl)
+        xor e
         ld (hl),a
-        call .steps
-        call renew
-        jr .waits
-.tone:  or a                    ; the steps in one frame, the light in the next
+        ld d,a
+        pop hl
+        ld a,h
+        add a,high BUF
+        ld h,a
+        ld (hl),d
+        ld a,l
+        and 31
+        ld l,a
+        push hl
+        push de
+        ld a,c
+        call scraddr
+        pop de
+        pop bc
+        ld a,l
+        or c
+        ld l,a
+        ld (hl),d
+        ld h,0                  ; and its cell, gold
+        ld a,(py+1)
+        and $F8
+        ld l,a
+        add hl,hl
+        add hl,hl
+        ld b,high ABASE
+        add hl,bc
         ld a,$46
-        jr z,$+4
-        ld a,$01
-        ld hl,hue
+        ld bc,1<<8|1
+        call choir.tint
+        ld a,254                ; who stands there
+        ld (hero+CUR+7),a
+        ret
+
+; The ray flies over the dots and takes them up.
+.throws:
+        ld a,(west)
+        add a,S_ANC1
+        ld (ix+SPR),a
+        ld hl,beads
+        res 7,(hl)
+        ld a,(hl)
+        or a
+        jr z,.arrives
+        ld a,(time)
         cp (hl)
-        call nz,.face
-.waits: ld iy,foe0
-        ld a,(iy+LIFE)          ; hit, from as high as it is?
-        cp 200
-        jr nc,.shows
-        ld a,(hero+Y)
-        cp 100-TALL
-        jr nc,.shows
-        ld a,5
-        ld (mood),a
+        jr z,$+4
+        jr nc,.arrives
+        call .point
+        ld hl,time
+        call .blot
+        ld hl,orb0
+        ld a,1
+        ld (hl),a
+        ld a,(px+1)
+        sub 4
+        ld (orb0+X),a
+        ld a,(py+1)
+        sub 4
+        ld (orb0+Y),a
+        ld hl,0
+        ld (orb0+VX),hl
+        ld (orb0+VY),hl
+        call .slant
+        ld (orb0+SPR),a
+        jp choir.hurts
+.arrives:
         xor a
-        ld (steps),a
-        ld (look),a
         ld (orb0+ALIVE),a
-        ld (orb1+ALIVE),a
-        ld (foe0+ALIVE),a
-        ld a,(ground)
-        ld hl,2<<8|28
-        call .strip
-        ld a,$41
-        call .face
-        call .out
-        jp zone                 ; its tune goes too
-.shows: ld (iy+LIFE),200
-        ld (iy+ALIVE),FIRST
-        ld (iy+SPR),255
-        ld (iy+X),116
-        ld (iy+Y),42
-        ld hl,ABASE+6*32+15
-        ld bc,2<<8|2
-        ld a,(clock)
-        and 8
+        call .point             ; what is there?
+        ld a,(meets)
+        cp 255
+        jr z,.missed
+        call .lights
+        ld a,ACHES
+        jp choir.now
+.missed:
+        ld hl,sfxrock
+        call sound
+        ld hl,again1
+        ld a,(hl)
+        or a
+        jr z,.rests
+        dec (hl)
+        ld a,REACHES
+        jp choir.now
+.rests: ld a,SINKS
+        jp choir.now
+; Lantern A burns, and a ray is gone.
+.lights:
+        push af
+        call .which
+        or (hl)
+        ld (hl),a
+        pop af
+        call .lantern
+        ld hl,rays
+        dec (hl)
+        ld a,1
+        ld (wounded),a
+        ld a,254
+        ld (hero+CUR+7),a
+        ld hl,sfxlight
+        jp sound
+; A = the picture of a ray that goes along sx, sy.
+.slant: ld a,(sx+1)
+        ld b,a
+        ld a,(sy+1)
+        ld c,a
+        ld d,S_RAYD
+        xor b
+        rla
+        jr nc,$+4
+        ld d,S_RAYD_L
+        ld a,b
+        rla
+        ld a,b
+        jr nc,$+4
+        cpl
+        inc a
+        ld b,a
+        ld a,c
+        rla
+        ld a,c
+        jr nc,$+4
+        cpl
+        inc a
+        cp 2
+        ld c,a
+        ld a,S_RAYH
+        ret c
+        ld a,b
+        cp 2
+        ld a,S_RAYV
+        ret c
+        ld a,d
+        ret
+
+; It has thrown, and hangs its arms.
+.sinks: ld (ix+INK),$05
+        ld a,(west)
+        add a,S_ANC2
+        ld (ix+SPR),a
+        ld a,(time)
+        rra
+        jr c,$+5
+        inc (ix+Y)
+        ld a,(time)
+        cp 30
+        jp nc,.again
+        jp choir.hurts
+
+; Struck, by its own light or by hers.
+.aches: ld c,a
+        bit 2,a
         ld a,$47
         jr z,$+4
-        ld a,$46
-        jp choir.tint
-
-; Four steps of three cells, there or not.
-.steps: ld hl,.where
-        ld b,4
-.step:  push bc
-        ld e,(hl)
-        inc hl
-        ld d,(hl)               ; its cells, from the first of the room
-        inc hl
-        ld a,(hl)               ; its line
-        inc hl
-        push hl
-        ld c,a
-        ld a,(stair)
-        add a,a                 ; EMPTY or a ledge
-        ld hl,CELL
-        add hl,de
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        inc hl
-        ld (hl),a
-        ld hl,ABASE
-        add hl,de
-        push bc
-        ld bc,1<<8|3
         ld a,$45
-        call choir.tint
-        pop bc
-        ld a,e
-        and 31
-        ld b,0
-        push bc
-        ld c,3
-        call choir.box
-        pop bc
+        ld (ix+INK),a
+        ld a,(west)
+        add a,S_ANC3
+        ld (ix+SPR),a
         ld a,c
-        ld hl,.plank
-        ld b,4
-.line:  push bc
-        push af
-        push hl
-        ld a,(stair)
-        or a
-        jr nz,$+5
-        ld hl,.empty
-        pop de
-        pop af
-        push af
-        push de
-        call choir.lay
-        pop hl
-        inc hl
-        inc hl
-        inc hl
-        pop af
-        inc a
-        pop bc
-        djnz .line
-        pop hl
-        pop bc
-        djnz .step
-        ret
-.where: dw 11*32+4
-        db 11*8
-        dw 8*32+7
-        db 8*8
-        dw 11*32+25
-        db 11*8
-        dw 8*32+22
-        db 8*8
-.plank: db 255,255,255, 0,0,0, $77,$77,$77, $22,$22,$22
-
-; The last light: one eye, the other, and then stone.
-.ends:  ld hl,steps
-        inc (hl)
-        ld a,(hl)
-        cp 2
-        jr nz,.one
-        ld b,2                  ; both look at her
-        push bc
-        ld a,11
-        ld hl,lids
-        call .blink
-        pop bc
-        ld a,17
-        ld hl,lids+1
-        jp .blink
-.one:   cp 60
-        jr nz,.two
-        ld hl,lids+1
-        ld a,17
-        jr .shuts
-.two:   cp 120
-        jr nz,.stone
-        ld hl,lids
-        ld a,11
-.shuts: ld b,0
-        call .blink
-        ld hl,sfxland
-        jp sound
-.stone: cp 180
+        cp 26
         ret c
-        ld a,$01
-        call .face
+        ld a,(wounded)
+        or a
+        jp z,.again
+        ld a,(rays)
+        cp 4
+        jr z,.turned
+        dec a
+        jp nz,.again
+        ld a,TUMBLES
+        jp choir.now
+.turned:
+        ld a,FLARES
+        jp choir.now
+
+; All of it opens: from here on it throws twice.
+.flares:
+        ld (ix+SPR),S_ANC6
+        ld c,a
+        dec a
+        ld hl,sfxwake
+        call z,sound
+        ld a,c
+        rra
+        rra
+        ld a,$42
+        jr c,$+4
+        ld a,$47
+        ld (ix+INK),a
+        ld a,c
+        cp 40
+        jp nc,.again
+        jp choir.hurts
+
+; With one ray it cannot hold itself up.
+.drops: ld (ix+INK),$43
+        ld b,a
+        ld a,(ix+Y)
+        cp STANDS
+        jr nc,.lies
+        add a,b
+        cp STANDS
+        jr c,.by
+        ld a,2
+        ld (freeze),a
+        ld hl,sfxbreak
+        call sound
+        ld a,1
+        ld (time),a
+        ld a,STANDS
+.by:    ld (ix+Y),a
+        jp choir.hurts
+.lies:  call .kneels
+        ld a,b
+        cp 50
+        jp c,choir.hurts
+        ld a,1                  ; it runs once, whatever she does
+        ld (again1),a
+        ld a,LOWERS
+        jp choir.now
+
+; It looks at her lamp along the last ray, and then it runs.
+.lowers:
+        ld (ix+INK),$43
+        ld a,(again1)
+        or a
+        jr nz,.runs
+        ld a,(dark)
+        or a
+        ld a,SEEKS
+        jp nz,choir.now
+.runs:  ld (ix+Y),STANDS
+        call .faces
+        ld a,2
+        call .pose
+        ld a,(time)
+        cp 26
+        jp c,choir.hurts
+        ld a,(west)
+        add a,a
+        add a,a
+        neg
+        add a,2
+        ld (adrift),a
+        ld hl,sfxdash
+        call sound
+        ld a,CHARGES
+        call choir.now
+        jp choir.hurts
+.charges:
+        ld (ix+INK),$42
+        ld hl,again1
+        ld (hl),0
+        ld c,a
+        and 7
+        ld a,2
+        call .pose
+        ld a,(adrift)
+        add a,(ix+X)
+        ld (ix+X),a
+        cp 18
+        jr c,.wall
+        cp 214
+        jr nc,.wall
+        ld a,c
+        cp 60
+        jp c,choir.hurts
+.wall:  ld a,(time)
+        cp 8
+        jr c,.back
+        ld hl,sfxland
+        call sound
+.back:  ld a,LOWERS
+        call choir.now
+        jp choir.hurts
+
+; In the dark it holds up the one light there is.
+.seeks: ld c,a
+        ld a,(ix+X)
+        and $F8
+        ld (ix+X),a
+        ld (ix+SPR),S_ANC6
+        ld a,c
+        and 8
+        ld a,$46
+        jr z,$+4
+        ld a,$47
+        ld (ix+INK),a
+        ld hl,wounded           ; lit again, it is dazzled for a while
+        ld a,(dark)
+        or a
+        jr z,$+4
+        ld (hl),25
+        dec (hl)
+        ld a,LOWERS
+        jp z,choir.now
+        jp choir.hurts
+
+; The last ray leaves it, for the last lantern.
+.goes:  ld (ix+SPR),S_ANC3
+        ld (ix+INK),$01
+        dec a
+        jr nz,.up
+        ld hl,rays
+        ld (hl),a
+        call .from
+        ld a,b
+        sub 4
+        ld (orb0+X),a
+        ld a,c
+        sub 16
+        ld (orb0+Y),a
+        ret
+.up:    ld a,1
+        ld (orb0+ALIVE),a
+        ld a,S_RAYV
+        ld (orb0+SPR),a
+        ld hl,orb0+X
+        ld a,(hl)
+        cp 15*8
+        jr z,.over
+        jr c,$+4
+        dec (hl)
+        dec (hl)
+        inc (hl)
+.over:  ld hl,orb0+Y
+        ld a,(hl)
+        cp 3*8
+        jr c,.home
+        dec (hl)
+        ret
+.home:  xor a
+        ld (orb0+ALIVE),a
+        inc a
+        ld (rays),a
+        ld a,LAST
+        call .lights
+        ld a,ENDS
+        call choir.now
+        jp zone                 ; its tune goes too
+; And it is stone again, for good.
+.ends:  call .kneels
+        ld a,(time)
+        cp 90
+        ret c
         xor a
         ld (lair),a
+        ld (foe1+ALIVE),a
         ld a,M_FIRST
         call fulfil
         ld a,SEAL
-        jp loosen
-
-; The whole of it in A, but for the rays, which keep what they have.
-.face:  ld (hue),a
-        ld hl,255<<8|255        ; and the eyes again
-        ld (lids),hl
-        ld hl,ABASE+5*32+10
-        ld bc,11<<8|12
-        call choir.tint
-        ld b,7
-.each:  push bc
-        ld a,b
-        dec a
-        ld hl,rays
-        cp (hl)
-        ld c,$46
-        jr c,$+4
-        ld c,$01
-        call .ray
-        pop bc
-        djnz .each
+        call loosen
+        pop hl                  ; no crown
         ret
-; Ray A in C, in the order they go out from the last.
-.ray:   push bc
-        ld e,a
-        ld d,0
-        ld hl,.order
-        add hl,de
-        ld a,(hl)
-        ld hl,RAYS
+
+; A flame stops it, in the air, but not one after another. At the end it is enough.
+.felt:  ld a,(ix+LIFE)
+        ld (ix+LIFE),200
+        cp 200
+        ret nc
+        ld a,(tired)
         or a
-        jr z,.found
-        ld b,a
-.skip:  ld e,(hl)
-        inc hl
-        add hl,de
-        add hl,de
-        djnz .skip
-.found: ld b,(hl)
-        inc hl
-        pop de                  ; E its colour
-.dot:   ld a,(hl)
-        inc hl
-        push hl
-        ld h,(hl)
-        ld l,a
-        ld (hl),e
-        ld a,h
-        add a,$58-high ABASE
-        ld h,a
-        ld (hl),e
-        pop hl
-        inc hl
-        djnz .dot
-        ret
-.order: db 3,4,2,5,1,6,0
+        ret nz
+        ld a,(doing)
+        cp SEEKS
+        ld b,GOES
+        jr z,.struck
+        ld b,ACHES
+        cp HANGS
+        jr z,.struck
+        cp REACHES
+        jr z,.struck
+        cp ASLEEP
+        ret nz
+        ld b,WAKES
+.struck:
+        ld a,90
+        ld (tired),a
+        ld a,(ix+X)
+        and $F8
+        ld (ix+X),a
+        ld hl,sfxhit
+        call sound
+        ld a,b
+        jp choir.now
 
-        INCLUDE "rays.inc"
+; It looks at her, or at where she was. A = time.
+.faces: call choir.her
+        sbc a,a
+        and 1
+        ld (west),a
+        ld a,(time)
+        ret
+; On the floor, and low.
+.kneels:
+        ld (ix+SPR),S_ANC5
+        ld (ix+Y),STANDS+7
+        ret
+; The pictures that move: A = 0, 1 in the air, 2 with the lance.
+.pose:  add a,a
+        ld hl,west
+        add a,(hl)
+        add a,S_LORD0
+        ld (ix+SPR),a
+        ret
+
+; The crown, on its head, whichever way that leans.
+.crown: ld a,(ix+SPR)
+        sub S_ANC0
+        ld hl,.heads
+        add a,a
+        add a,l
+        ld l,a
+        jr nc,$+3
+        inc h
+        ld iy,foe1
+        ld a,(hl)
+        add a,(ix+X)
+        ld (iy+X),a
+        inc hl
+        ld a,(hl)
+        add a,(ix+Y)
+        ld (iy+Y),a
+        ld a,(rays)
+        or a
+        jr z,.bare
+        ld c,a
+        ld a,(doing)            ; one is in its hand, or on its way
+        sub POINTS
+        cp 2
+        ld a,c
+        jr nc,$+3
+        dec a
+        or a
+        jr z,.bare
+        inc a
+        srl a
+        add a,S_RAY0-1
+        ld (iy+SPR),a
+        ld a,(ix+INK)
+        ld (iy+INK),a
+        ld (iy+ALIVE),FIRST
+        ld (iy+LIFE),200
+        jr .worn
+.bare:  ld (iy+SPR),255
+        ld (iy+ALIVE),0
+; If either is new, both are.
+.worn:  ld h,(ix+X)
+        ld l,(ix+Y)
+.place0 EQU $+1
+        ld de,0
+        ld (.place0),hl
+        or a
+        sbc hl,de
+        ld h,(ix+SPR)
+        ld a,(iy+SPR)
+        ld l,a
+.wears  EQU $+1
+        ld de,0
+        ld (.wears),hl
+        jr nz,.new
+        sbc hl,de
+        ret z
+.new:
+        ld a,254
+        ld (foe0+CUR+7),a
+        ld (foe1+CUR+7),a
+        ret
+
+; The two of them are still if nobody else is near them, where it was or is: see alone in screen.asm.
+.alone: ld a,ixl
+        cp low foe0
+        jr z,.both
+        cp low foe1
+        jp nz,alone.all
+.both:  ld de,(foe0+X-1)
+        ld a,(foe0+Y)
+        ld e,a
+        ld iy,hero
+        ld bc,OBJ
+        ld l,NOBJ
+.other: ld a,iyl
+        cp low foe0
+        jr z,.far
+        cp low foe1
+        jr z,.far
+        ld a,(iy+ALIVE)
+        or a
+        jr z,.was
+        ld a,(iy+X)
+        sub d
+        jr nc,$+4
+        neg
+        cp 39
+        jr nc,.was
+        ld a,(iy+Y)
+        sub e
+        jr nc,$+4
+        neg
+        cp 40
+        ret c
+.was:   ld a,(iy+CUR+2)
+        or a
+        jr z,.far
+        ld a,(iy+CUR)
+        add a,a
+        add a,a
+        add a,a
+        sub d
+        jr nc,$+4
+        neg
+        cp 39
+        jr nc,.far
+        ld a,(iy+CUR+1)
+        sub e
+        jr nc,$+4
+        neg
+        cp 40
+        ret c
+.far:   add iy,bc
+        dec l
+        jr nz,.other
+        ld (ix+STILL),1
+        ret
+.heads: INCLUDE "heads.inc"

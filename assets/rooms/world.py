@@ -82,7 +82,7 @@ def load(n, name):
     return a
 
 # the wall behind is black, but where what is there takes part: scenes.py
-behind = {'THE LANTERN': 'lantern', 'THE LENS': 'lens', 'THE BELL': 'choir', 'NADIR': 'face'}
+behind = {'THE LANTERN': 'lantern', 'THE LENS': 'lens', 'THE BELL': 'choir'}
 names = [r[1] for r in ROOMS]
 rooms = [(theme, behind.get(name), load(n, name)) for n, (theme, name) in enumerate(ROOMS)]
 # where each room stands on the map, across and down
@@ -134,7 +134,7 @@ opens = {
     {'Z': 'choir'}, 18: {'Z': 'choir'}, 21: {'L': 'furnace'}, 24: {'~': 'furnace'}, 25: {'Z': 'falena2'}, 32: {'Z': 'first'}
 }
 when = {(0, 'g'): 'snuff', (10, 'o'): '!falena', (2, 'n'): 'lamp', (3, 'n'): 'lamp', (11, 'F'):
-        '!falena2', (32, 'I'): '!first', (11, 'h'): 'falena2',
+        '!falena2', (11, 'h'): 'falena2',
         # the world wakes behind her: more is awake once these are done
         (9, 'a'): 'fled', (12, '1'): 'fled', (10, '0'): 'falena2',
         (30, '9'): 'snuff'}

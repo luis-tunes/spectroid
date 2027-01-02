@@ -16,7 +16,7 @@ def pal(i, b):
 
 # by theme, the inks of the stone and of what one walks on: rock.INKS
 THEME = {t: rock.INKS[world.zones[t][0]] for t in (0, 4, 5, 6, 7, 8)}
-BOSSES = ('choir', 'face')  # theirs, and drawn to be shot at
+BOSSES = ('choir', )  # theirs, and drawn to be shot at
 BLUE = 1  # the wall behind, and the air that rises
 
 def clear(a):

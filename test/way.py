@@ -9,7 +9,7 @@ import world, check
 from robot import Plan, LEAP, RIBS, MID, LIFT
 from world import TALL
 
-POWER = {'w': 'wings', 'r': 'ember', 'd': 'gleam', 'v': 'sail', 'u': 'snuff', 'C': 'choir'}
+POWER = {'w': 'wings', 'r': 'ember', 'd': 'gleam', 'v': 'sail', 'u': 'snuff', 'C': 'choir', 'I': 'first'}
 
 def gains(n):
     """What there is to win in room n: letter, power or mark, place."""

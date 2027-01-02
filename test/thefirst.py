@@ -1,5 +1,6 @@
-# Plays the First on nadir.tap: with care, without ever putting out her lamp, and lost.
-#   make nadir          all three at once
+# Plays the First on nadir.tap: with care, without ever putting out her lamp,
+# with flames alone, and lost.
+#   make nadir          all four at once
 #   make nadir A=film     first.mp4, a try at it, picture and sound
 import os, sys
 
@@ -32,7 +33,7 @@ class Fight:
             s.f('P')
         s.log.clear()
         s.n = s.hits = 0
-        for _ in range(40):
+        for _ in range(4):
             s.f('P')
         assert g.b('lair') == sym['FIRST'] and g.b('stage') == 0, 'it woke too soon'
 
@@ -49,10 +50,15 @@ class Fight:
                 st.append(s.n)
         for _ in range(100):
             s.f('')
-        assert g.b('lair') == 0 and g.b('foe0') == 0, 'it is still awake'
+        assert g.b('lair') == 0, 'it is still awake'
         while g.b('where') == 1:
             s.f('P')
             assert s.n < limit + 500, 'the stone holds'
+        while g.b('where') == 2:
+            s.f('O')
+        for _ in range(60):
+            s.f('')
+        assert g.b('lair') == 0 and g.b('gulp') == 127, 'not as she left it'
         return 'over', st
 
 def report(name, s, r):
@@ -65,23 +71,27 @@ def one(how):
     if how == 'lost':
         s.enter()
         while not g.b('over'):
-            s.f('', False)
+            s.f('' if g.b('stage') else 'P', False)
             assert s.n < 9000, 'it cannot hurt'
         n = s.n
         for _ in range(400):
             s.f('', False)
         assert g.b('where') == 0 and g.b('hp') == g.b('maxhp'), 'not back at the lamp'
         s.enter()
-        [s.f('') for _ in range(300)]
-        assert g.b('stage') == 2, 'no second try'
+        assert g.b('bosshp') == g.b('gulp') == 0, 'it remembers'
         return report(how, s, ('lost', n))
     if how == 'light':  # the lamp never out: up to the last ray, and no further
         s.enter()
-        while s.n < 3000:
+        while s.n < 2400:
             s.f(climb(s, False))
-        assert g.b('stage') == 4 and g.b('bosshp') == 1, ('the last ray needs the dark',
-                                                          g.b('stage'))
+        assert g.b('stage') in (10, 11) and g.b('bosshp') == 1, ('the last ray needs the dark', g.b('stage'))
         return report(how, s, ('goes on', 1))
+    if how == 'flame':  # struck all the time, and not once moved: it must not stay still for that
+        s.enter()
+        while s.n < 1200:
+            s.f('_' * (s.n % 8 == 0) + ('P' if g.b('hero', 3) < g.b('foe0', 3) else 'O') * (s.n % 40 == 0))
+        assert g.b('bosshp') < 8 and g.b('strip', 15) or g.b('gulp'), 'flames hold it'
+        return report(how, s, ('goes on', g.b('bosshp')))
     r = s.play(True)
     assert s.hits < 5, 'more than a life'
     return report(how, s, r)
@@ -96,5 +106,5 @@ if __name__ == '__main__':
         s.play(True)
         film.write(s.g.p, 'first.mp4')
         sys.exit()
-    with Pool(3) as p:
-        print('\n'.join(p.map(one, ('dark', 'light', 'lost'))))
+    with Pool(4) as p:
+        print('\n'.join(p.map(one, ('dark', 'light', 'flame', 'lost'))))

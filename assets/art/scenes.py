@@ -1,7 +1,6 @@
-# What is on the wall of the four rooms where it takes part: the two lenses, and the two bosses
-# that are part of the room. Everywhere else it is black. x to the right, y down, in dots.
+# What is on the wall of the three rooms where it takes part: the two lenses, and the
+# bell of a boss. Everywhere else it is black. x to the right, y down, in dots.
 import numpy as np
-import first
 
 Y, X = np.mgrid[0:176, 0:256] + .5
 W = .62  # half a stroke: one dot
@@ -45,8 +44,3 @@ def lens():
 def choir():
     """A rope and its knot: the bell that hangs from them is choir.asm's."""
     return (Y > 16) & (Y < 48) & (X > 123) & (X < 125) | ring(123.5, 51.5, 3) | dot(123.5, 51.5, 1.5)
-
-def face():
-    v = X < 0
-    v[16:128, 48:208] = first.face()
-    return v
