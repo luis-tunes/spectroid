@@ -16,7 +16,7 @@ LOWERS  EQU 10                  ; the last ray, like a lance
 CHARGES EQU 11
 SEEKS   EQU 12                  ; she put out her lamp: it lifts what light it has
 GOES    EQU 13                  ; and that goes too
-ENDS    EQU 14
+DIES    EQU 14
 rays    EQU bosshp
 adrift  EQU strip               ; the way it goes: 1 or -1
 wounded EQU strip+2             ; a ray was lost just now
@@ -882,7 +882,7 @@ first:  ld ix,foe0
         ld (rays),a
         ld a,LAST
         call .lights
-        ld a,ENDS
+        ld a,DIES
         call choir.now
         jp zone                 ; its tune goes too
 ; And it is stone again, for good.
